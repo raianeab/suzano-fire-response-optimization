@@ -1,6 +1,6 @@
 # G02
 
-
+Vinicius
 
 ## Getting started
 

@@ -88,7 +88,7 @@ Esses dados são utilizados para definir quais focos devem ser atendidos primeir
 
 ---
 
-### 4. Variáveis-Chave do Modelo (Resumo)
+#### 4. Variáveis-Chave do Modelo
 
 - Nós do grafo:
   - Núcleos operacionais

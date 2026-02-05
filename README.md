@@ -67,6 +67,7 @@ Within a particular ecosystem, there may be a common way of installing things, s
 
 ## Usage
 ![Local Image](assets/Luis.png "Luis Azevedo")
+![Local Image](assets/Carlos.png "Carlos Alves")
 
 ## Support
 Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.

@@ -1,22 +1,25 @@
 # Modelagem Matemática e Representação em Grafos
 
-Este documento detalha a modelagem matemática do problema abordado no projeto, bem como sua representação visual através da teoria dos grafos.
+&emsp; Este documento detalha a modelagem matemática do problema abordado no projeto, bem como sua representação visual através da teoria dos grafos.
 
 
 ## 1. Modelagem Matemática
 
 ### a) Contexto do Problema
-[Descreva aqui o contexto real do seu projeto. Exemplo: "O projeto foca na otimização da logística de entrega de suprimentos médicos entre hospitais regionais, onde o atraso pode impactar diretamente o atendimento aos pacientes."]
+
+&emsp; O projeto ofertado para a empresa Suzano foca na otimização da mobilidade e alocação de recursos para o combate a incêndios, onde a escolha correta entre o transporte aéreo ou terrestre e a definição estratégica de prioridades são fundamentais para reduzir o tempo de resposta e mitigar danos de patrimônio ambiental.
 
 ### b) Dados Relevantes
+
 Para a construção deste modelo, foram identificados os seguintes dados fundamentais:
+
 * **[Dado 1]:** [Ex: Localização geográfica das unidades (latitude/longitude)].
 * **[Dado 2]:** [Ex: Custo médio de combustível por quilômetro rodado].
 * **[Dado 3]:** [Ex: Janela de tempo de funcionamento de cada estabelecimento].
 
 ### c) Objetivo da Modelagem
-O objetivo principal desta modelagem é:
-> [Exemplo: Minimizar a distância total percorrida pela frota, garantindo que todos os pontos de demanda sejam atendidos no menor tempo possível.]
+
+&emsp; Nosso objetivo é otimizar a tomada de decisão no combate a incêndios, estabelecendo o caminho mais rápido entre o núcleo e a unidade de proteção (UP) com base na análise de dados geográficos, financeiros e biológicos. Esse processo visa refinar a escolha do tipo e da quantidade de recursos necessários para cada ocorrência, considerando a disponibilidade de brigadistas e a eficiência dos meios de transporte. Dessa forma, conseguimos definir com precisão quais áreas devem ser tratadas como prioridade, garantindo uma resposta ágil e proporcional à gravidade de cada foco.
 
 ### d) Variáveis de Decisão
 As variáveis de decisão que determinam a solução otimizada são:

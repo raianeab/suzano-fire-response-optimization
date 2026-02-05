@@ -59,6 +59,45 @@ Esses dados determinam se um núcleo possui capacidade operacional suficiente pa
 
 ---
 
+#### 3. Dados para Priorização do Combate aos Focos de Incêndio
+
+Esses dados são utilizados para definir quais focos devem ser atendidos primeiro quando há múltiplas ocorrências simultâneas.
+
+- **Tipo de Área**
+  - Classificação da área afetada: Área produtiva, Área de preservação, Área urbana, Área de risco estratégico
+  - Áreas mais sensíveis recebem maior prioridade.
+
+- **Valor da Madeira (IMA)**
+  - Indicador econômico associado à área afetada.
+  - Representa o valor potencial de perda em caso de propagação do incêndio.
+
+- **Valor Presente Líquido Florestal (VPL)**
+  - Valor econômico futuro da área florestal.
+  - Utilizado como peso econômico na priorização.
+
+- **Densidade do Plantio**
+  - Quantidade de árvores por hectare.
+  - Influencia a velocidade de propagação do fogo e o potencial de dano.
+
+- **Tipo de Incêndio**
+  - Incêndios mais severos ou de difícil controle possuem maior prioridade.
+
+- **Tempo de Atividade do Foco**
+  - Tempo decorrido desde a detecção do incêndio.
+  - Quanto maior o tempo ativo, maior o risco de propagação.
+
+---
+
+### 4. Variáveis-Chave do Modelo (Resumo)
+
+- Nós do grafo:
+  - Núcleos operacionais
+  - Unidades de Produção (UPs)
+
+- Arestas do grafo:
+  - Rotas entre núcleos e UPs
+  - Pesos baseados em distância ou tempo
+
 ### c) Objetivo da Modelagem
 
 &emsp; Nosso objetivo é otimizar a tomada de decisão no combate a incêndios, estabelecendo o caminho mais rápido entre o núcleo e a unidade de proteção (UP) com base na análise de dados geográficos, financeiros e biológicos. Esse processo visa refinar a escolha do tipo e da quantidade de recursos necessários para cada ocorrência, considerando a disponibilidade de brigadistas e a eficiência dos meios de transporte. Dessa forma, conseguimos definir com precisão quais áreas devem ser tratadas como prioridade, garantindo uma resposta ágil e proporcional à gravidade de cada foco.

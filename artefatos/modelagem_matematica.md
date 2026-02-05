@@ -108,9 +108,22 @@ As variáveis de decisão que determinam a solução otimizada são:
 *Impacto na solução:* Estas variáveis permitem que o algoritmo "escolha" os melhores caminhos, ligando os pontos de maior necessidade com o menor custo/tempo associado.
 
 ### e) Limitações e Restrições
-A principal limitação que impacta este modelo é:
-* **[Descrição da Limitação]:** [Exemplo: Restrição de Capacidade de Carga. O modelo deve garantir que a soma das demandas em uma rota não exceda o limite de $Q$ unidades do veículo, o que impede a solução teórica de menor distância pura e simples].
 
+&emsp;Para que a otimização seja viável, utilizamos a Teoria dos Grafos, onde a logística de resposta é representada por uma rede de conexões estratégicas. O objetivo central não é apenas encontrar o caminho mais curto, mas sim a solução que melhor equilibra a urgência do foco de incêndio com a disponibilidade limitada de ativos operacionais.
+
+- Nós do grafo: Representam os pontos fixos do sistema, sendo os Núcleos Operacionais (bases de origem dos recursos) e as Unidades de Produção (UPs) (áreas de destino que precisam de proteção).
+
+- Arestas do grafo: Representam as rotas físicas ou lógicas que conectam os núcleos às UPs. A cada aresta é atribuído um peso, calculado com base na distância real ou no tempo de deslocamento estimado.
+
+&emsp; Uma restrição em um grafo é uma condição ou limite imposto aos nós ou às arestas (como capacidade de carga, tempo máximo de percurso ou obrigatoriedade de passagem) que determina quais caminhos ou conexões são válidos dentro da solução do problema. Ao tratar o problema da forma mencionada acima, chegamos na conclusão de que existem as seguintes restrições: 
+
+- Escassez de Recursos: O modelo é limitado pela quantidade finita de brigadistas e equipamentos em cada núcleo.
+
+- Compatibilidade Técnica: Nem todo recurso é eficaz para todo foco; o modelo filtra os recursos (ex: aéreo vs. terrestre) com base nas características do incêndio.
+
+- Capacidade de Vazão: O núcleo possui um limite de despachos simultâneos que pode suportar sem comprometer sua própria segurança operacional.
+
+&emsp;Em suma, as restrições aqui estabelecidas funcionam como os "limites do mundo real" para o algoritmo. Sem elas, o modelo poderia sugerir soluções idealizadas, mas impossíveis de executar. Dessa forma, a modelagem deixa de ser um simples cálculo de rota para se tornar uma ferramenta de apoio à decisão tática, garantindo que o recurso certo chegue ao lugar certo no menor tempo possível.
 
 ## 2. Representação em Grafos
 

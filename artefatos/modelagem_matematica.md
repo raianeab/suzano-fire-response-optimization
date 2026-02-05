@@ -37,6 +37,27 @@ Esses dados são utilizados para modelar o grafo e calcular o menor caminho entr
 
 ---
 
+#### 2. Dados para o Combate ao Foco de Incêndio
+
+Esses dados determinam se um núcleo possui capacidade operacional suficiente para combater o foco identificado.
+
+- **Tipo de Incêndio**
+  - Classificação do foco (ex.: superficial, subterrâneo, copa).
+  - Influencia a complexidade e o tipo de recurso necessário e a urgência do atendimento.
+
+- **Tipos de Recursos Disponíveis**
+  - Recursos existentes em cada núcleo:
+  - Brigadistas, Caminhões de combate, Caminhões-pipa, Aeronaves
+  - Cada recurso possui características e limitações operacionais.
+
+- **Quantidade de Recursos Disponíveis**
+  - Número de recursos disponíveis em cada núcleo no momento da ocorrência.
+  - Impede a alocação de recursos já comprometidos com outros focos.
+
+- **Distância Núcleo–UP**
+  - Impacta diretamente no tempo de chegada e na eficiência do combate.
+
+---
 
 ### c) Objetivo da Modelagem
 

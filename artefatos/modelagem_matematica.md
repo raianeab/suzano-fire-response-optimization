@@ -10,12 +10,33 @@
 &emsp; O projeto ofertado para a empresa Suzano foca na otimização da mobilidade e alocação de recursos para o combate a incêndios, onde a escolha correta entre o transporte aéreo ou terrestre e a definição estratégica de prioridades são fundamentais para reduzir o tempo de resposta e mitigar danos de patrimônio ambiental.
 
 ### b) Dados Relevantes
-
 Para a construção deste modelo, foram identificados os seguintes dados fundamentais:
 
-* **[Dado 1]:** [Ex: Localização geográfica das unidades (latitude/longitude)].
-* **[Dado 2]:** [Ex: Custo médio de combustível por quilômetro rodado].
-* **[Dado 3]:** [Ex: Janela de tempo de funcionamento de cada estabelecimento].
+#### 1. Dados para Definição do Caminho Mais Rápido (Núcleo → UP)
+
+Esses dados são utilizados para modelar o grafo e calcular o menor caminho entre um núcleo operacional e uma Unidade de Produção (UP) onde ocorre o foco de incêndio.
+
+- **Distância Núcleo–UP**
+  - Distância geográfica entre o núcleo operacional e a UP.
+  - Utilizada como peso das arestas no grafo.
+
+- **Tempo de deslocamento**
+    - Tempo pa..
+
+- **Localização Geográfica**
+  - Coordenadas geográficas (latitude e longitude) dos núcleos operacionais e das UPs.
+  - Base para o cálculo de distâncias e rotas.
+
+- **Tipo de Incêndio**
+  - Classificação do foco (ex.: superficial, subterrâneo, copa).
+  - Influencia o tipo de recurso necessário e a urgência do atendimento.
+
+- **Tipo de Recurso Necessário**
+  - Recurso mínimo exigido para o combate (ex.: caminhão-pipa, brigadistas, aeronave, resposta combinada).
+  - Restringe quais núcleos podem atender a ocorrência.
+
+---
+
 
 ### c) Objetivo da Modelagem
 

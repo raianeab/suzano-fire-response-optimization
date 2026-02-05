@@ -10,11 +10,11 @@
 &emsp; O projeto ofertado para a empresa Suzano foca na otimização da mobilidade e alocação de recursos para o combate a incêndios, onde a escolha correta entre o transporte aéreo ou terrestre e a definição estratégica de prioridades são fundamentais para reduzir o tempo de resposta e mitigar danos de patrimônio ambiental.
 
 ### b) Dados Relevantes
-Para a construção deste modelo, foram identificados os seguintes dados fundamentais:
+&emsp; Para a construção deste modelo, foram identificados os seguintes dados fundamentais:
 
-#### Dados para Definição do Caminho Mais Rápido (Núcleo → UP)
+**Dados para Definição do Caminho Mais Rápido (Núcleo → UP)**
 
-Esses dados são utilizados para modelar o grafo e calcular o menor caminho entre um núcleo operacional e uma Unidade de Produção (UP) onde ocorre o foco de incêndio.
+&emsp; Esses dados são utilizados para modelar o grafo e calcular o menor caminho entre um núcleo operacional e uma Unidade de Produção (UP) onde ocorre o foco de incêndio.
 
 - **Distância Núcleo–UP**
   - Distância geográfica entre o núcleo operacional e a UP.
@@ -38,9 +38,9 @@ Esses dados são utilizados para modelar o grafo e calcular o menor caminho entr
   - Restringe quais núcleos podem atender a ocorrência.
 
 
-#### Dados para o Combate ao Foco de Incêndio
+**Dados para o Combate ao Foco de Incêndio**
 
-Esses dados determinam se um núcleo possui capacidade operacional suficiente para combater o foco identificado.
+&emsp; Esses dados determinam se um núcleo possui capacidade operacional suficiente para combater o foco identificado.
 
 - **Tipo de Incêndio**
   - Classificação do foco (ex.: superficial, subterrâneo, copa).
@@ -58,9 +58,9 @@ Esses dados determinam se um núcleo possui capacidade operacional suficiente pa
 - **Distância Núcleo–UP**
   - Impacta diretamente no tempo de chegada e na eficiência do combate.
 
-#### Dados para Priorização do Combate aos Focos de Incêndio
+**Dados para Priorização do Combate aos Focos de Incêndio**
 
-Esses dados são utilizados para definir quais focos devem ser atendidos primeiro quando há múltiplas ocorrências simultâneas.
+&emsp; Esses dados são utilizados para definir quais focos devem ser atendidos primeiro quando há múltiplas ocorrências simultâneas.
 
 - **Tipo de Área**
   - Classificação da área afetada: Área produtiva, Área de preservação, Área urbana, Área de risco estratégico
@@ -86,7 +86,7 @@ Esses dados são utilizados para definir quais focos devem ser atendidos primeir
   - Quanto maior o tempo ativo, maior o risco de propagação.
 
 
-#### Variáveis-Chave do Modelo
+**Variáveis-Chave do Modelo**
 
 - Nós do grafo:
   - Núcleos operacionais

@@ -12,7 +12,7 @@
 ### b) Dados Relevantes
 Para a construção deste modelo, foram identificados os seguintes dados fundamentais:
 
-#### 1. Dados para Definição do Caminho Mais Rápido (Núcleo → UP)
+#### Dados para Definição do Caminho Mais Rápido (Núcleo → UP)
 
 Esses dados são utilizados para modelar o grafo e calcular o menor caminho entre um núcleo operacional e uma Unidade de Produção (UP) onde ocorre o foco de incêndio.
 
@@ -21,7 +21,9 @@ Esses dados são utilizados para modelar o grafo e calcular o menor caminho entr
   - Utilizada como peso das arestas no grafo.
 
 - **Tempo de deslocamento**
-    - Tempo pa..
+  - Tempo estimado necessário para que um recurso saia de um núcleo operacional e chegue à Unidade de Produção (UP) onde ocorre o foco de incêndio.
+  - É calculada a partir da distância Núcleo–UP e da velocidade média associada a cada tipo de recurso.
+
 
 - **Localização Geográfica**
   - Coordenadas geográficas (latitude e longitude) dos núcleos operacionais e das UPs.
@@ -35,9 +37,8 @@ Esses dados são utilizados para modelar o grafo e calcular o menor caminho entr
   - Recurso mínimo exigido para o combate (ex.: caminhão-pipa, brigadistas, aeronave, resposta combinada).
   - Restringe quais núcleos podem atender a ocorrência.
 
----
 
-#### 2. Dados para o Combate ao Foco de Incêndio
+#### Dados para o Combate ao Foco de Incêndio
 
 Esses dados determinam se um núcleo possui capacidade operacional suficiente para combater o foco identificado.
 
@@ -57,9 +58,7 @@ Esses dados determinam se um núcleo possui capacidade operacional suficiente pa
 - **Distância Núcleo–UP**
   - Impacta diretamente no tempo de chegada e na eficiência do combate.
 
----
-
-#### 3. Dados para Priorização do Combate aos Focos de Incêndio
+#### Dados para Priorização do Combate aos Focos de Incêndio
 
 Esses dados são utilizados para definir quais focos devem ser atendidos primeiro quando há múltiplas ocorrências simultâneas.
 
@@ -86,9 +85,8 @@ Esses dados são utilizados para definir quais focos devem ser atendidos primeir
   - Tempo decorrido desde a detecção do incêndio.
   - Quanto maior o tempo ativo, maior o risco de propagação.
 
----
 
-#### 4. Variáveis-Chave do Modelo
+#### Variáveis-Chave do Modelo
 
 - Nós do grafo:
   - Núcleos operacionais

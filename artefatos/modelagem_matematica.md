@@ -22,7 +22,6 @@
 
 - **Tempo de deslocamento**
   - Tempo estimado necessário para que um recurso saia de um núcleo operacional e chegue à Unidade de Produção (UP) onde ocorre o foco de incêndio.
-  - É calculada a partir da distância Núcleo–UP e da velocidade média associada a cada tipo de recurso.
 
 
 - **Localização Geográfica**
@@ -47,8 +46,7 @@
   - Influencia a complexidade e o tipo de recurso necessário e a urgência do atendimento.
 
 - **Tipos de Recursos Disponíveis**
-  - Recursos existentes em cada núcleo:
-  - Brigadistas, Caminhões de combate, Caminhões-pipa, Aeronaves
+  - Recursos existentes em cada núcleo: Brigadistas, Caminhões de combate, Caminhões-pipa, Aeronaves.
   - Cada recurso possui características e limitações operacionais.
 
 - **Quantidade de Recursos Disponíveis**
@@ -85,17 +83,6 @@
   - Tempo decorrido desde a detecção do incêndio.
   - Quanto maior o tempo ativo, maior o risco de propagação.
 
-
-**Variáveis-Chave do Modelo**
-
-- Nós do grafo:
-  - Núcleos operacionais
-  - Unidades de Produção (UPs)
-
-- Arestas do grafo:
-  - Rotas entre núcleos e UPs
-  - Pesos baseados em distância ou tempo
-
 ### c) Objetivo da Modelagem
 
 &emsp; Nosso objetivo é otimizar a tomada de decisão no combate a incêndios, estabelecendo o caminho mais rápido entre o núcleo e a unidade de proteção (UP) com base na análise de dados geográficos, financeiros e biológicos. Esse processo visa refinar a escolha do tipo e da quantidade de recursos necessários para cada ocorrência, considerando a disponibilidade de brigadistas e a eficiência dos meios de transporte. Dessa forma, conseguimos definir com precisão quais áreas devem ser tratadas como prioridade, garantindo uma resposta ágil e proporcional à gravidade de cada foco.
@@ -106,6 +93,17 @@ As variáveis de decisão que determinam a solução otimizada são:
 * $u_{i}$: [Exemplo: Variável auxiliar para evitar sub-rotas ou indicar a ordem de visita ao nó $i$].
 
 *Impacto na solução:* Estas variáveis permitem que o algoritmo "escolha" os melhores caminhos, ligando os pontos de maior necessidade com o menor custo/tempo associado.
+
+**Variáveis-Chave do Modelo**
+
+- Nós do grafo:
+  - Núcleos operacionais
+  - Unidades de Produção (UPs)
+
+- Arestas do grafo:
+  - Rotas entre núcleos e UPs
+  - Pesos baseados nas variaveis observadas
+
 
 ### e) Limitações e Restrições
 

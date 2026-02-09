@@ -13,8 +13,6 @@
 
 --- 
 
-### Ameaças
-
 | Item | Ameaças    | Porque o risco existe   |
 |------|------------|--------------------|
 | 1    | Complexidade excessiva na modelagem dos grafos             | Esse risco existe devido à natureza dos grafos, que podem se tornar rapidamente complexos à medida que novos nós, relações e regras de decisão são adicionados ao sistema. Foi classificado em nível elevado de impacto porque essa complexidade impacta diretamente a manutenibilidade, o desempenho da plataforma e o cumprimento dos prazos do projeto. |

@@ -53,6 +53,19 @@
   - Número de recursos disponíveis em cada núcleo no momento da ocorrência.
   - Impede a alocação de recursos já comprometidos com outros focos.
 
+- **Necessidade do Recurso**
+  - Tipo e nível de recurso exigido pelo foco de incêndio identificado.
+  - Relacionado à severidade do incêndio, ao tipo de área e às condições ambientais.
+
+- **Estrutura Disponível**
+  - Estruturas operacionais presentes na região ou no
+núcleo (ex.: bases de apoio, pontos de abastecimento de água, helipontos).
+  - Influencia a autonomia e a continuidade das operações de combate.
+
+- **Infraestrutura**
+  - Condições gerais de suporte operacional (ex.: comunicação, energia, acesso a água, manutenção de equipamentos).
+  - Impacta a eficiência, segurança e duração da resposta ao incêndio.
+
 - **Distância Núcleo–UP**
   - Impacta diretamente no tempo de chegada e na eficiência do combate.
 
@@ -82,6 +95,22 @@
 - **Tempo de Atividade do Foco**
   - Tempo decorrido desde a detecção do incêndio.
   - Quanto maior o tempo ativo, maior o risco de propagação.
+
+- **Tipo de Acesso**
+  - Classificação da via de acesso até a UP ou foco de incêndio (ex.: estrada pavimentada, estrada de terra, trilha florestal, acesso aéreo).
+  - Determina quais tipos de recursos conseguem chegar ao local.
+
+- **Dificuldade do Terreno**
+  - Grau de dificuldade do terreno (ex.: plano, ondulado, acidentado, montanhoso).
+  - Impacta diretamente no tempo de deslocamento, no desgaste dos recursos e na segurança das equipes.
+
+- **Status da Rota**
+  - Condição atual da rota de acesso (ex.: liberada, parcialmente interditada, totalmente interditada).
+  - Pode impedir ou atrasar o deslocamento de determinados recursos.
+
+- **Data da Última Atualização da Rota**
+  - Data da última verificação das condições da rota.
+  - Importante para avaliar a confiabilidade das informações de acesso.
 
 ### c) Objetivo da Modelagem
 

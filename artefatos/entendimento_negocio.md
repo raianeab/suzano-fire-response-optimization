@@ -32,3 +32,5 @@
 <br>
 
 &emsp;Para mitigar esses riscos, o grupo Apagrafos se encarregará de estabelecer um escopo mínimo viável de modelagem dos grafos. Isso acontecerá mediante processos de validações graduais e revisões periódicas técnicas. Os canais oficiais de comunicação serão aplicados, e as decisões serão registradas no Git Lab além de alinhamento nas dailies. O aprimoramento técnico dos componentes também seráSearchParams promovido através de estudos direcionados e troca de conhecimentos entre as pessoas que compõem o grupo através da troca de tarefas estratégicas por sprintes. Além disso, serão aplicados requisitos fundamentados em documentações formais: controle de mudanças e validações junto à Suzano a cada sprint, além de se seguir padrões de desenvolvimento, realizar testes de integração contínuos e uma revisão da documentação técnica junto com as entregas finais.
+
+Fonte: Elaboração própria, com base na análise coletiva do grupo (2026).

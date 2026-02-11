@@ -1,7 +1,18 @@
 ## Análise das 5 forças de Porter
 &nbsp;A análise das 5 Forças de Porter é aplicada neste documento com o objetivo de compreender como a estrutura competitiva da indústria florestal influencia a operação da Suzano no contexto específico do projeto de Otimização da Resposta Operacional a Incêndios. O foco não está em uma avaliação estratégica genérica do setor, mas na identificação de como fatores como rivalidade competitiva, dependência de fornecedores críticos, exigências de clientes e pressões regulatórias impactam a continuidade da operação florestal, a gestão de riscos ambientais e a necessidade de decisões rápidas, eficientes e baseadas em dados em cenários de incêndio florestal.
 ### Matriz-Resumo
-![Matriz-Resumo](./MatrizPorter.png)
+<br>
+<p align="center">
+   <b>Figura x -</b> Matriz 5 Forças de Porter
+</p>
+<p align="center">
+   <img src="./assets/MatrizPorter.png" alt="5 Forças de Porter" border="0">
+</p>
+<p align="center">
+   Fonte: Elaborado pelos próprios alunos (2026)
+</p>
+<br>
+
 
 ### Análise detalhada
 

@@ -1,6 +1,6 @@
 # G02
 
-Orientador: Tomaz
+## Orientador: Tomaz
 
 ## Getting started
 

@@ -7,8 +7,9 @@
 ## 3. Descrição da solução a ser desenvolvida
 
 ## 4. Value Proposition Canvas do Produto
-&emsp; O Canvas de Proposta de Valor é uma ferramenta visual que ajuda a alinhar, de forma prática e objetiva, o que uma solução oferece com o que o cliente realmente precisa (OSTERWALDER; PIGNEUR; SMITH, 2014). Desenvolvido por Alexander Osterwalder, Yves Pigneur e Alan Smith, ele organiza a análise em dois blocos complementares: o Perfil do Cliente, que detalha as tarefas atuais do cliente, as dores em relação àquela atividade e os ganhos esperados com a solução, e o Mapa de Valor, com as principais informações sobre o produto ou serviço, os elementos aliviantes de dores e as vantagens que criam ganhos. Nesse sentido, o objetivo é alcançar o “encaixe” entre oferta e demanda: entender claramente o que o cliente tenta realizar, quais obstáculos enfrenta e quais resultados espera, e então descrever como a solução elimina essas dores e potencializa os ganhos.
+ &nbsp; O Value Proposition Canvas é uma ferramenta estratégica que permite estruturar o alinhamento entre as necessidades do cliente e a proposta de valor da solução (OSTERWALDER; PIGNEUR; SMITH, 2014). No contexto deste projeto, o cliente não é a Suzano de forma genérica, mas os decisores operacionais responsáveis pela resposta a incêndios florestais — gestores do COI, responsáveis por UP (fazenda) e coordenadores de combate.
 
+&nbsp; A análise busca compreender como a solução proposta transforma um processo decisório predominantemente empírico e descentralizado em um fluxo digital, padronizado e orientado por dados, reduzindo riscos operacionais, financeiros e ambientais.
 <br>
 <p align="center">
    <b>Figura 4 -</b> Value Proposition Canvas
@@ -23,90 +24,206 @@
 
 ### Perfil do Cliente
 
-#### Ganhos
-- Tomar decisões rápidas e objetivas no combate a incêndios florestais  
-- Reduzir o tempo de resposta e a área queimada  
-- Ter visão integrada por região, base e recursos disponíveis  
-- Contar com evidências claras para escolher a melhor estratégia:
-  - resposta terrestre
-  - resposta aérea
-  - resposta combinada (terra + ar)
-- Aumentar a segurança operacional das equipes envolvidas  
+#### Tarefas do Cliente
+
+&nbsp; As tarefas podem ser organizadas em três dimensões:
+
+##### Tarefas Operacionais:
+- Monitorar focos detectados por múltiplos canais (câmeras, satélite, sensores);
+
+- Validar ocorrências antes do acionamento;
+
+- Definir estratégia de resposta (terra, ar ou combinada);
+
+- Acionar recursos das bases disponíveis;
+
+- Coordenar múltiplas ocorrências simultâneas;
+
+- Acompanhar deslocamento e combate em tempo real;
+
+- Reportar informações consolidadas à gestão.
+
+##### Tarefas Táticas:
+- Minimizar a propagação exponencial do fogo;
+
+- Reduzir a área queimada;
+
+- Proteger brigadistas e equipes operacionais;
+
+- Evitar perda de maciço florestal produtivo;
+
+- Preservar áreas de conservação.
+
+##### Tarefas Estratégicas:
+- Garantir continuidade operacional e previsibilidade produtiva;
+
+- Manter indicadores ESG sob controle;
+
+- Sustentar reputação corporativa;
+
+- Justificar decisões perante auditorias e alta gestão.
 
 #### Dores
-- Tomada de decisão manual e subjetiva, baseada na experiência dos operadores  
-- Informações parciais e descentralizadas para apoiar o acionamento  
-- Ausência de visão consolidada sobre:
-  - distância até o foco
-  - tempo estimado de chegada
-  - severidade do incêndio
-  - disponibilidade de recursos
-  - rotas disponíveis
-  - condições climáticas
-- Uso subótimo de caminhões e aeronaves  
-- Aumento do risco de propagação do incêndio  
-- Maior exposição das equipes a situações perigosas  
+- Tomada de decisão baseada predominantemente na experiência individual;
 
-#### Tarefas do Cliente
-- Monitorar focos de incêndio detectados por diferentes canais  
-- Validar ocorrências antes do acionamento  
-- Acionar recursos das bases operacionais disponíveis  
-- Coordenar múltiplas ocorrências simultâneas  
-- Distribuir recursos da forma mais eficiente possível  
-- Acompanhar deslocamento e combate em tempo real  
-- Reportar informações confiáveis à gestão  
-- Utilizar um fluxo:
-  - digital  
-  - padronizado  
-  - centralizado  
-  para apoiar a tomada de decisão e o acompanhamento operacional  
+- Falta de priorização estruturada quando há múltiplos focos simultâneos;
+
+- Informações descentralizadas e não consolidadas em um único ambiente;
+
+- Ausência de visão integrada sobre:
+
+  - distância real até o foco;
+
+  - tempo estimado de chegada;
+
+  - severidade e potencial de propagação;
+
+  - disponibilidade e localização de recursos;
+
+  - condições climáticas e acessibilidade terrestre;
+
+- Subutilização ou acionamento inadequado de caminhões e aeronaves;
+
+- Aumento da área queimada devido a atrasos ou decisões subótimas;
+
+- Elevada pressão cognitiva em momentos críticos;
+
+- Risco ampliado à segurança das equipes.
+
+&nbsp; Considerando que a propagação do incêndio é exponencial, minutos de atraso podem gerar impactos ambientais e financeiros significativamente maiores.
+
+#### Ganhos 
+- Redução do tempo médio de decisão;
+
+- Diminuição da área queimada por ocorrência;
+
+- Melhor alocação de recursos (terra e ar);
+
+- Maior segurança operacional das equipes;
+
+- Visão integrada e regionalizada da operação;
+
+- Padronização do processo decisório;
+
+- Redução de variabilidade entre diferentes unidades;
+
+- Base estruturada para aprendizado contínuo e melhoria futura;
+
+- Maior robustez na governança e rastreabilidade das decisões;
+
+- Preservação da continuidade produtiva e dos indicadores ESG.
 
 ---
 
 ### Proposta de Valor
 
-#### Criadores de Ganho
-- Recomendação automática das bases e recursos ideais para cada foco de incêndio  
-- Consideração simultânea de:
-  - distância
-  - tempo estimado de chegada
-  - severidade do foco
-  - acessibilidade terrestre
-  - condições climáticas
-  - disponibilidade operacional
-- Dashboard interativo com:
-  - status das ocorrências
-  - recursos acionados
-  - resposta integrada (terra + ar)
-- Decisões mais rápidas, coordenadas e baseadas em dados  
+#### Produtos e Serviços
+
+- Plataforma digital web para gerenciamento de ocorrências de incêndio florestal;
+
+- Algoritmo de otimização baseado em teoria dos grafos para alocação eficiente de recursos;
+
+- Módulo de priorização automática de múltiplos focos simultâneos;
+
+- Simulação de tempo estimado de chegada (ETA) por tipo de recurso;
+
+- Integração com dados de:
+
+  - bases operacionais;
+
+  - caminhões-pipa;
+
+  - brigadas;
+
+  - aeronaves;
+
+  - condições climáticas;
+
+  - malha viária e acessibilidade;
+
+- Dashboard operacional em tempo real;
+
+- Registro histórico para análise pós-incêndio;
+
+- Interface explicável, permitindo compreender os critérios da recomendação.
+
+&nbsp; A solução não substitui o decisor, mas qualifica e estrutura sua decisão com base em dados.
 
 #### Aliviadores de Dores
-- Integração de todas as variáveis críticas da operação em um único ambiente  
-- Redução da dependência exclusiva da percepção humana  
-- Explicação clara dos critérios utilizados na recomendação  
-- Redução de incertezas e retrabalho  
-- Priorização automática de múltiplos focos simultâneos  
-- Prevenção do acionamento inadequado de recursos  
-- Escalabilidade da solução, acompanhando o crescimento da operação sem sobrecarga  
 
-#### Produtos e Serviços
-- Plataforma digital web para gerenciamento de ocorrências de incêndio florestal  
-- Algoritmo de otimização baseado em teoria dos grafos  
-- Integração de dados de:
-  - bases operacionais
-  - caminhões
-  - aeronaves
-  - equipes
-  - equipamentos
-  - condições climáticas
-- Garantia de segurança e confidencialidade das informações  
-- Entregáveis:
-  - dashboard operacional em tempo real
-  - documentação do sistema
-  - suporte à validação junto a gestores com experiência operacional  
+- Consolidação de todas as variáveis críticas em um único ambiente;
 
-&emsp; 
+- Redução da dependência exclusiva da percepção individual;
 
+- Priorização automática de múltiplas ocorrências;
+
+- Redução do tempo de resposta;
+
+- Diminuição do risco de acionamento inadequado;
+
+- Aumento da rastreabilidade e justificativa técnica das decisões;
+
+- Redução da sobrecarga cognitiva em situações de alta pressão;
+
+- Padronização do fluxo operacional entre diferentes regiões.
+
+#### Criadores de Ganho
+
+- Transformação de decisão empírica em decisão quantitativa;
+
+- Otimização da alocação de recursos com base em múltiplos critérios simultâneos;
+
+- Redução da variabilidade operacional entre unidades;
+
+- Melhoria da eficiência logística;
+
+- Apoio à governança e conformidade ESG;
+
+- Base para futura aplicação de modelos preditivos de risco;
+
+- Aumento da resiliência operacional da Suzano frente a eventos extremos.
+
+---
+
+### Contribuição Direta da Solução
+
+- **Redução de riscos:** minimiza a propagação do incêndio, reduz perdas ambientais e aumenta a segurança das equipes;
+
+- **Facilitação da decisão:** fornece recomendações objetivas e explicáveis em tempo real;
+
+- **Melhoria do desempenho operacional:** otimiza tempo de resposta e uso de recursos;
+
+- **Melhoria do desempenho gerencial:** aumenta controle, rastreabilidade e suporte à tomada de decisão estratégica.
+
+---
+
+### Impactos Organizacionais
+
+**Dimensões Internas**
+- Eficiência operacional;
+
+- Segurança das equipes;
+
+- Controle e rastreabilidade;
+
+- Padronização do processo decisório.
+
+**Dimensões Externas**
+
+- Sustentabilidade ambiental;
+
+- Conformidade regulatória;
+
+- Indicadores ESG;
+
+- Imagem institucional.
+
+---
+
+### Sítese do Encaixe
+&nbsp; O encaixe entre o Perfil do Cliente e o Mapa de Valor ocorre na medida em que a solução proposta ataca diretamente a principal vulnerabilidade identificada: a necessidade de decisões rápidas em um cenário de propagação exponencial do incêndio, sob múltiplas restrições operacionais.
+
+&nbsp; Ao estruturar a priorização e alocação de recursos com base em dados consolidados e critérios objetivos, a solução reduz incertezas, melhora a eficiência logística, protege ativos florestais e fortalece a resiliência operacional da Suzano.
 ## 5. Matriz de Riscos
 
 

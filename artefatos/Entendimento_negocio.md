@@ -32,7 +32,7 @@
 
 #### Pressão regulatória e agenda ESG
 
-&nbsp;A indústria florestal está sob forte escrutínio regulatório e social, com exigências crescentes relacionadas a ESG (Environmental, Social and Governance). Incêndios florestais impactam diretamente indicadores ambientais, áreas de conservação e a segurança das pessoas envolvidas. Considerando que aproximadamente 90% dos incêndios possuem origem criminosa (intencional ou não), a capacidade de prevenção, detecção e resposta torna-se um elemento central de governança e responsabilidade corporativa
+&nbsp;A indústria florestal está sob forte escrutínio regulatório e social, com exigências crescentes relacionadas a ESG (Environmental, Social and Governance). Incêndios florestais impactam diretamente indicadores ambientais, áreas de conservação e a segurança das pessoas envolvidas. Considerando que aproximadamente 90% dos incêndios possuem origem antrópica (intencional ou não), a capacidade de prevenção, detecção e resposta torna-se um elemento central de governança e responsabilidade corporativa
 
 #### Digitalização e uso de dados na gestão operacional
 
@@ -40,4 +40,4 @@
 
 #### Eficiência logística e gestão de ativos críticos
 
-&nbsp;A eficiência logística é um fator crítico na resposta a incêndios florestais, dado o comportamento exponencial da propagação do fogo. A operação envolve múltiplos meios de resposta — brigadas rápidas, caminhões-pipa e apoio aéreo — com diferentes velocidades, custos e restrições. Pequenos atrasos ou decisões subótimas podem resultar em perdas significativas de ativos florestais e riscos à vida dos brigadistas, que são tratados como prioridade máxima pela empresa.
+&nbsp;A eficiência logística é um fator crítico na resposta a incêndios florestais, dado o comportamento exponencial da propagação do fogo. A operação envolve múltiplos meios de resposta — brigadas rápidas, caminhões-pipa e apoio aéreo — com diferentes velocidades, custos e restrições. Pequenos atrasos ou decisões subótimas podem resultar em perdas significativas de ativos florestais e riscos à vida dos brigadistas, cuja segurança é tratada como prioridade máxima pela empresa.

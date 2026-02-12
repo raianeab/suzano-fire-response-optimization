@@ -27,7 +27,6 @@ intensidade, localização, acessibilidade e risco de propagação.
 - **Tempo de deslocamento**;
   - Tempo estimado necessário para que um recurso saia de um núcleo operacional e chegue à Unidade de Produção (UP) onde ocorre o foco de incêndio.
 
-
 - **Localização Geográfica**;
   - Coordenadas geográficas (latitude e longitude) dos núcleos operacionais e das UPs;
   - Base para o cálculo de distâncias e rotas.
@@ -150,7 +149,87 @@ intensidade, localização, acessibilidade e risco de propagação.
 
 &emsp; Assim, a solução otimizada corresponde ao conjunto de valores das variáveis **\(x_{ij}\), \(b_{ij}\), \(c_{ij}\) e \(a_{ij}\)** que minimiza o tempo ou custo total de resposta, enquanto satisfaz todas as restrições do sistema. Em termos de teoria dos grafos, essas variáveis definem quais caminhos são percorridos e qual fluxo de recursos atravessa cada aresta da rede. Estas variáveis permitem que o algoritmo "escolha" os melhores caminhos, ligando os pontos de maior necessidade com o menor custo/tempo associado.
 
-### e) Limitações e Restrições
+### e) Modelagem Matemática
+
+&emsp; A modelagem matemática consolida as variáveis e parâmetros descritos anteriormente em um sistema de equações e inequações. O problema é formulado como um modelo focado na otimização de fluxo em redes com múltiplos critérios (tempo, custo, valor preservado, entre outros).
+
+**e.1) Definição de Conjuntos e Índices**
+
+&emsp; Para estruturar as equações, definimos os conjuntos que representam os elementos do grafo:
+
+- **\(I\)**: Conjunto de **Núcleos Operacionais** (origens), indexado por \(i\).
+- **\(J\)**: Conjunto de **Unidades Produtivas (UPs)** ou focos de incêndio (destinos), indexado por \(j\).
+
+**e.2) Parâmetros do Modelo**
+
+&emsp; Os parâmetros representam os dados de entrada (seção *b.1, b.2 e b.3*) que alimentam o algoritmo:
+
+- **\(T_{ij}\)**: Tempo estimado de deslocamento entre o núcleo \(i\) e a UP \(j\).
+- **\(D_{ij}\)**: Distância estimada de deslocamento entre o núcleo \(i\) e a UP \(j\).
+- **\(Sev_j\)**: Grau de severidade do incêndio na UP \(j\) (quanto maior, mais crítico).
+- **\(Sev_j\)**: Tempo de atividade do incêndio na UP \(j\) (quanto maior tempo, mais crítico).
+- **\(VPL_j\)**: Valor Presente Líquido da floresta em risco na UP \(j\).
+- **\(IMA_j\)**: IMA da madeira em risco na UP \(j\).
+- **\(D_j\)**: Densidade do plantio em risco na UP \(j\).
+- **\(R_{ij}\)**: Status da rota (1 se viável/aberta, 0 se interditada).
+- **\(DataR_{ij}\)**: Última atualização da rota (última data de envio de dados sobre aquela rota).
+- **\(b_{ij}, c_{ij}, a_{ij}\)**: Capacidade máxima de Brigadistas, Caminhões e Aeronaves no núcleo \(i\) até a UP \(j\) .
+
+**e.3) Função Objetivo**
+
+&emsp; A função objetivo traduz a meta descrita na seção *c)*: maximizar a eficiência e o valor preservado. Matematicamente, optamos por uma formulação de Minimização de Custo Generalizado. Isso significa que o algoritmo buscará o menor valor resultante da equação, onde o "tempo" é um custo positivo (penalidade) e o "VPL/Severidade" entram como custos negativos (bonificações), incentivando a escolha dessas rotas.
+
+$$
+\text{Minimizar } Z = \sum_{i \in I} \sum_{j \in J} x_{ij} \cdot ( \alpha \cdot T_{ij} - \beta \cdot VPL_j - \gamma \cdot Sev_j )
+$$
+
+&emsp; Onde:
+- **\(\alpha \cdot T_{ij}\)**: Penaliza rotas demoradas (minimiza o tempo).
+- **\(-\beta \cdot VPL_j\)**: Incentiva o atendimento a áreas de alto valor econômico.
+- **\(-\gamma \cdot Sev_j\)**: Incentiva o atendimento a incêndios mais severos.
+- \(\alpha, \beta, \gamma\) são pesos de calibração para equilibrar as grandezas.
+
+**e.4) Restrições do Sistema**
+
+&emsp; As restrições delimitam o espaço de soluções viáveis, garantindo que o resultado matemático seja aplicável na realidade operacional.
+
+1.  **Restrição de Viabilidade de Rota:** Impede o envio de recursos se a estrada estiver bloqueada ou interditada.
+    $$x_{ij} \leq R_{ij} \quad \forall i, j$$
+
+2.  **Restrição de Capacidade dos Núcleos:** A soma dos recursos enviados por um núcleo não pode exceder sua disponibilidade física.
+    $$\sum_{j \in J} b_{ij} \leq CapB_i \quad \forall i$$
+    $$\sum_{j \in J} c_{ij} \leq CapC_i \quad \forall i$$
+    $$\sum_{j \in J} a_{ij} \leq CapA_i \quad \forall i$$
+
+3.  **Restrição Lógica de Fluxo (Big-M):** Garante que recursos (brigadistas, caminhões, aeronaves) só sejam enviados se a rota for efetivamente selecionada (\(x_{ij}=1\)). Se \(x_{ij}=0\), todas as variáveis de fluxo tornam-se zero.
+    $$b_{ij} \leq M \cdot x_{ij}$$
+    $$c_{ij} \leq M \cdot x_{ij}$$
+    $$a_{ij} \leq M \cdot x_{ij}$$
+
+4.  **Restrição de Atendimento Mínimo (Cobertura):** Garante que todo foco de incêndio ativo receba o mínimo necessário de recursos para combate (ou seja, atendido por pelo menos um núcleo ou um comboio suficiente).
+    $$\sum_{i \in I} c_{ij} \geq DemandaC_j \quad \forall j$$
+
+5.  **Domínio das Variáveis:**
+    $$x_{ij} \in \{0, 1\}$$
+    $$b_{ij}, c_{ij}, a_{ij} \geq 0 \text{ e Inteiros}$$
+
+## 2. Representação em Grafos
+
+&emsp; A teoria dos grafos fornece a estrutura visual e lógica para a aplicação do modelo matemático acima. Neste projeto, a rede de distribuição é representada por um **Grafo Direcionado e Ponderado** \(G = (V, E)\), onde:
+
+### a) Vértices (V)
+&emsp; Os nós do grafo representam as entidades físicas do problema:
+- **Nós de Origem (Fontes):** Representam os Núcleos Operacionais da Suzano. Possuem atributos de oferta (capacidade de recursos).
+- **Nós de Destino (Sorvedouros):** Representam as Unidades Produtivas (UPs) em chamas. Possuem atributos de demanda (necessidade de combate) e prioridade (VPL, IMA).
+
+### b) Arestas (E)
+&emsp; As conexões entre os nós representam as rotas logísticas possíveis. Cada aresta \((i, j)\) possui múltiplos pesos associados:
+- **Peso Logístico:** Distância (\(D_{ij}\)) e Tempo (\(T_{ij}\)).
+- **Peso de Viabilidade:** Status da rota (ativa/inativa).
+
+&emsp; Dessa forma, a solução do problema consiste em encontrar o subgrafo que conecta as fontes aos sorvedouros com o menor custo generalizado, respeitando as capacidades de fluxo nas arestas.
+
+### f) Limitações e Restrições
 
 &emsp;&emsp; Uma restrição em um grafo é uma condição ou limite imposto aos nós ou às arestas (como capacidade de carga, tempo máximo de percurso ou obrigatoriedade de passagem) que determina quais caminhos ou conexões são válidos dentro da solução do problema. Sobre a Teoria dos Grafos, o objetivo central não é apenas encontrar o caminho mais curto, mas sim a solução que melhor equilibra a urgência do foco de incêndio com a disponibilidade limitada de ativos operacionais.
 
@@ -166,7 +245,7 @@ intensidade, localização, acessibilidade e risco de propagação.
 
 - Capacidade de Vazão: O núcleo possui um limite de despachos simultâneos que pode suportar sem comprometer sua própria segurança operacional;
 
-&emsp; Em termos de modelagem matemática, as restrições são as seguintes:
+&emsp; Em termos de modelagem matemática, as restrições são as citadas na seção 
 
 &emsp;Em suma, as restrições aqui estabelecidas funcionam como os "limites do mundo real" para o algoritmo. Sem elas, o modelo poderia sugerir soluções idealizadas, mas impossíveis de executar. Dessa forma, a modelagem deixa de ser um simples cálculo de rota para se tornar uma ferramenta de apoio à decisão tática, garantindo que o recurso certo chegue ao lugar certo no menor tempo possível.
 

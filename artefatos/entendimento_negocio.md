@@ -1,3 +1,22 @@
+## 2. Análise SWOT
+
+&emsp;A análise SWOT é uma ferramenta estratégica essencial para compreender o posicionamento e contexto de um projeto. Com base nessa premissa, foi elaborada uma análise SWOT com o objetivo de identificar forças, fraquezas, oportunidades e ameaças relacionadas à solução proposta para otimização da resposta operacional a incêndios florestais. Essa abordagem permite uma visão estruturada dos fatores que influenciam diretamente o desenvolvimento e a implementação do sistema, contribuindo para decisões mais assertivas e alinhadas às necessidades da Suzano.
+
+<div align="center">
+  <img src="images/SWOT_1.png" width="100%">
+</div>
+
+<div align="center">
+  <img src="images/SWOT_2.png" width="100%">
+</div>
+
+<div align="center">
+  <img src="images/SWOT_3.png" width="100%">
+
+
+  <sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
+
 
 ## 5. Matriz de Riscos
 
@@ -6,7 +25,7 @@
 <div align="center">
 <sub>Figura 4 - Matriz de Risco</sub>
 <img src="assets/matriz-de-risco.png" width="100%">
-<sub>Fonte: Elaborado pelos autores (2025)</sub>
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
 
 </div>
 <br>

@@ -142,6 +142,22 @@ A principal variável de decisão do modelo é definida como:
 
 &emsp;Essas variáveis representam a alocação prática dos recursos operacionais e permitem avaliar a capacidade de resposta de cada núcleo.
 
+#### Influência das variáveis na solução otimizada
+
+&emsp;As variáveis de decisão influenciam diretamente a construção da solução final do problema, pois:
+
+- Determinam quais rotas do grafo serão ativadas (seleção das arestas).
+- Controlam a distribuição dos recursos disponíveis entre diferentes focos de incêndio.
+- Garantem que a alocação respeite as limitações reais, como disponibilidade de equipes, condições de acesso e tipo de incêndio.
+- Permitem que o modelo equilibre critérios como tempo de deslocamento, prioridade da área e eficiência operacional.
+
+&emsp;Assim, a solução otimizada corresponde ao conjunto de valores das variáveis **\(x_{ij}\), \(b_{ij}\), \(c_{ij}\) e \(a_{ij}\)** que minimiza o tempo ou custo total de resposta, enquanto satisfaz todas as restrições do sistema. Em termos de teoria dos grafos, essas variáveis definem quais caminhos são percorridos e qual fluxo de recursos atravessa cada aresta da rede.
+
+
+*Impacto na solução:* Estas variáveis permitem que o algoritmo "escolha" os melhores caminhos, ligando os pontos de maior necessidade com o menor custo/tempo associado.
+
+
+
 ### e) Limitações e Restrições
 
 &emsp;Para que a otimização seja viável, utilizamos a Teoria dos Grafos, onde a logística de resposta é representada por uma rede de conexões estratégicas. O objetivo central não é apenas encontrar o caminho mais curto, mas sim a solução que melhor equilibra a urgência do foco de incêndio com a disponibilidade limitada de ativos operacionais.

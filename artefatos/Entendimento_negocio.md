@@ -1,10 +1,10 @@
 ## 1.1 Contexto da Indústria Florestal
 
-&nbsp;A Suzano S.A. está inserida na indústria florestal e de base biológica, com foco na produção de celulose, papel, embalagens e bens de consumo, operando em larga escala e com elevado grau de integração vertical. O setor caracteriza-se por operações extensivas em ativos florestais, alta dependência de eficiência operacional e crescente pressão por sustentabilidade, fatores que tornam a gestão de riscos ambientais — em especial incêndios florestais — um tema estratégico e crítico.
+&emsp;A Suzano S.A. está inserida na indústria florestal e de base biológica, com foco na produção de celulose, papel, embalagens e bens de consumo, operando em larga escala e com elevado grau de integração vertical. O setor caracteriza-se por operações extensivas em ativos florestais, alta dependência de eficiência operacional e crescente pressão por sustentabilidade, fatores que tornam a gestão de riscos ambientais — em especial incêndios florestais — um tema estratégico e crítico.
 
 ### Principais competidores nacionais e globais
 
-&nbsp;No contexto do negócio florestal e de celulose, a Suzano compete diretamente com grandes players globais e regionais que operam com modelos similares de escala e integração vertical. Destacam-se:
+&emsp;No contexto do negócio florestal e de celulose, a Suzano compete diretamente com grandes players globais e regionais que operam com modelos similares de escala e integração vertical. Destacam-se:
 
 - **Bracell**: forte atuação no Brasil, com florestas extensivas e plantas industriais de alta capacidade;
 
@@ -12,11 +12,11 @@
 
 - **Sylvamo**: atuação internacional no segmento de papéis, com dependência indireta da estabilidade da base florestal.
 
-&nbsp;A competição ocorre principalmente em termos de custo por tonelada produzida, confiabilidade da operação e capacidade de garantir fornecimento contínuo, o que torna eventos como incêndios florestais um fator de risco competitivo relevante.
+&emsp;A competição ocorre principalmente em termos de custo por tonelada produzida, confiabilidade da operação e capacidade de garantir fornecimento contínuo, o que torna eventos como incêndios florestais um fator de risco competitivo relevante.
 
 ### Modelos de negócio predominantes no setor
 
-&nbsp; O setor florestal opera majoritariamente sob um modelo de integração vertical, no qual as empresas controlam desde o plantio e manejo das florestas até a industrialização e distribuição. Esse modelo é sustentado por:
+&emsp; O setor florestal opera majoritariamente sob um modelo de integração vertical, no qual as empresas controlam desde o plantio e manejo das florestas até a industrialização e distribuição. Esse modelo é sustentado por:
 
 - **Escala operacional**: milhões de hectares sob gestão, como no caso da Suzano, que administra cerca de 2,8 milhões de hectares;
 
@@ -24,26 +24,26 @@
 
 - **Sustentabilidade como pilar estratégico**: manutenção de grandes áreas de preservação e substituição de produtos de origem fóssil.
 
-&nbsp;Nesse contexto, incêndios florestais deixam de ser apenas um problema ambiental e passam a representar uma ameaça direta à continuidade do negócio.
+&emsp;Nesse contexto, incêndios florestais deixam de ser apenas um problema ambiental e passam a representar uma ameaça direta à continuidade do negócio.
 ### Tendências de mercado com impacto direto na operação florestal
 #### Mudanças climáticas e aumento de eventos extremos
 
-&nbsp;O aumento da frequência e intensidade de eventos climáticos extremos, especialmente períodos prolongados de seca, tem elevado significativamente o risco de incêndios florestais. Em 2023, a Suzano enfrentou o maior ano de crise de incêndios de sua história, evidenciando a vulnerabilidade do setor a esse fenômeno. A sazonalidade crítica, concentrada entre julho e setembro, exige capacidades de resposta cada vez mais rápidas e precisas.
+&emsp;O aumento da frequência e intensidade de eventos climáticos extremos, especialmente períodos prolongados de seca, tem elevado significativamente o risco de incêndios florestais. Em 2023, a Suzano enfrentou o maior ano de crise de incêndios de sua história, evidenciando a vulnerabilidade do setor a esse fenômeno. A sazonalidade crítica, concentrada entre julho e setembro, exige capacidades de resposta cada vez mais rápidas e precisas.
 
 #### Pressão regulatória e agenda ESG
 
-&nbsp;A indústria florestal está sob forte escrutínio regulatório e social, com exigências crescentes relacionadas a ESG (Environmental, Social and Governance). Incêndios florestais impactam diretamente indicadores ambientais, áreas de conservação e a segurança das pessoas envolvidas. Considerando que aproximadamente 90% dos incêndios possuem origem antrópica (intencional ou não), a capacidade de prevenção, detecção e resposta torna-se um elemento central de governança e responsabilidade corporativa
+&emsp;A indústria florestal está sob forte escrutínio regulatório e social, com exigências crescentes relacionadas a ESG (Environmental, Social and Governance). Incêndios florestais impactam diretamente indicadores ambientais, áreas de conservação e a segurança das pessoas envolvidas. Considerando que aproximadamente 90% dos incêndios possuem origem antrópica (intencional ou não), a capacidade de prevenção, detecção e resposta torna-se um elemento central de governança e responsabilidade corporativa
 
 #### Digitalização e uso de dados na gestão operacional
 
-&nbsp;A digitalização das operações florestais é uma tendência consolidada no setor. No caso da Suzano, o monitoramento de focos de calor em tempo real, o uso de câmeras com alta disponibilidade, conectividade via Starlink e a atuação do Centro de Operações Integradas (COI) demonstram um ambiente operacional altamente dependente de dados. Contudo, a tomada de decisão ainda se apoia fortemente na experiência dos operadores, evidenciando a necessidade de soluções analíticas para padronizar critérios e otimizar a resposta a incêndios.
+&emsp;A digitalização das operações florestais é uma tendência consolidada no setor. No caso da Suzano, o monitoramento de focos de calor em tempo real, o uso de câmeras com alta disponibilidade, conectividade via Starlink e a atuação do Centro de Operações Integradas (COI) demonstram um ambiente operacional altamente dependente de dados. Contudo, a tomada de decisão ainda se apoia fortemente na experiência dos operadores, evidenciando a necessidade de soluções analíticas para padronizar critérios e otimizar a resposta a incêndios.
 
 #### Eficiência logística e gestão de ativos críticos
 
-&nbsp;A eficiência logística é um fator crítico na resposta a incêndios florestais, dado o comportamento exponencial da propagação do fogo. A operação envolve múltiplos meios de resposta — brigadas rápidas, caminhões-pipa e apoio aéreo — com diferentes velocidades, custos e restrições. Pequenos atrasos ou decisões subótimas podem resultar em perdas significativas de ativos florestais e riscos à vida dos brigadistas, cuja segurança é tratada como prioridade máxima pela empresa.
+&emsp;A eficiência logística é um fator crítico na resposta a incêndios florestais, dado o comportamento exponencial da propagação do fogo. A operação envolve múltiplos meios de resposta — brigadas rápidas, caminhões-pipa e apoio aéreo — com diferentes velocidades, custos e restrições. Pequenos atrasos ou decisões subótimas podem resultar em perdas significativas de ativos florestais e riscos à vida dos brigadistas, cuja segurança é tratada como prioridade máxima pela empresa.
 
 ## 1.2 Análise das 5 forças de Porter
-&nbsp;A análise das 5 Forças de Porter é aplicada neste documento com o objetivo de compreender como a estrutura competitiva da indústria florestal influencia a operação da Suzano no contexto específico do projeto de Otimização da Resposta Operacional a Incêndios. O foco não está em uma avaliação estratégica genérica do setor, mas na identificação de como fatores como rivalidade competitiva, dependência de fornecedores críticos, exigências de clientes e pressões regulatórias impactam a continuidade da operação florestal, a gestão de riscos ambientais e a necessidade de decisões rápidas, eficientes e baseadas em dados em cenários de incêndio florestal.
+&emsp;A análise das 5 Forças de Porter é aplicada neste documento com o objetivo de compreender como a estrutura competitiva da indústria florestal influencia a operação da Suzano no contexto específico do projeto de Otimização da Resposta Operacional a Incêndios. O foco não está em uma avaliação estratégica genérica do setor, mas na identificação de como fatores como rivalidade competitiva, dependência de fornecedores críticos, exigências de clientes e pressões regulatórias impactam a continuidade da operação florestal, a gestão de riscos ambientais e a necessidade de decisões rápidas, eficientes e baseadas em dados em cenários de incêndio florestal.
 ### Matriz-Resumo
 <br>
 <p align="center">
@@ -62,7 +62,7 @@
 
 #### Rivalidade entre concorrentes existentes — Alta
 
-&nbsp;No setor florestal/celulose, grandes players competem por escala, eficiência operacional e desempenho ESG. O impacto de incêndios é um elemento competitivo porque:
+&emsp;No setor florestal/celulose, grandes players competem por escala, eficiência operacional e desempenho ESG. O impacto de incêndios é um elemento competitivo porque:
 
 - Perdas de ativos florestais e interrupções de produção reduzem volumes disponíveis e aumentam custos;
 
@@ -70,11 +70,11 @@
 
 - Pressões regulatórias e clientes globais exigem desempenho consistente em indicadores ambientais.
 
-&nbsp;Decisões rápidas e baseadas em dados (por exemplo, priorização de recursos com IA para combate a incêndios) podem reduzir o impacto da rivalidade ao manter operações mais resilientes.
+&emsp;Decisões rápidas e baseadas em dados (por exemplo, priorização de recursos com IA para combate a incêndios) podem reduzir o impacto da rivalidade ao manter operações mais resilientes.
 
 #### Poder de negociação dos fornecedores — Médio
 
-&nbsp;Fornecedores que influenciam a operação de resposta a incêndios incluem:
+&emsp;Fornecedores que influenciam a operação de resposta a incêndios incluem:
 
 - Tecnologia de monitoramento/detecção (sensores, câmeras, conectividade Starlink);
 
@@ -82,11 +82,11 @@
 
 - Soluções de análise e IA, que nem sempre são commoditizadas.
 
-&nbsp;Quando há poucos fornecedores de tecnologia avançada ou infraestrutura crítica, isso pode elevar custos ou impactar prazos de atualização tecnológica para Suzano, influenciando diretamente a eficácia da resposta a emergências florestais. Portanto, há necessidade de estratégias para mitigar esse poder — como parcerias, diversificação de fornecedores e desenvolvimento interno de capacidades analíticas.
+&emsp;Quando há poucos fornecedores de tecnologia avançada ou infraestrutura crítica, isso pode elevar custos ou impactar prazos de atualização tecnológica para Suzano, influenciando diretamente a eficácia da resposta a emergências florestais. Portanto, há necessidade de estratégias para mitigar esse poder — como parcerias, diversificação de fornecedores e desenvolvimento interno de capacidades analíticas.
 
 #### Poder de negociação dos compradores — Médio
 
-&nbsp;Os compradores da Suzano — grandes clientes industriais em mercados globais — exigem previsibilidade de fornecimento, conformidade com padrões ambientais e métricas de sustentabilidade. Quando questões ambientais como incêndios expõem riscos operacionais, os clientes podem:
+&emsp;Os compradores da Suzano — grandes clientes industriais em mercados globais — exigem previsibilidade de fornecimento, conformidade com padrões ambientais e métricas de sustentabilidade. Quando questões ambientais como incêndios expõem riscos operacionais, os clientes podem:
 
 - Demandar condições contratuais mais rígidas;
 
@@ -94,33 +94,33 @@
 
 - Pressionar por relatórios detalhados de desempenho ESG.
 
-&nbsp;Assim, a capacidade de responder rapidamente e com precisão a incêndios fortalece a posição de negociação da Suzano, reduzindo o risco de perda de contratos ou penalizações comerciais.
+&emsp;Assim, a capacidade de responder rapidamente e com precisão a incêndios fortalece a posição de negociação da Suzano, reduzindo o risco de perda de contratos ou penalizações comerciais.
 
 #### Ameaça de novos entrantes — Baixa
 
-&nbsp;A indústria florestal é altamente capital intensiva e regulada, com necessidade de grandes extensões de terra, acesso a licenças ambientais e escala para operar de forma eficiente. Isso cria barreiras robustas à entrada.
+&emsp;A indústria florestal é altamente capital intensiva e regulada, com necessidade de grandes extensões de terra, acesso a licenças ambientais e escala para operar de forma eficiente. Isso cria barreiras robustas à entrada.
 Contudo, em relação ao tema específico de incêndios:
 
 - Novos entrantes não alteram diretamente esse risco — todos precisam gerenciar eventos naturais e criminosos.
 
 - Soluções tecnológicas (por exemplo, startups de monitoramento via IA) podem entrar como fornecedores de tecnologia ou serviços auxiliares, aumentando a oferta de soluções especializadas, mas não alterando fundamentalmente a estrutura produtiva do setor.
 
-&nbsp;Portanto, embora a ameaça de concorrentes de base florestal seja baixa, a inovação externa (tech startups, plataformas de análise de riscos ambientais) pode complementar a operação e exigir adaptação rápida a novas formas de gestão de risco.
+&emsp;Portanto, embora a ameaça de concorrentes de base florestal seja baixa, a inovação externa (tech startups, plataformas de análise de riscos ambientais) pode complementar a operação e exigir adaptação rápida a novas formas de gestão de risco.
 
 #### Ameaça de produtos substitutos — Baixa a Média
 
-&nbsp;Produtos substitutos à celulose (biomateriais alternativos, plásticos reciclados etc.) estão em desenvolvimento e podem impactar gradualmente a demanda por materiais florestais. Contudo:
+&emsp;Produtos substitutos à celulose (biomateriais alternativos, plásticos reciclados etc.) estão em desenvolvimento e podem impactar gradualmente a demanda por materiais florestais. Contudo:
 
 - Atualmente, não existe substituto que atenda em escala global às aplicações de celulose;
 
 - A pressão por ESG e inovação pode acelerar alternativas, mas não no curto prazo. 
 
-&nbsp;Segue que, no curto e médio prazo, o peso desta força é menor, mas fatores como regulação ambiental mais rígida e mudanças tecnológicas podem aumentar sua relevância com o tempo.
+&emsp;Segue que, no curto e médio prazo, o peso desta força é menor, mas fatores como regulação ambiental mais rígida e mudanças tecnológicas podem aumentar sua relevância com o tempo.
 No contexto do projeto, a ameaça de substitutos reforça a importância de respostas operacionais eficientes, já que falhas ambientais (como incêndios) podem acelerar a busca por alternativas tecnológicas pelos compradores.
 
 ### Conclusão da Análise das 5 Forças
 
-&nbsp;Sob a ótica do projeto de Otimização da Resposta Operacional a Incêndios, as forças mais impactantes para a Suzano são:
+&emsp;Sob a ótica do projeto de Otimização da Resposta Operacional a Incêndios, as forças mais impactantes para a Suzano são:
 
 - Rivalidade entre concorrentes e poder de fornecedores, pois influenciam diretamente eficiência operacional e custos de tecnologia crítica;
 
@@ -128,7 +128,7 @@ No contexto do projeto, a ameaça de substitutos reforça a importância de resp
 
 - Ameaça de entrada e substitutos têm menor impacto imediato, mas permanecem relevantes no contexto de inovação e transição para materiais sustentáveis.
 
-&nbsp;Essa análise contextualizada confirma que responder rapidamente a incêndios com decisões baseadas em dados não é apenas uma necessidade operacional, é uma vantagem competitiva estratégica que reduz riscos, custos e melhora a posição da Suzano frente a clientes e concorrentes.
+&emsp;Essa análise contextualizada confirma que responder rapidamente a incêndios com decisões baseadas em dados não é apenas uma necessidade operacional, é uma vantagem competitiva estratégica que reduz riscos, custos e melhora a posição da Suzano frente a clientes e concorrentes.
 
 
 ## 2. Análise SWOT
@@ -180,8 +180,224 @@ Qual será o critério de sucesso e qual medida será utilizada para o avaliar?
 O critério de sucesso da solução será a comprovação de que o sistema contribui diretamente para o aumento da eficiência da resposta operacional a incêndios florestais, tornando o processo de decisão mais rápido e objetivo. Esse sucesso será avaliado a partir da capacidade da plataforma em recomendar corretamente quais bases devem ser acionadas e quais recursos devem ser mobilizados, reduzindo falhas causadas por decisões manuais.
 A medida utilizada para avaliar esse critério será baseada principalmente na redução do tempo médio de resposta às ocorrências, considerando desde a confirmação do foco de incêndio até o acionamento efetivo das equipes e recursos. Além disso, será considerada a melhora na alocação de recursos, analisando se a solução consegue evitar desperdícios e acionar caminhões, brigadistas e aeronaves de forma adequada à gravidade do incêndio. Dessa forma, a solução será considerada bem-sucedida caso demonstre ganhos consistentes de agilidade, eficiência operacional e melhor aproveitamento dos recursos disponíveis.
 
+## 4. Value Proposition Canvas do Produto
+ &emsp; O Value Proposition Canvas é uma ferramenta estratégica que permite estruturar o alinhamento entre as necessidades do cliente e a proposta de valor da solução (OSTERWALDER; PIGNEUR; SMITH, 2014). No contexto deste projeto, o cliente não é a Suzano de forma genérica, mas os decisores operacionais responsáveis pela resposta a incêndios florestais — gestores do COI, responsáveis por UP (fazenda) e coordenadores de combate.
 
+&emsp; A análise busca compreender como a solução proposta transforma um processo decisório predominantemente empírico e descentralizado em um fluxo digital, padronizado e orientado por dados, reduzindo riscos operacionais, financeiros e ambientais.
+<br>
+<p align="center">
+   <b>Figura 4 -</b> Value Proposition Canvas
+</p>
+   <p align="center">
+      <img src="assets/CanvasPropostaValor.png" alt="Value Proposition Canvas" border="0"></a>
+   </p>
+<p align="center">
+   Fonte: Elabora pelos próprios alunos (2026)
+</p>
+<br>
 
+### Perfil do Cliente
+
+#### Tarefas do Cliente
+
+&emsp; As tarefas podem ser organizadas em três dimensões:
+
+##### Tarefas Operacionais:
+- Monitorar focos detectados por múltiplos canais (câmeras, satélite, sensores);
+
+- Validar ocorrências antes do acionamento;
+
+- Definir estratégia de resposta (terra, ar ou combinada);
+
+- Acionar recursos das bases disponíveis;
+
+- Coordenar múltiplas ocorrências simultâneas;
+
+- Acompanhar deslocamento e combate em tempo real;
+
+- Reportar informações consolidadas à gestão.
+
+##### Tarefas Táticas:
+- Minimizar a propagação exponencial do fogo;
+
+- Reduzir a área queimada;
+
+- Proteger brigadistas e equipes operacionais;
+
+- Evitar perda de maciço florestal produtivo;
+
+- Preservar áreas de conservação.
+
+##### Tarefas Estratégicas:
+- Garantir continuidade operacional e previsibilidade produtiva;
+
+- Manter indicadores ESG sob controle;
+
+- Sustentar reputação corporativa;
+
+- Justificar decisões perante auditorias e alta gestão.
+
+#### Dores
+- Tomada de decisão baseada predominantemente na experiência individual;
+
+- Falta de priorização estruturada quando há múltiplos focos simultâneos;
+
+- Informações descentralizadas e não consolidadas em um único ambiente;
+
+- Ausência de visão integrada sobre:
+
+  - distância real até o foco;
+
+  - tempo estimado de chegada;
+
+  - severidade e potencial de propagação;
+
+  - disponibilidade e localização de recursos;
+
+  - condições climáticas e acessibilidade terrestre;
+
+- Subutilização ou acionamento inadequado de caminhões e aeronaves;
+
+- Aumento da área queimada devido a atrasos ou decisões subótimas;
+
+- Elevada pressão cognitiva em momentos críticos;
+
+- Risco ampliado à segurança das equipes.
+
+&emsp; Considerando que a propagação do incêndio é exponencial, minutos de atraso podem gerar impactos ambientais e financeiros significativamente maiores.
+
+#### Ganhos 
+- Redução do tempo médio de decisão;
+
+- Diminuição da área queimada por ocorrência;
+
+- Melhor alocação de recursos (terra e ar);
+
+- Maior segurança operacional das equipes;
+
+- Visão integrada e regionalizada da operação;
+
+- Padronização do processo decisório;
+
+- Redução de variabilidade entre diferentes unidades;
+
+- Base estruturada para aprendizado contínuo e melhoria futura;
+
+- Maior robustez na governança e rastreabilidade das decisões;
+
+- Preservação da continuidade produtiva e dos indicadores ESG.
+
+---
+
+### Proposta de Valor
+
+#### Produtos e Serviços
+
+- Plataforma digital web para gerenciamento de ocorrências de incêndio florestal;
+
+- Algoritmo de otimização baseado em teoria dos grafos para alocação eficiente de recursos;
+
+- Módulo de priorização automática de múltiplos focos simultâneos;
+
+- Simulação de tempo estimado de chegada (ETA) por tipo de recurso;
+
+- Integração com dados de:
+
+  - bases operacionais;
+
+  - caminhões-pipa;
+
+  - brigadas;
+
+  - aeronaves;
+
+  - condições climáticas;
+
+  - malha viária e acessibilidade;
+
+- Dashboard operacional em tempo real;
+
+- Registro histórico para análise pós-incêndio;
+
+- Interface explicável, permitindo compreender os critérios da recomendação.
+
+&emsp; A solução não substitui o decisor, mas qualifica e estrutura sua decisão com base em dados.
+
+#### Aliviadores de Dores
+
+- Consolidação de todas as variáveis críticas em um único ambiente;
+
+- Redução da dependência exclusiva da percepção individual;
+
+- Priorização automática de múltiplas ocorrências;
+
+- Redução do tempo de resposta;
+
+- Diminuição do risco de acionamento inadequado;
+
+- Aumento da rastreabilidade e justificativa técnica das decisões;
+
+- Redução da sobrecarga cognitiva em situações de alta pressão;
+
+- Padronização do fluxo operacional entre diferentes regiões.
+
+#### Criadores de Ganho
+
+- Transformação de decisão empírica em decisão quantitativa;
+
+- Otimização da alocação de recursos com base em múltiplos critérios simultâneos;
+
+- Redução da variabilidade operacional entre unidades;
+
+- Melhoria da eficiência logística;
+
+- Apoio à governança e conformidade ESG;
+
+- Base para futura aplicação de modelos preditivos de risco;
+
+- Aumento da resiliência operacional da Suzano frente a eventos extremos.
+
+---
+
+### Contribuição Direta da Solução
+
+- **Redução de riscos:** minimiza a propagação do incêndio, reduz perdas ambientais e aumenta a segurança das equipes;
+
+- **Facilitação da decisão:** fornece recomendações objetivas e explicáveis em tempo real;
+
+- **Melhoria do desempenho operacional:** otimiza tempo de resposta e uso de recursos;
+
+- **Melhoria do desempenho gerencial:** aumenta controle, rastreabilidade e suporte à tomada de decisão estratégica.
+
+---
+
+### Impactos Organizacionais
+
+**Dimensões Internas**
+- Eficiência operacional;
+
+- Segurança das equipes;
+
+- Controle e rastreabilidade;
+
+- Padronização do processo decisório.
+
+**Dimensões Externas**
+
+- Sustentabilidade ambiental;
+
+- Conformidade regulatória;
+
+- Indicadores ESG;
+
+- Imagem institucional.
+
+---
+
+### Sítese do Encaixe
+&emsp; O encaixe entre o Perfil do Cliente e o Mapa de Valor ocorre na medida em que a solução proposta ataca diretamente a principal vulnerabilidade identificada: a necessidade de decisões rápidas em um cenário de propagação exponencial do incêndio, sob múltiplas restrições operacionais.
+
+&emsp; Ao estruturar a priorização e alocação de recursos com base em dados consolidados e critérios objetivos, a solução reduz incertezas, melhora a eficiência logística, protege ativos florestais e fortalece a resiliência operacional da Suzano.
 
 ## 5. Matriz de Riscos
 

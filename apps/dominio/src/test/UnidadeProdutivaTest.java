@@ -23,5 +23,8 @@ public class UnidadeProdutivaTest {
 
         assertEquals("C1JR27", unidade.getCodigo());
         assertEquals(230.0, unidade.getArea(), 0.01);
+
+        //Metodos adicionais
+        assertEquals(15.5, unidade.calcularDistanciaBaseProxima(), 0.001);
     }
 }

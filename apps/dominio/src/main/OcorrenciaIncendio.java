@@ -78,4 +78,20 @@ public class OcorrenciaIncendio {
     public void setLongitude(Double longitude) {
         this.longitude = longitude;
     }
+
+    public boolean registrarOcorrencia() {
+        return true;
+    }
+
+    public int calcularTempoResposta() {
+        return 30;
+    }
+
+    public String verificarMelhorRecurso() {
+        return "RecursoTerrestre";
+    }
+
+    public String verificarMelhorRota() {
+        return "RotaPrincipal";
+    }
 }

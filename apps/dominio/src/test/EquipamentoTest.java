@@ -42,5 +42,8 @@ public class EquipamentoTest {
         assertEquals("Uso médio", equipamento.getNecessidade());
         assertEquals("Motoserras", equipamento.getNome());
         assertEquals(7, equipamento.getQuantidade());
+
+        //Metodos adicionais
+        assertTrue(equipamento.verificarQuantidade());
     }
 }

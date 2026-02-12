@@ -40,6 +40,16 @@ public class Equipe {
         this.disponibilidade = disponibilidade;
     }
 
+    public boolean verificarDisponibilidade() {
+        return "Disponível".equals(this.disponibilidade);
+    }
+
+    public void atenderOcorrencia() {
+        if (verificarDisponibilidade()) {
+            this.disponibilidade = "Em Operação";
+        }
+    }
+
 
 
 }

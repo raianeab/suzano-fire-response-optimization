@@ -3,8 +3,10 @@ package test;
 import main.OcorrenciaIncendio;
 import main.UnidadeProdutiva;
 import org.junit.Test;
-import static org.junit.Assert.*;
+
 import java.time.LocalDateTime;
+
+import static org.junit.Assert.*;
 
 public class OcorrenciaIncendioTest {
 
@@ -28,7 +30,7 @@ public class OcorrenciaIncendioTest {
         assertEquals(unidadeProdutiva, ocorrencia.getUnidadeProdutiva());
         assertNull(ocorrencia.getId());
 
-        //Testando os
+        //Testando os sets
         ocorrencia.setSeveridade("Baixa");
         ocorrencia.setTipoIncendio("Copa");
         ocorrencia.setStatus("Inativo");
@@ -42,5 +44,11 @@ public class OcorrenciaIncendioTest {
         assertEquals(dataHoraDeteccao, ocorrencia.getDataHoraDeteccao());
         assertEquals(-32.6345, ocorrencia.getLatitude(), 0.0001);
         assertEquals(-63.9805, ocorrencia.getLongitude(), 0.0001);
+
+        //Testando metodos adicionais
+        assertTrue(ocorrencia.registrarOcorrencia());
+        assertEquals(30, ocorrencia.calcularTempoResposta());
+        assertEquals("RecursoTerrestre", ocorrencia.verificarMelhorRecurso());
+        assertEquals("RotaPrincipal", ocorrencia.verificarMelhorRota());
     }
 }

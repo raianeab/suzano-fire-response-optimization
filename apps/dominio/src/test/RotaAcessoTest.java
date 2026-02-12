@@ -2,8 +2,10 @@ package test;
 
 import main.RotaAcesso;
 import org.junit.Test;
-import static org.junit.Assert.*;
+
 import java.time.LocalDateTime;
+
+import static org.junit.Assert.*;
 
 public class RotaAcessoTest {
 
@@ -38,5 +40,8 @@ public class RotaAcessoTest {
         assertEquals("Baixa", rota.getDificuldadeTerreno());
         assertEquals("Interditada", rota.getStatusRota());
         assertEquals(dataAtualizacao, rota.getDataUltimaAtualizacao());
+
+        //Metodos adicionais
+        assertFalse(rota.verificarAcessibilidade());
     }
 }

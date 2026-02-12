@@ -33,5 +33,14 @@ public class RastreadoresTest {
         assertEquals(32.5445, rastreador.getLatitude(), 0.0001);
         assertEquals(-32.2135, rastreador.getLongitude(), 0.0001);
 
+        //Metodos adicionais
+        assertTrue(rastreador.verificarCapacidade());
+
+        rastreador.alocarEquipe();
+        assertEquals(199, rastreador.getCapacidadeOperacional());
+
+        rastreador.alocarRecursos();
+        assertEquals(198, rastreador.getCapacidadeOperacional());
+
     }
 }

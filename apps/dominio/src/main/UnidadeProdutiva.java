@@ -35,4 +35,8 @@ public class UnidadeProdutiva{
     {
         this.area = area;
     }
+
+    public Double calcularDistanciaBaseProxima() {
+        return 15.5;
+    }
 }

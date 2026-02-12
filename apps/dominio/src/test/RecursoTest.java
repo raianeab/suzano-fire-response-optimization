@@ -37,5 +37,8 @@ public class RecursoTest {
         assertEquals("Inativo", recurso.getStatus());
         assertFalse(recurso.getDisponibilidade());
         assertEquals("Necessidade baixa", recurso.getNecessidade());
+
+        //Metodos adicionais
+        assertFalse(recurso.verificarDisponibilidade());
     }
 }

@@ -61,5 +61,21 @@ public class Rastreadores {
         this.longitude = longitude;
     }
 
+    public boolean verificarCapacidade() {
+        return this.capacidadeOperacional > 0;
+    }
+
+    public void alocarEquipe() {
+        if (verificarCapacidade()) {
+            this.capacidadeOperacional--;
+        }
+    }
+
+    public void alocarRecursos() {
+        if (verificarCapacidade()) {
+            this.capacidadeOperacional--;
+        }
+    }
+
 
 }

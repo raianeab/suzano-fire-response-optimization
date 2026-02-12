@@ -50,4 +50,8 @@ public abstract class Recurso {
         this.necessidade = necessidade;
     }
 
+    public boolean verificarDisponibilidade() {
+        return this.disponibilidade;
+    }
+
 }

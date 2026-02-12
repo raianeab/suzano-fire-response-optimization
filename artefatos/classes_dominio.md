@@ -33,287 +33,180 @@ O diagrama de classes representa as entidades principais do domínio, seus atrib
 <br>
 
 
-## 3. Descrição das Classes
+## 3. Justificativa da Modelagem do Domínio
 
-A seguir são apresentadas as principais classes identificadas no domínio do sistema, organizadas por categoria funcional.
+Esta seção apresenta o **raciocínio conceitual** que fundamentou a abstração das classes e seus relacionamentos no diagrama UML.
 
 
-### **3.1. Hierarquia Territorial**
+### 3.1 Estrutura Hierárquica Territorial
 
-#### **Classe: `BaseOperacional`**
+O domínio do problema envolve a organização territorial das operações de combate a incêndios florestais. Para representar essa estrutura administrativa e geográfica, foi adotado um modelo hierárquico composto por:
 
-Representa o nível mais alto da hierarquia territorial, agrupando os núcleos operacionais de uma região.
+* `BaseOperacional`
 
-##### **Atributos**
+* `NucleoOperacional`
 
-| Atributo | Tipo | Descrição |
-| ----- | ----- | ----- |
-| `id` | `Long` | Identificador único da base operacional |
-| `nome` | `String` | Nome da base operacional |
-| `descricao` | `String` | Descrição detalhada da base |
-| `statusOperacional` | `String` | Status atual (ativa, inativa, em manutenção) |
+* `FazendaOperacional`
 
-##### **Métodos**
+* `UnidadeProdutiva`
 
-* getters e setters para todos os atributos
+A decisão de modelar essas entidades como classes independentes, organizadas por associações hierárquicas (1 para muitos), reflete a realidade organizacional do parceiro do projeto.
 
+#### Justificativa da Hierarquia
 
-#### **Classe: `NucleoOperacional`**
+* Uma **BaseOperacional** gerencia múltiplos **Núcleos Operacionais**.
 
-Representa um núcleo operacional pertencente a uma base.
+* Cada **Núcleo Operacional** é responsável por diversas **Fazendas Operacionais**.
 
-##### **Atributos**
+* Cada **Fazenda Operacional** contém múltiplas **Unidades Produtivas**.
 
-| Atributo | Tipo | Descrição |
-| ----- | ----- | ----- |
-| `id` | `Long` | Identificador único do núcleo |
-| `codigo` | `String` | Código identificador |
-| `nome` | `String` | Nome do núcleo |
-| `status` | `String` | Status atual |
+Essa modelagem permite:
 
-##### **Métodos**
+* Escalabilidade territorial
 
-* getters e setters para todos os atributos
+* Segmentação administrativa
 
+* Clareza na responsabilização operacional
 
-#### **Classe: `FazendaOperacional`**
+* Possibilidade de expansão futura (ex.: novos níveis hierárquicos)
 
-Representa uma fazenda monitorada dentro de um núcleo operacional.
 
-##### **Atributos**
+### 3.2 Elementos Operacionais
 
-| Atributo | Tipo | Descrição |
-| ----- | ----- | ----- |
-| `id` | `Long` | Identificador único |
-| `nome` | `String` | Nome da fazenda |
-| `status` | `String` | Status atual |
+As operações de combate a incêndio envolvem agentes ativos e eventos dinâmicos. Para isso, foram modeladas as seguintes entidades:
 
-##### **Métodos**
+* `Rastreadores`
 
-* getters e setters para todos os atributos
+* `Equipe`
 
+* `OcorrenciaIncendio`
 
-#### **Classe: `UnidadeProdutiva`**
+#### Rastreadores
 
-Representa uma unidade produtiva pertencente a uma fazenda.
+A classe `Rastreadores` representa o centro coordenador das operações. Sua responsabilidade é:
 
-##### **Atributos**
+* Gerenciar capacidade operacional
 
-| Atributo | Tipo | Descrição |
-| ----- | ----- | ----- |
-| `id` | `Long` | Identificador único |
-| `codigo` | `String` | Código da unidade |
-| `area` | `Double` | Área em hectares |
-| `/distanciaBaseProxima` | `Double` | Atributo derivado |
+* Alocar equipes
 
-##### **Métodos**
+* Distribuir recursos
 
-* getters e setters
+Essa classe atua como ponto estratégico de controle, justificando sua associação com equipes, recursos e rotas.
 
-* `calcularDistanciaBaseProxima()`
-   Percorre as rotas de acesso disponíveis e retorna a menor distância até um rastreador ativo.
 
+#### Equipe
 
-### **3.2. Rotas**
+A classe `Equipe` representa o agrupamento de brigadistas. A separação dessa classe em relação a `Rastreadores` foi intencional para:
 
-#### **Classe: `RotaAcesso`**
+* Permitir mobilidade entre rastreadores
 
-Representa as rotas entre rastreadores e unidades produtivas.
+* Modelar disponibilidade operacional
 
-##### **Atributos**
+* Representar alocação dinâmica em ocorrências
 
-| Atributo | Tipo |
-| ----- | ----- |
-| `id` | `Long` |
-| `distanciaKm` | `Double` |
-| `tempoEstimadoMinutos` | `Integer` |
-| `tipoAcesso` | `String` |
-| `dificuldadeTerreno` | `String` |
-| `statusRota` | `String` |
-| `dataUltimaAtualizacao` | `LocalDateTime` |
+Essa separação reduz acoplamento e melhora a coesão do modelo.
 
-##### **Métodos**
 
-* getters e setters
+#### OcorrenciaIncendio
 
-* `verificarAcessibilidade()`
-   Retorna `true` se a rota estiver transitável e dentro de um nível aceitável de dificuldade para operação.
+`OcorrenciaIncendio` representa o evento central do domínio. Todas as demais entidades orbitam essa classe.
 
+Ela concentra regras de negócio como:
 
-### **3.3. Elementos Operacionais**
+* Registro da ocorrência
 
-#### **Classe: `Rastreadores`**
+* Cálculo de tempo de resposta
 
-Representa o centro coordenador de operações.
+* Seleção de melhor recurso
 
-##### **Atributos**
+* Seleção de melhor rota
 
-| Atributo | Tipo |
-| ----- | ----- |
-| `id` | `Long` |
-| `nome` | `String` |
-| `status` | `String` |
-| `capacidadeOperacional` | `Integer` |
-| `latitude` | `Double` |
-| `longitude` | `Double` |
+Essa centralização é intencional, pois a ocorrência é o elemento que dispara a mobilização do sistema.
 
-##### **Métodos**
 
-* getters e setters
+### 3.3 Rotas de Acesso
 
-* `alocarEquipe(Equipe equipe)`
-   Associa uma equipe ao rastreador, caso haja capacidade disponível.
+A classe `RotaAcesso` foi modelada como entidade independente para representar a infraestrutura logística entre rastreadores e unidades produtivas.
 
-* `alocarRecursos(List<Recurso> recursos)`
-   Aloca recursos ao rastreador para suporte às operações.
+A decisão de modelá-la separadamente permite:
 
-* `verificarCapacidade()`
-   Verifica se o número atual de operações é inferior à capacidade operacional máxima.
+* Avaliação dinâmica de acessibilidade
 
+* Atualização de status das rotas
 
-#### **Classe: `Equipe`**
+* Cálculo de tempo estimado
 
-Representa uma equipe de brigadistas.
+* Escolha otimizada de deslocamento
 
-##### **Atributos**
+Essa modelagem evita acoplamento direto entre unidade produtiva e rastreador, permitindo múltiplas rotas alternativas.
 
-| Atributo | Tipo |
-| ----- | ----- |
-| `id` | `Long` |
-| `tipo` | `String` |
-| `quantidadeBrigadistas` | `Integer` |
-| `disponibilidade` | `String` |
 
-##### **Métodos**
+### 3.4 Hierarquia de Recursos
 
-* getters e setters
+Os recursos operacionais possuem características comuns e especializações distintas. Para representar isso adequadamente, foi criada a classe abstrata:
 
-* `verificarDisponibilidade()`
-   Retorna `true` se a equipe estiver disponível para nova ocorrência.
+* `Recurso`
 
-* `atenderOcorrencia(OcorrenciaIncendio ocorrencia)`
-   Associa a equipe a uma ocorrência e altera seu status para "em operação".
+E suas especializações:
 
+* `RecursoAereo`
 
-#### **Classe: `OcorrenciaIncendio`**
+* `VeiculoTerrestre`
 
-Representa um incêndio registrado no sistema.
+* `Equipamento`
 
-##### **Atributos**
+#### Justificativa da Classe Abstrata
 
-| Atributo | Tipo |
-| ----- | ----- |
-| `id` | `Long` |
-| `severidade` | `String` |
-| `tipoIncendio` | `String` |
-| `status` | `String` |
-| `dataHoraDeteccao` | `LocalDateTime` |
-| `latitude` | `Double` |
-| `longitude` | `Double` |
-| `unidadeProdutiva` | `UnidadeProdutiva` |
+A classe `Recurso` concentra atributos e comportamentos comuns, como:
 
-##### **Métodos**
+* Status
 
-* getters e setters
+* Disponibilidade
 
-* `registrarOcorrencia()`
-   Inicializa a ocorrência com status "detectado" e registra data/hora.
+* Tipo
 
-* `calcularTempoResposta(LocalDateTime horaChegada)`
-   Calcula o tempo entre detecção e início do atendimento.
+* Verificação de disponibilidade
 
-* `verificarMelhorRecurso(List<Recurso> recursos)`
-   Retorna o recurso disponível mais adequado com base na severidade.
+A utilização de herança permite:
 
-* `verificarMelhorRota(List<RotaAcesso> rotas)`
-   Retorna a rota acessível com menor tempo estimado.
+* Reuso de código
 
+* Redução de redundância
 
-### **3.4. Recursos**
+* Polimorfismo na seleção de recursos
 
-#### **Classe Abstrata: `Recurso`**
+* Maior extensibilidade futura
 
-Classe base para todos os recursos operacionais.
+Essa decisão segue princípios de orientação a objetos, especialmente:
 
-##### **Atributos**
+* Princípio da Responsabilidade Única
 
-| Atributo | Tipo |
-| ----- | ----- |
-| `id` | `Long` |
-| `tipo` | `String` |
-| `status` | `String` |
-| `disponibilidade` | `Boolean` |
-| `necessidade` | `String` |
+* Princípio Aberto/Fechado
 
-##### **Métodos**
+* Alta coesão e baixo acoplamento
 
-* getters e setters
 
-* `verificarDisponibilidade()`
-   Retorna `true` se o recurso estiver disponível e operacional.
+### 3.5 Considerações sobre a Modelagem
 
+A modelagem priorizou:
 
-#### **Classe: `RecursoAereo`**
+* Clareza estrutural
 
-Especialização de `Recurso`.
+* Separação de responsabilidades
 
-##### **Atributos Específicos**
+* Representação fiel do domínio
 
-| Atributo | Tipo |
-| ----- | ----- |
-| `autonomiaVoo` | `Integer` |
-| `capacidadeCarga` | `Double` |
-| `tipoAeronave` | `String` |
-| `quantidade` | `Integer` |
+* Uso correto de herança e associações
 
-##### **Métodos**
+* Não utilização de atributos para representar relacionamentos já modelados no diagrama
 
-* getters e setters
+O diagrama foi desenvolvido com foco conceitual, mantendo getters e setters apenas na implementação, conforme boas práticas de UML.
 
-* herda `verificarDisponibilidade()`
-
-
-#### **Classe: `VeiculoTerrestre`**
-
-Especialização de `Recurso`.
-
-##### **Atributos Específicos**
-
-| Atributo | Tipo |
-| ----- | ----- |
-| `tipoVeiculo` | `String` |
-| `capacidadeAgua` | `Double` |
-| `tracao` | `String` |
-| `quantidade` | `Integer` |
-
-##### **Métodos**
-
-* getters e setters
-
-* herda `verificarDisponibilidade()`
-
-
-#### **Classe: `Equipamento`**
-
-Especialização de `Recurso`.
-
-##### **Atributos Específicos**
-
-| Atributo | Tipo |
-| ----- | ----- |
-| `nome` | `String` |
-| `quantidade` | `Integer` |
-
-##### **Métodos**
-
-* getters e setters
-
-* herda `verificarDisponibilidade()`
 
 
 ## 4. Implementação
 
-A implementação das classes foi realizada seguindo as melhores práticas de desenvolvimento em Java. Cada classe possui seus atributos e métodos definidos de acordo com a modelagem apresentada no diagrama de classes.
+&emsp;A implementação das classes foi realizada seguindo as melhores práticas de desenvolvimento em Java. Cada classe possui seus atributos e métodos definidos de acordo com a modelagem apresentada no diagrama de classes.
 
 ### 4.1. Estrutura do Projeto
 
@@ -351,92 +244,158 @@ A implementação das classes foi realizada seguindo as melhores práticas de de
 
 ## 5. Testes Unitários
 
-Os testes unitários foram implementados para garantir o correto funcionamento das classes do domínio.
+### 5.1 Estratégia de Testes
 
-### 5.1. Estrutura dos Testes
+Os testes foram desenvolvidos com o objetivo de validar:
 
-Cada classe implementada possui uma classe correspondente de teste. Os testes verificam a criação correta dos objetos, o comportamento dos getters e setters, e a lógica dos métodos de negócio.
+* Criação correta das entidades
 
-### 5.2. Exemplos de Testes
+* Integridade dos atributos
 
-**Teste para `RotaAcesso`**
+* Funcionamento dos métodos de negócio
 
-```java
- @Test
-    public void createRotaAcesso_ValidInputs_CorrectValues() {
-        LocalDateTime dataAtualizacao = LocalDateTime.of(2026, 1, 10, 8, 0);
+* Comportamento esperado em regras básicas
 
-        // Criando entidade
-        RotaAcesso rota = new RotaAcesso(
-                45.7, 35, "Estrada de Terra", "Alta", "Transitável", dataAtualizacao
-        );
+Foi utilizada a ferramenta JUnit 4 para implementação dos testes unitários.
 
-        assertEquals(45.7, rota.getDistanciaKm(), 0.01);
-        assertEquals(35, rota.getTempoEstimadoMinutos());
-        assertEquals("Estrada de Terra", rota.getTipoAcesso());
-        assertEquals("Alta", rota.getDificuldadeTerreno());
-        assertEquals("Transitável", rota.getStatusRota());
-        assertEquals(dataAtualizacao, rota.getDataUltimaAtualizacao());
-        assertNull(rota.getId());
 
-        //Testando os sets
-        rota.setDistanciaKm(32.7);
-        rota.setTempoEstimadoMinutos(23);
-        rota.setTipoAcesso("Rodovia");
-        rota.setDificuldadeTerreno("Baixa");
-        rota.setStatusRota("Interditada");
-        rota.setDataUltimaAtualizacao(dataAtualizacao);
+### 5.2 Estrutura dos Testes
 
-        assertEquals(32.7, rota.getDistanciaKm(), 0.01);
-        assertEquals(23, rota.getTempoEstimadoMinutos());
-        assertEquals("Rodovia", rota.getTipoAcesso());
-        assertEquals("Baixa", rota.getDificuldadeTerreno());
-        assertEquals("Interditada", rota.getStatusRota());
-        assertEquals(dataAtualizacao, rota.getDataUltimaAtualizacao());
-    }
-```
+Cada classe do domínio possui uma classe de teste correspondente, garantindo:
 
-**Teste para `Rastreadores`**
+* Isolamento
+
+* Organização
+
+* Facilidade de manutenção
+
+* Clareza na validação de responsabilidades
+
+Estrutura:
+
+`/test`
+   `BaseOperacionalTest.java`
+   `NucleoOperacionalTest.java`
+   `FazendaOperacionalTest.java`
+   `UnidadeProdutivaTest.java`
+   `RastreadoresTest.java`
+   `EquipeTest.java`
+   `OcorrenciaIncendioTest.java`
+   `RotaAcessoTest.java`
+   `RecursoTest.java`
+   `RecursoAereoTest.java`
+   `VeiculoTerrestreTest.java`
+   `EquipamentoTest.java`
+
+---
+
+### 5.3 Tipos de Testes Implementados
+
+Foram aplicados:
+
+#### ✔ Testes Estruturais
+
+* Verificação de construtores
+
+* Validação de getters e setters
+
+* Checagem de estados internos
+
+#### ✔ Testes de Comportamento
+
+* Métodos como `verificarDisponibilidade()`
+
+* Métodos de cálculo como `calcularTempoResposta()`
+
+* Métodos de seleção como `verificarMelhorRecurso()`
+
+#### ✔ Testes de Consistência
+
+* Alteração de status
+
+* Atualização de atributos
+
+* Validação de retorno esperado
+
+Neste momento do projeto, alguns métodos possuem implementações simplificadas ("fake implementations"), com o objetivo de permitir validação estrutural e integração inicial.
+
+### 5.4 Exemplos de teste
+&emsp; Exemplo dos testes criados para as classes do problema, nele consta a avaliação do retorno esperado pelos gets e a alteração correta pelos sets, além de métodos adicionais com um retorno para verificar a implementação da estrutura.
 
 ```java
 @Test
-    public void createRastreadores_ValidInputs_CorrectValues() {
+    public void createOcorrenciaIncendio_ValidInputs_CorrectValues() {
+        UnidadeProdutiva unidadeProdutiva = new UnidadeProdutiva("C1JH01", 350.0);
+        LocalDateTime dataHoraDeteccao = LocalDateTime.of(2024, 2, 11, 14, 30);
+
         // Criando entidade
-        Rastreadores rastreador = new Rastreadores(
-                "Rastreador-001", "Ativo", 100, -21.7945, -48.1759
+        OcorrenciaIncendio ocorrencia = new OcorrenciaIncendio(
+                "Alta", "Florestal", "Ativo", dataHoraDeteccao,
+                -21.7945, -48.1759, unidadeProdutiva
         );
 
-        assertEquals("Rastreador-001", rastreador.getNome());
-        assertEquals("Ativo", rastreador.getStatus());
-        assertEquals(100, rastreador.getCapacidadeOperacional());
-        assertEquals(-21.7945, rastreador.getLatitude(), 0.0001);
-        assertEquals(-48.1759, rastreador.getLongitude(), 0.0001);
-        assertNull(rastreador.getId());
+        assertEquals("Alta", ocorrencia.getSeveridade());
+        assertEquals("Florestal", ocorrencia.getTipoIncendio());
+        assertEquals("Ativo", ocorrencia.getStatus());
+        assertEquals(dataHoraDeteccao, ocorrencia.getDataHoraDeteccao());
+        assertEquals(-21.7945, ocorrencia.getLatitude(), 0.0001);
+        assertEquals(-48.1759, ocorrencia.getLongitude(), 0.0001);
+        assertEquals(unidadeProdutiva, ocorrencia.getUnidadeProdutiva());
+        assertNull(ocorrencia.getId());
 
         //Testando os sets
-        rastreador.setNome("Rastreador-002");
-        rastreador.setStatus("Inativo");
-        rastreador.setCapacidadeOperacional(200);
-        rastreador.setLatitude(32.5445);
-        rastreador.setLongitude(-32.2135);
+        ocorrencia.setSeveridade("Baixa");
+        ocorrencia.setTipoIncendio("Copa");
+        ocorrencia.setStatus("Inativo");
+        ocorrencia.setDataHoraDeteccao(dataHoraDeteccao);
+        ocorrencia.setLatitude(-32.6345);
+        ocorrencia.setLongitude(-63.9805);
 
-        assertEquals("Rastreador-002", rastreador.getNome());
-        assertEquals("Inativo", rastreador.getStatus());
-        assertEquals(200, rastreador.getCapacidadeOperacional());
-        assertEquals(32.5445, rastreador.getLatitude(), 0.0001);
-        assertEquals(-32.2135, rastreador.getLongitude(), 0.0001);
+        assertEquals("Baixa", ocorrencia.getSeveridade());
+        assertEquals("Copa", ocorrencia.getTipoIncendio());
+        assertEquals("Inativo", ocorrencia.getStatus());
+        assertEquals(dataHoraDeteccao, ocorrencia.getDataHoraDeteccao());
+        assertEquals(-32.6345, ocorrencia.getLatitude(), 0.0001);
+        assertEquals(-63.9805, ocorrencia.getLongitude(), 0.0001);
 
+        //Testando metodos adicionais
+        assertTrue(ocorrencia.registrarOcorrencia());
+        assertEquals(30, ocorrencia.calcularTempoResposta());
+        assertEquals("RecursoTerrestre", ocorrencia.verificarMelhorRecurso());
+        assertEquals("RotaPrincipal", ocorrencia.verificarMelhorRota());
     }
 ```
 
-**Teste para `RecursoAereo`**
+### 5.5 Execução dos Testes
 
+Os testes podem ser executados:
+
+* Diretamente pela IDE (IntelliJ)
+
+* Executando a pasta `/test`
+
+* Utilizando o comando de execução do JUnit
+
+Todos os testes implementados passaram com sucesso na execução atual.
+
+
+### 5.6 Cobertura e Limitações
+
+A cobertura atual contempla:
+
+* Instanciação das classes
+
+* Métodos principais de negócio
+
+* Fluxos básicos de comportamento
+
+Como se trata da primeira versão do domínio, a lógica implementada é inicial e será expandida nas próximas sprints, onde testes mais complexos e de integração poderão ser incluídos.
 
 
 
 ## 6. Conclusão
 
-Este documento apresentou a modelagem e implementação das classes do domínio do sistema de gestão territorial e operacional para combate a incêndios florestais. A implementação seguiu as especificações do diagrama de classes e incluiu testes unitários para validação das funcionalidades.
+&emsp;Este documento apresentou a modelagem e implementação das classes do domínio do sistema de gestão territorial e operacional para combate a incêndios florestais. A implementação seguiu as especificações do diagrama de classes e incluiu testes unitários para validação das funcionalidades, com todas as funcionalidades passando no teste.
+&emsp;A separação clara entre hierarquia territorial, elementos operacionais e recursos permite que cada módulo do sistema seja desenvolvido e mantido de forma independente, respeitando os princípios de alta coesão e baixo acoplamento da engenharia de software.
 
-A separação clara entre hierarquia territorial, elementos operacionais e recursos permite que cada módulo do sistema seja desenvolvido e mantido de forma independente, respeitando os princípios de alta coesão e baixo acoplamento da engenharia de software.
 

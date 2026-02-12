@@ -27,4 +27,8 @@ public class Equipamento extends Recurso {
         this.quantidade = quantidade;
     }
 
+    public boolean verificarQuantidade() {
+        return this.quantidade > 0;
+    }
+
 }

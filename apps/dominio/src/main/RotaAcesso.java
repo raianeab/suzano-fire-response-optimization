@@ -78,5 +78,9 @@ public class RotaAcesso {
         this.dataUltimaAtualizacao = dataUltimaAtualizacao;
     }
 
+    public boolean verificarAcessibilidade() {
+        return "Transitável".equals(this.statusRota);
+    }
+
 }
 

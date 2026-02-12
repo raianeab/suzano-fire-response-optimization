@@ -151,7 +151,7 @@ intensidade, localização, acessibilidade e risco de propagação.
 
 ### e) Modelagem Matemática
 
-&emsp; A modelagem matemática consolida as variáveis e parâmetros descritos anteriormente em um sistema de equações e inequações. O problema é formulado como um modelo focado na otimização de fluxo em redes com múltiplos critérios (tempo, custo, valor preservado, entre outros).
+&emsp; A modelagem matemática consolida as variáveis e parâmetros descritos anteriormente em um sistema de equações e inequações. O problema é formulado como um modelo de **Programação Linear Inteira Mista (MIP)**, focado na otimização de fluxo em redes com múltiplos critérios (tempo, distância, valor preservado e confiabilidade da rota).
 
 **e.1) Definição de Conjuntos e Índices**
 
@@ -162,72 +162,63 @@ intensidade, localização, acessibilidade e risco de propagação.
 
 **e.2) Parâmetros do Modelo**
 
-&emsp; Os parâmetros representam os dados de entrada (seção *b.1, b.2 e b.3*) que alimentam o algoritmo:
+&emsp; Os parâmetros representam os dados de entrada que alimentam o algoritmo. Estes valores são constantes durante a execução do modelo para uma dada instância:
 
 - **\(T_{ij}\)**: Tempo estimado de deslocamento entre o núcleo \(i\) e a UP \(j\).
 - **\(D_{ij}\)**: Distância estimada de deslocamento entre o núcleo \(i\) e a UP \(j\).
 - **\(Sev_j\)**: Grau de severidade do incêndio na UP \(j\) (quanto maior, mais crítico).
-- **\(Sev_j\)**: Tempo de atividade do incêndio na UP \(j\) (quanto maior tempo, mais crítico).
+- **\(TAtiv_j\)**: Tempo de atividade do incêndio na UP \(j\) (quanto maior tempo, mais crítico).
 - **\(VPL_j\)**: Valor Presente Líquido da floresta em risco na UP \(j\).
 - **\(IMA_j\)**: IMA da madeira em risco na UP \(j\).
-- **\(D_j\)**: Densidade do plantio em risco na UP \(j\).
+- **\(Dens_j\)**: Densidade do plantio em risco na UP \(j\).
 - **\(R_{ij}\)**: Status da rota (1 se viável/aberta, 0 se interditada).
-- **\(DataR_{ij}\)**: Última atualização da rota (última data de envio de dados sobre aquela rota).
-- **\(b_{ij}, c_{ij}, a_{ij}\)**: Capacidade máxima de Brigadistas, Caminhões e Aeronaves no núcleo \(i\) até a UP \(j\) .
+- **\(DataR_{ij}\)**: Fator de defasagem da última atualização da rota (quanto mais antiga a data, menor a confiabilidade).
+- **\(CapB_{ij}, CapC_{ij}, CapA_{ij}\)**: Capacidade máxima de transporte de Brigadistas, Caminhões e Aeronaves do núcleo \(i\) até a UP \(j\).
 
 **e.3) Função Objetivo**
 
-&emsp; A função objetivo traduz a meta descrita na seção *c)*: maximizar a eficiência e o valor preservado. Matematicamente, optamos por uma formulação de Minimização de Custo Generalizado. Isso significa que o algoritmo buscará o menor valor resultante da equação, onde o "tempo" é um custo positivo (penalidade) e o "VPL/Severidade" entram como custos negativos (bonificações), incentivando a escolha dessas rotas.
+&emsp; A função objetivo visa maximizar a eficiência logística e o valor patrimonial preservado. Matematicamente, utilizamos uma função de **Minimização de Custo Generalizado**. O algoritmo buscará o menor valor de \(Z\), onde variáveis de custo (tempo, distância, incerteza de rota) aumentam o valor de \(Z\), enquanto variáveis de prioridade (Severidade, VPL, IMA, Densidade) reduzem o valor de \(Z\) (funcionando como "bônus" ou incentivos).
 
 $$
-\text{Minimizar } Z = \sum_{i \in I} \sum_{j \in J} x_{ij} \cdot ( \alpha \cdot T_{ij} - \beta \cdot VPL_j - \gamma \cdot Sev_j )
+\text{Minimizar } Z = \sum_{i \in I} \sum_{j \in J} x_{ij} \cdot \left[ (\alpha T_{ij} + \beta D_{ij} + \theta DataR_{ij}) - (\gamma Sev_j + \delta TAtiv_j + \epsilon VPL_j + \zeta IMA_j + \eta Dens_j) \right]
 $$
 
-&emsp; Onde:
-- **\(\alpha \cdot T_{ij}\)**: Penaliza rotas demoradas (minimiza o tempo).
-- **\(-\beta \cdot VPL_j\)**: Incentiva o atendimento a áreas de alto valor econômico.
-- **\(-\gamma \cdot Sev_j\)**: Incentiva o atendimento a incêndios mais severos.
-- \(\alpha, \beta, \gamma\) são pesos de calibração para equilibrar as grandezas.
+&emsp; Onde os pesos gregos (\(\alpha, \beta, \dots\)) equilibram as diferentes escalas das grandezas:
+- **Penalidades (Custos):** Tempo (\(T_{ij}\)), Distância (\(D_{ij}\)) e Rotas desatualizadas (\(DataR_{ij}\)) aumentam o custo da função.
+- **Incentivos (Prioridades):** Severidade (\(Sev_j\)), Tempo de Atividade (\(TAtiv_j\)), VPL (\(VPL_j\)), IMA (\(IMA_j\)) e Densidade (\(Dens_j\)) diminuem o custo, tornando a rota mais atrativa para o algoritmo.
 
 **e.4) Restrições do Sistema**
 
-&emsp; As restrições delimitam o espaço de soluções viáveis, garantindo que o resultado matemático seja aplicável na realidade operacional.
+&emsp; As restrições garantem a viabilidade operacional da solução encontrada:
 
-1.  **Restrição de Viabilidade de Rota:** Impede o envio de recursos se a estrada estiver bloqueada ou interditada.
+1.  **Restrição de Viabilidade de Rota:**
+    O fluxo só é permitido se o status da rota for "viável" (1).
     $$x_{ij} \leq R_{ij} \quad \forall i, j$$
 
-2.  **Restrição de Capacidade dos Núcleos:** A soma dos recursos enviados por um núcleo não pode exceder sua disponibilidade física.
-    $$\sum_{j \in J} b_{ij} \leq CapB_i \quad \forall i$$
-    $$\sum_{j \in J} c_{ij} \leq CapC_i \quad \forall i$$
-    $$\sum_{j \in J} a_{ij} \leq CapA_i \quad \forall i$$
+2.  **Restrição de Capacidade de Transporte (Limite da Aresta):**
+    A quantidade de recursos enviados não pode exceder a capacidade logística definida para o trecho entre o núcleo \(i\) e a UP \(j\).
+    $$b_{ij\_fluxo} \leq CapB_{ij} \cdot x_{ij}$$
+    $$c_{ij\_fluxo} \leq CapC_{ij} \cdot x_{ij}$$
+    $$a_{ij\_fluxo} \leq CapA_{ij} \cdot x_{ij}$$
 
-3.  **Restrição Lógica de Fluxo (Big-M):** Garante que recursos (brigadistas, caminhões, aeronaves) só sejam enviados se a rota for efetivamente selecionada (\(x_{ij}=1\)). Se \(x_{ij}=0\), todas as variáveis de fluxo tornam-se zero.
-    $$b_{ij} \leq M \cdot x_{ij}$$
-    $$c_{ij} \leq M \cdot x_{ij}$$
-    $$a_{ij} \leq M \cdot x_{ij}$$
+3.  **Restrição de Atendimento Mínimo (Cobertura):**
+    Se um foco de incêndio possui severidade crítica, ele deve obrigatoriamente ser atendido por pelo menos uma rota ativa.
+    $$\sum_{i \in I} x_{ij} \geq 1 \quad \forall j \text{ onde } Sev_j > 0$$
 
-4.  **Restrição de Atendimento Mínimo (Cobertura):** Garante que todo foco de incêndio ativo receba o mínimo necessário de recursos para combate (ou seja, atendido por pelo menos um núcleo ou um comboio suficiente).
-    $$\sum_{i \in I} c_{ij} \geq DemandaC_j \quad \forall j$$
-
-5.  **Domínio das Variáveis:**
+4.  **Domínio das Variáveis:**
     $$x_{ij} \in \{0, 1\}$$
-    $$b_{ij}, c_{ij}, a_{ij} \geq 0 \text{ e Inteiros}$$
+    $$b_{ij\_fluxo}, c_{ij\_fluxo}, a_{ij\_fluxo} \geq 0 \text{ e Inteiros}$$
 
 ## 2. Representação em Grafos
 
-&emsp; A teoria dos grafos fornece a estrutura visual e lógica para a aplicação do modelo matemático acima. Neste projeto, a rede de distribuição é representada por um **Grafo Direcionado e Ponderado** \(G = (V, E)\), onde:
+&emsp; A teoria dos grafos fornece a estrutura visual para a aplicação deste modelo. A rede é representada por um **Grafo Direcionado Multicritério** \(G = (V, E)\):
 
 ### a) Vértices (V)
-&emsp; Os nós do grafo representam as entidades físicas do problema:
-- **Nós de Origem (Fontes):** Representam os Núcleos Operacionais da Suzano. Possuem atributos de oferta (capacidade de recursos).
-- **Nós de Destino (Sorvedouros):** Representam as Unidades Produtivas (UPs) em chamas. Possuem atributos de demanda (necessidade de combate) e prioridade (VPL, IMA).
+- **Nós de Origem (Núcleos):** Pontos de partida dos recursos.
+- **Nós de Destino (UPs):** Locais dos sinistros, agora enriquecidos com atributos complexos de priorização (VPL, IMA, Densidade, Tempo de Atividade).
 
 ### b) Arestas (E)
-&emsp; As conexões entre os nós representam as rotas logísticas possíveis. Cada aresta \((i, j)\) possui múltiplos pesos associados:
-- **Peso Logístico:** Distância (\(D_{ij}\)) e Tempo (\(T_{ij}\)).
-- **Peso de Viabilidade:** Status da rota (ativa/inativa).
-
-&emsp; Dessa forma, a solução do problema consiste em encontrar o subgrafo que conecta as fontes aos sorvedouros com o menor custo generalizado, respeitando as capacidades de fluxo nas arestas.
+- **Arcos \((i, j)\):** Representam as rotas. Cada aresta carrega um vetor de pesos que inclui não apenas a distância e o tempo, mas também a confiabilidade da informação (\(DataR_{ij}\)) e a capacidade máxima de fluxo daquela via específica (\(CapB_{ij}, CapC_{ij}, CapA_{ij}\)).
 
 ### f) Limitações e Restrições
 

@@ -117,22 +117,30 @@ núcleo (ex.: bases de apoio, pontos de abastecimento de água, helipontos).
 &emsp; Nosso objetivo é otimizar a tomada de decisão no combate a incêndios, estabelecendo o caminho mais rápido entre o núcleo e a unidade de proteção (UP) com base na análise de dados geográficos, financeiros e biológicos. Esse processo visa refinar a escolha do tipo e da quantidade de recursos necessários para cada ocorrência, considerando a disponibilidade de brigadistas e a eficiência dos meios de transporte. Dessa forma, conseguimos definir com precisão quais áreas devem ser tratadas como prioridade, garantindo uma resposta ágil e proporcional à gravidade de cada foco.
 
 ### d) Variáveis de Decisão
-As variáveis de decisão que determinam a solução otimizada são:
-* $x_{ij}$: Variável binária que assume valor $1$ se o trajeto entre o ponto $i$ e o ponto $j$ for selecionado para a rota, e $0$ caso contrário.
-* $u_{i}$: [Exemplo: Variável auxiliar para evitar sub-rotas ou indicar a ordem de visita ao nó $i$].
 
-*Impacto na solução:* Estas variáveis permitem que o algoritmo "escolha" os melhores caminhos, ligando os pontos de maior necessidade com o menor custo/tempo associado.
+&emsp;A tomada de decisão no problema proposto está relacionada à escolha de quais núcleos operacionais devem atender cada foco de incêndio, bem como à definição da quantidade de recursos que devem ser alocados para cada Unidade Produtiva (UP). Para representar matematicamente essas decisões, foram definidas variáveis de decisão que permitem ao modelo selecionar automaticamente as melhores rotas e alocações, considerando as restrições operacionais e os critérios de otimização estabelecidos.
 
-**Variáveis-Chave do Modelo**
+#### Variável de decisão principal
 
-- Nós do grafo:
-  - Núcleos operacionais
-  - Unidades de Produção (UPs)
+A principal variável de decisão do modelo é definida como:
 
-- Arestas do grafo:
-  - Rotas entre núcleos e UPs
-  - Pesos baseados nas variaveis observadas
+- **x_{ij}**: variável binária que assume valor:
 
+  -  **x_{ij} = 1** se o núcleo operacional i for selecionado para atender a UP j
+  - **x_{ij} = 0** caso contrário
+
+
+&emsp;Essa variável representa a escolha do caminho no grafo entre um núcleo operacional (nó de origem) e uma unidade produtiva (nó de destino). Dessa forma, o modelo matemático decide quais conexões (arestas) devem ser utilizadas para minimizar o custo ou tempo total de resposta.
+
+#### Variáveis de fluxo de recursos
+
+&emsp;Além da decisão sobre qual caminho utilizar, o modelo também precisa determinar a quantidade de recursos enviados. Para isso, são utilizadas variáveis adicionais associadas ao fluxo:
+
+- **b_{ij}**: quantidade de brigadistas enviados do núcleo i para a UP j.
+- **c_{ij}**: quantidade de caminhões enviados do núcleo i para a UP j.
+- **a_{ij}**: quantidade de aeronaves enviadas do núcleo i para a UP j.
+
+&emsp;Essas variáveis representam a alocação prática dos recursos operacionais e permitem avaliar a capacidade de resposta de cada núcleo.
 
 ### e) Limitações e Restrições
 

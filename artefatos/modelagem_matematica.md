@@ -18,14 +18,14 @@ intensidade, localização, acessibilidade e risco de propagação.
 
 **b.1) Dados para Definição do Caminho Mais Rápido (Núcleo → UP)**
 
-&emsp; Esses dados são utilizados para modelar o grafo e calcular o menor caminho entre um núcleo operacional e uma Unidade de Produção (UP) onde ocorre o foco de incêndio.
+&emsp; Esses dados são utilizados para modelar o grafo e calcular o menor caminho entre um núcleo operacional e uma UP onde ocorre o foco de incêndio.
 
 - **Distância Núcleo–UP**;
   - Distância geográfica entre o núcleo operacional e a UP;
   - Utilizada como um dos pesos das arestas no grafo.
 
 - **Tempo de deslocamento**;
-  - Tempo estimado necessário para que um recurso saia de um núcleo operacional e chegue à Unidade de Produção (UP) onde ocorre o foco de incêndio.
+  - Tempo estimado necessário para que um recurso saia de um núcleo operacional e chegue à UP onde ocorre o foco de incêndio.
 
 - **Localização Geográfica**;
   - Coordenadas geográficas (latitude e longitude) dos núcleos operacionais e das UPs;
@@ -110,11 +110,11 @@ intensidade, localização, acessibilidade e risco de propagação.
 
 &emsp; O objetivo desta modelagem é maximizar a eficiência da resposta operacional e o valor do patrimônio preservado, equilibrando a urgência do atendimento com os custos logísticos. Em termos de representação, o modelo traduz o cenário real em um grafo onde as variáveis de benefício (como o alto VPL da floresta e a gravidade da severidade) competem matematicamente com as variáveis de custo (tempo e distância), sujeitas às restrições rígidas de disponibilidade de recursos (caminhões e brigadistas) e viabilidade de rotas. A solução resultante indica a alocação ótima de meios que garante o maior retorno possível sobre o investimento no combate, priorizando as áreas onde a intervenção evita as maiores perdas financeiras e ambientais. 
 
-&emsp; O projeto ofertado para a empresa Suzano, no geral, foca na otimização da mobilidade e alocação de recursos para o combate a incêndios, onde a escolha correta entre o transporte aéreo ou terrestre e a definição estratégica de prioridades são fundamentais para reduzir o tempo de resposta e mitigar danos de patrimônio ambiental. Ou seja, cumprindo com o objetivo, vamos otimizar a tomada de decisão no combate a incêndios, estabelecendo o caminho mais rápido entre o núcleo e a unidade de proteção (UP) com base na análise de dados geográficos, financeiros e biológicos. Esse processo visa refinar a escolha do tipo e da quantidade de recursos necessários para cada ocorrência, considerando a disponibilidade de brigadistas e a eficiência dos meios de transporte. Dessa forma, conseguimos definir com precisão quais áreas devem ser tratadas como prioridade, garantindo uma resposta ágil e proporcional à gravidade de cada foco.
+&emsp; O projeto ofertado para a empresa Suzano, no geral, foca na otimização da mobilidade e alocação de recursos para o combate a incêndios, onde a escolha correta entre o transporte aéreo ou terrestre e a definição estratégica de prioridades são fundamentais para reduzir o tempo de resposta e mitigar danos de patrimônio ambiental. Ou seja, cumprindo com o objetivo, vamos otimizar a tomada de decisão no combate a incêndios, estabelecendo o caminho mais rápido entre o núcleo e a UP com base na análise de dados geográficos, financeiros e biológicos. Esse processo visa refinar a escolha do tipo e da quantidade de recursos necessários para cada ocorrência, considerando a disponibilidade de brigadistas e a eficiência dos meios de transporte. Dessa forma, conseguimos definir com precisão quais áreas devem ser tratadas como prioridade, garantindo uma resposta ágil e proporcional à gravidade de cada foco.
 
 ### d) Variáveis de Decisão
 
-&emsp; A tomada de decisão no problema proposto está relacionada à escolha de quais núcleos operacionais devem atender cada foco de incêndio, bem como à definição da quantidade de recursos que devem ser alocados para cada Unidade Produtiva (UP). Para representar matematicamente essas decisões, foram definidas variáveis de decisão que permitem ao modelo selecionar automaticamente as melhores rotas e alocações, considerando as restrições operacionais e os critérios de otimização estabelecidos.
+&emsp; A tomada de decisão no problema proposto está relacionada à escolha de quais núcleos operacionais devem atender cada foco de incêndio, bem como à definição da quantidade de recursos que devem ser alocados para cada UP. Para representar matematicamente essas decisões, foram definidas variáveis de decisão que permitem ao modelo selecionar automaticamente as melhores rotas e alocações, considerando as restrições operacionais e os critérios de otimização estabelecidos.
 
 **d.1) Variável de decisão principal**
 
@@ -126,7 +126,7 @@ intensidade, localização, acessibilidade e risco de propagação.
   - **x_{ij} = 0** caso contrário.
 
 
-&emsp;Essa variável representa a escolha do caminho no grafo entre um núcleo operacional (nó de origem) e uma unidade produtiva (nó de destino). Dessa forma, o modelo matemático decide quais conexões (arestas) devem ser utilizadas para minimizar o custo ou tempo total de resposta.
+&emsp;Essa variável representa a escolha do caminho no grafo entre um núcleo operacional (nó de origem) e uma UP (nó de destino). Dessa forma, o modelo matemático decide quais conexões (arestas) devem ser utilizadas para minimizar o custo ou tempo total de resposta.
 
 **d.2) Variáveis de fluxo de recursos**
 
@@ -158,7 +158,7 @@ intensidade, localização, acessibilidade e risco de propagação.
 &emsp; Para estruturar as equações, definimos os conjuntos que representam os elementos do grafo:
 
 - **\(I\)**: Conjunto de **Núcleos Operacionais** (origens), indexado por \(i\).
-- **\(J\)**: Conjunto de **Unidades Produtivas (UPs)** ou focos de incêndio (destinos), indexado por \(j\).
+- **\(J\)**: Conjunto de **UPs** ou focos de incêndio (destinos), indexado por \(j\).
 
 **e.2) Parâmetros do Modelo**
 
@@ -220,10 +220,41 @@ $$
 ### b) Arestas (E)
 - **Arcos \((i, j)\):** Representam as rotas. Cada aresta carrega um vetor de pesos que inclui não apenas a distância e o tempo, mas também todos os parâmetros citamos posteriormente (seção e.2), incluindo a capacidade máxima de fluxo daquela via específica.
 
-### c) Indicação de Solução Factível
-Uma solução viável/factível identificada neste grafo, que atende às restrições do problema, é o fluxo: 
 
-[Ponto A] → [Ponto B] → [Ponto D] → [Ponto A]
+## 3. Solução factível no grafo
 
-Justificativa: Este caminho é viável pois [Ex: percorre todos os pontos críticos dentro da autonomia do veículo e retorna à base, totalizando um peso de 23 unidades].
+Considerando os pesos de distância, tempo estimado e parâmetros de priorização,
+uma solução viável pode ser representada pelo fluxo de envio de caminhões dos núcleos operacionais para as UPs.
 
+Neste cenário, assume-se que os núcleos possuem disponibilidade limitada de caminhões e que cada UP necessita de atendimento conforme o nível de severidade e priorização da área.
+
+### Fluxo proposto
+
+- NucleoOperacional_1 envia 2 caminhões para UP_1
+- NucleoOperacional_1 envia 1 caminhão para UP_3
+- NucleoOperacional_2 envia 3 caminhões para UP_2
+- NucleoOperacional_2 envia 2 caminhões para UP_4
+
+### Fluxo do Grafo
+
+### Representação matemática
+
+Seja:
+
+X_ij = quantidade de caminhões enviados do núcleo i para a UP j.
+
+Então, uma solução factível pode ser representada por:
+
+X_11 = 2  
+X_13 = 1  
+X_22 = 3  
+X_24 = 2  
+
+Onde:
+
+- X_11 = 2 indica que o Núcleo 1 envia dois caminhões para a UP 1.
+- X_13 = 1 indica que o Núcleo 1 envia um caminhão para a UP 3.
+- X_22 = 3 indica que o Núcleo 2 envia três caminhões para a UP 2.
+- X_24 = 2 indica que o Núcleo 2 envia dois caminhões para a UP 4.
+
+Essa alocação representa um fluxo viável no grafo, respeitando a ideia de minimizar tempo/distância e priorizar áreas com maior necessidade operacional.

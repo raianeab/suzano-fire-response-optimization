@@ -177,7 +177,7 @@ intensidade, localização, acessibilidade e risco de propagação.
 
 **e.3) Função Objetivo**
 
-&emsp; A função objetivo visa maximizar a eficiência logística e o valor patrimonial preservado. Matematicamente, utilizamos uma função de **Minimização de Custo Generalizado**. O algoritmo buscará o menor valor de \(Z\), onde variáveis de custo (tempo, distância, incerteza de rota) aumentam o valor de \(Z\), enquanto variáveis de prioridade (Severidade, VPL, IMA, Densidade) reduzem o valor de \(Z\) (funcionando como "bônus" ou incentivos).
+&emsp; A função objetivo visa maximizar a eficiência logística e o valor patrimonial preservado. O algoritmo buscará o menor valor de \(Z\), onde variáveis de custo (tempo, distância, incerteza de rota) aumentam o valor de \(Z\), enquanto variáveis de prioridade (Severidade, VPL, IMA, Densidade) reduzem o valor de \(Z\) (funcionando como "bônus" ou incentivos).
 
 $$
 \text{Minimizar } Z = \sum_{i \in I} \sum_{j \in J} x_{ij} \cdot \left[ (\alpha T_{ij} + \beta D_{ij} + \theta DataR_{ij}) - (\gamma Sev_j + \delta TAtiv_j + \epsilon VPL_j + \zeta IMA_j + \eta Dens_j) \right]
@@ -192,17 +192,17 @@ $$
 &emsp; As restrições garantem a viabilidade operacional da solução encontrada:
 
 1.  **Restrição de Viabilidade de Rota:**
-    O fluxo só é permitido se o status da rota for "viável" (1).
+    &emsp; O fluxo só é permitido se o status da rota for "viável" (1).
     $$x_{ij} \leq R_{ij} \quad \forall i, j$$
 
 2.  **Restrição de Capacidade de Transporte (Limite da Aresta):**
-    A quantidade de recursos enviados não pode exceder a capacidade logística definida para o trecho entre o núcleo \(i\) e a UP \(j\).
+    &emsp; A quantidade de recursos enviados não pode exceder a capacidade logística definida para o trecho entre o núcleo \(i\) e a UP \(j\).
     $$b_{ij\_fluxo} \leq CapB_{ij} \cdot x_{ij}$$
     $$c_{ij\_fluxo} \leq CapC_{ij} \cdot x_{ij}$$
     $$a_{ij\_fluxo} \leq CapA_{ij} \cdot x_{ij}$$
 
 3.  **Restrição de Atendimento Mínimo (Cobertura):**
-    Se um foco de incêndio possui severidade crítica, ele deve obrigatoriamente ser atendido por pelo menos uma rota ativa.
+    &emsp; Se um foco de incêndio possui severidade crítica, ele deve obrigatoriamente ser atendido por pelo menos uma rota ativa.
     $$\sum_{i \in I} x_{ij} \geq 1 \quad \forall j \text{ onde } Sev_j > 0$$
 
 4.  **Domínio das Variáveis:**
@@ -211,67 +211,19 @@ $$
 
 ## 2. Representação em Grafos
 
-&emsp; A teoria dos grafos fornece a estrutura visual para a aplicação deste modelo. A rede é representada por um **Grafo Direcionado Multicritério** \(G = (V, E)\):
+&emsp; A teoria dos grafos fornece a estrutura visual para a aplicação deste modelo. A rede é representada por um Grafo Direcionado Multicritério \(G = (V, E)\):
 
 ### a) Vértices (V)
 - **Nós de Origem (Núcleos):** Pontos de partida dos recursos.
 - **Nós de Destino (UPs):** Locais dos sinistros, agora enriquecidos com atributos complexos de priorização (VPL, IMA, Densidade, Tempo de Atividade).
 
 ### b) Arestas (E)
-- **Arcos \((i, j)\):** Representam as rotas. Cada aresta carrega um vetor de pesos que inclui não apenas a distância e o tempo, mas também a confiabilidade da informação (\(DataR_{ij}\)) e a capacidade máxima de fluxo daquela via específica (\(CapB_{ij}, CapC_{ij}, CapA_{ij}\)).
+- **Arcos \((i, j)\):** Representam as rotas. Cada aresta carrega um vetor de pesos que inclui não apenas a distância e o tempo, mas também todos os parâmetros citamos posteriormente (seção e.2), incluindo a capacidade máxima de fluxo daquela via específica.
 
-### f) Limitações e Restrições
-
-&emsp;&emsp; Uma restrição em um grafo é uma condição ou limite imposto aos nós ou às arestas (como capacidade de carga, tempo máximo de percurso ou obrigatoriedade de passagem) que determina quais caminhos ou conexões são válidos dentro da solução do problema. Sobre a Teoria dos Grafos, o objetivo central não é apenas encontrar o caminho mais curto, mas sim a solução que melhor equilibra a urgência do foco de incêndio com a disponibilidade limitada de ativos operacionais.
-
-- Nós do grafo: Representam os pontos fixos do sistema, sendo os Núcleos Operacionais (bases de origem dos recursos) e as Unidades de Produção (UPs) (áreas de destino que precisam de proteção);
-
-- Arestas do grafo: Representam as rotas físicas ou lógicas que conectam os núcleos às UPs. A cada aresta é atribuído um peso, calculado com base na distância rea, no tempo de deslocamento estimado, na quantidade de recursos que seriam utilizados, entre outros parâmetros que exploramos na seção D, "Dados Relevantes".
-
-&emsp; Ao tratar o problema da forma mencionada acima, chegamos na conclusão de que existem as seguintes restrições: 
-
-- Escassez de Recursos: O modelo é limitado pela quantidade finita de brigadistas e equipamentos em cada núcleo;
-
-- Compatibilidade Técnica: Nem todo recurso é eficaz para todo foco; o modelo filtra os recursos (ex: aéreo vs. terrestre) com base nas características do incêndio;
-
-- Capacidade de Vazão: O núcleo possui um limite de despachos simultâneos que pode suportar sem comprometer sua própria segurança operacional;
-
-&emsp; Em termos de modelagem matemática, as restrições são as citadas na seção 
-
-&emsp;Em suma, as restrições aqui estabelecidas funcionam como os "limites do mundo real" para o algoritmo. Sem elas, o modelo poderia sugerir soluções idealizadas, mas impossíveis de executar. Dessa forma, a modelagem deixa de ser um simples cálculo de rota para se tornar uma ferramenta de apoio à decisão tática, garantindo que o recurso certo chegue ao lugar certo no menor tempo possível.
-
-## 2. Representação em Grafos
-
-### a) Representação Visual
-Abaixo está a representação lógica do problema.
-
-```mermaid
-graph LR
-    %% Exemplo de grafo - Altere os nomes dos nós conforme seu projeto
-    A((Depósito)) -- "Custo: 10" --> B((Cliente 1))
-    A -- "Custo: 15" --> C((Cliente 2))
-    B -- "Custo: 5" --> D((Cliente 3))
-    C -- "Custo: 12" --> D
-    D -- "Custo: 8" --> A
-    
-    style A fill:#f9f,stroke:#333,stroke-width:4px
-```
-
-- Nós (Vértices): Representam [Ex: os pontos de entrega e o centro de distribuição].
-
-- Arestas (Arcos): Representam [Ex: as vias de acesso entre os pontos].
-
-- Pesos: Representam [Ex: a distância em quilômetros ou o tempo de deslocamento].
-
-### b) Indicação de Solução Factível
+### c) Indicação de Solução Factível
 Uma solução viável/factível identificada neste grafo, que atende às restrições do problema, é o fluxo: 
 
 [Ponto A] → [Ponto B] → [Ponto D] → [Ponto A]
 
 Justificativa: Este caminho é viável pois [Ex: percorre todos os pontos críticos dentro da autonomia do veículo e retorna à base, totalizando um peso de 23 unidades].
 
-### Dicas para ganhar a nota máxima (9,1 - 10):
-
-1.  **Variáveis de Decisão:** Não economize na explicação do item **1.d**. É onde os avaliadores buscam entender se você realmente sabe o que o algoritmo está calculando.
-2.  **Grafo:** Use o código **Mermaid** (que eu coloquei acima) se o seu repositório for no GitHub/GitLab, pois ele renderiza o desenho automaticamente. Se preferir algo mais visual, substitua por uma imagem salva na pasta `/artefatos`.
-3.  **Matemática:** Se precisar incluir mais fórmulas, use o formato LaTeX que eu utilizei no item das variáveis (entre cifrões `$`).

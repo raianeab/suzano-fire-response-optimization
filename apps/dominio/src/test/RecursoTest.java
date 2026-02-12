@@ -25,8 +25,17 @@ public class RecursoTest {
 
         assertEquals("Equipamento", recurso.getTipo());
         assertEquals("Ativo", recurso.getStatus());
-        assertEquals(true, recurso.getDisponibilidade());
+        assertTrue(recurso.getDisponibilidade());
         assertEquals("Urgente", recurso.getNecessidade());
         assertNull(recurso.getId());
+
+        //Testando os sets
+        recurso.setStatus("Inativo");
+        recurso.setDisponibilidade(false);
+        recurso.setNecessidade("Necessidade baixa");
+
+        assertEquals("Inativo", recurso.getStatus());
+        assertFalse(recurso.getDisponibilidade());
+        assertEquals("Necessidade baixa", recurso.getNecessidade());
     }
 }

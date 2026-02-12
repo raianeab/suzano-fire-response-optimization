@@ -19,5 +19,19 @@ public class RastreadoresTest {
         assertEquals(-21.7945, rastreador.getLatitude(), 0.0001);
         assertEquals(-48.1759, rastreador.getLongitude(), 0.0001);
         assertNull(rastreador.getId());
+
+        //Testando os sets
+        rastreador.setNome("Rastreador-002");
+        rastreador.setStatus("Inativo");
+        rastreador.setCapacidadeOperacional(200);
+        rastreador.setLatitude(32.5445);
+        rastreador.setLongitude(-32.2135);
+
+        assertEquals("Rastreador-002", rastreador.getNome());
+        assertEquals("Inativo", rastreador.getStatus());
+        assertEquals(200, rastreador.getCapacidadeOperacional());
+        assertEquals(32.5445, rastreador.getLatitude(), 0.0001);
+        assertEquals(-32.2135, rastreador.getLongitude(), 0.0001);
+
     }
 }

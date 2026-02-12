@@ -23,5 +23,20 @@ public class RotaAcessoTest {
         assertEquals("Transitável", rota.getStatusRota());
         assertEquals(dataAtualizacao, rota.getDataUltimaAtualizacao());
         assertNull(rota.getId());
+
+        //Testando os sets
+        rota.setDistanciaKm(32.7);
+        rota.setTempoEstimadoMinutos(23);
+        rota.setTipoAcesso("Rodovia");
+        rota.setDificuldadeTerreno("Baixa");
+        rota.setStatusRota("Interditada");
+        rota.setDataUltimaAtualizacao(dataAtualizacao);
+
+        assertEquals(32.7, rota.getDistanciaKm(), 0.01);
+        assertEquals(23, rota.getTempoEstimadoMinutos());
+        assertEquals("Rodovia", rota.getTipoAcesso());
+        assertEquals("Baixa", rota.getDificuldadeTerreno());
+        assertEquals("Interditada", rota.getStatusRota());
+        assertEquals(dataAtualizacao, rota.getDataUltimaAtualizacao());
     }
 }

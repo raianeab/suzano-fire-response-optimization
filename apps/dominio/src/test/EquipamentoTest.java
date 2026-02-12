@@ -27,5 +27,20 @@ public class EquipamentoTest {
         // Verifica herança
         assertTrue(equipamento instanceof Recurso);
         assertNull(equipamento.getId());
+
+        //Testando os sets
+        // Alterando valores com setters
+        equipamento.setStatus("Indisponível");
+        equipamento.setDisponibilidade(false);  // note que em Java é 'false' com minúscula
+        equipamento.setNecessidade("Uso médio");
+        equipamento.setNome("Motoserras");
+        equipamento.setQuantidade(7); // supondo que '7' seja para quantidade ou número, e que exista um setter adequado
+
+        // Verificando se os valores foram alterados corretamente
+        assertEquals("Indisponível", equipamento.getStatus());
+        assertFalse(equipamento.getDisponibilidade()); // se for boolean, getter normalmente começa com 'is'
+        assertEquals("Uso médio", equipamento.getNecessidade());
+        assertEquals("Motoserras", equipamento.getNome());
+        assertEquals(7, equipamento.getQuantidade());
     }
 }

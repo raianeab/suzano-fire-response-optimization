@@ -38,227 +38,277 @@ O diagrama de classes representa as entidades principais do domínio, seus atrib
 A seguir são apresentadas as principais classes identificadas no domínio do sistema, organizadas por categoria funcional.
 
 
-### 3.1. Hierarquia Territorial
+### **3.1. Hierarquia Territorial**
 
-Esta categoria representa a estrutura hierárquica de divisão territorial do sistema, desde a base operacional mais ampla até as unidades produtivas específicas.
-
-#### Classe: `BaseOperacional`
+#### **Classe: `BaseOperacional`**
 
 Representa o nível mais alto da hierarquia territorial, agrupando os núcleos operacionais de uma região.
 
-**Atributos:**
+##### **Atributos**
 
 | Atributo | Tipo | Descrição |
-|---|---|---|
+| ----- | ----- | ----- |
 | `id` | `Long` | Identificador único da base operacional |
 | `nome` | `String` | Nome da base operacional |
 | `descricao` | `String` | Descrição detalhada da base |
 | `statusOperacional` | `String` | Status atual (ativa, inativa, em manutenção) |
 
-**Métodos:**
-- getters e setters para todos os atributos
+##### **Métodos**
+
+* getters e setters para todos os atributos
 
 
-#### Classe: `NucleoOperacional`
+#### **Classe: `NucleoOperacional`**
 
-Representa um núcleo operacional pertencente a uma base, funcionando como subdivisão administrativa da hierarquia territorial.
+Representa um núcleo operacional pertencente a uma base.
 
-**Atributos:**
+##### **Atributos**
 
 | Atributo | Tipo | Descrição |
-|---|---|---|
+| ----- | ----- | ----- |
 | `id` | `Long` | Identificador único do núcleo |
-| `codigo` | `String` | Código de identificação alfanumérico |
-| `nome` | `String` | Nome do núcleo operacional |
-| `status` | `String` | Status atual do núcleo |
+| `codigo` | `String` | Código identificador |
+| `nome` | `String` | Nome do núcleo |
+| `status` | `String` | Status atual |
 
-**Métodos:**
-- getters e setters para todos os atributos
+##### **Métodos**
+
+* getters e setters para todos os atributos
 
 
-#### Classe: `FazendaOperacional`
+#### **Classe: `FazendaOperacional`**
 
 Representa uma fazenda monitorada dentro de um núcleo operacional.
 
-**Atributos:**
+##### **Atributos**
 
 | Atributo | Tipo | Descrição |
-|---|---|---|
-| `id` | `Long` | Identificador único da fazenda |
-| `nome` | `String` | Nome da fazenda operacional |
-| `status` | `String` | Status atual (ativa, inativa, em alerta) |
+| ----- | ----- | ----- |
+| `id` | `Long` | Identificador único |
+| `nome` | `String` | Nome da fazenda |
+| `status` | `String` | Status atual |
 
-**Métodos:**
-- getters e setters para todos os atributos
+##### **Métodos**
 
-
-#### Classe: `UnidadeProdutiva`
-
-Representa uma unidade produtiva específica pertencente a uma fazenda, sendo o nível mais granular da hierarquia territorial.
-
-**Atributos:**
-
-| Atributo | Tipo | Descrição |
-|---|---|---|
-| `id` | `Long` | Identificador único da unidade |
-| `codigo` | `String` | Código de identificação da unidade |
-| `area` | `Double` | Área da unidade produtiva em hectares |
-| `/ distanciaBaseProxima` | `Double` | Atributo derivado: distância até o rastreador mais próximo |
-
-**Métodos:**
-- `calcularDistanciaBaseProxima()` — percorre as rotas de acesso e retorna a menor distância até um rastreador
-
-> **Observação:** O atributo `distanciaBaseProxima` é derivado (notação `/` no diagrama UML), sendo calculado dinamicamente a partir das rotas de acesso disponíveis.
+* getters e setters para todos os atributos
 
 
-### 3.2. Rotas
+#### **Classe: `UnidadeProdutiva`**
 
-#### Classe: `RotaAcesso`
+Representa uma unidade produtiva pertencente a uma fazenda.
 
-Representa rotas de acesso entre rastreadores e unidades produtivas, funcionando como classe associativa que armazena informações sobre conectividade e acessibilidade do terreno.
-
-**Atributos:**
+##### **Atributos**
 
 | Atributo | Tipo | Descrição |
-|---|---|---|
-| `id` | `Long` | Identificador único da rota |
-| `distanciaKm` | `Double` | Distância total da rota em quilômetros |
-| `tempoEstimadoMinutos` | `Integer` | Tempo estimado de percurso em minutos |
-| `tipoAcesso` | `String` | Tipo de acesso (pavimentada, terra, trilha) |
-| `dificuldadeTerreno` | `String` | Nível de dificuldade (baixa, média, alta) |
-| `statusRota` | `String` | Status da rota (transitável, bloqueada, manutenção) |
-| `dataUltimaAtualizacao` | `LocalDateTime` | Data e hora da última atualização |
+| ----- | ----- | ----- |
+| `id` | `Long` | Identificador único |
+| `codigo` | `String` | Código da unidade |
+| `area` | `Double` | Área em hectares |
+| `/distanciaBaseProxima` | `Double` | Atributo derivado |
 
-**Métodos:**
-- getters e setters para todos os atributos
+##### **Métodos**
 
+* getters e setters
 
-### 3.3. Elementos Operacionais
-
-#### Classe: `Rastreadores`
-
-Representa um rastreador responsável pela coordenação de recursos e equipes, atuando como hub central para operações de combate a incêndios.
-
-**Atributos:**
-
-| Atributo | Tipo | Descrição |
-|---|---|---|
-| `id` | `Long` | Identificador único do rastreador |
-| `nome` | `String` | Nome do rastreador |
-| `status` | `String` | Status atual (ativo, inativo, em alerta) |
-| `capacidadeOperacional` | `Integer` | Capacidade máxima de operações simultâneas |
-| `latitude` | `Double` | Coordenada de latitude do rastreador |
-| `longitude` | `Double` | Coordenada de longitude do rastreador |
-
-**Métodos:**
-- getters e setters para todos os atributos
+* `calcularDistanciaBaseProxima()`
+   Percorre as rotas de acesso disponíveis e retorna a menor distância até um rastreador ativo.
 
 
-#### Classe: `Equipe`
+### **3.2. Rotas**
 
-Representa uma equipe de brigadistas alocada a um rastreador.
+#### **Classe: `RotaAcesso`**
 
-**Atributos:**
+Representa as rotas entre rastreadores e unidades produtivas.
 
-| Atributo | Tipo | Descrição |
-|---|---|---|
-| `id` | `Long` | Identificador único da equipe |
-| `tipo` | `String` | Tipo da equipe (terrestre, especializada, resgate) |
-| `quantidadeBrigadistas` | `Integer` | Número de brigadistas na equipe |
-| `disponibilidade` | `String` | Status atual (disponível, em operação, em descanso) |
+##### **Atributos**
 
-**Métodos:**
-- getters e setters para todos os atributos
+| Atributo | Tipo |
+| ----- | ----- |
+| `id` | `Long` |
+| `distanciaKm` | `Double` |
+| `tempoEstimadoMinutos` | `Integer` |
+| `tipoAcesso` | `String` |
+| `dificuldadeTerreno` | `String` |
+| `statusRota` | `String` |
+| `dataUltimaAtualizacao` | `LocalDateTime` |
 
+##### **Métodos**
 
-#### Classe: `OcorrenciaIncendio`
+* getters e setters
 
-Representa uma ocorrência de incêndio registrada no sistema.
-
-**Atributos:**
-
-| Atributo | Tipo | Descrição |
-|---|---|---|
-| `id` | `Long` | Identificador único da ocorrência |
-| `severidade` | `String` | Nível de severidade (baixa, média, alta, crítica) |
-| `tipoIncendio` | `String` | Tipo do incêndio (florestal, copa, subterrâneo) |
-| `status` | `String` | Status (detectado, em combate, controlado, extinto) |
-| `dataHoraDeteccao` | `LocalDateTime` | Data e hora de detecção da ocorrência |
-| `latitude` | `Double` | Coordenada de latitude do incêndio |
-| `longitude` | `Double` | Coordenada de longitude do incêndio |
-| unidadeProdutiva | UnidadeProdutiva | Unidade onde o incêndio ocorreu |
-
-**Métodos:**
-- getters e setters para todos os atributos
+* `verificarAcessibilidade()`
+   Retorna `true` se a rota estiver transitável e dentro de um nível aceitável de dificuldade para operação.
 
 
-### 3.4. Recursos
+### **3.3. Elementos Operacionais**
 
-#### Classe Abstrata: `Recurso`
+#### **Classe: `Rastreadores`**
 
-Classe base abstrata para os diferentes tipos de recursos operacionais disponíveis no sistema. Não pode ser instanciada diretamente — serve apenas como base para as especializações.
+Representa o centro coordenador de operações.
 
-**Atributos:**
+##### **Atributos**
 
-| Atributo | Tipo | Descrição |
-|---|---|---|
-| `id` | `Long` | Identificador único do recurso |
-| `tipo` | `String` | Tipo geral do recurso |
-| `status` | `String` | Status (disponível, em uso, manutenção, indisponível) |
-| `disponibilidade` | `Boolean` | Indicador de disponibilidade imediata |
-| `necessidade` | `String` | Descrição de requisitos para uso do recurso |
+| Atributo | Tipo |
+| ----- | ----- |
+| `id` | `Long` |
+| `nome` | `String` |
+| `status` | `String` |
+| `capacidadeOperacional` | `Integer` |
+| `latitude` | `Double` |
+| `longitude` | `Double` |
 
-**Métodos:**
-- getters e setters para todos os atributos
+##### **Métodos**
 
+* getters e setters
 
-#### Classe: `RecursoAereo`
+* `alocarEquipe(Equipe equipe)`
+   Associa uma equipe ao rastreador, caso haja capacidade disponível.
 
-Especialização de `Recurso` para recursos aéreos. Herda todos os atributos da classe base.
+* `alocarRecursos(List<Recurso> recursos)`
+   Aloca recursos ao rastreador para suporte às operações.
 
-**Atributos específicos:**
-
-| Atributo | Tipo | Descrição |
-|---|---|---|
-| `autonomiaVoo` | `Integer` | Autonomia de voo em minutos |
-| `capacidadeCarga` | `Double` | Capacidade de carga em litros (água/retardante) |
-| `tipoAeronave` | `String` | Tipo de aeronave (helicóptero, avião, drone) |
-| `quantidade` | `Integer` | Quantidade disponível deste recurso aéreo |
-
-**Métodos:**
-- getters e setters para atributos herdados e específicos
+* `verificarCapacidade()`
+   Verifica se o número atual de operações é inferior à capacidade operacional máxima.
 
 
-#### Classe: `VeiculoTerrestre`
+#### **Classe: `Equipe`**
 
-Especialização de `Recurso` para veículos terrestres. Herda todos os atributos da classe base.
+Representa uma equipe de brigadistas.
 
-**Atributos específicos:**
+##### **Atributos**
 
-| Atributo | Tipo | Descrição |
-|---|---|---|
-| `tipoVeiculo` | `String` | Tipo do veículo (caminhão, caminhonete, ATV) |
-| `capacidadeAgua` | `Double` | Capacidade do tanque de água em litros |
-| `tracao` | `String` | Tipo de tração (4x4, 4x2, especial) |
-| `quantidade` | `Integer` | Quantidade disponível deste veículo |
+| Atributo | Tipo |
+| ----- | ----- |
+| `id` | `Long` |
+| `tipo` | `String` |
+| `quantidadeBrigadistas` | `Integer` |
+| `disponibilidade` | `String` |
 
-**Métodos:**
-- getters e setters para atributos herdados e específicos
+##### **Métodos**
+
+* getters e setters
+
+* `verificarDisponibilidade()`
+   Retorna `true` se a equipe estiver disponível para nova ocorrência.
+
+* `atenderOcorrencia(OcorrenciaIncendio ocorrencia)`
+   Associa a equipe a uma ocorrência e altera seu status para "em operação".
 
 
-#### Classe: `Equipamento`
+#### **Classe: `OcorrenciaIncendio`**
 
-Especialização de `Recurso` para equipamentos e ferramentas. Herda todos os atributos da classe base.
+Representa um incêndio registrado no sistema.
 
-**Atributos específicos:**
+##### **Atributos**
 
-| Atributo | Tipo | Descrição |
-|---|---|---|
-| `nome` | `String` | Nome específico do equipamento |
-| `quantidade` | `Integer` | Quantidade disponível do equipamento |
+| Atributo | Tipo |
+| ----- | ----- |
+| `id` | `Long` |
+| `severidade` | `String` |
+| `tipoIncendio` | `String` |
+| `status` | `String` |
+| `dataHoraDeteccao` | `LocalDateTime` |
+| `latitude` | `Double` |
+| `longitude` | `Double` |
+| `unidadeProdutiva` | `UnidadeProdutiva` |
 
-**Métodos:**
-- getters e setters para atributos herdados e específicos
+##### **Métodos**
+
+* getters e setters
+
+* `registrarOcorrencia()`
+   Inicializa a ocorrência com status "detectado" e registra data/hora.
+
+* `calcularTempoResposta(LocalDateTime horaChegada)`
+   Calcula o tempo entre detecção e início do atendimento.
+
+* `verificarMelhorRecurso(List<Recurso> recursos)`
+   Retorna o recurso disponível mais adequado com base na severidade.
+
+* `verificarMelhorRota(List<RotaAcesso> rotas)`
+   Retorna a rota acessível com menor tempo estimado.
+
+
+### **3.4. Recursos**
+
+#### **Classe Abstrata: `Recurso`**
+
+Classe base para todos os recursos operacionais.
+
+##### **Atributos**
+
+| Atributo | Tipo |
+| ----- | ----- |
+| `id` | `Long` |
+| `tipo` | `String` |
+| `status` | `String` |
+| `disponibilidade` | `Boolean` |
+| `necessidade` | `String` |
+
+##### **Métodos**
+
+* getters e setters
+
+* `verificarDisponibilidade()`
+   Retorna `true` se o recurso estiver disponível e operacional.
+
+
+#### **Classe: `RecursoAereo`**
+
+Especialização de `Recurso`.
+
+##### **Atributos Específicos**
+
+| Atributo | Tipo |
+| ----- | ----- |
+| `autonomiaVoo` | `Integer` |
+| `capacidadeCarga` | `Double` |
+| `tipoAeronave` | `String` |
+| `quantidade` | `Integer` |
+
+##### **Métodos**
+
+* getters e setters
+
+* herda `verificarDisponibilidade()`
+
+
+#### **Classe: `VeiculoTerrestre`**
+
+Especialização de `Recurso`.
+
+##### **Atributos Específicos**
+
+| Atributo | Tipo |
+| ----- | ----- |
+| `tipoVeiculo` | `String` |
+| `capacidadeAgua` | `Double` |
+| `tracao` | `String` |
+| `quantidade` | `Integer` |
+
+##### **Métodos**
+
+* getters e setters
+
+* herda `verificarDisponibilidade()`
+
+
+#### **Classe: `Equipamento`**
+
+Especialização de `Recurso`.
+
+##### **Atributos Específicos**
+
+| Atributo | Tipo |
+| ----- | ----- |
+| `nome` | `String` |
+| `quantidade` | `Integer` |
+
+##### **Métodos**
+
+* getters e setters
+
+* herda `verificarDisponibilidade()`
 
 
 ## 4. Implementação
@@ -312,114 +362,76 @@ Cada classe implementada possui uma classe correspondente de teste. Os testes ve
 **Teste para `RotaAcesso`**
 
 ```java
-@Test
-public void createRotaAcesso_ValidInputs_CorrectValues() {
-    LocalDateTime dataAtualizacao = LocalDateTime.of(2026, 1, 10, 8, 0);
+ @Test
+    public void createRotaAcesso_ValidInputs_CorrectValues() {
+        LocalDateTime dataAtualizacao = LocalDateTime.of(2026, 1, 10, 8, 0);
 
-    // Criando entidade
-    RotaAcesso rota = new RotaAcesso(
-        45.7, 35, "Estrada de Terra", "Alta", "Transitável", dataAtualizacao
-    );
+        // Criando entidade
+        RotaAcesso rota = new RotaAcesso(
+                45.7, 35, "Estrada de Terra", "Alta", "Transitável", dataAtualizacao
+        );
 
-    assertEquals(45.7, rota.getDistanciaKm(), 0.01);
-    assertEquals(35, rota.getTempoEstimadoMinutos());
-    assertEquals("Estrada de Terra", rota.getTipoAcesso());
-    assertEquals("Alta", rota.getDificuldadeTerreno());
-    assertEquals("Transitável", rota.getStatusRota());
-    assertEquals(dataAtualizacao, rota.getDataUltimaAtualizacao());
-    assertNull(rota.getId());
-}
+        assertEquals(45.7, rota.getDistanciaKm(), 0.01);
+        assertEquals(35, rota.getTempoEstimadoMinutos());
+        assertEquals("Estrada de Terra", rota.getTipoAcesso());
+        assertEquals("Alta", rota.getDificuldadeTerreno());
+        assertEquals("Transitável", rota.getStatusRota());
+        assertEquals(dataAtualizacao, rota.getDataUltimaAtualizacao());
+        assertNull(rota.getId());
+
+        //Testando os sets
+        rota.setDistanciaKm(32.7);
+        rota.setTempoEstimadoMinutos(23);
+        rota.setTipoAcesso("Rodovia");
+        rota.setDificuldadeTerreno("Baixa");
+        rota.setStatusRota("Interditada");
+        rota.setDataUltimaAtualizacao(dataAtualizacao);
+
+        assertEquals(32.7, rota.getDistanciaKm(), 0.01);
+        assertEquals(23, rota.getTempoEstimadoMinutos());
+        assertEquals("Rodovia", rota.getTipoAcesso());
+        assertEquals("Baixa", rota.getDificuldadeTerreno());
+        assertEquals("Interditada", rota.getStatusRota());
+        assertEquals(dataAtualizacao, rota.getDataUltimaAtualizacao());
+    }
 ```
 
 **Teste para `Rastreadores`**
 
 ```java
 @Test
-public void createRastreadores_ValidInputs_CorrectValues() {
-    // Criando entidade
-    Rastreadores rastreador = new Rastreadores(
-        "Rastreador-001", "Ativo", 100, -21.7945, -48.1759
-    );
+    public void createRastreadores_ValidInputs_CorrectValues() {
+        // Criando entidade
+        Rastreadores rastreador = new Rastreadores(
+                "Rastreador-001", "Ativo", 100, -21.7945, -48.1759
+        );
 
-    assertEquals("Rastreador-001", rastreador.getNome());
-    assertEquals("Ativo", rastreador.getStatus());
-    assertEquals(100, rastreador.getCapacidadeOperacional());
-    assertEquals(-21.7945, rastreador.getLatitude(), 0.0001);
-    assertEquals(-48.1759, rastreador.getLongitude(), 0.0001);
-    assertNull(rastreador.getId());
-}
+        assertEquals("Rastreador-001", rastreador.getNome());
+        assertEquals("Ativo", rastreador.getStatus());
+        assertEquals(100, rastreador.getCapacidadeOperacional());
+        assertEquals(-21.7945, rastreador.getLatitude(), 0.0001);
+        assertEquals(-48.1759, rastreador.getLongitude(), 0.0001);
+        assertNull(rastreador.getId());
+
+        //Testando os sets
+        rastreador.setNome("Rastreador-002");
+        rastreador.setStatus("Inativo");
+        rastreador.setCapacidadeOperacional(200);
+        rastreador.setLatitude(32.5445);
+        rastreador.setLongitude(-32.2135);
+
+        assertEquals("Rastreador-002", rastreador.getNome());
+        assertEquals("Inativo", rastreador.getStatus());
+        assertEquals(200, rastreador.getCapacidadeOperacional());
+        assertEquals(32.5445, rastreador.getLatitude(), 0.0001);
+        assertEquals(-32.2135, rastreador.getLongitude(), 0.0001);
+
+    }
 ```
 
 **Teste para `RecursoAereo`**
 
-```java
-@Test
-public void createRecursoAereo_ValidInputs_CorrectValues() {
-    // Criando entidade
-    RecursoAereo aeronave = new RecursoAereo(
-        "Aeronave", "Disponível", true, "Alta",
-        180, 4000.0, "Helicóptero", 12
-    );
 
-    // Atributos herdados de Recurso
-    assertEquals("Aeronave", aeronave.getTipo());
-    assertEquals("Disponível", aeronave.getStatus());
-    assertTrue(aeronave.getDisponibilidade());
-    assertEquals("Alta", aeronave.getNecessidade());
-
-    // Atributos específicos de RecursoAereo
-    assertEquals(180, aeronave.getAutonomiaVoo());
-    assertEquals(4000.0, aeronave.getCapacidadeCarga(), 0.01);
-    assertEquals("Helicóptero", aeronave.getTipoAeronave());
-    assertEquals(12, aeronave.getQuantidade());
-
-    // Verifica herança
-    assertTrue(aeronave instanceof Recurso);
-    assertNull(aeronave.getId());
-}
-```
-
-**Teste para `Equipe`**
-
-```java
-@Test
-public void createEquipe_ValidInputs_CorrectValues() {
-    // Criando entidade
-    Equipe equipe = new Equipe(
-        "Brigada Florestal", 12, "Disponível"
-    );
-
-    assertEquals("Brigada Florestal", equipe.getTipo());
-    assertEquals(12, equipe.getQuantidadeBrigadistas());
-    assertEquals("Disponível", equipe.getDisponibilidade());
-    assertNull(equipe.getId());
-}
-```
-
-**Teste para `OcorrenciaIncendio`**
-
-```java
-@Test
-public void createOcorrenciaIncendio_ValidInputs_CorrectValues() {
-    UnidadeProdutiva unidadeProdutiva = new UnidadeProdutiva("C1JH01", 350.0);
-    LocalDateTime dataHoraDeteccao = LocalDateTime.of(2024, 2, 11, 14, 30);
-
-    // Criando entidade
-    OcorrenciaIncendio ocorrencia = new OcorrenciaIncendio(
-        "Alta", "Florestal", "Ativo", dataHoraDeteccao,
-        -21.7945, -48.1759, unidadeProdutiva
-    );
-
-    assertEquals("Alta", ocorrencia.getSeveridade());
-    assertEquals("Florestal", ocorrencia.getTipoIncendio());
-    assertEquals("Ativo", ocorrencia.getStatus());
-    assertEquals(dataHoraDeteccao, ocorrencia.getDataHoraDeteccao());
-    assertEquals(-21.7945, ocorrencia.getLatitude(), 0.0001);
-    assertEquals(-48.1759, ocorrencia.getLongitude(), 0.0001);
-    assertEquals(unidadeProdutiva, ocorrencia.getUnidadeProdutiva());
-    assertNull(ocorrencia.getId());
-}
-```
 
 
 ## 6. Conclusão

@@ -16,5 +16,12 @@ public class FazendaOperacionalTest {
         assertEquals("Fazenda Leste", fazenda.getNome());
         assertEquals("Ativa", fazenda.getStatus());
         assertNull(fazenda.getId());
+
+        //Testando os sets
+        fazenda.setNome("Fazenda Oeste");
+        fazenda.setStatus("Inativa");
+
+        assertEquals("Fazenda Oeste", fazenda.getNome());
+        assertEquals("Inativa", fazenda.getStatus());
     }
 }

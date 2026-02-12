@@ -30,5 +30,24 @@ public class RecursoAereoTest {
         // Verifica herança
         assertTrue(aeronave instanceof Recurso);
         assertNull(aeronave.getId());
+
+        //Testando os sets
+        aeronave.setStatus("Indisponível");
+        aeronave.setDisponibilidade(false);
+        aeronave.setNecessidade("Baixa");
+        aeronave.setQuantidade(21);
+        aeronave.setAutonomiaVoo(230);
+        aeronave.setCapacidadeCarga(5000.0);
+        aeronave.setTipoAeronave("Avião");
+
+        assertEquals("Indisponível", aeronave.getStatus());
+        assertFalse(aeronave.getDisponibilidade());
+        assertEquals("Baixa", aeronave.getNecessidade());
+        assertEquals(21, aeronave.getQuantidade());
+
+        // Atributos específicos de RecursoAereo
+        assertEquals(230, aeronave.getAutonomiaVoo());
+        assertEquals(5000.0, aeronave.getCapacidadeCarga(), 0.01);
+        assertEquals("Avião", aeronave.getTipoAeronave());
     }
 }

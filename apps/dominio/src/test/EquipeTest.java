@@ -17,5 +17,15 @@ public class EquipeTest {
         assertEquals(12, equipe.getQuantidadeBrigadistas());
         assertEquals("Disponível", equipe.getDisponibilidade());
         assertNull(equipe.getId());
+
+
+        //Testando os sets
+        equipe.setTipo("Guardas");
+        equipe.setQuantidadeBrigadistas(15);
+        equipe.setDisponibilidade("Indisponível");
+
+        assertEquals("Guardas", equipe.getTipo());
+        assertEquals(15, equipe.getQuantidadeBrigadistas());
+        assertEquals("Indisponível", equipe.getDisponibilidade());
     }
 }

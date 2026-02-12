@@ -43,7 +43,7 @@ public class VeiculoTerrestre extends Recurso {
         this.tracao = tracao;
     }
 
-    public void getQuantidade(int quantidade) {
+    public void setQuantidade(int quantidade) {
         this.quantidade = quantidade;
     }
 

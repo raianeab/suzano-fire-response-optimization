@@ -16,5 +16,12 @@ public class UnidadeProdutivaTest {
         assertEquals("C1JH01", unidade.getCodigo());
         assertEquals(350.0, unidade.getArea(), 0.01);
         assertNull(unidade.getId());
+
+        //Testando os sets
+        unidade.setCodigo("C1JR27");
+        unidade.setArea(230.0);
+
+        assertEquals("C1JR27", unidade.getCodigo());
+        assertEquals(230.0, unidade.getArea(), 0.01);
     }
 }

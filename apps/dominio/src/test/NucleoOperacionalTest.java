@@ -17,5 +17,14 @@ public class NucleoOperacionalTest {
         assertEquals("Núcleo Central", nucleo.getNome());
         assertEquals("Ativo", nucleo.getStatus());
         assertNull(nucleo.getId());
+
+        //Testando os sets
+        nucleo.setCodigo("C2");
+        nucleo.setNome("Núcleo Oeste");
+        nucleo.setStatus("Inativo");
+
+        assertEquals("C2", nucleo.getCodigo());
+        assertEquals("Núcleo Oeste", nucleo.getNome());
+        assertEquals("Inativo", nucleo.getStatus());
     }
 }

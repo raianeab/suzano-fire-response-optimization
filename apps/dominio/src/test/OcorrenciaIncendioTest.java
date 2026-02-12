@@ -27,5 +27,20 @@ public class OcorrenciaIncendioTest {
         assertEquals(-48.1759, ocorrencia.getLongitude(), 0.0001);
         assertEquals(unidadeProdutiva, ocorrencia.getUnidadeProdutiva());
         assertNull(ocorrencia.getId());
+
+        //Testando os
+        ocorrencia.setSeveridade("Baixa");
+        ocorrencia.setTipoIncendio("Copa");
+        ocorrencia.setStatus("Inativo");
+        ocorrencia.setDataHoraDeteccao(dataHoraDeteccao);
+        ocorrencia.setLatitude(-32.6345);
+        ocorrencia.setLongitude(-63.9805);
+
+        assertEquals("Baixa", ocorrencia.getSeveridade());
+        assertEquals("Copa", ocorrencia.getTipoIncendio());
+        assertEquals("Inativo", ocorrencia.getStatus());
+        assertEquals(dataHoraDeteccao, ocorrencia.getDataHoraDeteccao());
+        assertEquals(-32.6345, ocorrencia.getLatitude(), 0.0001);
+        assertEquals(-63.9805, ocorrencia.getLongitude(), 0.0001);
     }
 }

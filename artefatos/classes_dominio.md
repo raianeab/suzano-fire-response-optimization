@@ -13,10 +13,10 @@ A modelagem foi realizada utilizando **UML (Unified Modeling Language)**, por me
 
 O diagrama de classes representa as entidades principais do domínio, seus atributos e os relacionamentos entre elas, permitindo a compreensão da estrutura do sistema proposto. A modelagem está organizada em quatro grandes grupos conceituais:
 
-- **Hierarquia Territorial**: `RegiaoOperacional`, `NucleoOperacional`, `FazendaOperacional` e `UnidadeProdutiva`
-- **Elementos Operacionais**: `BaseOperacional`, `Equipe` e `OcorrenciaIncendio`
-- **Recursos**: hierarquia de classes derivadas da classe abstrata `Recurso`
-- **Elementos de Suporte**: `Localizacao`, `RotaAcesso` e `Infraestrutura`
+- **Hierarquia Territorial**: `RegiaoOperacional`, `main.NucleoOperacional`, `main.FazendaOperacional` e `main.UnidadeProdutiva`
+- **Elementos Operacionais**: `main.BaseOperacional`, `main.Equipe` e `main.OcorrenciaIncendio`
+- **Recursos**: hierarquia de classes derivadas da classe abstrata `main.Recurso`
+- **Elementos de Suporte**: `Localizacao`, `main.RotaAcesso` e `Infraestrutura`
 
 ### 2.2. Diagrama
 
@@ -59,7 +59,7 @@ Representa uma região geográfica de atuação operacional, sendo o nível mais
 - getters e setters para todos os atributos
 
 
-#### Classe: `NucleoOperacional`
+#### Classe: `main.NucleoOperacional`
 
 Representa um núcleo operacional pertencente a uma região, funcionando como subdivisão administrativa da hierarquia territorial.
 
@@ -76,7 +76,7 @@ Representa um núcleo operacional pertencente a uma região, funcionando como su
 - getters e setters para todos os atributos
 
 
-#### Classe: `FazendaOperacional`
+#### Classe: `main.FazendaOperacional`
 
 Representa uma fazenda monitorada dentro de um núcleo operacional.
 
@@ -92,7 +92,7 @@ Representa uma fazenda monitorada dentro de um núcleo operacional.
 - getters e setters para todos os atributos
 
 
-#### Classe: `UnidadeProdutiva`
+#### Classe: `main.UnidadeProdutiva`
 
 Representa uma unidade produtiva específica pertencente a uma fazenda, sendo o nível mais granular da hierarquia territorial.
 
@@ -132,7 +132,7 @@ Representa a localização geográfica de entidades do sistema, fornecendo méto
 - getters e setters para todos os atributos
 
 
-#### Classe: `RotaAcesso`
+#### Classe: `main.RotaAcesso`
 
 Representa rotas de acesso entre bases operacionais e unidades produtivas, funcionando como classe associativa que armazena informações sobre conectividade e acessibilidade do terreno.
 
@@ -154,7 +154,7 @@ Representa rotas de acesso entre bases operacionais e unidades produtivas, funci
 
 ### 3.3. Elementos Operacionais
 
-#### Classe: `BaseOperacional`
+#### Classe: `main.BaseOperacional`
 
 Representa uma base responsável pela coordenação de recursos e equipes, atuando como hub central para operações de combate a incêndios.
 
@@ -172,7 +172,7 @@ Representa uma base responsável pela coordenação de recursos e equipes, atuan
 
 
 
-#### Classe: `Equipe`
+#### Classe: `main.Equipe`
 
 Representa uma equipe de brigadistas alocada a uma base operacional.
 
@@ -189,7 +189,7 @@ Representa uma equipe de brigadistas alocada a uma base operacional.
 - getters e setters para todos os atributos
 
 
-#### Classe: `OcorrenciaIncendio`
+#### Classe: `main.OcorrenciaIncendio`
 
 Representa uma ocorrência de incêndio registrada no sistema.
 
@@ -209,7 +209,7 @@ Representa uma ocorrência de incêndio registrada no sistema.
 
 ### 3.4. Recursos
 
-#### Classe Abstrata: `Recurso`
+#### Classe Abstrata: `main.Recurso`
 
 Classe base abstrata para os diferentes tipos de recursos operacionais disponíveis no sistema. Não pode ser instanciada diretamente — serve apenas como base para as especializações.
 
@@ -227,9 +227,9 @@ Classe base abstrata para os diferentes tipos de recursos operacionais disponív
 - getters e setters para todos os atributos
 
 
-#### Classe: `RecursoAereo`
+#### Classe: `main.RecursoAereo`
 
-Especialização de `Recurso` para recursos aéreos. Herda todos os atributos da classe base.
+Especialização de `main.Recurso` para recursos aéreos. Herda todos os atributos da classe base.
 
 **Atributos específicos:**
 
@@ -243,9 +243,9 @@ Especialização de `Recurso` para recursos aéreos. Herda todos os atributos da
 - getters e setters para atributos herdados e específicos
 
 
-#### Classe: `VeiculoTerrestre`
+#### Classe: `main.VeiculoTerrestre`
 
-Especialização de `Recurso` para veículos terrestres. Herda todos os atributos da classe base.
+Especialização de `main.Recurso` para veículos terrestres. Herda todos os atributos da classe base.
 
 **Atributos específicos:**
 
@@ -259,9 +259,9 @@ Especialização de `Recurso` para veículos terrestres. Herda todos os atributo
 - getters e setters para atributos herdados e específicos
 
 
-#### Classe: `Equipamento`
+#### Classe: `main.Equipamento`
 
-Especialização de `Recurso` para equipamentos e ferramentas. Herda todos os atributos da classe base.
+Especialização de `main.Recurso` para equipamentos e ferramentas. Herda todos os atributos da classe base.
 
 **Atributos específicos:**
 
@@ -302,18 +302,18 @@ A implementação das classes foi realizada na pasta `/apps/dominio` seguindo as
 /apps/dominio
 |-- src
 |   |-- RegiaoOperacional.java
-|   |-- NucleoOperacional.java
-|   |-- FazendaOperacional.java
-|   |-- UnidadeProdutiva.java
+|   |-- main.NucleoOperacional.java
+|   |-- main.FazendaOperacional.java
+|   |-- main.UnidadeProdutiva.java
 |   |-- Localizacao.java
-|   |-- BaseOperacional.java
-|   |-- Equipe.java
-|   |-- OcorrenciaIncendio.java
-|   |-- RotaAcesso.java
-|   |-- Recurso.java
-|   |-- RecursoAereo.java
-|   |-- VeiculoTerrestre.java
-|   |-- Equipamento.java
+|   |-- main.BaseOperacional.java
+|   |-- main.Equipe.java
+|   |-- main.OcorrenciaIncendio.java
+|   |-- main.RotaAcesso.java
+|   |-- main.Recurso.java
+|   |-- main.RecursoAereo.java
+|   |-- main.VeiculoTerrestre.java
+|   |-- main.Equipamento.java
 |   |-- Infraestrutura.java
 |-- test
 |   |-- RegiaoOperacionalTest.java
@@ -342,21 +342,21 @@ Cada classe implementada possui uma classe correspondente de teste na pasta `/te
 
 ### 5.2. Exemplos de Testes
 
-**Teste para `OcorrenciaIncendio`**
+**Teste para `main.OcorrenciaIncendio`**
 
 ```java
 @Test
 public void createOcorrenciaIncendio_ValidInputs_CorrectValues() {
     RegiaoOperacional regiao = new RegiaoOperacional(
         "Região Centro-Oeste", "Abrange estados do Centro-Oeste");
-    NucleoOperacional nucleo = new NucleoOperacional(
+    main.NucleoOperacional nucleo = new main.NucleoOperacional(
         "NC-001", "Núcleo Pantanal", regiao);
-    FazendaOperacional fazenda = new FazendaOperacional(
+    main.FazendaOperacional fazenda = new main.FazendaOperacional(
         "Fazenda Esperança", nucleo);
-    UnidadeProdutiva unidade = new UnidadeProdutiva(
+    main.UnidadeProdutiva unidade = new main.UnidadeProdutiva(
         "UP-042", 350.0, fazenda);
 
-    OcorrenciaIncendio ocorrencia = new OcorrenciaIncendio(
+    main.OcorrenciaIncendio ocorrencia = new main.OcorrenciaIncendio(
         "Alta", "Florestal", "Em Combate",
         LocalDateTime.of(2026, 2, 15, 14, 30),
         unidade);
@@ -369,7 +369,7 @@ public void createOcorrenciaIncendio_ValidInputs_CorrectValues() {
 }
 ```
 
-**Teste para `BaseOperacional`**
+**Teste para `main.BaseOperacional`**
 
 ```java
 @Test
@@ -377,7 +377,7 @@ public void createBaseOperacional_ValidInputs_CorrectValues() {
     Localizacao localizacao = new Localizacao(
         -15.7801, -47.9292, "Brasília - DF");
 
-    BaseOperacional base = new BaseOperacional(
+    main.BaseOperacional base = new main.BaseOperacional(
         "Base Central Brasília", "Ativa", 12, localizacao);
 
     assertEquals("Base Central Brasília", base.getNome());
@@ -405,12 +405,12 @@ public void calcularDistancia_DoisPontos_RetornaValorCorreto() {
 }
 ```
 
-**Teste para `RecursoAereo`**
+**Teste para `main.RecursoAereo`**
 
 ```java
 @Test
 public void createRecursoAereo_ValidInputs_CorrectValues() {
-    RecursoAereo aeronave = new RecursoAereo(
+    main.RecursoAereo aeronave = new main.RecursoAereo(
         "Aeronave", "Disponível", true, "Combate a incêndio",
         180, 4000.0, "Helicóptero");
 
@@ -420,16 +420,16 @@ public void createRecursoAereo_ValidInputs_CorrectValues() {
     assertEquals(180, aeronave.getAutonomiaVoo());
     assertEquals(4000.0, aeronave.getCapacidadeCarga(), 0.01);
     assertEquals("Helicóptero", aeronave.getTipoAeronave());
-    assertInstanceOf(Recurso.class, aeronave);
+    assertInstanceOf(main.Recurso.class, aeronave);
 }
 ```
 
-**Teste para `RotaAcesso`**
+**Teste para `main.RotaAcesso`**
 
 ```java
 @Test
 public void createRotaAcesso_ValidInputs_CorrectValues() {
-    RotaAcesso rota = new RotaAcesso(
+    main.RotaAcesso rota = new main.RotaAcesso(
         45.7, 35, "Estrada de Terra", "Alta",
         "Transitável",
         LocalDateTime.of(2026, 1, 10, 8, 0));
@@ -450,4 +450,4 @@ Este documento apresentou a modelagem e implementação das classes do domínio 
 
 A separação clara entre hierarquia territorial, elementos operacionais, recursos e infraestrutura permite que cada módulo do sistema seja desenvolvido e mantido de forma independente, respeitando os princípios de alta coesão e baixo acoplamento da engenharia de software.
 
-A utilização de herança para a hierarquia de recursos, de composição e agregação para os relacionamentos de `BaseOperacional`, e de classe associativa para `RotaAcesso` demonstra aplicação adequada de conceitos de orientação a objetos, facilitando futuras extensões do sistema.
+A utilização de herança para a hierarquia de recursos, de composição e agregação para os relacionamentos de `main.BaseOperacional`, e de classe associativa para `main.RotaAcesso` demonstra aplicação adequada de conceitos de orientação a objetos, facilitando futuras extensões do sistema.

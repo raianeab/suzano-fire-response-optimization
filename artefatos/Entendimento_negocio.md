@@ -150,6 +150,38 @@ No contexto do projeto, a ameaça de substitutos reforça a importância de resp
   <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 
+## 3. Descrição da Solução
+Qual é o problema a ser resolvido?
+
+O problema enfrentado pela Suzano está relacionado à tomada de decisão manual e subjetiva sobre qual base operacional deve ser acionada para responder a um foco de incêndio florestal. Atualmente, a definição da melhor resposta depende principalmente da experiência dos operadores e de informações muitas vezes incompletas, o que pode gerar inconsistências e atrasos críticos no combate.
+Além disso, a empresa enfrenta dificuldades em realizar uma alocação eficiente dos recursos disponíveis, como caminhões, brigadistas e aeronaves, especialmente em cenários onde múltiplas ocorrências acontecem simultaneamente. A ausência de um mecanismo automatizado e objetivo que considere fatores como distância, tempo estimado de deslocamento, severidade do incêndio, acessibilidade terrestre e disponibilidade operacional pode levar ao acionamento inadequado de recursos, por exemplo, envio de aeronaves quando a equipe terrestre seria suficiente, ou o oposto.
+Esse cenário resulta em impactos diretos na operação, incluindo ineficiência logística, desperdício de recursos, aumento do tempo de resposta e maior risco de propagação do incêndio, além de consequências ambientais relevantes, como o aumento da área queimada, e riscos à segurança de brigadistas, operadores e equipes aéreas.
+
+
+Qual a solução proposta (visão de negócios)?
+
+A solução proposta consiste no desenvolvimento de uma plataforma digital voltada para o gerenciamento e acompanhamento de ocorrências de incêndios florestais, atuando como um sistema de apoio à decisão operacional para a Suzano.
+A plataforma utilizará algoritmos de Grafos para modelar a malha operacional da empresa, considerando bases, rotas, tempo de deslocamento e disponibilidade de recursos. Dessa forma, o sistema será capaz de realizar uma análise simultânea de múltiplas variáveis, como distância, tempo estimado de chegada, severidade do foco, disponibilidade de recursos entre outras.
+Com base nesses dados, o sistema fornecerá uma recomendação sobre quais bases devem ser acionadas e quais recursos devem ser mobilizados.
+ Como a solução proposta deverá ser utilizada?
+A solução proposta deverá ser utilizada principalmente pelos operadores das centrais de monitoramento da Suzano, responsáveis por receber, validar e gerenciar as ocorrências de incêndio florestal. O uso do sistema ocorrerá imediatamente após a identificação de um possível foco de incêndio por meio de câmeras, satélites, denúncias via 0800 ou outros canais de comunicação.
+Após a confirmação da ocorrência, o operador registrará as informações na plataforma, como localização e intensidade do foco. A partir desses dados, o sistema realizará o processamento das variáveis e fornecerá uma recomendação objetiva sobre quais bases devem ser acionadas, bem como quais recursos devem ser mobilizados, considerando disponibilidade e prioridade operacional.
+Além disso, a plataforma se estende para dispositivos móveis, tornando possível funcionários saberem como a situação se encontra mesmo a distância.
+
+
+Quais os benefícios trazidos pela solução proposta?
+
+Com a aplicação da solução proposta, espera-se uma otimização da resposta operacional a incêndios florestais, tornando o processo de acionamento mais ágil, padronizado e eficiente. A plataforma permitirá que a Suzano reduza a dependência de decisões manuais e hierarquizadas, substituindo-as por recomendações baseadas em dados e algoritmos, aumentando a precisão na escolha das bases e dos recursos a serem mobilizados.
+Entre os principais benefícios esperados estão a redução do tempo médio de resposta, o que contribui diretamente para a diminuição da área queimada e para a redução dos impactos ambientais. Além disso, a solução promove um melhor aproveitamento dos recursos disponíveis, evitando acionamentos desnecessários de caminhões ou aeronaves e garantindo que cada ocorrência receba a resposta adequada conforme sua gravidade e prioridade.
+Outro benefício relevante é o aumento da segurança operacional, uma vez que o sistema favorece decisões mais assertivas, reduzindo exposição de brigadistas e equipes aéreas a situações de risco.
+
+Qual será o critério de sucesso e qual medida será utilizada para o avaliar?
+
+O critério de sucesso da solução será a comprovação de que o sistema contribui diretamente para o aumento da eficiência da resposta operacional a incêndios florestais, tornando o processo de decisão mais rápido e objetivo. Esse sucesso será avaliado a partir da capacidade da plataforma em recomendar corretamente quais bases devem ser acionadas e quais recursos devem ser mobilizados, reduzindo falhas causadas por decisões manuais.
+A medida utilizada para avaliar esse critério será baseada principalmente na redução do tempo médio de resposta às ocorrências, considerando desde a confirmação do foco de incêndio até o acionamento efetivo das equipes e recursos. Além disso, será considerada a melhora na alocação de recursos, analisando se a solução consegue evitar desperdícios e acionar caminhões, brigadistas e aeronaves de forma adequada à gravidade do incêndio. Dessa forma, a solução será considerada bem-sucedida caso demonstre ganhos consistentes de agilidade, eficiência operacional e melhor aproveitamento dos recursos disponíveis.
+
+
+
 
 ## 5. Matriz de Riscos
 

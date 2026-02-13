@@ -173,7 +173,7 @@ No contexto do projeto, a ameaça de substitutos reforça a importância de resp
 
 3. &emsp; A necessidade de equipamentos avançados, softwares específicos e apoio técnico especializado pode aumentar custos e reduzir flexibilidade operacional, principalmente em momentos de alta demanda por serviços e recursos externos.
 
-## 3. Descrição da Solução
+# 3. Descrição da Solução
 Qual é o problema a ser resolvido?
 
 O problema enfrentado pela Suzano está relacionado à tomada de decisão manual e subjetiva sobre qual base operacional deve ser acionada para responder a um foco de incêndio florestal. Atualmente, a definição da melhor resposta depende principalmente da experiência dos operadores e de informações muitas vezes incompletas, o que pode gerar inconsistências e atrasos críticos no combate.
@@ -203,13 +203,13 @@ Qual será o critério de sucesso e qual medida será utilizada para o avaliar?
 O critério de sucesso da solução será a comprovação de que o sistema contribui diretamente para o aumento da eficiência da resposta operacional a incêndios florestais, tornando o processo de decisão mais rápido e objetivo. Esse sucesso será avaliado a partir da capacidade da plataforma em recomendar corretamente quais bases devem ser acionadas e quais recursos devem ser mobilizados, reduzindo falhas causadas por decisões manuais.
 A medida utilizada para avaliar esse critério será baseada principalmente na redução do tempo médio de resposta às ocorrências, considerando desde a confirmação do foco de incêndio até o acionamento efetivo das equipes e recursos. Além disso, será considerada a melhora na alocação de recursos, analisando se a solução consegue evitar desperdícios e acionar caminhões, brigadistas e aeronaves de forma adequada à gravidade do incêndio. Dessa forma, a solução será considerada bem-sucedida caso demonstre ganhos consistentes de agilidade, eficiência operacional e melhor aproveitamento dos recursos disponíveis.
 
-## 4. Value Proposition Canvas do Produto
+# 4. Value Proposition Canvas do Produto
  &emsp; O Value Proposition Canvas é uma ferramenta estratégica que permite estruturar o alinhamento entre as necessidades do cliente e a proposta de valor da solução (OSTERWALDER; PIGNEUR; SMITH, 2014). No contexto deste projeto, o cliente não é a Suzano de forma genérica, mas os decisores operacionais responsáveis pela resposta a incêndios florestais — gestores do COI, responsáveis por UP (fazenda) e coordenadores de combate.
 
 &emsp; A análise busca compreender como a solução proposta transforma um processo decisório predominantemente empírico e descentralizado em um fluxo digital, padronizado e orientado por dados, reduzindo riscos operacionais, financeiros e ambientais.
 <br>
 <p align="center">
-   <b>Figura 4 -</b> Value Proposition Canvas
+   <b>Figura X -</b> Value Proposition Canvas
 </p>
    <p align="center">
       <img src="assets/CanvasPropostaValor.png" alt="Value Proposition Canvas" border="0"></a>
@@ -422,15 +422,14 @@ A medida utilizada para avaliar esse critério será baseada principalmente na r
 
 &emsp; Ao estruturar a priorização e alocação de recursos com base em dados consolidados e critérios objetivos, a solução reduz incertezas, melhora a eficiência logística, protege ativos florestais e fortalece a resiliência operacional da Suzano.
 
-## 5. Matriz de Riscos
+# 5. Matriz de Riscos
 
 &emsp;A Matriz de risco é uma ferramenta essencial para assegurar quantidade e grau de riscos de qualquer projeto. Com base nessa premissa, foi elaborada uma matriz de risco, a fim de identificar, analisar e priorizar potenciais obstáculos e oportunidades que possam surgir ao longo de seu desenvolvimento. Essa ferramenta permitirá uma visão estruturada dos riscos envolvidos, facilitando a tomada de decisões, a definição de medidas preventivas e a preparação de impactos adversos, garantindo assim maior controle e eficiência na execução das atividades planejadas.
 
 <div align="center">
-<sub>Figura 4 - Matriz de Risco</sub>
+<sub>Figura X - Matriz de Risco</sub>
 <img src="assets/matriz-de-risco.png" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
-
 </div>
 <br>
 

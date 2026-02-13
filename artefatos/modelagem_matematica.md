@@ -54,9 +54,6 @@
   - Tipo e nível de recurso exigido pelo foco de incêndio identificado;
   - Relacionado à severidade do incêndio, ao tipo de área e às condições ambientais.
 
-- **Distância Rastreador–UP**;
-  - Impacta diretamente no tempo de chegada e na eficiência do combate.
-
 **b.3) Dados para Priorização do Combate aos Focos de Incêndio**
 
 &emsp; Esses dados são utilizados para definir quais focos devem ser atendidos primeiro quando há múltiplas ocorrências simultâneas.

@@ -211,7 +211,7 @@ $$
 
 <div align="center">
 <sub>Figura 1: Grafo desenhado para modelagem do problema - Sprint 1 </sub>
-<img src="/assets/grafo-sprint1.png" width="100%">
+<img src="/artefatos/assets/grafo-sprint1.png" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 
 </div>
@@ -240,7 +240,7 @@ uma solução viável pode ser representada pelo fluxo de envio de caminhões do
 
 <div align="center">
 <sub>Figura 2: Ilustração do fluxo proposto</sub>
-<img src="/assets/solucao-grafo-sprint1.png" width="100%">
+<img src="/artefatos/assets/solucao-grafo-sprint1.png" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 
 </div>

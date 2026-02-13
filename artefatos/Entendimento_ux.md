@@ -1,10 +1,8 @@
-# Entendimento UX 
-
 ## 1. Personas
 
-As Personas a seguir foram identificadas através do entendimento do contexto operacional da Suzano e validadas com o parceiro de negócios. Cada Persona representa um usuário típico com necessidades, dores e contexto específico em relação à solução proposta.
+&emsp;As Personas a seguir foram identificadas através do entendimento do contexto operacional da Suzano e validadas com o parceiro de negócios. Cada Persona representa um usuário típico com necessidades, dores e contexto específico em relação à solução proposta.
 
-### 1.1 Persona: Luís Azevedo - Operador da Central de Monitoramento
+### 1.1 Persona: Luís Azevedo 
 
 <div align="center">
 <sub>Figura 1 - Persona: Luís Azevedo</sub>
@@ -12,19 +10,7 @@ As Personas a seguir foram identificadas através do entendimento do contexto op
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 
-#### 1.1.1 Identificação da Persona
-
-| Aspecto | Descrição |
-|---------|-----------|
-| **Nome** | Luís Azevedo |
-| **Idade** | 38 anos |
-| **Experiência** | 12 anos atuando em centrais de operação |
-| **Educação** | Técnico em Logística e Operações |
-| **Responsabilidades** | Coordenar dispatch de recursos, monitorar múltiplos focos de incêndio, tomar decisões em tempo real |
-| **Ambiente de Trabalho** | Central operacional com múltiplas telas, ambiente de alta pressão durante ocorrências |
-| **Ferramentas Atuais** | Rádios, planilhas eletrônicas, sistemas legados |
-
-#### 1.1.2 Dores e Necessidades
+#### 1.1.1 Dores e Necessidades
 
 **Dores Identificadas:**
 - **Sobrecarga Cognitiva**: Necessidade de processar múltiplas informações simultaneamente (localização de focos, disponibilidade de recursos, capacidade das bases) sem suporte computacional adequado
@@ -40,9 +26,9 @@ As Personas a seguir foram identificadas através do entendimento do contexto op
 - Interface rápida e responsiva para tomadas de decisão em tempo real
 - Redução da carga cognitiva através de automação inteligente
 
-#### 1.1.3 Como a Solução Atende este Cenário
+#### 1.1.2 Como a Solução Atende este Cenário
 
-A solução proposta aborda as dores de Luís através de:
+&emsp;A solução proposta aborda as dores de Luís através de:
 
 1. **Algoritmo de Grafos para Otimização**: O sistema utiliza estruturas de grafo para modelar a rede de bases, veículos e focos de incêndio, sugerindo automaticamente a combinação ideal de recursos. Luís recebe recomendações baseadas em dados técnicos, não em intuição.
 
@@ -53,7 +39,7 @@ A solução proposta aborda as dores de Luís através de:
 4. **Interface Otimizada para Pressão**: Design de interação específico para ambientes de alta pressão, com ações criticamente importantes acessíveis em poucos cliques.
 
 
-### 1.2 Persona: Carlos Alves - Gestor Executivo / Supervisor Operacional
+### 1.2 Persona: Carlos Alves
 
 <div align="center">
 <sub>Figura 2 - Persona: Carlos Alves</sub>
@@ -61,19 +47,7 @@ A solução proposta aborda as dores de Luís através de:
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 
-#### 1.2.1 Identificação da Persona
-
-| Aspecto | Descrição |
-|---------|-----------|
-| **Nome** | Carlos Alves |
-| **Idade** | 45 anos |
-| **Experiência** | 15 anos em gestão operacional e 8 em gestão executiva de operações florestais |
-| **Educação** | Engenheiro de Produção, MBA em Gestão de Operações |
-| **Responsabilidades** | Supervisionar operações, gerenciar recursos, garantir conformidade, tomar decisões estratégicas |
-| **Ambiente de Trabalho** | Escritório executivo, escritório de campo, dispositivos móveis |
-| **Ferramentas Atuais** | Dashboards antigos, relatórios manuais, comunicação por email/telefone |
-
-#### 1.2.2 Dores e Necessidades
+#### 1.2.1 Dores e Necessidades
 
 **Dores Identificadas:**
 - **Falta de Visibilidade em Tempo Real**: Impossibilidade de supervisionar operações em tempo real do escritório ou campo via dispositivos móveis
@@ -89,9 +63,9 @@ A solução proposta aborda as dores de Luís através de:
 - Compreensão de como a solução reflete processos reais e reduz riscos
 - Visão estratégica sobre eficiência operacional e custos
 
-#### 1.2.3 Como a Solução Atende este Cenário
+#### 1.2.2 Como a Solução Atende este Cenário
 
-A solução proposta aborda as dores de Carlos através de:
+&emsp;A solução proposta aborda as dores de Carlos através de:
 
 1. **Painel Executivo em Tempo Real**: Dashboard acessível via desktop e mobile que centraliza informações críticas: status de ocorrências, tempos de resposta de cada base, utilização de recursos em tempo real.
 
@@ -104,7 +78,7 @@ A solução proposta aborda as dores de Carlos através de:
 
 ## 2. User Stories
 
-As User Stories a seguir mapeiam ações específicas que os usuários (Personas) precisam realizar para atingir seus objetivos. Todas as histórias foram desenvolvidas seguindo os princípios do **INVEST** (Independent, Negotiable, Valuable, Estimable, Small, Testable), garantindo sua qualidade e rastreabilidade.
+&emsp;As User Stories a seguir mapeiam ações específicas que os usuários (Personas) precisam realizar para atingir seus objetivos. Todas as histórias foram desenvolvidas seguindo os princípios do INVEST (Independent, Negotiable, Valuable, Estimable, Small, Testable), garantindo sua qualidade e rastreabilidade.
 
 ### 2.1 User Stories - Equipe Operadora: Central (Luís Azevedo)
 
@@ -280,10 +254,3 @@ As User Stories a seguir mapeiam ações específicas que os usuários (Personas
 4. Log de todos os alertas para auditoria
 5. Possibilidade de customizar limiares de alerta por base
 
-## 3. Matriz de Rastreabilidade: Personas ↔ User Stories
-
-| Persona | US001 | US002 | US003 | US004 | US005 | US006 | US007 | US008 | US009 | US010 |
-|---------|-------|-------|-------|-------|-------|-------|-------|-------|-------|-------|
-| **Luís Azevedo** (Central) | ✓ | ✓ | ✓ | ✓ | - | - | ✓ | - | - | ✓ |
-| **Carlos Alves** (Gestor) | - | - | - | - | ✓ | ✓ | ✓ | ✓ | - | ✓ |
-| **Admin/System** | - | - | - | - | - | - | - | - | ✓ | - |

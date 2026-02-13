@@ -209,6 +209,13 @@ $$
 
 &emsp; A teoria dos grafos fornece a estrutura visual para a aplicação deste modelo. A rede é representada por um Grafo Direcionado Multicritério \(G = (V, E)\):
 
+<div align="center">
+<sub>Figura 1: Grafo desenhado para modelagem do problema - Sprint 1 </sub>
+<img src="/assets/grafo-sprint1.png" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+
+</div>
+
 ### a) Vértices (V)
 - **Nós de Origem (Rastreadores):** Pontos de partida dos recursos.
 - **Nós de Destino (UPs):** Locais dos sinistros, agora enriquecidos com atributos complexos de priorização (VPL, IMA, Densidade, Tempo de Atividade).
@@ -219,38 +226,45 @@ $$
 
 ## 3. Solução factível no grafo
 
-Considerando os pesos de distância, tempo estimado e parâmetros de priorização,
+&emsp; Considerando os pesos de distância, tempo estimado e parâmetros de priorização,
 uma solução viável pode ser representada pelo fluxo de envio de caminhões dos rastreadores para as UPs.
 
-Neste cenário, assume-se que os rastreadores possuem disponibilidade limitada de caminhões e que cada UP necessita de atendimento conforme o nível de severidade e priorização da área.
+&emsp; Neste cenário, assume-se que os rastreadores possuem disponibilidade limitada de caminhões e que cada UP necessita de atendimento conforme o nível de severidade e priorização da área.
 
-### Fluxo proposto
+### a) Fluxo proposto
 
-- Rastreadores_1 envia 2 caminhões para UP_1
-- Rastreadores_1 envia 1 caminhão para UP_3
-- Rastreadores_2 envia 3 caminhões para UP_2
-- Rastreadores_2 envia 2 caminhões para UP_4
+- Rastreadores_1 envia 2 caminhões para UP_1;
+- Rastreadores_1 envia 1 caminhão para UP_3;
+- Rastreadores_2 envia 3 caminhões para UP_2;
+- Rastreadores_2 envia 2 caminhões para UP_4.
 
-### Fluxo do Grafo
+<div align="center">
+<sub>Figura 2: Ilustração do fluxo proposto</sub>
+<img src="/assets/solucao-grafo-sprint1.png" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
 
-### Representação matemática
+</div>
 
-Seja:
+### b) Fluxo do Grafo
+
+**b.1) Representação matemática**
+
+&emsp;Seja:
 
 X_ij = quantidade de caminhões enviados do rastreador i para a UP j.
 
-Então, uma solução factível pode ser representada por:
+&emsp;Então, uma solução factível pode ser representada por:
 
 X_11 = 2  
 X_13 = 1  
 X_22 = 3  
 X_24 = 2  
 
-Onde:
+&emsp;Onde:
 
 - X_11 = 2 indica que o rastreador 1 envia dois caminhões para a UP 1.
 - X_13 = 1 indica que o rastreador 1 envia um caminhão para a UP 3.
 - X_22 = 3 indica que o rastreador 2 envia três caminhões para a UP 2.
 - X_24 = 2 indica que o rastreador 2 envia dois caminhões para a UP 4.
 
-Essa alocação representa um fluxo viável no grafo, respeitando a ideia de minimizar tempo/distância e priorizar áreas com maior necessidade operacional.
+&emsp;Essa alocação representa um fluxo viável no grafo, respeitando a ideia de minimizar tempo/distância e priorizar áreas com maior necessidade operacional. Dessa forma, a solução factível apresentada cumpre com o principal objetivo da modelagem, "maximizar a eficiência da resposta operacional e o valor do patrimônio preservado".

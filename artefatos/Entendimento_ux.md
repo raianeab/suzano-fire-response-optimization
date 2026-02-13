@@ -10,6 +10,41 @@
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 
+#### 1.2.1 Dores e Necessidades
+
+**Dores Identificadas:**
+- **Falta de Visibilidade em Tempo Real**: Impossibilidade de supervisionar operações em tempo real do escritório ou campo via dispositivos móveis
+- **Relatórios Lentos e Desatualizados**: Relatórios manuais que chegam após horas, não permitindo decisões ágeis durante ocorrências
+- **Desconexão entre Estratégia e Operação**: Falta de compreensão clara de como os processos operacionais se alinham com objetivos estratégicos
+- **Ineficiência na Utilização de Recursos**: Dificuldade em identificar gargalos, subutilização ou sobrecarga de bases e recursos
+- **Pressão por Resultados e Conformidade**: Necessidade de demonstrar ROI e conformidade com políticas de segurança/sustentabilidade
+
+**Necessidades Primárias:**
+- Painel executivo que mostre em tempo real status de ocorrências, resposta de bases e utilização de recursos
+- Métricas de desempenho operacional e conformidade
+- Compreensão de como a solução reflete processos reais e reduz riscos
+- Visão estratégica sobre eficiência operacional e custos
+
+#### 1.2.2 Como a Solução Atende este Cenário
+
+&emsp;A solução proposta aborda as dores de Carlos através de:
+
+1. **Painel Executivo em Tempo Real**: Dashboard acessível que centraliza informações críticas: status de ocorrências, tempos de resposta de cada base, utilização de recursos.
+
+2. **Métricas de Desempenho Operacional**: Sistema que rastreia KPIs relevantes (tempo de resposta médio, taxa de utilização de recursos) permitindo avaliação e demonstração de eficiência.
+
+3. **Alinhamento com Processos Reais**: A solução modelou o contexto real de operação (bases, veículos, rotas) em sua arquitetura, garantindo que a ferramenta seja intuitiva para operadores de ponta e gere alta adesão.
+
+4. **Redução de Riscos e Otimização de Custos**: Ao otimizar alocação de recursos através do algoritmo de grafos, reduz resposta lenta e subutilização de bases, impactando diretamente em custos operacionais e conformidade com protocolos de segurança.
+
+### 1.2 Persona: Carlos Alves
+
+<div align="center">
+<sub>Figura 2 - Persona: Carlos Alves</sub>
+<img src="assets/Carlos Alvez.png" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
+
 #### 1.1.1 Dores e Necessidades
 
 **Dores Identificadas:**
@@ -28,59 +63,22 @@
 
 #### 1.1.2 Como a Solução Atende este Cenário
 
-&emsp;A solução proposta aborda as dores de Luís através de:
-
-1. **Algoritmo de Grafos para Otimização**: O sistema utiliza estruturas de grafo para modelar a rede de bases, veículos e focos de incêndio, sugerindo automaticamente a combinação ideal de recursos. Luís recebe recomendações baseadas em dados técnicos, não em intuição.
-
-2. **Visualização Inteligente de Focos**: Interface visual com mapa interativo mostrando múltiplos focos de incêndio com hierarquização automática de prioridades, permitindo que Luís compreenda rapidamente a situação.
-
-3. **Transparência Matemática**: A solução documenta e permite a visualização da modelagem matemática subjacente, permitindo que Luís entenda por que certas alocações são sugeridas e aumente sua confiança no sistema.
-
-4. **Interface Otimizada para Pressão**: Design de interação específico para ambientes de alta pressão, com ações criticamente importantes acessíveis em poucos cliques.
-
-
-### 1.2 Persona: Carlos Alves
-
-<div align="center">
-<sub>Figura 2 - Persona: Carlos Alves</sub>
-<img src="assets/Carlos Alvez.png" width="100%">
-<sub>Fonte: Elaborado pelos autores (2026)</sub>
-</div>
-
-#### 1.2.1 Dores e Necessidades
-
-**Dores Identificadas:**
-- **Falta de Visibilidade em Tempo Real**: Impossibilidade de supervisionar operações em tempo real do escritório ou campo via dispositivos móveis
-- **Relatórios Lentos e Desatualizados**: Relatórios manuais que chegam após horas, não permitindo decisões ágeis durante ocorrências
-- **Desconexão entre Estratégia e Operação**: Falta de compreensão clara de como os processos operacionais se alinham com objetivos estratégicos
-- **Ineficiência na Utilização de Recursos**: Dificuldade em identificar gargalos, subutilização ou sobrecarga de bases e recursos
-- **Pressão por Resultados e Conformidade**: Necessidade de demonstrar ROI e conformidade com políticas de segurança/sustentabilidade
-
-**Necessidades Primárias:**
-- Painel executivo que mostre em tempo real status de ocorrências, resposta de bases e utilização de recursos
-- Acesso mobile a informações críticas
-- Métricas de desempenho operacional e conformidade
-- Compreensão de como a solução reflete processos reais e reduz riscos
-- Visão estratégica sobre eficiência operacional e custos
-
-#### 1.2.2 Como a Solução Atende este Cenário
-
 &emsp;A solução proposta aborda as dores de Carlos através de:
 
-1. **Painel Executivo em Tempo Real**: Dashboard acessível via desktop e mobile que centraliza informações críticas: status de ocorrências, tempos de resposta de cada base, utilização de recursos em tempo real.
+1. **Algoritmo de Grafos para Otimização**: O sistema utiliza estruturas de grafo para modelar a rede de bases, veículos e focos de incêndio, sugerindo automaticamente a combinação ideal de recursos. Carlos recebe recomendações baseadas em dados técnicos, não em intuição.
 
-2. **Métricas de Desempenho Operacional**: Sistema que rastreia KPIs relevantes (tempo de resposta médio, taxa de utilização de recursos, conformidade com protocolos) permitindo avaliação e demonstração de eficiência.
+2. **Visualização Inteligente de Focos**: Interface visual com mapa interativo mostrando múltiplos focos de incêndio com hierarquização automática de prioridades, permitindo que Carlos compreenda rapidamente a situação.
 
-3. **Alinhamento com Processos Reais**: A solução modelou o contexto real de operação (bases, veículos, rotas, órgãos competentes) em sua arquitetura, garantindo que a ferramenta seja intuitiva para operadores de ponta e gere alta adesão.
+3. **Transparência Matemática**: A solução documenta e permite a visualização da modelagem matemática subjacente, permitindo que Carlos entenda por que certas alocações são sugeridas e aumente sua confiança no sistema.
 
-4. **Redução de Riscos e Otimização de Custos**: Ao otimizar alocação de recursos através do algoritmo de grafos, reduz resposta lenta e subutilização de bases, impactando diretamente em custos operacionais e conformidade com protocolos de segurança.
+4. **Interface Otimizada para Pressão**: Design de interação específico para ambientes de alta pressão, com ações criticamente importantes acessíveis em poucos cliques.
 
 
 ## 2. User Stories
 
 &emsp;As User Stories a seguir mapeiam ações específicas que os usuários (Personas) precisam realizar para atingir seus objetivos. Todas as histórias foram desenvolvidas seguindo os princípios do INVEST (Independent, Negotiable, Valuable, Estimable, Small, Testable), garantindo sua qualidade e rastreabilidade.
 
-### 2.1 User Stories - Equipe Operadora: Central (Luís Azevedo)
+### 2.1 User Stories - Equipe Operadora: Central (Carlos Alves)
 
 #### US001: Receber Sugestão Automática de Alocação de Recursos
 
@@ -88,8 +86,8 @@
 
 **Critérios de Aceitação:**
 1. O sistema deve processar a localização do foco e disponibilidade de recursos em menos de 5 segundos
-2. A sugestão deve incluir: base(s) recomendada(s), recursos terrestres, recursos aéreos e rota(s) de acesso otimizada(s)
-3. O operador deve poder visualizar a recomendação em uma única tela sem necessidade de navegação complex
+2. A sugestão deve incluir: base(s) recomendada(s), recursos terrestres, recursos aéreos e rota(s) de acesso 
+3. O operador deve poder visualizar a recomendação em uma única tela sem necessidade de navegação complexa
 4. Deve ser possível aceitar ou rejeitar a sugestão com um clique
 
 **Princípios INVEST Aplicados:**
@@ -158,7 +156,7 @@
 - **S**: Entregável com a lógica de alocação
 - **T**: Testável com cenários de rejeição e modificação
 
-### 2.2 User Stories - Equipe Executiva: Gestores (Carlos Alves)
+### 2.2 User Stories - Equipe Executiva: Gestores (Luís Azevedo)
 
 #### US005: Acessar Painel Executivo de Status Operacional
 

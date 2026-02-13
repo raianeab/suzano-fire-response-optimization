@@ -1,0 +1,256 @@
+## 1. Personas
+
+&emsp;As Personas a seguir foram identificadas através do entendimento do contexto operacional da Suzano e validadas com o parceiro de negócios. Cada Persona representa um usuário típico com necessidades, dores e contexto específico em relação à solução proposta.
+
+### 1.1 Persona: Luís Azevedo 
+
+<div align="center">
+<sub>Figura 1 - Persona: Luís Azevedo</sub>
+<img src="assets/LuisAzevedo.png" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
+
+#### 1.1.1 Dores e Necessidades
+
+**Dores Identificadas:**
+- **Sobrecarga Cognitiva**: Necessidade de processar múltiplas informações simultaneamente (localização de focos, disponibilidade de recursos, capacidade das bases) sem suporte computacional adequado
+- **Decisões Não Otimizadas**: Alocação de recursos baseada em percepção e experiência, não em dados técnicos, resultando em distribuição inadequada de caminhões, brigadistas e aeronaves
+- **Falta de Visualização Integrada**: Múltiplos focos de incêndio de difícil compreensão visual, dificultando priorização e não permitindo visão sistêmica
+- **Tempo de Resposta Crítico**: Cada segundo importa em combate a incêndios; sistemas lentos ou complexos comprometem a eficiência operacional
+- **Falta de Suporte a Decisões Estratégicas**: Sem compreensão clara da matemática por trás das sugestões do sistema, é difícil confiar e validar as recomendações
+
+**Necessidades Primárias:**
+- Sugestões de alocação automática baseadas em algoritmos de otimização
+- Visualização clara e intuitiva de múltiplos focos com priorização
+- Compreensão transparente da lógica de decisão do sistema
+- Interface rápida e responsiva para tomadas de decisão em tempo real
+- Redução da carga cognitiva através de automação inteligente
+
+#### 1.1.2 Como a Solução Atende este Cenário
+
+&emsp;A solução proposta aborda as dores de Luís através de:
+
+1. **Algoritmo de Grafos para Otimização**: O sistema utiliza estruturas de grafo para modelar a rede de bases, veículos e focos de incêndio, sugerindo automaticamente a combinação ideal de recursos. Luís recebe recomendações baseadas em dados técnicos, não em intuição.
+
+2. **Visualização Inteligente de Focos**: Interface visual com mapa interativo mostrando múltiplos focos de incêndio com hierarquização automática de prioridades, permitindo que Luís compreenda rapidamente a situação.
+
+3. **Transparência Matemática**: A solução documenta e permite a visualização da modelagem matemática subjacente, permitindo que Luís entenda por que certas alocações são sugeridas e aumente sua confiança no sistema.
+
+4. **Interface Otimizada para Pressão**: Design de interação específico para ambientes de alta pressão, com ações criticamente importantes acessíveis em poucos cliques.
+
+
+### 1.2 Persona: Carlos Alves
+
+<div align="center">
+<sub>Figura 2 - Persona: Carlos Alves</sub>
+<img src="assets/Carlos Alvez.png" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
+
+#### 1.2.1 Dores e Necessidades
+
+**Dores Identificadas:**
+- **Falta de Visibilidade em Tempo Real**: Impossibilidade de supervisionar operações em tempo real do escritório ou campo via dispositivos móveis
+- **Relatórios Lentos e Desatualizados**: Relatórios manuais que chegam após horas, não permitindo decisões ágeis durante ocorrências
+- **Desconexão entre Estratégia e Operação**: Falta de compreensão clara de como os processos operacionais se alinham com objetivos estratégicos
+- **Ineficiência na Utilização de Recursos**: Dificuldade em identificar gargalos, subutilização ou sobrecarga de bases e recursos
+- **Pressão por Resultados e Conformidade**: Necessidade de demonstrar ROI e conformidade com políticas de segurança/sustentabilidade
+
+**Necessidades Primárias:**
+- Painel executivo que mostre em tempo real status de ocorrências, resposta de bases e utilização de recursos
+- Acesso mobile a informações críticas
+- Métricas de desempenho operacional e conformidade
+- Compreensão de como a solução reflete processos reais e reduz riscos
+- Visão estratégica sobre eficiência operacional e custos
+
+#### 1.2.2 Como a Solução Atende este Cenário
+
+&emsp;A solução proposta aborda as dores de Carlos através de:
+
+1. **Painel Executivo em Tempo Real**: Dashboard acessível via desktop e mobile que centraliza informações críticas: status de ocorrências, tempos de resposta de cada base, utilização de recursos em tempo real.
+
+2. **Métricas de Desempenho Operacional**: Sistema que rastreia KPIs relevantes (tempo de resposta médio, taxa de utilização de recursos, conformidade com protocolos) permitindo avaliação e demonstração de eficiência.
+
+3. **Alinhamento com Processos Reais**: A solução modelou o contexto real de operação (bases, veículos, rotas, órgãos competentes) em sua arquitetura, garantindo que a ferramenta seja intuitiva para operadores de ponta e gere alta adesão.
+
+4. **Redução de Riscos e Otimização de Custos**: Ao otimizar alocação de recursos através do algoritmo de grafos, reduz resposta lenta e subutilização de bases, impactando diretamente em custos operacionais e conformidade com protocolos de segurança.
+
+
+## 2. User Stories
+
+&emsp;As User Stories a seguir mapeiam ações específicas que os usuários (Personas) precisam realizar para atingir seus objetivos. Todas as histórias foram desenvolvidas seguindo os princípios do INVEST (Independent, Negotiable, Valuable, Estimable, Small, Testable), garantindo sua qualidade e rastreabilidade.
+
+### 2.1 User Stories - Equipe Operadora: Central (Luís Azevedo)
+
+#### US001: Receber Sugestão Automática de Alocação de Recursos
+
+**Como** Operador da Central, **eu quero** que o sistema sugira automaticamente a combinação ideal de bases e veículos (terra/ar) quando um novo foco de incêndio é detectado, **para** tomar decisões rápidas e tecnicamente justificadas, evitando alocações ineficientes baseadas apenas em intuição.
+
+**Critérios de Aceitação:**
+1. O sistema deve processar a localização do foco e disponibilidade de recursos em menos de 5 segundos
+2. A sugestão deve incluir: base(s) recomendada(s), recursos terrestres, recursos aéreos e rota(s) de acesso otimizada(s)
+3. O operador deve poder visualizar a recomendação em uma única tela sem necessidade de navegação complex
+4. Deve ser possível aceitar ou rejeitar a sugestão com um clique
+
+**Princípios INVEST Aplicados:**
+- **I**: Independente de outras histórias de visualização
+- **N**: Pode ser negociada a complexidade do algoritmo
+- **V**: Valor direto na redução de tempo de decisão
+- **E**: Estimável através de testes de performance
+- **S**: Entregável em uma sprint com foco em alocação inicial
+- **T**: Testável comparando tempo de resposta e qualidade da sugestão
+
+
+#### US002: Visualizar Modelagem Matemática do Sistema
+
+**Como** Operador da Central, **eu quero** acessar uma documentação clara da modelagem matemática e lógica de grafos utilizada pelo sistema, **para** entender como as recomendações de alocação são calculadas e poder validar a confiabilidade das sugestões em diferentes cenários de operação.
+
+**Critérios de Aceitação:**
+1. Deve existir uma seção "Sobre a Modelagem" acessível diretamente da interface principal
+2. A documentação deve incluir: explicação dos tipos de grafo utilizados, variáveis consideradas, função objetivo e restrições
+3. Deve conter no mínimo um exemplo visual (diagrama) mostrando como um foco é mapeado no grafo
+4. Linguagem técnica deve ser acessível a profissionais com formação técnica (não requer doutorado)
+5. Deve ser atualizável sem necessidade de redesenho da interface
+
+**Princípios INVEST Aplicados:**
+- **I**: Independente, focada apenas em disponibilizar informação
+- **N**: Detalhamento pode ser negociado
+- **V**: Permite que operadores confiem e adotem o sistema
+- **E**: Estimável em termos de documentação e design
+- **S**: Pode ser desenvolvida em paralelo com a lógica core
+- **T**: Testável através de validação com usuários reais (Carlos e Luís)
+
+
+#### US003: Visualizar e Priorizar Múltiplos Focos de Incêndio
+
+**Como** Operador da Central, **eu quero** visualizar em um mapa interativo todos os focos de incêndio ativos com indicadores visuais de prioridade (cor, tamanho, numeração), **para** compreender instantaneamente a situação geral e distribuir recursos de forma balanceada sem sobrecarregar nenhuma base.
+
+**Critérios de Aceitação:**
+1. Mapa deve mostrar todas as bases, focos e recursos disponíveis simultaneamente
+2. Focos devem ser coloridos e dimensionados de acordo com prioridade (ex: vermelho grande = alta prioridade)
+3. Interface deve indicar quantos recursos cada base tem alocados e sua capacidade máxima
+4. Seleção de um foco deve mostrar: localização exata, áreas impactadas estimadas, bases mais próximas, "trail" histórico
+5. Performance: mapa deve renderizar com 50+ focos simultaneamente sem lag
+
+**Princípios INVEST Aplicados:**
+- **I**: Independente de outras histórias de interação
+- **V**: Valor crítico na redução de tempo de visualização situacional
+- **E**: Estimável através de especificação de performance
+- **S**: Pode começar com suporte a 10 focos, evoluindo incrementalmente
+- **T**: Testável com dados reais de ocorrências históricas
+
+
+#### US004: Validar Recomendações Antes de Dispatch
+
+**Como** Operador da Central, **eu quero** poder revisar e ajustar a sugestão automática do sistema antes de confirmar e enviar instrução de dispatch aos recursos alocados, **para** garantir que decisões críticas passem por validação humana e possibilitar ajustes conforme conhecimento local.
+
+**Critérios de Aceitação:**
+1. Interface deve permitir "aceitar sugestão como está", "rejeitar sugestão" ou "modificar sugestão"
+2. Ao modificar, operador deve poder: trocar base, remover/adicionar recursos, ajustar rota
+3. Sistema deve alertar se modificação viola restrições (ex: capacidade máxima da base)
+4. Cada ação deve ser registrada em log para auditoria
+5. Tempo total de processo (review + ajuste + confirmação) deve ser < 30 segundos
+
+**Princípios INVEST Aplicados:**
+- **I**: Depende de US001 mas adiciona funcionalidade específica
+- **V**: Mantém segurança operacional ao preservar human-in-the-loop
+- **E**: Estimável em termos de interface e validações
+- **S**: Entregável com a lógica de alocação
+- **T**: Testável com cenários de rejeição e modificação
+
+### 2.2 User Stories - Equipe Executiva: Gestores (Carlos Alves)
+
+#### US005: Acessar Painel Executivo de Status Operacional
+
+**Como** Gestor Executivo, **eu quero** acessar um painel visual (via desktop ou mobile) que mostre em tempo real: ocorrências ativas, tempo de resposta de cada base, utilização de recursos, status de equipes em campo, **para** supervisionar a operação remotamente e tomar decisões estratégicas baseadas em dados atualizados.
+
+**Critérios de Aceitação:**
+1. Painel deve ser acessível simultaneamente via web (desktop) e mobile (iOS/Android)
+2. Deve atualizar informações automaticamente a cada 30 segundos sem necessidade de refresh manual
+3. Deve mostrar: número de ocorrências ativas, tempo médio de resposta das últimas 24h, taxa de utilização de bases (%)
+4. Cada base deve ter microcartão mostrando: recursos disponíveis, recursos alocados, status (ativo/standby)
+5. Deve ser possível clicar em qualquer base/ocorrência para detalhes
+6. Design responsivo: usável em telas de 5" até 27"
+
+**Princípios INVEST Aplicados:**
+- **I**: Independente, focado em visualização de dados existentes
+- **V**: Alto valor para gestão executiva e supervisão
+- **E**: Estimável através de especificação de componentes e dados
+- **S**: MVP pode incluir apenas situação geral, detalhes vêm depois
+- **T**: Testável com dados mock e validação visual
+
+#### US006: Visualizar Relatório de Desempenho Operacional
+
+**Como** Gestor Executivo, **eu quero** gerar um relatório que mostre métricas de desempenho operacional (tempo de resposta, utilização de recursos, custo operacional, conformidade com protocolos), **para** demonstrar eficiência das operações a stakeholders e identificar oportunidades de melhoria.
+
+**Critérios de Aceitação:**
+1. Relatório deve cobrir período: últimas 24h, 7 dias, 30 dias ou intervalo customizado
+2. Deve incluir gráficos de: tempo de resposta por base, distribuição de recursos (terra/ar), taxa de sucesso (focos controlados)
+3. Comparação com períodos anteriores (se dados disponíveis)
+4. Exportação em PDF e CSV
+5. Posibilidade de compartilhamento automático por email (agendado)
+
+**Princípios INVEST Aplicados:**
+- **V**: Valor em demonstração de ROI e conformidade
+- **E**: Estimável através de definição de métricas
+- **S**: Começar com relatório consolidado, later dar customização
+- **T**: Testável contra cenários históricos conhecidos
+
+#### US007: Compreender Alinhamento da Solução com Processos Reais
+
+**Como** Gestor Executivo, **eu quero** acessar documentação clara que explique como a solução reflete fielmente os processos, dores e contexto real de operação (central, campo, protocolos, atos legais), **para** validar a relevância da ferramenta, garantir adesão das equipes operacionais e minimizar riscos de erro de interpretação durante operação real.
+
+**Critérios de Aceitação:**
+1. Deve existir documento "Alinhamento com Operação Real" com seções: processos operacionais, mapeamento no sistema, validações realizadas
+2. Deve incluir: regras de negócio implementadas, fluxos de decisão espelhando realidade, restrições operacionais consideradas
+3. Deve documentar validações com parceiro (Suzano): quem validou, quando, feedback obtido
+4. Deve ser atualizado continuamente conforme novos processos/restrições são identificados
+5. Formato: combinação de texto, fluxogramas e screenshots anotados da interface
+
+**Princípios INVEST Aplicados:**
+- **V**: Validação externa, redução de riscos de adoção
+- **E**: Estimável em documentação
+- **S**: Documentação incremental conforme sistema evolui
+- **T**: Testável através de validação com usuários (Luís, Carlos)
+
+#### US008: Avaliar Impacto Operacional da Solução
+
+**Como** Gestor Executivo, **eu quero** que o sistema capture e analise métricas sobre como a solução impactou operações (comparação antes/depois: tempo de resposta, custos, utilização de recursos, quantidade de focos controlados), **para** quantificar ROI e justificar investimentos em tecnologia operacional.
+
+**Critérios de Aceitação:**
+1. Sistema deve registrar automaticamente: tempo de detecção, tempo de primeira resposta, tempo de controle, recursos utilizados, resultado (controlado/não controlado)
+2. Dashboard de impacto mostra: comparação período "pré-sistema" vs "pós-sistema" para mesmas localidades
+3. Estatísticas não devem usar dados de período de ramp-up (primeiros 30 dias)
+4. Deve ser possível filtrar por: base, tipo de ocorrência, estação do ano, outros critérios relevantes
+5. Regressão automática: se impacto for < 0, sistema alerta para revisão
+
+**Princípios INVEST Aplicados:**
+- **V**: Demonstração de valor é crítica para sustentação do projeto
+- **E**: Estimável através de definição clara de métricas
+- **S**: Começa com coleta, análise vem incrementalmente
+- **T**: Testável contra variação de dados
+
+### 2.3 User Stories Adicionais - Requisitos Transversais
+
+#### US009: Gerenciar Cadastro de Bases, Veículos e Rotas
+
+**Como** Administrador do Sistema, **eu quero** poder adicionar, editar e deletar informações de bases operacionais, veículos (terrestres e aéreos), e rotas de acesso mapeadas, **para** manter a base de dados atualizada e garantir que o algoritmo de alocação trabalhe com informações corretas.
+
+**Critérios de Aceitação:**
+1. Interface CRUD para cada entidade (Base, Veículo, Rota)
+2. Validações: capacidades não-negativas, rotas com distância/tempo calculados automaticamente via mapa
+3. Histórico de alterações (auditoria)
+4. Importação em lote via CSV
+5. Sincronização com sistemas legados (se necessário)
+
+#### US010: Receber Alertas de Anomalias Operacionais
+
+**Como** Operador ou Gestor, **eu quero** ser notificado automaticamente quando anomalias são detectadas (ex: base sobrecarregada, recurso fora de operação, tempo de resposta anormal), **para** reagir rapidamente e prevenir degradação operacional.
+
+**Critérios de Aceitação:**
+1. Notificações push, SMS ou in-app conforme configuração do usuário
+2. Alertas devem incluir: tipo, severidade, base/recurso afetado, ação sugerida
+3. Teste mensal obrigatório
+4. Log de todos os alertas para auditoria
+5. Possibilidade de customizar limiares de alerta por base
+

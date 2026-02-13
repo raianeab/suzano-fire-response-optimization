@@ -1,3 +1,5 @@
+# 1 Contexto da Indústria do Parceiro + Análise das 5 Forças de Porter 
+
 ## 1.1 Contexto da Indústria Florestal
 
 &emsp;A Suzano S.A. está inserida na indústria florestal e de base biológica, com foco na produção de celulose, papel, embalagens e bens de consumo, operando em larga escala e com elevado grau de integração vertical. O setor caracteriza-se por operações extensivas em ativos florestais, alta dependência de eficiência operacional e crescente pressão por sustentabilidade, fatores que tornam a gestão de riscos ambientais — em especial incêndios florestais — um tema estratégico e crítico.
@@ -46,15 +48,11 @@
 &emsp;A análise das 5 Forças de Porter é aplicada neste documento com o objetivo de compreender como a estrutura competitiva da indústria florestal influencia a operação da Suzano no contexto específico do projeto de Otimização da Resposta Operacional a Incêndios. O foco não está em uma avaliação estratégica genérica do setor, mas na identificação de como fatores como rivalidade competitiva, dependência de fornecedores críticos, exigências de clientes e pressões regulatórias impactam a continuidade da operação florestal, a gestão de riscos ambientais e a necessidade de decisões rápidas, eficientes e baseadas em dados em cenários de incêndio florestal.
 ### Matriz-Resumo
 <br>
-<p align="center">
-   <b>Figura x -</b> Matriz 5 Forças de Porter
-</p>
-<p align="center">
-   <img src="./assets/MatrizPorter.png" alt="5 Forças de Porter" border="0">
-</p>
-<p align="center">
-   Fonte: Elaborado pelos próprios alunos (2026)
-</p>
+<div align="center">
+<sub>Figura X - Matriz 5 Forças de Porter</sub>
+<img src="assets/MatrizPorter.png" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
 <br>
 
 
@@ -131,24 +129,49 @@ No contexto do projeto, a ameaça de substitutos reforça a importância de resp
 &emsp;Essa análise contextualizada confirma que responder rapidamente a incêndios com decisões baseadas em dados não é apenas uma necessidade operacional, é uma vantagem competitiva estratégica que reduz riscos, custos e melhora a posição da Suzano frente a clientes e concorrentes.
 
 
-## 2. Análise SWOT
+# 2. Análise SWOT
 
 &emsp;A análise SWOT é uma ferramenta estratégica essencial para compreender o posicionamento e contexto de um projeto. Com base nessa premissa, foi elaborada uma análise SWOT com o objetivo de identificar forças, fraquezas, oportunidades e ameaças relacionadas à solução proposta para otimização da resposta operacional a incêndios florestais. Essa abordagem permite uma visão estruturada dos fatores que influenciam diretamente o desenvolvimento e a implementação do sistema, contribuindo para decisões mais assertivas e alinhadas às necessidades da Suzano.
 
+<br>
 <div align="center">
-  <img src="assets/SWOT_1.png" width="100%">
+<sub>Figura X - Análise SWOT</sub>
+<img src="assets/SWOT_1.png" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
+<br>
 
-<div align="center">
-  <img src="assets/SWOT_2.png" width="100%">
-</div>
+## STRENGTHS:
 
-<div align="center">
-  <img src="assets/SWOT_3.png" width="100%">
+1. &emsp; A Suzano possui uma ampla rede de bases e operações distribuídas estrategicamente, o que aumenta sua capacidade de cobertura territorial e permite respostas mais rápidas diante de ocorrências de incêndio em áreas florestais.
 
+2. &emsp; A empresa apresenta alto potencial de investimento, possibilitando a implementação de soluções tecnológicas para otimização da resposta operacional.
 
-  <sub>Fonte: Elaborado pelos autores (2026)</sub>
-</div>
+3. &emsp; A Suzano já trabalha com processos organizados e padronizados, o que favorece a integração de novas soluções e aumenta a eficiência na execução das atividades de prevenção e combate a incêndios.
+
+## WEAKNESS:
+
+1. &emsp; Grande parte das decisões estratégicas em emergências ainda depende da análise humana, o que pode gerar atrasos e inconsistências na escolha da base mais adequada e na mobilização de recursos operacionais.
+
+2. &emsp; A complexidade operacional aumenta significativamente quando há mais de um foco de incêndio ao mesmo tempo, dificultando a coordenação das equipes e impactando diretamente a velocidade e eficiência da resposta.
+
+3. &emsp; A falta de um sistema automatizado de apoio à decisão para o combate aos incêndios pode levar ao envio de equipes e equipamentos de forma inadequada, gerando gastos desnecessários.
+
+## OPPORTUNITIES:
+
+1. &emsp; O avanço da tecnologia e a popularização de ferramentas de análise preditiva abrem espaço para soluções mais inteligentes, capazes de identificar riscos rapidamente e apoiar decisões mais precisas no combate a incêndios.
+
+2. &emsp; O aumento da valorização de práticas ESG no mercado global favorece empresas que demonstram eficiência na preservação ambiental, tornando o aprimoramento do combate a incêndios um diferencial competitivo estratégico.
+
+3. &emsp; O uso de sistemas automatizados para direcionar recursos pode reduzir desperdícios, aumentar a eficiência operacional e melhorar o custo-benefício das operações de combate, gerando impacto direto na produtividade e continuidade florestal.
+
+## THREATS:
+
+1. &emsp; A atuação contra incêndios depende fortemente de condições ambientais, clima, acessos terrestres e conectividade, fatores que podem limitar deslocamentos e comprometer a resposta operacional em regiões críticas.
+
+2. &emsp; Soluções baseadas em tecnologia podem sofrer falhas de comunicação ou indisponibilidade temporária de dados, o que representa risco em situações emergenciais onde decisões rápidas e precisas são indispensáveis.
+
+3. &emsp; A necessidade de equipamentos avançados, softwares específicos e apoio técnico especializado pode aumentar custos e reduzir flexibilidade operacional, principalmente em momentos de alta demanda por serviços e recursos externos.
 
 ## 3. Descrição da Solução
 Qual é o problema a ser resolvido?

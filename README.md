@@ -1,94 +1,100 @@
-# G02
+# Inteli - Instituto de Tecnologia e Liderança 
 
-## Orientador: Tomaz
+<p align="center">
+  <img src="inteli.png" width="45%" />
+  <img src="SUZANO.jpeg" width="45%" />
+</p>
 
-## Getting started
+<br>
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+# Nome do projeto
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Nome do grupo - Apagráfos
 
-## Add your files
+## 👨‍🎓 Integrantes: 
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- <a href="https://www.linkedin.com/in/antonio-augusto-tavares-ribeiro-andré-613937345/">Antonio Augusto</a>
 
-```
-cd existing_repo
-git remote add origin https://git.inteli.edu.br/graduacao/2026-1a/t15/g02.git
-git branch -M main
-git push -uf origin main
-```
+- <a href="https://www.linkedin.com/in/anneestherlf/">Anne Esther</a>
 
-## Integrate with your tools
+- <a href="https://www.linkedin.com/in/raianearaujobrandao/">Raiane Araujo</a>
 
-- [ ] [Set up project integrations](https://git.inteli.edu.br/graduacao/2026-1a/t15/g02/-/settings/integrations)
+- <a href="https://www.linkedin.com/in/jo%C3%A3o-vitor-furtado-de-freitas-4b1974244/">João Victor</a>
 
-## Collaborate with your team
+- <a href="https://www.linkedin.com/in/eduardo-jesus-/">Eduardo Jesus</a>
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+- <a href="https://www.linkedin.com/in/luiz-gustavo-0b33b62b7/">Luiz Oliveira</a>
 
-## Test and Deploy
+- <a href="https://www.linkedin.com/in/bruno-gabriel-giordano-guilherme-kadayan-ab86762a0/">Bruno Kadayan</a>
 
-Use the built-in continuous integration in GitLab.
+- <a href="https://github.com/ViniCadena1405">Vinícius Cadena</a>
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## 👩‍🏫 Professores:
+### Orientador(a) 
+- <a href="https://www.linkedin.com/in/tmsasaki/">Tomaz Mikio</a>
 
-***
+### Instrutores
+- <a href="https://www.linkedin.com/in/bruna-mayer/">Bruna Mayer Costa</a>
 
-# Editing this README
+- <a href="https://www.linkedin.com/in/cristinagramani/">Cristina Gramani</a>
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+- <a href="https://www.linkedin.com/in/fillipe-resina-b2211a22/">Felipe Resina</a> 
 
-## Suggestions for a good README
+- <a href="https://www.linkedin.com/in/laizaribeiro/">Laíza Ribeiro</a>
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+- <a href="https://www.linkedin.com/in/natalia-k-37a62052/">Natalia K.</a>
 
-## Name
-Choose a self-explaining name for your project.
+## 📜 Descrição
+(passe uma breve descrição a respeito do nosso projeto)
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Como funciona
+(explique como funciona o projeto, quais recursos serão usados para executar o projeto)
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Benefícios esperados
+(Descreva os benefícios que seu parceiro terá com a implementação da solução criada)
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+#### Status e entregas por sprint
+- Sprint 1: 
+- Sprint 2: 
+- Sprint 3: 
+- Sprint 4: 
+- Sprint 5: 
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Documentação completa
+- Detalhes do contexto, requisitos e arquitetura estão em `document/documentacao.md`.
 
-## Usage
-![Local Image](assets/Luis.png "Luis Azevedo")
-![Local Image](assets/Carlos.png "Carlos Alves")
+Inclua um link para o vídeo de demonstração do funcionamento de seu projeto (sprint 5)
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## 📁 Estrutura de pastas
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- <b>assets</b>: aqui estão os arquivos relacionados a parte gráfica do projeto, ou seja, as imagens e vídeos que os representam (O logo do grupo pode ser adicionado nesta pasta).
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+- <b>Artefatos</b>: aqui estão todos os documentos do projeto, incluindo o manual de instruções (se aplicável). Há também uma pasta denominada <b>outros</b> onde estão presentes outros documentos complementares.
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+- <b>apps</b>: Todo o código fonte criado para o desenvolvimento do projeto, incluindo firmware, notebooks, backend e frontend, se aplicáveis.
 
-## License
-For open source projects, say how it is licensed.
+- <b>README.md</b>: arquivo que serve como guia e explicação geral sobre o projeto (o mesmo que você está lendo agora).
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## 🔧 Instalação
+
+Acrescentar as informações necessárias sobre pré-requisitos (IDEs, serviços etc.) e instalação básica do projeto, descrevendo as versões utilizadas.
+
+
+## 🗃 Histórico de lançamentos
+
+* 0.5.0 - XX/XX/2025
+    * 
+* 0.4.0 - XX/XX/2025
+    * 
+* 0.3.0 - XX/XX/2025
+    * 
+* 0.2.0 - XX/XX/2025
+    * 
+* 0.1.0 - 12/02/2025
+    *
+
+## 📋 Licença/License
+

@@ -45,9 +45,9 @@
 - <a href="https://www.linkedin.com/in/natalia-k-37a62052/">Natalia K.</a>
 
 ## 📜 Descrição
-(passe uma breve descrição a respeito do nosso projeto)
+&emsp; O projeto visa solucionar o desafio da Suzano na gestão de respostas a incêndios florestais, um processo atualmente prejudicado pela alocação manual e subjetiva de recursos, o que gera atrasos operacionais, eleva os custos e aumenta a área queimada. Para otimizar esse cenário, o grupo desenvolveu um Sistema de Apoio à Decisão inteligente baseado em algoritmos de grafos, capaz de processar simultaneamente múltiplas variáveis, como tempo de deslocamento da malha viária e disponibilidade de frotas. Essa plataforma atua como um orquestrador logístico, fornecendo aos operadores recomendações matemáticas e em tempo real sobre quais bases, caminhões e aeronaves devem ser acionados para cada ocorrência. Com isso, a solução garante a redução do tempo médio de resposta, minimiza os impactos ambientais e aumenta significativamente a segurança das equipes de combate em campo.
 
-### Como funciona
+### Intruções para Uso
 (explique como funciona o projeto, quais recursos serão usados para executar o projeto)
 
 ### Benefícios esperados

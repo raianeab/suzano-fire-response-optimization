@@ -2,264 +2,296 @@
 
 &emsp; Este documento detalha a modelagem matemática do problema abordado no projeto, bem como sua representação visual através da teoria dos grafos.
 
-
 ## 1. Modelagem Matemática
 
-### a) Contexto do Problema
+### 1.1 Contexto do Problema
 
 &emsp; O problema apresentado pela empresa parceira Suzano foca nas áreas de produção e proteção de madeira da empresa, que sofre com incêndios recorrentes. Diante desse contexto, a empresa parceira enfrenta um desafio na tomada de decisão sobre como alocar recursos para responder a um foco de incêndio florestal. Cada ocorrência pode ser atendida por brigadistas, caminhões e aviões, e não há obrigatoriedade de que somente um rastreador seja responsável pelo combate. A resposta ideal depende das características específicas do foco, como intensidade, localização, acessibilidade e risco de propagação.
 
-&emsp; Atualmente, a definição de quantos recursos deve atender a um foco de incêndio é realizada de maneira 100% empírica, dependendo exclusivamente da intuição e da experiência acumulada dos operadores para estimar a melhor rota e os recursos necessários. Por isso, o objetivo desta modelagem é substituir essa subjetividade por uma abordagem computacional algorítmica, visando maximizar a eficiência da resposta e o valor do patrimônio preservado. Ao computadorizar o processo, transformamos critérios qualitativos em uma função matemática precisa que processa instantaneamente variáveis complexas, como severidade, VPL florestal e tempo de deslocamento, para determinar, sem viés humano, a alocação ótima de recursos que garante o melhor resultado operacional possível.
+&emsp; Atualmente, a definição de quantos recursos deve atender a um foco de incêndio é realizada de maneira 100% empírica, dependendo exclusivamente da intuição e da experiência acumulada dos operadores para estimar a melhor rota e os recursos necessários. Por isso, o objetivo desta modelagem é substituir essa subjetividade por uma abordagem computacional algorítmica, visando maximizar a eficiência da resposta e o valor do patrimônio preservado. Ao computadorizar o processo, transformamos critérios qualitativos em uma função matemática precisa que processa instantaneamente variáveis complexas — como severidade, valor da madeira, idade do plantio e tempo de deslocamento — para determinar, sem viés humano, a alocação ótima de recursos que garante o melhor resultado operacional possível.
 
-### b) Dados Relevantes
+### 1.2 Dados Relevantes
+
 &emsp; Para a construção deste modelo, foram identificados os seguintes dados fundamentais:
 
-**b.1) Dados para Definição do Caminho Mais Rápido (Rastreador → UP)**
+**1.2.1 Dados para Definição do Caminho Mais Rápido (Rastreador → UP)**
 
-&emsp; Esses dados são utilizados para modelar o grafo e calcular o menor caminho entre um rastreador e uma UP onde ocorre o foco de incêndio.
+&emsp; Esses dados são utilizados para modelar o grafo e calcular o menor caminho entre um rastreador e uma UP onde ocorre o foco de incêndio. A distância entre rastreador e UP é calculada internamente pelo modelo a partir das coordenadas geográficas (latitude e longitude) de cada base e de cada UP, fornecidas como entrada, por meio da fórmula de Haversine. O tempo de deslocamento é estimado por tipo de recurso, pois cada modal opera com velocidade média distinta — brigadistas e caminhões estão sujeitos à malha viária, enquanto aeronaves percorrem a distância em linha reta com velocidade consideravelmente superior.
 
-- **Distância Rastreador–UP**;
-  - Distância geográfica entre o rastreador e a UP;
-  - Utilizada como um dos pesos das arestas no grafo.
+- **Coordenadas geográficas (latitude e longitude)** de cada rastreador e de cada UP, usadas para o cálculo automático de distância;
+- **Tempo de deslocamento por recurso**, estimado a partir da distância e da velocidade média de cada modal;
+- **Confiabilidade da rota**, índice adimensional entre 0 e 1 que reflete as condições de acesso, atualização das informações viárias e status da rota.
 
-- **Tempo de deslocamento**;
-  - Tempo estimado necessário para que um recurso saia de um rastreador e chegue à UP onde ocorre o foco de incêndio.
-
-- **Tipo de Incêndio**;
-  - Classificação do foco (ex.: superficial, subterrâneo, copa);
-  - Influencia o tipo de recurso necessário e a urgência do atendimento.
-
-- **Tipo de Recurso Necessário**;
-  - Recurso mínimo exigido para o combate (ex.: caminhão-pipa, brigadistas, aeronave, resposta combinada);
-  - Restringe quais rastreadores podem atender a ocorrência.
-
-
-**b.2) Dados para o Combate ao Foco de Incêndio**
+**1.2.2 Dados para o Combate ao Foco de Incêndio**
 
 &emsp; Esses dados determinam se um rastreador possui capacidade operacional suficiente para combater o foco identificado.
 
-- **Tipo de Incêndio**;
-  - Classificação do foco (ex.: superficial, subterrâneo, copa);
-  - Influencia a complexidade e o tipo de recurso necessário e a urgência do atendimento.
+- **Tipos de recursos disponíveis**: brigadistas ($B$), caminhões ($C$) e aeronaves ($A$) existentes em cada rastreador;
+- **Quantidade de recursos disponíveis**: número de unidades de cada recurso no momento da ocorrência, impedindo a alocação de recursos já comprometidos com outros focos;
+- **Demanda da UP**: tipo e quantidade de recurso exigidos pelo foco de incêndio, relacionados à severidade e às condições operacionais da área.
 
-- **Tipos de Recursos Disponíveis**;
-  - Recursos existentes em cada rastreador: Brigadistas, Caminhões de combate, Caminhões-pipa, Aeronaves;
-  - Cada recurso possui características e limitações operacionais.
+**1.2.3 Dados para Priorização do Combate aos Focos de Incêndio**
 
-- **Quantidade de Recursos Disponíveis**;
-  - Número de recursos disponíveis em cada rastreador no momento da ocorrência;
-  - Impede a alocação de recursos já comprometidos com outros focos.
+&emsp; Esses dados são utilizados para definir quais focos devem ser atendidos primeiro quando há múltiplas ocorrências simultâneas. O índice de prioridade de cada UP é composto por três componentes:
 
-- **Necessidade do Recurso**;
-  - Tipo e nível de recurso exigido pelo foco de incêndio identificado;
-  - Relacionado à severidade do incêndio, ao tipo de área e às condições ambientais.
+- **Severidade do incêndio**: índice qualitativo convertido para escala numérica inteira (ex.: baixo = 1, médio = 2, alto = 3), refletindo a intensidade e o risco de propagação do foco;
+- **Valor da madeira ($V_j$)**: valor estimado em reais da madeira presente na área em incêndio da UP, fornecido pelo parceiro como indicador econômico da perda potencial;
+- **Idade da área ($A_j$)**: tempo de crescimento do plantio em anos. Áreas próximas ao tempo de colheita concentram o maior valor acumulado de investimento e representam a maior perda potencial — uma área prestes a ser colhida significa anos de investimento prestes a se converter em receita, que desaparecem integralmente se o incêndio não for contido. Quanto maior a idade em relação ao ciclo de colheita previsto, maior a prioridade da UP.
 
-**b.3) Dados para Priorização do Combate aos Focos de Incêndio**
+### 1.3 Objetivo da Modelagem
 
-&emsp; Esses dados são utilizados para definir quais focos devem ser atendidos primeiro quando há múltiplas ocorrências simultâneas.
+&emsp; O objetivo desta modelagem é determinar, para cada UP com ocorrência ativa, de quais rastreadores os recursos devem sair e em que quantidade, de forma a maximizar a cobertura das ocorrências priorizando as UPs de maior criticidade, com o menor custo logístico possível entre as origens elegíveis. O modelo traduz o cenário real em um grafo onde as variáveis de prioridade (severidade, valor da madeira e idade da área) competem matematicamente com as variáveis de custo (tempo, distância e confiabilidade da rota), sujeitas às restrições de disponibilidade de recursos em cada rastreador e de elegibilidade espacial das rotas. A solução resultante indica de onde cada recurso deve sair, garantindo o maior retorno possível sobre o investimento no combate e priorizando as áreas onde a intervenção evita as maiores perdas financeiras.
 
-- **Tipo de Área**;
-  - Classificação da área afetada: Área produtiva, Área de preservação, Área urbana, Área de risco estratégico;
-  - Áreas mais sensíveis recebem maior prioridade.
+### 1.4 Variáveis de Decisão
 
-- **Valor da Madeira (IMA)**;
-  - Indicador econômico associado à área afetada;
-  - Representa o valor potencial de perda em caso de propagação do incêndio, o que também indica nível de prioridade pensando nas consequências da perda daquela madeira.
+&emsp; A tomada de decisão no problema proposto está relacionada à escolha de quais rastreadores devem atender cada foco de incêndio e à quantidade de recursos a ser alocada por cada origem. Para representar matematicamente essas decisões, foram definidas variáveis de fluxo inteiro que permitem ao modelo selecionar automaticamente as melhores origens e distribuições, considerando as restrições operacionais e os critérios de otimização estabelecidos.
 
-- **Valor Presente Líquido Florestal (VPL)**;
-  - Valor econômico futuro da área florestal;
-  - Utilizado como peso econômico na priorização.
+&emsp; Para cada recurso $R \in \{B, C, A\}$, representando brigadistas, caminhões e aeronaves, define-se:
 
-- **Densidade do Plantio**;
-  - Quantidade de árvores por hectare;
-  - Influencia a velocidade de propagação do fogo e o potencial de dano.
+$$f_{ij}^R \in \mathbb{Z}_{\geq 0}$$
 
-- **Tipo de Incêndio**;
-  - Incêndios mais severos ou de difícil controle possuem maior prioridade.
+&emsp; onde $f_{ij}^R$ representa a quantidade inteira do recurso $R$ enviada do rastreador $i$ para a UP $j$. As variáveis são inteiras e não negativas, pois os recursos operacionais são indivisíveis — não é possível enviar frações de brigadistas, caminhões ou aeronaves. Não há variáveis binárias no modelo: a decisão de ativar ou não uma rota é determinada implicitamente pelo próprio fluxo, uma aresta está ativa quando $f_{ij}^R > 0$.
 
-- **Tempo de Atividade do Foco**;
-  - Tempo decorrido desde a detecção do incêndio;
-  - Quanto maior o tempo ativo, maior o risco de propagação e maior a prioridade.
+&emsp; Define-se também variável de não atendimento para cada UP e recurso:
 
-- **Tipo de Acesso**
-  - Classificação da via de acesso até a UP ou foco de incêndio (ex.: estrada pavimentada, estrada de terra, trilha florestal, acesso aéreo);
-  - Determina quais tipos de recursos conseguem chegar ao local.
+$$u_j^R \in \mathbb{Z}_{\geq 0}$$
 
-- **Dificuldade do Terreno**;
-  - Grau de dificuldade do terreno (ex.: plano, ondulado, acidentado, montanhoso);
-  - Impacta diretamente no tempo de deslocamento, no desgaste dos recursos e na segurança das equipes.
+&emsp; onde $u_j^R$ representa a parcela da demanda do recurso $R$ na UP $j$ que não foi atendida, utilizada para penalizar o não atendimento de UPs críticas na função objetivo.
 
-- **Status da Rota**;
-  - Condição atual da rota de acesso (ex.: liberada, parcialmente interditada, totalmente interditada);
-  - Pode impedir ou atrasar o deslocamento de determinados recursos.
+### 1.5 Modelagem Matemática
 
-- **Data da Última Atualização da Rota**;
-  - Data da última verificação das condições da rota;
-  - Importante para avaliar a confiabilidade das informações de acesso.
+&emsp; A modelagem matemática consolida as variáveis e parâmetros descritos anteriormente em um sistema de equações e inequações. O problema é formulado como um modelo de Programação Linear Inteira (ILP — Integer Linear Programming), focado na otimização de fluxo em redes com múltiplos critérios.
 
-### c) Objetivo da Modelagem
+**1.5.1 Conjuntos e Índices**
 
-&emsp; O objetivo desta modelagem é maximizar a eficiência da resposta operacional e o valor do patrimônio preservado, equilibrando a urgência do atendimento com os custos logísticos. Em termos de representação, o modelo traduz o cenário real em um grafo onde as variáveis de benefício (como o alto VPL da floresta e a gravidade da severidade) competem matematicamente com as variáveis de custo (tempo e distância), sujeitas às restrições rígidas de disponibilidade de recursos (caminhões e brigadistas) e viabilidade de rotas. A solução resultante indica a alocação dos meios que garante o maior retorno possível sobre o investimento no combate, priorizando as áreas onde a intervenção evita as maiores perdas financeiras e ambientais. 
+- $I$: conjunto de rastreadores (origens), indexado por $i$;
+- $J$: conjunto de UPs com ocorrência ativa (destinos), indexado por $j$;
+- $R \in \{B, C, A\}$: conjunto de recursos (brigadistas, caminhões, aeronaves).
 
-&emsp; O projeto ofertado para a empresa Suzano, no geral, foca na otimização da mobilidade e alocação de recursos para o combate a incêndios, onde a escolha correta entre o transporte aéreo ou terrestre e a definição estratégica de prioridades são fundamentais para reduzir o tempo de resposta e mitigar danos de patrimônio ambiental. Ou seja, cumprindo com o objetivo, vamos otimizar a tomada de decisão no combate a incêndios com base na análise de dados geográficos, financeiros e biológicos. Esse processo visa refinar a escolha da quantidade de recursos necessários para cada ocorrência, considerando a disponibilidade de brigadistas e a eficiência dos meios de transporte. Dessa forma, conseguimos definir com precisão quais áreas devem ser tratadas como prioridade, garantindo uma resposta ágil e proporcional à gravidade de cada foco.
+**1.5.2 Definição das Arestas Elegíveis**
 
-### d) Variáveis de Decisão
+&emsp; Nem todo par rastreador–UP constitui uma rota válida. O conjunto de arestas elegíveis é construído antes da otimização com base em limiares espaciais por recurso:
 
-&emsp; A tomada de decisão no problema proposto está relacionada à escolha de quais rastreadores devem atender cada foco de incêndio, bem como à definição da quantidade de recursos que devem ser alocados para cada UP. Para representar matematicamente essas decisões, foram definidas variáveis de decisão que permitem ao modelo selecionar automaticamente as melhores rotas e alocações, considerando as restrições operacionais e os critérios de otimização estabelecidos.
+$$E^R = \{(i,j) \mid i \in I,\ j \in J,\ d_{ij} \leq d_{\max}^R,\ t_{ij}^R \leq t_{\max}^R\}$$
 
-**d.1) Variável de decisão principal**
+&emsp; A distância $d_{ij}$ é calculada automaticamente a partir das coordenadas geográficas pelo modelo, por meio da fórmula de Haversine:
 
-&emsp; A principal variável de decisão do modelo é definida como:
+$$d_{ij} = 2r \arcsin\!\left(\sqrt{\sin^2\!\left(\frac{\phi_j - \phi_i}{2}\right) + \cos(\phi_i)\cos(\phi_j)\sin^2\!\left(\frac{\lambda_j - \lambda_i}{2}\right)}\right)$$
 
-- **x_{ij}**: variável binária que assume valor:
+&emsp; onde $\phi$ e $\lambda$ são latitude e longitude em radianos e $r = 6371$ km. Os limiares $d_{\max}^R$ e $t_{\max}^R$ são parâmetros operacionais a serem validados com o parceiro, podendo variar por tipo de recurso. Pares que não satisfazem os limiares são descartados antes da otimização.
 
-  -  **x_{ij} = 1** se o rastreador i for selecionado para atender a UP j;
-  - **x_{ij} = 0** caso contrário.
+**1.5.3 Parâmetros do Modelo**
 
+&emsp; Os parâmetros são dados de entrada fixos, calculados ou coletados externamente antes da execução do solver.
 
-&emsp;Essa variável representa a escolha do caminho no grafo entre um rastreador (nó de origem) e uma UP (nó de destino). Dessa forma, o modelo matemático decide quais conexões (arestas) devem ser utilizadas para minimizar o custo ou tempo total de resposta.
+Parâmetros de localização:
 
-**d.2) Variáveis de fluxo de recursos**
+| Parâmetro | Tipo | Descrição |
+|---|---|---|
+| $\phi_i,\ \phi_j$ | Real | Latitude em graus decimais do rastreador $i$ e da UP $j$ |
+| $\lambda_i,\ \lambda_j$ | Real | Longitude em graus decimais do rastreador $i$ e da UP $j$ |
 
-&emsp;Além da decisão sobre qual caminho utilizar, o modelo também precisa determinar a quantidade de recursos enviados. Para isso, são utilizadas variáveis adicionais associadas ao fluxo:
+Parâmetros das arestas, por par elegível $(i,j) \in E^R$:
 
-- **b_{ij}**: quantidade de brigadistas enviados do rastreador i para a UP j.
-- **c_{ij}**: quantidade de caminhões enviados do rastreador i para a UP j.
-- **a_{ij}**: quantidade de aeronaves enviadas do rastreador i para a UP j.
+| Parâmetro | Tipo | Descrição |
+|---|---|---|
+| $d_{ij}$ | Real $\geq 0$ | Distância em km calculada via Haversine |
+| $t_{ij}^R$ | Real $\geq 0$ | Tempo de deslocamento estimado por recurso $R$ (minutos) |
+| $Conf_{ij}$ | Real $\in [0,1]$ | Índice de confiabilidade da rota |
+| $Cap_{ij}^R$ | Inteiro $\geq 0$ | Capacidade máxima de fluxo do recurso $R$ na aresta |
+| $C_{ij}$ | Real $\in [0,1]$ | Custo logístico normalizado agregado da aresta |
 
-&emsp;Essas variáveis representam a alocação prática dos recursos operacionais e permitem avaliar a capacidade de resposta de cada rastreador.
+Parâmetros dos rastreadores, por nó $i \in I$:
 
-**d.3) Influência das variáveis na solução otimizada**
+| Parâmetro | Tipo | Descrição |
+|---|---|---|
+| $Disp_i^R$ | Inteiro $\geq 0$ | Quantidade disponível do recurso $R$ no rastreador $i$ |
 
-&emsp;As variáveis de decisão influenciam diretamente a construção da solução final do problema, pois:
+Parâmetros das UPs, por nó $j \in J$:
 
-- Determinam quais rotas do grafo serão ativadas (seleção das arestas);
-- Controlam a distribuição dos recursos disponíveis entre diferentes focos de incêndio;
-- Garantem que a alocação respeite as limitações reais, como disponibilidade de equipes, condições de acesso e tipo de incêndio;
-- Permitem que o modelo equilibre critérios como tempo de deslocamento, prioridade da área e eficiência operacional.
+| Parâmetro | Tipo | Descrição |
+|---|---|---|
+| $Demanda_j^R$ | Inteiro $\geq 0$ | Necessidade operacional do recurso $R$ na UP $j$ |
+| $S_j$ | Inteiro $> 0$ | Severidade do incêndio em escala ordinal inteira |
+| $V_j$ | Inteiro $\geq 0$ | Valor estimado da madeira na área em incêndio (R\$) |
+| $A_j$ | Inteiro $> 0$ | Idade da área de plantio em anos |
+| $P_j$ | Real $\in [0,1]$ | Índice de prioridade agregado normalizado |
 
-&emsp; Assim, a solução otimizada corresponde ao conjunto de valores das variáveis **\(x_{ij}\), \(b_{ij}\), \(c_{ij}\) e \(a_{ij}\)** que minimiza o tempo ou custo total de resposta, enquanto satisfaz todas as restrições do sistema. Em termos de teoria dos grafos, essas variáveis definem quais caminhos são percorridos e qual fluxo de recursos atravessa cada aresta da rede. Estas variáveis permitem que o algoritmo "escolha" os melhores caminhos, ligando os pontos de maior necessidade com o menor custo/tempo associado.
+Parâmetros de ponderação, definidos pelo operador:
 
-### e) Modelagem Matemática
+| Parâmetro | Tipo | Descrição |
+|---|---|---|
+| $\alpha,\ \beta,\ \theta$ | Reais $\geq 0$, soma = 1 | Pesos do custo logístico para tempo, distância e confiabilidade |
+| $w_S,\ w_V,\ w_A$ | Reais $\geq 0$, soma = 1 | Pesos da prioridade para severidade, valor da madeira e idade |
+| $\lambda$ | Real $\in [0,1]$ | Peso relativo entre cobertura e eficiência logística na função objetivo |
+| $d_{\max}^R$ | Real $> 0$ | Limiar máximo de distância por recurso $R$ para elegibilidade |
+| $t_{\max}^R$ | Real $> 0$ | Limiar máximo de tempo por recurso $R$ para elegibilidade |
 
-&emsp; A modelagem matemática consolida as variáveis e parâmetros descritos anteriormente em um sistema de equações e inequações. O problema é formulado como um modelo de **Programação Linear Inteira Mista (MIP)**, focado na otimização de fluxo em redes com múltiplos critérios (tempo, distância, valor preservado e confiabilidade da rota).
+**1.5.4 Custo Logístico Normalizado**
 
-**e.1) Definição de Conjuntos e Índices**
+&emsp; O custo logístico $C_{ij}$ agrega três componentes de naturezas distintas — tempo de deslocamento $T_{ij}$ (minutos), distância $D_{ij}$ (km) e confiabilidade da rota $Conf_{ij}$ — normalizados individualmente pelo método min-max antes da agregação:
 
-&emsp; Para estruturar as equações, definimos os conjuntos que representam os elementos do grafo:
+$$\tilde{X}_{ij} = \frac{X_{ij} - X_{\min}}{X_{\max} - X_{\min}}, \quad X \in \{T, D, Conf\}$$
 
-- **\(I\)**: Conjunto de **Rastreadores** (origens), indexado por \(i\).
-- **\(J\)**: Conjunto de **UPs** ou focos de incêndio (destinos), indexado por \(j\).
+&emsp; Caso $X_{\max} = X_{\min}$ — ou seja, todos os valores do componente forem iguais entre as arestas elegíveis — define-se $\tilde{X}_{ij} = 0$, pois componentes uniformes não carregam informação diferencial entre origens e não devem influenciar a seleção.
 
-**e.2) Parâmetros do Modelo**
+$$C_{ij} = \alpha \tilde{T}_{ij} + \beta \tilde{D}_{ij} + \theta \widetilde{Conf}_{ij}$$
 
-&emsp; Os parâmetros representam os dados de entrada que alimentam o algoritmo. Estes valores são constantes durante a execução do modelo para uma dada instância:
+&emsp; com $\alpha + \beta + \theta = 1$, garantindo $C_{ij} \in [0,1]$. $C_{ij}$ não define elegibilidade — apenas orienta a preferência entre origens igualmente viáveis para uma mesma UP.
 
-- **\(T_{ij}\)**: Tempo estimado de deslocamento entre o rastreador \(i\) e a UP \(j\).
-- **\(D_{ij}\)**: Distância estimada de deslocamento entre o rastreador \(i\) e a UP \(j\).
-- **\(Sev_j\)**: Grau de severidade do incêndio na UP \(j\) (quanto maior, mais crítico).
-- **\(TAtiv_j\)**: Tempo de atividade do incêndio na UP \(j\) (quanto maior tempo, mais crítico).
-- **\(VPL_j\)**: Valor Presente Líquido da floresta em risco na UP \(j\).
-- **\(IMA_j\)**: IMA da madeira em risco na UP \(j\).
-- **\(Dens_j\)**: Densidade do plantio em risco na UP \(j\).
-- **\(R_{ij}\)**: Status da rota (1 se viável/aberta, 0 se interditada).
-- **\(DataR_{ij}\)**: Fator de defasagem da última atualização da rota (quanto mais antiga a data, menor a confiabilidade).
-- **\(CapB_{ij}, CapC_{ij}, CapA_{ij}\)**: Capacidade máxima de transporte de Brigadistas, Caminhões e Aeronaves do rastreador \(i\) até a UP \(j\).
+**1.5.5 Prioridade das UPs**
 
-**e.3) Função Objetivo**
+&emsp; Cada UP possui um índice de prioridade $P_j \in [0,1]$ composto por três componentes normalizados individualmente:
 
-&emsp; A função objetivo visa maximizar a eficiência logística e o valor patrimonial preservado. O algoritmo buscará o menor valor de \(Z\), onde variáveis de custo (tempo, distância, incerteza de rota) aumentam o valor de \(Z\), enquanto variáveis de prioridade (Severidade, VPL, IMA, Densidade) reduzem o valor de \(Z\) (funcionando como "bônus" ou incentivos).
+$$\tilde{S}_j = \frac{S_j - S_{\min}}{S_{\max} - S_{\min}}, \qquad \tilde{V}_j = \frac{V_j - V_{\min}}{V_{\max} - V_{\min}}, \qquad \tilde{A}_j = \frac{A_j - A_{\min}}{A_{\max} - A_{\min}}$$
 
-$$
-\text{Minimizar } Z = \sum_{i \in I} \sum_{j \in J} x_{ij} \cdot \left[ (\alpha T_{ij} + \beta D_{ij} + \theta DataR_{ij}) - (\gamma Sev_j + \delta TAtiv_j + \epsilon VPL_j + \zeta IMA_j + \eta Dens_j) \right]
-$$
+&emsp; Caso $Q_{k,\max} = Q_{k,\min}$ para algum componente $k$ — ou seja, todas as UPs ativas apresentarem o mesmo valor naquele critério — define-se $\tilde{Q}_{kj} = 0$, pois o componente não diferencia UPs e não deve influenciar a priorização.
 
-&emsp; Onde os pesos gregos (\(\alpha, \beta, \dots\)) equilibram as diferentes escalas das grandezas:
-- **Penalidades (Custos):** Tempo (\(T_{ij}\)), Distância (\(D_{ij}\)) e Rotas desatualizadas (\(DataR_{ij}\)) aumentam o custo da função.
-- **Incentivos (Prioridades):** Severidade (\(Sev_j\)), Tempo de Atividade (\(TAtiv_j\)), VPL (\(VPL_j\)), IMA (\(IMA_j\)) e Densidade (\(Dens_j\)) diminuem o custo, tornando a rota mais atrativa para o algoritmo.
+$$P_j = w_S \tilde{S}_j + w_V \tilde{V}_j + w_A \tilde{A}_j$$
 
-**e.4) Restrições do Sistema**
+&emsp; com $w_S + w_V + w_A = 1$. A inclusão da idade da área $A_j$ captura o custo de oportunidade do tempo investido no plantio: quanto mais próxima do ciclo de colheita, maior a perda potencial e maior a prioridade da UP.
 
-&emsp; As restrições garantem a viabilidade operacional da solução encontrada:
+**1.5.6 Função Objetivo**
 
-1.  **Restrição de Viabilidade de Rota:**
-    &emsp; O fluxo só é permitido se o status da rota for "viável" (1).
-    $$x_{ij} \leq R_{ij} \quad \forall i, j$$
+&emsp; A função objetivo minimiza o não atendimento ponderado pela prioridade das UPs, com o custo logístico atuando como critério de eficiência entre origens igualmente viáveis:
 
-2.  **Restrição de Capacidade de Transporte (Limite da Aresta):**
-    &emsp; A quantidade de recursos enviados não pode exceder a capacidade logística definida para o trecho entre o rastreador \(i\) e a UP \(j\).
-    $$b_{ij\_fluxo} \leq CapB_{ij} \cdot x_{ij}$$
-    $$c_{ij\_fluxo} \leq CapC_{ij} \cdot x_{ij}$$
-    $$a_{ij\_fluxo} \leq CapA_{ij} \cdot x_{ij}$$
+$$\min\ \lambda \sum_{j \in J} \sum_{R} P_j\, u_j^R + (1 - \lambda) \sum_{R} \sum_{(i,j) \in E^R} C_{ij}\, f_{ij}^R$$
 
-3.  **Restrição de Atendimento Mínimo (Cobertura):**
-    &emsp; Se um foco de incêndio possui severidade crítica, ele deve obrigatoriamente ser atendido por pelo menos uma rota ativa.
-    $$\sum_{i \in I} x_{ij} \geq 1 \quad \forall j \text{ onde } Sev_j > 0$$
+&emsp; onde $\lambda \in [0,1]$ controla o peso relativo entre cobertura e eficiência logística. O vínculo entre fluxo alocado e não atendimento é:
 
-4.  **Domínio das Variáveis:**
-    $$x_{ij} \in \{0, 1\}$$
-    $$b_{ij\_fluxo}, c_{ij\_fluxo}, a_{ij\_fluxo} \geq 0 \text{ e Inteiros}$$
+$$\sum_{i \in I} f_{ij}^R + u_j^R = Demanda_j^R, \quad \forall j \in J,\ \forall R$$
+
+**1.5.6.1 Nota sobre Penalização por Recurso**
+
+&emsp; A penalização $P_j \cdot u_j^R$ incide por recurso não atendido, não por UP não atendida como um todo. Isso significa que uma UP que recebe caminhões mas não recebe aeronaves gera penalização apenas pelo déficit de aeronaves, ponderado por $P_j$. Operacionalmente, dependendo do tipo de incêndio, uma UP parcialmente atendida pode continuar queimando de forma semelhante a uma UP sem nenhum recurso. Essa limitação é inerente à formulação por recurso e pode ser refinada futuramente com uma variável binária de cobertura por UP, ao custo de converter o modelo de ILP para MILP.
+
+**1.5.7 Restrições do Sistema**
+
+&emsp; Limite de oferta por rastreador:
+
+$$\sum_{j \in J} f_{ij}^R \leq Disp_i^R, \quad \forall i \in I,\ \forall R$$
+
+&emsp; Capacidade das arestas:
+
+$$f_{ij}^R \leq Cap_{ij}^R, \quad \forall (i,j) \in E^R,\ \forall R$$
+
+&emsp; Integralidade e não negatividade:
+
+$$f_{ij}^R \in \mathbb{Z}_{\geq 0}, \quad u_j^R \in \mathbb{Z}_{\geq 0}$$
 
 ## 2. Representação em Grafos
 
-&emsp; A teoria dos grafos fornece a estrutura visual para a aplicação deste modelo. A rede é representada por um Grafo Direcionado Multicritério \(G = (V, E)\):
+&emsp; A teoria dos grafos fornece a estrutura visual para a aplicação deste modelo. A rede é representada por um grafo bipartido direcionado $G = (V, E^R)$, onde os nós à esquerda são rastreadores (oferta) e os nós à direita são UPs (demanda). As arestas correspondem exclusivamente às rotas elegíveis — pares origem-destino que satisfazem os limiares espaciais $d_{\max}^R$ e $t_{\max}^R$ — carregando custo logístico $C_{ij}$ e capacidade $Cap_{ij}^R$.
 
-<div align="center">
-<sub>Figura 1: Grafo desenhado para modelagem do problema - Sprint 1 </sub>
-<img src="/artefatos/assets/grafo-sprint1.png" width="100%">
-<sub>Fonte: Elaborado pelos autores (2026)</sub>
+<!-- IMAGEM: Grafo bipartido direcionado com nós de rastreadores à esquerda (I) e nós de UPs à direita (J). Mostrar apenas as arestas elegíveis. Indicar com tracejado ou ausência os pares descartados pelo filtro espacial. Anotar d_ij e t_ij^R em pelo menos uma aresta como exemplo do filtro. -->
 
-</div>
+### 2.1 Vértices (V)
 
-### a) Vértices (V)
-- **Nós de Origem (Rastreadores):** Pontos de partida dos recursos.
-- **Nós de Destino (UPs):** Locais dos sinistros, agora enriquecidos com atributos complexos de priorização (VPL, IMA, Densidade, Tempo de Atividade).
+- **Nós de origem (rastreadores):** cada nó carrega a disponibilidade $Disp_i^R$ por tipo de recurso;
+- **Nós de destino (UPs):** cada nó carrega a demanda $Demanda_j^R$ e o índice de prioridade $P_j$, composto por severidade, valor da madeira e idade da área.
 
-### b) Arestas (E)
-- **Arcos \((i, j)\):** Representam as rotas. Cada aresta carrega um vetor de pesos que inclui não apenas a distância e o tempo, mas também todos os parâmetros citamos posteriormente (seção e.2), incluindo a capacidade máxima de fluxo daquela via específica.
+### 2.2 Arestas ($E^R$)
 
+&emsp; Cada aresta $(i,j) \in E^R$ representa uma rota elegível entre o rastreador $i$ e a UP $j$ para o recurso $R$. A aresta carrega o custo logístico normalizado $C_{ij}$ — que orienta a preferência entre origens candidatas — e a capacidade $Cap_{ij}^R$ — que limita o fluxo máximo dedicável por aquela rota. A ativação da aresta é implícita: ela está ativa quando $f_{ij}^R > 0$.
 
-## 3. Solução factível no grafo
+<!-- IMAGEM: Grafo bipartido completo com 3 rastreadores à esquerda e 4 UPs à direita. Anotar C_ij e Cap_ij^R em cada aresta. Indicar Disp_i^R nos nós de oferta e Demanda_j^R e P_j nos nós de demanda. Mostrar apenas arestas elegíveis, com algumas ausentes para ilustrar o efeito do filtro espacial. -->
 
-&emsp; Considerando os pesos de distância, tempo estimado e parâmetros de priorização,
-uma solução viável pode ser representada pelo fluxo de envio de caminhões dos rastreadores para as UPs.
+## 3. Solução Factível no Grafo
 
-&emsp; Neste cenário, assume-se que os rastreadores possuem disponibilidade limitada de caminhões e que cada UP necessita de atendimento conforme o nível de severidade e priorização da área.
+&emsp; Considerando os pesos de distância, tempo estimado e parâmetros de priorização, uma solução viável pode ser representada pelo fluxo de envio de recursos dos rastreadores para as UPs. Neste cenário, assume-se que os rastreadores possuem disponibilidade limitada e que cada UP necessita de atendimento conforme seu nível de prioridade $P_j$.
 
-### a) Fluxo proposto
+### 3.1 Fluxo Proposto
 
-- Rastreadores_1 envia 2 caminhões para UP_1;
-- Rastreadores_1 envia 1 caminhão para UP_3;
-- Rastreadores_2 envia 3 caminhões para UP_2;
-- Rastreadores_2 envia 2 caminhões para UP_4.
+- Rastreador 1 envia 2 caminhões para UP 1;
+- Rastreador 1 envia 1 caminhão para UP 3;
+- Rastreador 2 envia 3 caminhões para UP 2;
+- Rastreador 2 envia 2 caminhões para UP 4.
 
-<div align="center">
-<sub>Figura 2: Ilustração do fluxo proposto</sub>
-<img src="/artefatos/assets/solucao-grafo-sprint1.png" width="100%">
-<sub>Fonte: Elaborado pelos autores (2026)</sub>
+<!-- IMAGEM: Instância simplificada com 2 rastreadores (I1, I2) à esquerda e 4 UPs (J1, J2, J3, J4) à direita. Indicar com seta espessa ou cor diferente o fluxo ativo (f_ij^R > 0) conforme a solução proposta. Anotar o valor de f_ij^R em cada aresta ativa e o valor de P_j em cada nó de UP, destacando visualmente a UP de maior prioridade. -->
 
-</div>
+### 3.2 Representação Matemática
 
-### b) Fluxo do Grafo
+&emsp; Seja $f_{ij}^C$ a quantidade de caminhões enviados do rastreador $i$ para a UP $j$. A solução factível é representada por:
 
-**b.1) Representação matemática**
+$$f_{11}^C = 2, \quad f_{13}^C = 1, \quad f_{22}^C = 3, \quad f_{24}^C = 2$$
 
-&emsp;Seja:
+&emsp; onde $f_{11}^C = 2$ indica que o rastreador 1 envia dois caminhões para a UP 1, $f_{13}^C = 1$ indica envio de um caminhão do rastreador 1 para a UP 3, $f_{22}^C = 3$ indica três caminhões do rastreador 2 para a UP 2 e $f_{24}^C = 2$ indica dois caminhões do rastreador 2 para a UP 4.
 
-X_ij = quantidade de caminhões enviados do rastreador i para a UP j.
+&emsp; Essa alocação representa um fluxo viável no grafo, respeitando os limites de oferta de cada rastreador, as capacidades das arestas e a demanda de cada UP. A solução cumpre o objetivo central da modelagem: determinar de onde os recursos saem, priorizando as áreas de maior criticidade com o menor custo logístico entre as origens elegíveis.
 
-&emsp;Então, uma solução factível pode ser representada por:
+## 4. Algoritmos Propostos
 
-X_11 = 2  
-X_13 = 1  
-X_22 = 3  
-X_24 = 2  
+### 4.1 Algoritmo 1 — Programação Linear Inteira (ILP)
 
-&emsp;Onde:
+&emsp; O problema de fluxo inteiro em rede é formulado como um ILP puro — todas as variáveis de decisão $f_{ij}^R$ e $u_j^R$ são inteiras não negativas, sem variáveis contínuas ou binárias. A elegibilidade das rotas já foi resolvida na construção de $E^R$, de modo que o solver recebe apenas as arestas viáveis e decide exclusivamente os valores de fluxo. A ativação de uma rota é implícita: a aresta $(i,j)$ está ativa quando $f_{ij}^R > 0$.
 
-- X_11 = 2 indica que o rastreador 1 envia dois caminhões para a UP 1.
-- X_13 = 1 indica que o rastreador 1 envia um caminhão para a UP 3.
-- X_22 = 3 indica que o rastreador 2 envia três caminhões para a UP 2.
-- X_24 = 2 indica que o rastreador 2 envia dois caminhões para a UP 4.
+**Estratégia de execução:**
 
-&emsp;Essa alocação representa um fluxo viável no grafo, respeitando a ideia de minimizar tempo/distância e priorizar áreas com maior necessidade operacional. Dessa forma, a solução factível apresentada cumpre com o principal objetivo da modelagem, "maximizar a eficiência da resposta operacional e o valor do patrimônio preservado".
+1. Construir o grafo $G = (V, E^R)$ a partir do filtro espacial de elegibilidade, eliminando todos os pares $(i,j)$ que não satisfazem $d_{ij} \leq d_{\max}^R$ e $t_{ij}^R \leq t_{\max}^R$;
+2. Calcular os parâmetros de prioridade $P_j$ e custo logístico $C_{ij}$ para todos os nós e arestas elegíveis;
+3. Formular o problema ILP com a função objetivo, as restrições de oferta, capacidade e o vínculo de não atendimento;
+4. Submeter ao solver, que explora o espaço de soluções inteiras por meio de branch-and-bound — particionando o problema em subproblemas e descartando regiões não promissoras por meio de relaxações lineares;
+5. O solver retorna os valores de $f_{ij}^R$ para cada par elegível e recurso, bem como $u_j^R$ para cada UP com demanda não atendida;
+6. A solução é globalmente ótima: nenhuma outra alocação inteira produz valor menor da função objetivo.
+
+**Vantagens:**
+
+- Garante solução globalmente ótima dentre todas as alocações inteiras viáveis;
+- Incorpora penalização explícita e ponderada por prioridade — o solver equilibra automaticamente cobertura e eficiência logística conforme $\lambda$;
+- Quando os recursos são insuficientes para atender todas as UPs, o modelo aloca o que há disponível priorizando as UPs de maior $P_j$, registrando o déficit em $u_j^R$;
+- Flexível: novas restrições operacionais (ex.: UPs de alta prioridade com atendimento obrigatório) podem ser adicionadas sem alterar a estrutura do grafo;
+- Não requer variáveis binárias adicionais — a formulação é mais enxuta que o modelo original.
+
+**Desvantagens:**
+
+- A integralidade das variáveis torna o problema NP-difícil no caso geral — o branch-and-bound pode explorar um número exponencial de subproblemas em instâncias grandes;
+- O tempo de resolução cresce com o número de rastreadores, UPs e recursos, podendo inviabilizar uso em tempo real para instâncias com muitas ocorrências simultâneas;
+- A qualidade da solução depende do solver utilizado e do tempo de execução permitido — solvers como CBC (open source), Gurobi ou CPLEX produzem resultados diferentes em termos de velocidade.
+
+### 4.2 Algoritmo 2 — Fluxo de Custo Mínimo com Prioridade (Min-Cost Flow)
+
+&emsp; O algoritmo de fluxo de custo mínimo — na variante SSP (Successive Shortest Paths) — encontra a distribuição de fluxo que minimiza o custo total respeitando capacidades e balanços de oferta e demanda. O SSP opera enviando fluxo iterativamente pelo caminho de menor custo no grafo residual até esgotar a demanda ou a oferta disponível. Neste modelo, ele é adaptado para incorporar a prioridade das UPs por meio de ordenação estratégica do processamento: as UPs são atendidas em ordem decrescente de $P_j$, garantindo que os recursos disponíveis sejam direcionados prioritariamente às ocorrências mais críticas antes das demais.
+
+**Estratégia de execução:**
+
+1. Construir o grafo $G = (V, E^R)$ com custos $C_{ij}$ e capacidades $Cap_{ij}^R$;
+2. Calcular $P_j$ para todas as UPs e ordená-las em ordem decrescente de prioridade;
+3. Para cada UP $j$ nessa ordem, identificar as origens elegíveis $(i,j) \in E^R$ com disponibilidade residual $Disp_i^R > 0$;
+4. Executar o SSP para a UP $j$: enviar fluxo pelo caminho de menor custo no grafo residual até satisfazer $Demanda_j^R$ ou esgotar as origens disponíveis;
+5. Atualizar a disponibilidade residual de cada rastreador utilizado;
+6. Se a oferta disponível dentro de $E^R$ for insuficiente para cobrir $Demanda_j^R$, o algoritmo aloca o máximo possível e registra o déficit — a UP é parcialmente atendida e o algoritmo segue para a próxima na fila. UPs sem nenhuma origem elegível com disponibilidade residual ficam completamente sem atendimento;
+7. Encerrar quando todas as UPs forem processadas ou os recursos de todos os rastreadores forem esgotados.
+
+<!-- IMAGEM: Grafo bipartido mostrando a execução sequencial do algoritmo por ordem de prioridade decrescente das UPs (P_j1 > P_j2 > P_j3 > P_j4). Usar cores ou numeração para indicar a ordem de processamento. Mostrar com tracejado as arestas com capacidade residual esgotada após cada etapa, evidenciando o redirecionamento do fluxo para origens alternativas nas etapas seguintes. -->
+
+**Vantagens:**
+
+- Complexidade polinomial — o SSP opera em $O(V \cdot E \cdot \log V)$ no caso médio, viabilizando uso em tempo real mesmo para instâncias grandes;
+- Alta escalabilidade: o tempo de execução cresce de forma previsível com o número de rastreadores e UPs;
+- Estrutura diretamente compatível com o grafo bipartido do modelo — não requer reformulação;
+- O tratamento de recursos insuficientes é natural: o algoritmo simplesmente esgota o que há disponível e avança para a próxima UP na fila de prioridade, sem necessidade de variável auxiliar de não atendimento.
+
+**Desvantagens:**
+
+- Não garante ótimo global — a ordenação por prioridade é uma heurística sequencial que pode alocar recursos de forma sub-ótima para UPs de baixa prioridade, mesmo quando uma redistribuição global produziria melhor cobertura total;
+- Implementações genéricas do SSP operam sobre fluxos contínuos e podem gerar valores fracionários. No entanto, pelo teorema da integralidade de fluxo, quando todas as capacidades $Cap_{ij}^R$ e disponibilidades $Disp_i^R$ são inteiras — como no presente modelo — o SSP produz naturalmente soluções inteiras, sem necessidade de arredondamento. Isso elimina o risco de enviar frações de recursos indivisíveis;
+- Não possui mecanismo de penalização explícita por não atendimento — a hierarquia é imposta pela ordem de processamento, não por uma função objetivo que equilibre cobertura e custo simultaneamente.
+
+### 4.3 Comparação das Abordagens
+
+| Critério | ILP | Min-Cost Flow com Prioridade |
+|---|---|---|
+| Natureza das variáveis | Inteiras | Contínuas (com arredondamento) |
+| Variáveis binárias | Não | Não |
+| Estratégia de resolução | Branch-and-bound global | SSP iterativo por prioridade |
+| Tratamento de recursos insuficientes | Penalização explícita via $u_j^R$ e $P_j$ | Alocação parcial e avanço na fila |
+| Penalização de não atendimento | Explícita na função objetivo | Implícita pela ordenação |
+| Garantia de ótimo global | Sim | Não |
+| Complexidade | NP-difícil (pior caso) | Polinomial $O(V \cdot E \cdot \log V)$ |
+| Escalabilidade | Média | Alta |
+| Adequação operacional em tempo real | Baixa para instâncias grandes | Alta |
+| Incorporação de prioridade | Por ponderação ($\lambda$) | Por ordenação de processamento |
+
+### 4.4 Síntese Metodológica
+
+&emsp; As duas abordagens são complementares e operam sobre a mesma estrutura matemática de rede. O ILP é adequado quando se deseja a solução globalmente ótima com controle preciso sobre o trade-off entre cobertura e custo logístico — especialmente útil para planejamento estratégico, validação de políticas operacionais ou quando o número de ocorrências simultâneas é controlado. O Min-Cost Flow com prioridade é adequado para resposta em tempo real, quando a velocidade de decisão supera a necessidade de otimalidade global e a hierarquia de atendimento por prioridade é suficiente como critério de alocação. Ambos utilizam o mesmo grafo $G = (V, E^R)$, os mesmos parâmetros de entrada e as mesmas definições de custo e prioridade — a escolha entre eles não altera a modelagem do problema, apenas a estratégia de resolução.

@@ -9,4 +9,4 @@
 
 
 ### Referências Bibliográficas
-[Conceito de grafo](https://portalprogramando.com.br/PortalCientifico/revistaCientifica/uploads/687925dc0e9d9_Trabalho%20dados.pdf)
+[Optimizing Emergency Response Efficiency in Urban Road Networks](https://www.mdpi.com/2673-7590/5/3/123)

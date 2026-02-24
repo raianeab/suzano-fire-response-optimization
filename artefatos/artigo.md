@@ -64,6 +64,25 @@ Restrições de disponibilidade total de recursos;
 A função objetivo foi estruturada para otimizar o tempo de resposta operacional (ex.: minimizar custo logístico, minimizar déficit de atendimento ou maximizar cobertura de necessidade), considerando critérios como a severidade do incêndio, o tempo estimado de deslocamento e a disponibilidade de caminhões e aeronaves.
 A escolha por um modelo ILP justifica-se pelo caráter discreto das decisões envolvidas, uma vez que a variável representa quantidade inteira de recursos alocados.
 
+**2.2.2 Desenvolvimento Computacional**
+
+Após a formalização matemática, iniciou-se a implementação do modelo em Java, utilizando a IDE IntelliJ IDEA.
+
+A estrutura do sistema foi organizada segundo os princípios de Programação Orientada a Objetos, com separação entre:
+* Camada de modelagem matemática utilizando grafos;
+* Camada de processamento dos dados utilizando classes;
+* Camada de interface ou web;
+
+Foram implementados métodos responsáveis por:
+Leitura e estruturação dos dados de entrada;
+
+
+Construção das matrizes de parâmetros;
+Execução do algoritmo de otimização ILP e ;
+Geração dos relatórios de saída contendo a alocação final de recursos.
+programação linear inteira
+
+Testes unitários serão realizados para verificar a consistência das restrições e o correto funcionamento da função objetivo.
 
 
 

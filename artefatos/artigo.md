@@ -84,6 +84,18 @@ programação linear inteira
 
 Testes unitários serão realizados para verificar a consistência das restrições e o correto funcionamento da função objetivo.
 
+**2.2.3 Validação e Análise dos Resultados**
+
+A validação inicial será conduzida por meio de cenários simulados, nos quais diferentes níveis de disponibilidade e necessidade serão testados, a fim de observar o comportamento do modelo frente a variações de parâmetros.
+
+Posteriormente, pretende-se realizar testes exploratórios com equipe externa da empresa parceira, com o objetivo de avaliar:
+- Coerência dos resultados obtidos;
+- Adequação da alocação às necessidades reais;
+- Robustez do modelo frente a mudanças de demanda;
+- Os resultados serão analisados sob três perspectivas:
+- Consistência matemática (viabilidade das soluções);
+- Eficiência computacional (tempo de execução);
+- Aplicabilidade prática (aderência ao cenário real).
 
 
 # 4. Trabalhos Relacionados

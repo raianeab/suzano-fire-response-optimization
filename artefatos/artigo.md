@@ -40,6 +40,30 @@ Os materiais utilizados concentram-se em ferramentas computacionais e bases de d
 
 Esses recursos possibilitam a modelagem, implementação, execução de testes e análise dos resultados obtidos.
 
+### 2.2 Métodos
+A metodologia adotada foi estruturada em quatro etapas principais: (i) definição do problema e modelagem matemática, (ii) implementação computacional, (iii) integração modelo–sistema e (iv) validação preliminar.
+
+**2.2.1 Definição do Problema e Modelagem Matemática:**
+
+O problema foi estruturado como um modelo de Programação Linear Inteira (ILP) voltado à alocação quantitativa de recursos às Unidades Prioritárias (UPs) com diferentes níveis de necessidade.
+A modelagem foi representada por meio de um grafo direcionado, no qual:
+Os nós representam centros de distribuição de recursos (R ou pontos de atendimento);
+
+As arestas representam as rotas da malha viária e os tempos de deslocamento (ex.: possibilidade de envio de recurso, conexão logística ou fluxo viável);
+
+Foram definidas variáveis de decisão inteiras do tipo:
+xij = quantidade de recurso () enviada da origem i para a UP 
+jx_{ij} = quantidade de recurso() enviada da origem i para a UP 
+jxij ​= quantidade de recurso () enviada da origem i para a UP j
+
+O modelo considera:
+Restrições de capacidade de envio de recursos;
+Restrições de atendimento mínimo ou necessidade das UPs;
+Restrições de disponibilidade total de recursos;
+
+A função objetivo foi estruturada para otimizar o tempo de resposta operacional (ex.: minimizar custo logístico, minimizar déficit de atendimento ou maximizar cobertura de necessidade), considerando critérios como a severidade do incêndio, o tempo estimado de deslocamento e a disponibilidade de caminhões e aeronaves.
+A escolha por um modelo ILP justifica-se pelo caráter discreto das decisões envolvidas, uma vez que a variável representa quantidade inteira de recursos alocados.
+
 
 
 

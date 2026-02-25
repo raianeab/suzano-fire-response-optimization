@@ -1,8 +1,13 @@
- g02.iml
- out/
- lib/
- .vscode/
- .idea/
+# Maven
+**/target/
 
- # Maven
- **/target/ 
+# VSCode
+.vscode/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Outros
+out/
+lib/

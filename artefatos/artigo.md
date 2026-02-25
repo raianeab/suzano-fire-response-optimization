@@ -155,6 +155,29 @@ f_{ij}^R, u_j^R \in \mathbb{Z}_{\geq 0}
 
 Como capacidades e demandas são inteiras, pelo Teorema da Integralidade de Fluxo, a solução ótima do problema relaxado linearmente é naturalmente inteira.
 
+### 3.2.2 Desenvolvimento Computacional
+
+Após a formalização matemática, iniciou-se a implementação do modelo em Java.
+
+A estrutura do sistema foi organizada segundo os princípios de Programação Orientada a Objetos, com separação entre:
+
+- Camada de modelagem em grafos;
+- Camada de cálculo de custos e normalização;
+- Camada de execução dos algoritmos de fluxo;
+- Camada de integração com banco de dados;
+- Camada de interface.
+
+Foram implementados:
+
+- Construção automática do grafo bipartido completo;
+- Cálculo dinâmico dos parâmetros \(C_{ij}\) e \(P_j\);
+- Representação explícita de arestas de penalização para modelar \(u_j^R\);
+- Execução dos algoritmos:
+  - Min-Cost Flow via Successive Shortest Paths (SSP);
+  - Network Simplex.
+
+A implementação permite execução em tempo real para múltiplas ocorrências simultâneas.
+
 
 #### 3.2.3 Validação e Análise dos Resultados
 

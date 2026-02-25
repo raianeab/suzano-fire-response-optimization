@@ -70,6 +70,30 @@ mvn test
 ```
 Os relatórios de teste são gerados em: `target/surefire-reports`
 
+Os relatórios de teste são gerados em: `target/surefire-reports`.
+
+---
+
+#### Executando os testes diretamente no Visual Studio Code
+
+1. **Instalar o Java Extension Pack**  
+   - Abra o VSCode e vá até a aba de **Extensões** (ícone de quadrado com cantos destacados).  
+   - Procure por **"Java Extension Pack"** e clique em **Instalar**.  
+     > Esse pacote instala todas as ferramentas necessárias para Java, incluindo **Java Language Support**, **Debugger for Java** e **Java Test Runner**.
+
+2. **Abrir a aba de Testes**  
+   - Após instalar o Extension Pack, na barra lateral do VSCode aparecerá um ícone de **Testes** (uma espécie de tubo de ensaio).  
+   - Clique nele para abrir a aba de **Testing**.
+
+3. **Rodar os testes**  
+   - Para **rodar todos os testes** do projeto, clique no botão **Run Tests** no topo da aba de testes.  
+   - Para **rodar apenas um teste específico**, clique em **Run Test** ao lado do método ou da classe desejada.
+
+4. **Visualizar resultados**  
+   - O VSCode exibirá quais testes passaram e quais falharam diretamente na aba de Testing.  
+   - Você também pode expandir cada teste para ver detalhes, mensagens de erro e stack traces.
+
+
 ### Observações importantes
 
 - O diretório target/ não deve ser versionado. Ele é gerado pelo Maven.

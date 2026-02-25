@@ -29,7 +29,7 @@
 # 3. Materiais e métodos 
 Nesta seção, são descritos os materiais e métodos empregados na construção da solução proposta. A organização foi estruturada em duas partes principais: (i) os recursos utilizados para desenvolvimento e implementação e (ii) os procedimentos metodológicos adotados para modelagem, implementação e validação do problema de alocação de recursos.
 
-### 2.1 Materiais
+### 3.1 Materiais
 Os materiais utilizados concentram-se em ferramentas computacionais e bases de dados necessárias para o desenvolvimento e teste do modelo matemático e do sistema implementado. Entre os principais recursos empregados, destacam-se:
 - **IntelliJ IDEA** – IDE utilizada para o desenvolvimento e organização do sistema em linguagem Java, permitindo versionamento, testes e estruturação modular do código;
 - **Java (OpenJDK 11.0.28 – Temurin 11.0.28+6, 64-Bit Server VM)** – linguagem escolhida para implementação da solução computacional, utilizada na modelagem dos algoritmos, estruturas de dados e regras de negócio do sistema;
@@ -40,51 +40,123 @@ Os materiais utilizados concentram-se em ferramentas computacionais e bases de d
 
 Esses recursos possibilitam a modelagem, implementação, execução de testes e análise dos resultados obtidos.
 
-### 2.2 Métodos
+### 3.2 Métodos
 A metodologia adotada foi estruturada em quatro etapas principais: (i) definição do problema e modelagem matemática, (ii) implementação computacional, (iii) integração modelo–sistema e (iv) validação preliminar.
 
-**2.2.1 Definição do Problema e Modelagem Matemática:**
 
-O problema foi estruturado como um modelo de Programação Linear Inteira (ILP) voltado à alocação quantitativa de recursos às Unidades Prioritárias (UPs) com diferentes níveis de necessidade.
-A modelagem foi representada por meio de um grafo direcionado, no qual:
-Os nós representam centros de distribuição de recursos (R ou pontos de atendimento);
+#### 3.2.1 Definição do Problema e Modelagem Matemática
 
-As arestas representam as rotas da malha viária e os tempos de deslocamento (ex.: possibilidade de envio de recurso, conexão logística ou fluxo viável);
+O problema foi estruturado como um modelo de **Fluxo de Custo Mínimo (Minimum Cost Flow)** em rede bipartida direcionada, representando a alocação ótima de recursos operacionais (brigadistas, caminhões e aeronaves) de múltiplas origens (rastreadores) para múltiplos destinos (UPs com ocorrência ativa).
 
-Foram definidas variáveis de decisão inteiras do tipo:
-xij = quantidade de recurso () enviada da origem i para a UP 
-jx_{ij} = quantidade de recurso() enviada da origem i para a UP 
-jxij ​= quantidade de recurso () enviada da origem i para a UP j
+A rede é representada por um grafo bipartido direcionado:
 
-O modelo considera:
-Restrições de capacidade de envio de recursos;
-Restrições de atendimento mínimo ou necessidade das UPs;
-Restrições de disponibilidade total de recursos;
+- Conjunto de nós de origem \( I \): rastreadores com oferta limitada de recursos;
+- Conjunto de nós de destino \( J \): UPs com demandas específicas por tipo de recurso;
+- Conjunto de arestas \( E = I \times J \): rotas potenciais entre rastreadores e UPs.
 
-A função objetivo foi estruturada para otimizar o tempo de resposta operacional (ex.: minimizar custo logístico, minimizar déficit de atendimento ou maximizar cobertura de necessidade), considerando critérios como a severidade do incêndio, o tempo estimado de deslocamento e a disponibilidade de caminhões e aeronaves.
-A escolha por um modelo ILP justifica-se pelo caráter discreto das decisões envolvidas, uma vez que a variável representa quantidade inteira de recursos alocados.
+Para cada recurso \( R \in \{B, C, A\} \), define-se a variável de decisão inteira:
 
-**2.2.2 Desenvolvimento Computacional**
+\[
+f_{ij}^R \in \mathbb{Z}_{\geq 0}
+\]
 
-Após a formalização matemática, iniciou-se a implementação do modelo em Java, utilizando a IDE IntelliJ IDEA.
+onde \( f_{ij}^R \) representa a quantidade do recurso \( R \) enviada do rastreador \( i \) para a UP \( j \).
 
-A estrutura do sistema foi organizada segundo os princípios de Programação Orientada a Objetos, com separação entre:
-* Camada de modelagem matemática utilizando grafos;
-* Camada de processamento dos dados utilizando classes;
-* Camada de interface ou web;
+Define-se também a variável de não atendimento:
 
-Foram implementados métodos responsáveis por:
-Leitura e estruturação dos dados de entrada;
+\[
+u_j^R \in \mathbb{Z}_{\geq 0}
+\]
+
+representando a parcela da demanda do recurso \( R \) na UP \( j \) que não foi atendida.
+
+---
+
+**a) Custo Logístico**
+
+Cada aresta \((i,j)\) possui custo logístico normalizado \(C_{ij} \in [0,1]\), calculado a partir de:
+
+- Tempo de deslocamento;
+- Distância geográfica (via fórmula de Haversine);
+- Confiabilidade da rota.
+
+Após normalização min-max dos componentes, o custo agregado é dado por:
+
+\[
+C_{ij} = \alpha \tilde{T}_{ij} + \beta \tilde{D}_{ij} + \theta \widetilde{Conf}_{ij},
+\quad \alpha + \beta + \theta = 1
+\]
+
+---
+
+**b) Prioridade das UPs**
+
+Cada UP possui um índice de prioridade \(P_j \in [0,1]\), composto por:
+
+- Severidade do incêndio;
+- Valor estimado da madeira;
+- Idade da área de plantio.
+
+Após normalização, define-se:
+
+\[
+P_j = w_S \tilde{S}_j + w_V \tilde{V}_j + w_A \tilde{A}_j,
+\quad w_S + w_V + w_A = 1
+\]
+
+Esse índice traduz a criticidade estratégica da UP.
+
+---
+
+**c) Função Objetivo**
+
+A função objetivo equilibra dois critérios:
+
+1. Minimização do déficit ponderado por prioridade;
+2. Minimização do custo logístico total.
+
+\[
+\min\ \lambda \sum_{j \in J} \sum_{R} P_j u_j^R
++
+(1-\lambda) \sum_{R} \sum_{(i,j)\in E} C_{ij} f_{ij}^R
+\]
+
+O parâmetro \(\lambda \in [0,1]\) controla o trade-off entre cobertura estratégica e eficiência logística.
+
+---
+
+**d) Restrições**
+
+**Atendimento da demanda:**
+
+\[
+\sum_{i \in I} f_{ij}^R + u_j^R = Demanda_j^R,
+\quad \forall j, R
+\]
+
+**Limite de oferta por rastreador:**
+
+\[
+\sum_{j \in J} f_{ij}^R \leq Disp_i^R,
+\quad \forall i, R
+\]
+
+**Capacidade da rota:**
+
+\[
+f_{ij}^R \leq Cap_{ij}^R
+\]
+
+**Integralidade:**
+
+\[
+f_{ij}^R, u_j^R \in \mathbb{Z}_{\geq 0}
+\]
+
+Como capacidades e demandas são inteiras, pelo Teorema da Integralidade de Fluxo, a solução ótima do problema relaxado linearmente é naturalmente inteira.
 
 
-Construção das matrizes de parâmetros;
-Execução do algoritmo de otimização ILP e ;
-Geração dos relatórios de saída contendo a alocação final de recursos.
-programação linear inteira
-
-Testes unitários serão realizados para verificar a consistência das restrições e o correto funcionamento da função objetivo.
-
-**2.2.3 Validação e Análise dos Resultados**
+#### 3.2.3 Validação e Análise dos Resultados
 
 A validação inicial será conduzida por meio de cenários simulados, nos quais diferentes níveis de disponibilidade e necessidade serão testados, a fim de observar o comportamento do modelo frente a variações de parâmetros.
 
@@ -92,7 +164,8 @@ Posteriormente, pretende-se realizar testes exploratórios com equipe externa da
 - Coerência dos resultados obtidos;
 - Adequação da alocação às necessidades reais;
 - Robustez do modelo frente a mudanças de demanda;
-- Os resultados serão analisados sob três perspectivas:
+
+**Os resultados serão analisados sob três perspectivas:**
 - Consistência matemática (viabilidade das soluções);
 - Eficiência computacional (tempo de execução);
 - Aplicabilidade prática (aderência ao cenário real).

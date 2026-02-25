@@ -38,7 +38,7 @@ dominio/
 ### Para compilar o módulo e gerar os arquivos .class dentro do target/classes:
 
 ```bash
- mvn compile
+ mvn clean site
 ```
 - O diretório target/ será criado automaticamente.
 
@@ -46,13 +46,6 @@ dominio/
 
 - Arquivos .class dos testes estarão em target/test-classes.
 
-## Gerando a documentação Javadoc
-
-### Para gerar a documentação da API a partir dos comentários /** ... */ no código:
-
-```bash
-mvn javadoc:javadoc
-```
 - A documentação será gerada em `target/site/apidocs/index.html`
 
 #### Para abrir no navegador (Linux):

@@ -1,0 +1,13 @@
+test/RastreadoresTest.class
+test/EquipeTest.class
+test/RecursoAereoTest.class
+test/OcorrenciaIncendioTest.class
+test/VeiculoTerrestreTest.class
+test/RecursoTest$RecursoConcreto.class
+test/UnidadeProdutivaTest.class
+test/EquipamentoTest.class
+test/NucleoOperacionalTest.class
+test/FazendaOperacionalTest.class
+test/RecursoTest.class
+test/RotaAcessoTest.class
+test/BaseOperacionalTest.class

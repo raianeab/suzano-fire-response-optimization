@@ -1,0 +1,76 @@
+-J-Duser.language=
+-J-Duser.country=
+@options
+@argfile
+--class-path
+'/home/furtado/Documents/Mod5/g02/apps/dominio/target/classes:/home/furtado/Documents/Mod5/g02/apps/dominio/target/test-classes:/home/furtado/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/furtado/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar'
+-encoding
+'UTF-8'
+-protected
+-source
+'11'
+-sourcepath
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java:/home/furtado/Documents/Mod5/g02/apps/dominio/target/generated-test-sources/test-annotations'
+-author
+-bottom
+'Copyright &#169; 2026. All rights reserved.'
+-charset
+'UTF-8'
+-d
+'/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs'
+-docencoding
+'UTF-8'
+-doctitle
+'Dominio 1.0-SNAPSHOT Test API'
+-linkoffline
+'https://docs.oracle.com/en/java/javase/11/docs/api' '/home/furtado/Documents/Mod5/g02/apps/dominio/target/javadoc-bundle-options'
+-use
+-version
+-windowtitle
+'Dominio 1.0-SNAPSHOT Test API'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/UnidadeProdutivaTest.java'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/RotaAcessoTest.java'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/RastreadoresTest.java'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/BaseOperacionalTest.java'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/OcorrenciaIncendioTest.java'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/FazendaOperacionalTest.java'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/VeiculoTerrestreTest.java'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/RecursoTest.java'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/NucleoOperacionalTest.java'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/EquipamentoTest.java'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/RecursoAereoTest.java'
+'/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/EquipeTest.java'
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/UnidadeProdutivaTest.java = 1771965611226
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/RotaAcessoTest.java = 1771965608354
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/RastreadoresTest.java = 1771965599048
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/BaseOperacionalTest.java = 1771965541433
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/OcorrenciaIncendioTest.java = 1771965593677
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/FazendaOperacionalTest.java = 1771965582384
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/VeiculoTerrestreTest.java = 1771965613957
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/RecursoTest.java = 1771965605307
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/NucleoOperacionalTest.java = 1771965590062
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/EquipamentoTest.java = 1771965569110
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/RecursoAereoTest.java = 1771965602455
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java/EquipeTest.java = 1771965578336
+/home/furtado/Documents/Mod5/g02/apps/dominio/src/test/java = 1771967885985
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/generated-test-sources/test-annotations = 1771979725440
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/search.js = 1771979733739
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/allpackages-index.html = 1771979733715
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/deprecated-list.html = 1771979733722
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/stylesheet.css = 1771979733737
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/package-search-index.zip = 1771979733698
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/member-search-index.js = 1771979733699
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/package-search-index.js = 1771979733695
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/help-doc.html = 1771979733734
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/script.js = 1771979733738
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/allclasses-index.html = 1771979733711
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/type-search-index.zip = 1771979733699
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/element-list = 1771979733534
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/member-search-index.zip = 1771979733700
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/allclasses.html = 1771979733727
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/index-all.html = 1771979733701
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/type-search-index.js = 1771979733698
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/overview-tree.html = 1771979733648
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/index.html = 1771979733729
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/jquery-ui.overrides.css = 1771979733754
+/home/furtado/Documents/Mod5/g02/apps/dominio/target/site/testapidocs/constant-values.html = 1771979733571

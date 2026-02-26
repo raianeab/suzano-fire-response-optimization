@@ -89,6 +89,12 @@ A etapa de desenvolvimento computacional será realizada posteriormente, com imp
 A implementação será projetada para permitir comparações diretas entre diferentes algoritmos clássicos, reforçando o caráter experimental e analítico do trabalho.
 
 
+### Validação e Análise dos Resultados
+
+A validação inicial do modelo será conduzida por meio de cenários simulados, nos quais serão avaliados diferentes níveis de disponibilidade de recursos, padrões de demanda e configurações de prioridade. Em uma etapa posterior, pretende-se realizar testes exploratórios com a equipe da empresa parceira, visando avaliar a coerência das soluções propostas e sua aderência ao processo decisório real.
+
+Os resultados serão analisados sob três perspectivas complementares: consistência matemática das soluções, eficiência computacional dos algoritmos e aplicabilidade prática no contexto operacional estudado.
+
 
 # Trabalhos Relacionados
 

@@ -305,6 +305,6 @@
 1. Notificações push ou e-mail conforme configuração do usuário
 2. Alertas devem incluir: tipo, severidade, base/recurso afetado, ação sugerida
 
-## 3. Conclusão e Próximos Passos
+## 3. Conclusão 
 
 &emsp;Este documento apresentou o entendimento completo da experiência do usuário para o projeto Apagrafo, sistema de apoio à decisão para otimizar resposta operacional a incêndios florestais. As personas de **Luís Azevedo** (Gestor Operacional) e **Carlos Alves** (Operador da Central) foram caracterizadas em profundidade, refletindo tensões reais, necessidades autênticas e o contexto operacional de uma organização florestal de grande escala.

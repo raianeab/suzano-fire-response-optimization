@@ -13,11 +13,13 @@
 
 &emsp;Como solução, o sistema fornece:
 
-1. Motor de Alocação Inteligente: Processa simultaneamente múltiplas variáveis (distância, tempo de deslocamento, severidade do incêndio, disponibilidade de recursos, condições de acesso) para recomendar o melhor rastreador que proverá a melhor combinação de bases, caminhões, brigadistas e aeronaves.
+1. **Motor de Recomendação Baseado em Teoria dos Grafos**: Processa simultaneamente múltiplas variáveis (distância, tempo de deslocamento, severidade do incêndio, disponibilidade de recursos, condições de acesso) para **apresentar recomendação estruturada** sobre qual rastreador (base) seria mais viável. A decisão final é sempre do operador ou gestor — o sistema apoia, não automatiza.
 
-2. Página inicial: Interface intuitiva para operadores e gestores da central de monitoramento, com visualização integrada de focos de incêndio. Também traz métricas em tempo real e relatórios de desempenho para gestores, permitindo supervisão remota e avaliação de ROI.
+2. **Dashboard Operacional Integrado**: Interface unificada para operadores da central de monitoramento, mostrando visualização integrada de focos de incêndio, status de bases, e recomendações estruturadas. Também fornece métricas em tempo real e histórico de ações para rastreamento.
 
-4. Transparência Matemática: Explicabilidade das recomendações baseada na modelagem de grafos, gerando confiança no sistema. Apesar de não ser algo que é essencial para o dia a dia das personas (gestor e operador), pode ser consultado para futuras iterações no projeto, caso a Suzano tenha como objetivo contratar desenvolvedores para aprimorar o sistema após a entrega do Mínimo Produto Viável.
+3. **Painel Executivo com Rastreabilidade**: Métricas consolidadas de desempenho para gestores, permitindo supervisão remota e avaliação de ROI através de comparações antes/depois. Cada decisão tomada é registrada automaticamente para auditoria e aprendizado.
+
+4. **Transparência Matemática**: Explicabilidade das recomendações baseada na modelagem de grafos, permitindo que operadores e gestores entendam o raciocínio por trás de cada sugestão — essencial para confiança e adoção do sistema.
 
 &emsp;Os benefícios esperados são:
 
@@ -80,30 +82,29 @@
 
 #### 1.1.2 Dores e Necessidades
 
-**Dores Identificadas:**
-- **Falta de Visibilidade em Tempo Real**: Impossibilidade de supervisionar operações em tempo real do escritório ou campo via dispositivos móveis
-- **Relatórios Lentos e Desatualizados**: Relatórios manuais que chegam após horas, não permitindo decisões ágeis durante ocorrências
-- **Desconexão entre Estratégia e Operação**: Falta de compreensão clara de como os processos operacionais se alinham com objetivos estratégicos
-- **Ineficiência na Utilização de Recursos**: Dificuldade em identificar gargalos, subutilização ou sobrecarga de bases e recursos
-- **Pressão por Resultados e Conformidade**: Necessidade de demonstrar ROI e conformidade com políticas de segurança/sustentabilidade
+&emsp;Dores Identificadas (Tensionamentos Reais):
 
-**Necessidades Primárias:**
-- Painel executivo que mostre em tempo real status de ocorrências, resposta de bases e utilização de recursos
-- Métricas de desempenho operacional e conformidade
-- Compreensão de como a solução reflete processos reais e reduz riscos
-- Visão estratégica sobre eficiência operacional e custos
+- **Insegurança na Validação de Decisões Operacionais**: Sem dados consolidados, Luís enfrenta dificuldade em validar se as decisões dos operadores foram realmente ótimas ou apenas aceitáveis. Decisões subótimas em cascata resultam em perdas florestais maiores, mas a responsabilidade recai sobre ele.
+
+- **Risco de Uso Ineficiente de Recursos Caros**: Lucros de operações florestais são diretamente impactados por custos de operação. Desperdício de combustível em aeronaves (recurso mais caro) ou mobilização inadequada de caminhões representa perdas de milhões. Sem visibilidade consolidada, não consegue identificar padrões de ineficiência.
+
+- **Pressão ESG e Conformidade sem Rastreabilidade**: Clientes globais exigem comprovação de sustentabilidade. Sem auditoria consolidada de decisões, Luís não consegue demonstrar que cada decisão foi tomada com responsabilidade ambiental e segurança operacional.
+
+&emsp;Necessidades Primárias (Resultados Desejados):
+
+- **Visibilidade consolidada de operações em tempo real**: Acompanhar status de focos, tempo de resposta de cada base, e utilização de recursos.
+- **Base técnica e dados para justificar decisões**: Poder demonstrar com evidências por que cada decisão foi tomada e qual foi seu resultado.
+- **Rastreabilidade completa de decisões**: Registrar automaticamente quem decidiu o quê, quando, por quê e qual foi o resultado — essencial para auditoria e aprendizado.
 
 #### 1.1.3 Como a Solução Atende este Cenário
 
 &emsp;A solução proposta aborda as dores de Luís através de:
 
-1. **Painel Executivo em Tempo Real**: Dashboard acessível que centraliza informações críticas: status de ocorrências ativas, tempos de resposta de cada base, utilização de recursos, indicadores de desempenho em tempo real.
+1. **Painel Executivo em Tempo Real**: painel acessível que centraliza informações críticas: status de ocorrências ativas, tempos de ocorrência em cada UP, utilização de recursos em tempo real.
 
-2. **Métricas de Desempenho Operacional Rastreáveis**: Sistema que captura automaticamente todos os KPIs mencionados (tempo de resposta médio, taxa de utilização de bases, área queimada média, custo por ocorrência), permitindo avaliação contínua e demonstração de eficiência à alta liderança.
+2. **Relatórios Estruturados para Conformidade ESG**: Geração de relatórios com histórico de ocorrência e dados do painel, permitindo que Luís justifique investimentos em tecnologia e demonstre a stakeholders corporativos.
 
-3. **Relatórios Estruturados para Conformidade ESG**: Geração automática de relatórios com comparações antes/depois, permitindo que Luís justifique investimentos em tecnologia e demonstre ROI a stakeholders corporativos.
-
-4. **Alinhamento com Processos Reais e Rastreamento de Decisões**: A solução modelou o contexto real de operação (bases, rotas, capacidades de recursos) mantendo auditoria de cada decisão tomada, permitindo que Luís valide a qualidade das decisões de seus operadores com base em dados, não apenas em percepção.
+3. **Alinhamento com Processos Reais e Rastreamento de Decisões**: A solução modelou o contexto real de operação (bases, rotas, capacidades de recursos) mantendo auditoria de cada decisão tomada, permitindo que Luís valide a qualidade das decisões de seus operadores com base em dados, não apenas em percepção.
 
 5. **Redução de Variabilidade Entre Operadores**: Ao fornecer recomendações estruturadas, reduz inconsistências entre diferentes operadores (cada um tem um estilo diferente), tornando as operações mais padronizadas e previsíveis — facilitando supervisão e relatórios consolidados.
 
@@ -156,31 +157,27 @@
 
 #### 1.2.2 Dores e Necessidades
 
-**Dores Identificadas:**
-- **Sobrecarga Cognitiva**: Necessidade de processar múltiplas informações simultaneamente (localização de focos, disponibilidade de recursos, capacidade das bases) sem suporte computacional adequado
-- **Decisões Não Otimizadas**: Alocação de recursos baseada em percepção e experiência, não em dados técnicos, resultando em distribuição inadequada de caminhões, brigadistas e aeronaves
-- **Falta de Visualização Integrada**: Múltiplos focos de incêndio de difícil compreensão visual, dificultando priorização e não permitindo visão sistêmica
-- **Tempo de Resposta Crítico**: Cada segundo importa em combate a incêndios; sistemas lentos ou complexos comprometem a eficiência operacional
-- **Falta de Suporte a Decisões Estratégicas**: Sem compreensão clara da matemática por trás das sugestões do sistema, é difícil confiar e validar as recomendações
+&emsp;Dores Identificadas (Tensionamentos Reais):
 
-**Necessidades Primárias:**
-- Sugestões de alocação automática baseadas em algoritmos de otimização
-- Visualização clara e intuitiva de múltiplos focos com priorização
-- Compreensão transparente da lógica de decisão do sistema
-- Interface rápida e responsiva para tomadas de decisão em tempo real
-- Redução da carga cognitiva através de automação inteligente
+- **Sobrecarga Cognitiva em Ambiente de Pressão Extrema**: Em segundos, deve processar simultaneamente: localização de múltiplos focos, estado de cada base (caminhões disponíveis? helicópteros livres?), condições de acesso (estrada bloqueada?), severidade do fogo (copa, terrestre, subterrâneo?), e capacidade de cada recurso. Sem suporte computacional, isso é praticamente impossível quando há 3+ focos simultâneos, o que impede que ele decida o rastreador rapidamente. 
+
+- **Tempo de Resposta Crítico Comprometido por Lentidão Mental**: Cada segundo conta. Mas se Carlos demora 2-3 minutos processando informações manualmente, já perdeu tempo crítico enquanto fogo se propaga exponencialmente. Precisa de recomendação em questão de segundos para ser útil.
+
+&emsp;Necessidades Primárias (Resultados Desejados):
+
+- **Segurança na tomada de decisão**: Base técnica clara para justificar por que recomenda uma alocação específica ("o algoritmo identifica que esse rastreador é o mais próximo e tem capacidade compatível").
+- **Recomendação rápida e confiável**: Receber sugestão fundamentada em menos de 5 segundos, sem perder tempo cognitivo processando dados manualmente.
+- **Visibilidade consolidada de estado operacional**: Saber instantaneamente: quais bases estão sobrecarregadas, quais recursos estão disponíveis — tudo em uma tela integrada.
 
 #### 1.2.3 Como a Solução Atende este Cenário
 
 &emsp;A solução proposta aborda as dores de Carlos através de:
 
-1. **Algoritmo de Grafos para Otimização**: O sistema utiliza estruturas de grafo para modelar a rede de bases, veículos e focos de incêndio, sugerindo automaticamente a combinação ideal de recursos. Carlos recebe recomendações baseadas em dados técnicos, não em intuição.
+1. **Recomendação Estruturada em Tempo Real (Não Automação Completa)**: O sistema processa dados de localização, disponibilidade de recursos, rotas de acesso, e severidade para apresentar recomendação fundamentada (qual rastreador). 
 
-2. **Visualização Inteligente de Focos**: Interface visual com mapa interativo mostrando múltiplos focos de incêndio com hierarquização automática de prioridades, permitindo que Carlos compreenda rapidamente a situação.
+2. **Visibilidade Integrada em Mapa Interativo**: Uma tela única mostra: focos ativos (coloridos por prioridade), bases disponíveis (status de recursos), rotas viáveis, e histórico de cada foco. Carlos entende situação geral em seu relance, reduzindo carga cognitiva de processar dados desagregados.
 
-3. **Transparência Matemática**: A solução documenta e permite a visualização da modelagem matemática subjacente, permitindo que Carlos entenda por que certas alocações são sugeridas e aumente sua confiança no sistema.
-
-4. **Interface Otimizada para Pressão**: Design de interação específico para ambientes de alta pressão, com ações criticamente importantes acessíveis em poucos cliques.
+3. **Interface Otimizada para Pressão**: Fluxo rápido (recomendação → review → confirmação em <30s), botões grandes, sem navegação profunda. Ações críticas sempre visíveis. Reduz fricção operacional em momentos de pressão extrema.
 
 
 ## 2. User Stories
@@ -189,15 +186,15 @@
 
 ### 2.1 User Stories - Equipe Operadora: Central (Carlos Alves)
 
-#### US001: Receber Sugestão Automática de Alocação de Recursos
+#### US001: Receber Recomendação de Alocação de Recursos
 
-**Como** Operador da Central, **eu quero** que o sistema sugira automaticamente a combinação ideal de bases e veículos (terra/ar) quando um novo foco de incêndio é detectado, **para** tomar decisões rápidas e tecnicamente justificadas, evitando alocações ineficientes baseadas apenas em intuição.
+**Como** Operador da Central, **eu quero** que o sistema apresente uma recomendação estruturada sobre qual base e quais recursos (terra/ar) seriam mais viáveis quando um novo foco de incêndio é detectado, **para** tomar decisões rápidas e tecnicamente justificadas com base em dados, em vez de apenas intuição.
 
 **Critérios de Aceitação:**
 1. O sistema deve processar a localização do foco e disponibilidade de recursos em menos de 5 segundos
-2. A sugestão deve incluir: base(s) recomendada(s), recursos terrestres, recursos aéreos e rota(s) de acesso 
+2. A recomendação deve incluir: base(s) sugerida(s), recursos terrestres recomendados, recursos aéreos recomendados, rota(s) viável(is) — todos com justificativa técnica
 3. O operador deve poder visualizar a recomendação em uma única tela sem necessidade de navegação complexa
-4. Deve ser possível aceitar ou rejeitar a sugestão com um clique
+4. Deve ser possível aceitar, rejeitar ou modificar a recomendação com um clique — mantendo o operador como decisor final
 
 **Princípios INVEST Aplicados:**
 - **I**: Independente de outras histórias de visualização

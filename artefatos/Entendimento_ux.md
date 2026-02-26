@@ -62,8 +62,8 @@
 
 | KPI | Descrição | Meta Esperada |
 |-----|-----------|---------------|
-| **Tempo Médio de Resposta** | Tempo entre detecção e acionamento da primeira base | < 5 minutos |
-| **Taxa de Cobertura de Incêndios** | % de focos controlados vs. não controlados | > 95% |
+| **Tempo Médio de Resposta** | Tempo entre detecção e acionamento do primeiro rastreador | < 5 minutos |
+| **Taxa de Cobertura de Incêndios** | % de ocorrências controladas vs. não controladas | > 95% |
 | **Taxa de Utilização de Recursos** | % de tempo que bases, caminhões e aeronaves estão alocados | Otimização sem desperdício |
 | **Tempo para Relatório** | Tempo decorrido até apresentação de análise pós-incêndio | < 24 horas |
 
@@ -92,7 +92,7 @@
 
 &emsp;Necessidades Primárias (Resultados Desejados):
 
-- **Visibilidade consolidada de operações em tempo real**: Acompanhar status de focos, tempo de resposta de cada base, e utilização de recursos.
+- **Visibilidade consolidada de operações em tempo real**: Acompanhar status de focos, tempo de resposta de cada rastreador, e utilização de recursos.
 - **Base técnica e dados para justificar decisões**: Poder demonstrar com evidências por que cada decisão foi tomada e qual foi seu resultado.
 - **Rastreabilidade completa de decisões**: Registrar automaticamente quem decidiu o quê, quando, por quê e qual foi o resultado — essencial para auditoria e aprendizado.
 
@@ -104,7 +104,7 @@
 
 2. **Relatórios Estruturados para Conformidade ESG**: Geração de relatórios com histórico de ocorrência e dados do painel, permitindo que Luís justifique investimentos em tecnologia e demonstre a stakeholders corporativos.
 
-3. **Alinhamento com Processos Reais e Rastreamento de Decisões**: A solução modelou o contexto real de operação (bases, rotas, capacidades de recursos) mantendo auditoria de cada decisão tomada, permitindo que Luís valide a qualidade das decisões de seus operadores com base em dados, não apenas em percepção.
+3. **Alinhamento com Processos Reais e Rastreamento de Decisões**: A solução modelou o contexto real de operação (rastreadores, rotas, capacidades de recursos) mantendo auditoria de cada decisão tomada, permitindo que Luís valide a qualidade das decisões de seus operadores com base em dados, não apenas em percepção.
 
 5. **Redução de Variabilidade Entre Operadores**: Ao fornecer recomendações estruturadas, reduz inconsistências entre diferentes operadores (cada um tem um estilo diferente), tornando as operações mais padronizadas e previsíveis — facilitando supervisão e relatórios consolidados.
 
@@ -124,7 +124,7 @@
 - Jornadas de trabalho intensas, especialmente durante períodos críticos de seca (julho a setembro);
 - Necessidade de tomar decisões em questão de minutos ou até segundos;
 - Estar conectado a sistemas de detecção em tempo quase-real (satélites, sensores, câmeras via Starlink);
-- Coordenar comunicação com múltiplos rastreadores (bases operacionais) distribuídos geograficamente;
+- Coordenar comunicação com múltiplos rastreadores distribuídos geograficamente;
 - Ser responsável direto pela segurança de brigadistas em campo (decisões erradas podem resultar em morte ou ferimentos).
 
 &emsp;Carlos é responsável por decisões operacionais de impacto crítico:
@@ -167,7 +167,7 @@
 
 - **Segurança na tomada de decisão**: Base técnica clara para justificar por que recomenda uma alocação específica ("o algoritmo identifica que esse rastreador é o mais próximo e tem capacidade compatível").
 - **Recomendação rápida e confiável**: Receber sugestão fundamentada em menos de 5 segundos, sem perder tempo cognitivo processando dados manualmente.
-- **Visibilidade consolidada de estado operacional**: Saber instantaneamente: quais bases estão sobrecarregadas, quais recursos estão disponíveis — tudo em uma tela integrada.
+- **Visibilidade consolidada de estado operacional**: Saber instantaneamente: quais rastreadores estão sobrecarregados, quais recursos estão disponíveis — tudo em uma tela integrada.
 
 #### 1.2.3 Como a Solução Atende este Cenário
 
@@ -188,13 +188,12 @@
 
 #### US001: Receber Recomendação de Alocação de Recursos
 
-**Como** Operador da Central, **eu quero** que o sistema apresente uma recomendação estruturada sobre qual base e quais recursos (terra/ar) seriam mais viáveis quando um novo foco de incêndio é detectado, **para** tomar decisões rápidas e tecnicamente justificadas com base em dados, em vez de apenas intuição.
+**Como** Operador da Central, **eu quero** que o sistema apresente uma recomendação estruturada sobre quais rastreadores seriam mais viáveis quando um novo foco de incêndio é detectado, **para** tomar decisões rápidas e tecnicamente justificadas com base em dados, em vez de apenas intuição.
 
 **Critérios de Aceitação:**
 1. O sistema deve processar a localização do foco e disponibilidade de recursos em menos de 5 segundos
-2. A recomendação deve incluir: base(s) sugerida(s), recursos terrestres recomendados, recursos aéreos recomendados, rota(s) viável(is) — todos com justificativa técnica
-3. O operador deve poder visualizar a recomendação em uma única tela sem necessidade de navegação complexa
-4. Deve ser possível aceitar, rejeitar ou modificar a recomendação com um clique — mantendo o operador como decisor final
+2. A recomendação deve incluir: rastreador(es) sugerido(s), recursos terrestres recomendados, recursos aéreos recomendados;
+3. O operador deve poder visualizar a recomendação em uma única tela sem necessidade de navegação complexa.
 
 **Princípios INVEST Aplicados:**
 - **I**: Independente de outras histórias de visualização
@@ -207,14 +206,11 @@
 
 #### US002: Visualizar Modelagem Matemática do Sistema
 
-**Como** Operador da Central, **eu quero** acessar uma documentação clara da modelagem matemática e lógica de grafos utilizada pelo sistema, **para** entender como as recomendações de alocação são calculadas e poder validar a confiabilidade das sugestões em diferentes cenários de operação.
+**Como** Operador da Central, **eu quero** acessar uma documentação clara sobre o sistema e lógica de grafos utilizada pelo sistema em linguagem clara e acessível, **para** entender como as recomendações de alocação são calculadas.
 
 **Critérios de Aceitação:**
-1. Deve existir uma seção "Sobre a Modelagem" acessível diretamente da interface principal
-2. A documentação deve incluir: explicação dos tipos de grafo utilizados, variáveis consideradas, função objetivo e restrições
-3. Deve conter no mínimo um exemplo visual (diagrama) mostrando como um foco é mapeado no grafo
-4. Linguagem técnica deve ser acessível a profissionais com formação técnica (não requer doutorado)
-5. Deve ser atualizável sem necessidade de redesenho da interface
+1. Deve existir uma seção "Sobre o sistema" acessível diretamente da interface principal
+2. A tela deve incluir: uma breve explicação sobre o sistema em linguagem não-técnica. A interface deve conter o link do Gitlab, onde está a explicação dos tipos de grafo utilizados, variáveis consideradas, função objetivo e restrições (caso o operador precise compartilhar isso com um desenvolvedor que irá seguir com o desenvolvimento do MVP).
 
 **Princípios INVEST Aplicados:**
 - **I**: Independente, focada apenas em disponibilizar informação
@@ -227,14 +223,13 @@
 
 #### US003: Visualizar e Priorizar Múltiplos Focos de Incêndio
 
-**Como** Operador da Central, **eu quero** visualizar em um mapa interativo todos os focos de incêndio ativos com indicadores visuais de prioridade (cor, tamanho, numeração), **para** compreender instantaneamente a situação geral e distribuir recursos de forma balanceada sem sobrecarregar nenhuma base.
+**Como** Operador da Central, **eu quero** visualizar em um mapa interativo todos os focos de incêndio ativos com indicadores visuais de prioridade (cor, tamanho, numeração), **para** compreender instantaneamente a situação geral.
 
 **Critérios de Aceitação:**
-1. Mapa deve mostrar todas as bases, focos e recursos disponíveis simultaneamente
-2. Focos devem ser coloridos e dimensionados de acordo com prioridade (ex: vermelho grande = alta prioridade)
-3. Interface deve indicar quantos recursos cada base tem alocados e sua capacidade máxima
-4. Seleção de um foco deve mostrar: localização exata, áreas impactadas estimadas, bases mais próximas, "trail" histórico
-5. Performance: mapa deve renderizar com 50+ focos simultaneamente sem lag
+1. Mapa deve mostrar todas as bases, focos e recursos disponíveis simultaneamente;
+2. Focos devem ser coloridos e dimensionados de acordo com prioridade (ex: vermelho grande = alta prioridade);
+3. Interface deve indicar quantos recursos cada base tem alocados e sua capacidade máxima;
+4. Performance: mapa deve renderizar com 50+ focos simultaneamente sem lag.
 
 **Princípios INVEST Aplicados:**
 - **I**: Independente de outras histórias de interação
@@ -244,7 +239,7 @@
 - **T**: Testável com dados reais de ocorrências históricas
 
 
-#### US004: Validar Recomendações Antes de Dispatch
+<!-- #### US004: Validar Recomendações Antes de Dispatch
 
 **Como** Operador da Central, **eu quero** poder revisar e ajustar a sugestão automática do sistema antes de confirmar e enviar instrução de dispatch aos recursos alocados, **para** garantir que decisões críticas passem por validação humana e possibilitar ajustes conforme conhecimento local.
 
@@ -260,21 +255,20 @@
 - **V**: Mantém segurança operacional ao preservar human-in-the-loop
 - **E**: Estimável em termos de interface e validações
 - **S**: Entregável com a lógica de alocação
-- **T**: Testável com cenários de rejeição e modificação
+- **T**: Testável com cenários de rejeição e modificação -->
 
 ### 2.2 User Stories - Equipe Executiva: Gestores (Luís Azevedo)
 
-#### US005: Acessar Painel Executivo de Status Operacional
+#### US004: Acessar Painel Executivo de Status Operacional
 
-**Como** Gestor Executivo, **eu quero** acessar um painel visual (via desktop ou mobile) que mostre em tempo real: ocorrências ativas, tempo de resposta de cada base, utilização de recursos, status de equipes em campo, **para** supervisionar a operação remotamente e tomar decisões estratégicas baseadas em dados atualizados.
+**Como** Gestor Executivo, **eu quero** acessar um painel visual (via desktop ou site web responsivo no mobile) que mostre em tempo real: ocorrências ativas, tempo de resposta de cada base, utilização de recursos **para** supervisionar a operação remotamente e tomar decisões estratégicas baseadas em dados atualizados.
 
 **Critérios de Aceitação:**
-1. Painel deve ser acessível simultaneamente via web (desktop) e mobile (iOS/Android)
-2. Deve atualizar informações automaticamente a cada 30 segundos sem necessidade de refresh manual
-3. Deve mostrar: número de ocorrências ativas, tempo médio de resposta das últimas 24h, taxa de utilização de bases (%)
-4. Cada base deve ter microcartão mostrando: recursos disponíveis, recursos alocados, status (ativo/standby)
-5. Deve ser possível clicar em qualquer base/ocorrência para detalhes
-6. Design responsivo: usável em telas de 5" até 27"
+1. Painel deve ser acessível simultaneamente via web (desktop) e mobile (web responsivo);
+2. Deve atualizar informações automaticamente a cada 30 segundos sem necessidade de refresh manual;
+3. Deve mostrar: número de ocorrências ativas, quantidade de recursos alocados, quantidade de recursos disponíveis, entre outras informações sobre os focos de incêndio;
+4. Deve ser possível clicar em qualquer ocorrência no mapa para visualizar detalhes filtrados sobre ela;
+6. Design responsivo: usável em telas de 5" até 27".
 
 **Princípios INVEST Aplicados:**
 - **I**: Independente, focado em visualização de dados existentes
@@ -283,16 +277,14 @@
 - **S**: MVP pode incluir apenas situação geral, detalhes vêm depois
 - **T**: Testável com dados mock e validação visual
 
-#### US006: Visualizar Relatório de Desempenho Operacional
+#### US005: Visualizar Relatório de Desempenho Operacional
 
-**Como** Gestor Executivo, **eu quero** gerar um relatório que mostre métricas de desempenho operacional (tempo de resposta, utilização de recursos, custo operacional, conformidade com protocolos), **para** demonstrar eficiência das operações a stakeholders e identificar oportunidades de melhoria.
+**Como** Gestor Executivo, **eu quero** gerar um relatório que mostre métricas de desempenho operacional (utilização de recursos, entre outros), **para** demonstrar eficiência das operações a stakeholders e identificar oportunidades de melhoria.
 
 **Critérios de Aceitação:**
-1. Relatório deve cobrir período: últimas 24h, 7 dias, 30 dias ou intervalo customizado
-2. Deve incluir gráficos de: tempo de resposta por base, distribuição de recursos (terra/ar), taxa de sucesso (focos controlados)
-3. Comparação com períodos anteriores (se dados disponíveis)
-4. Exportação em PDF e CSV
-5. Posibilidade de compartilhamento automático por email (agendado)
+1. Relatório de histórico deve cobrir período: últimas 24h, 7 dias, 30 dias ou intervalo customizado;
+2. Deve incluir gráficos de: tempo de ocorrência, distribuição de recursos (terra/ar);
+3. Exportação em PDF e CSV.
 
 **Princípios INVEST Aplicados:**
 - **V**: Valor em demonstração de ROI e conformidade
@@ -300,56 +292,21 @@
 - **S**: Começar com relatório consolidado, later dar customização
 - **T**: Testável contra cenários históricos conhecidos
 
-#### US007: Compreender Alinhamento da Solução com Processos Reais
-
-**Como** Gestor Executivo, **eu quero** acessar documentação clara que explique como a solução reflete fielmente os processos, dores e contexto real de operação (central, campo, protocolos, atos legais), **para** validar a relevância da ferramenta, garantir adesão das equipes operacionais e minimizar riscos de erro de interpretação durante operação real.
-
-**Critérios de Aceitação:**
-1. Deve existir documento "Alinhamento com Operação Real" com seções: processos operacionais, mapeamento no sistema, validações realizadas
-2. Deve incluir: regras de negócio implementadas, fluxos de decisão espelhando realidade, restrições operacionais consideradas
-3. Deve documentar validações com parceiro (Suzano): quem validou, quando, feedback obtido
-4. Deve ser atualizado continuamente conforme novos processos/restrições são identificados
-5. Formato: combinação de texto, fluxogramas e screenshots anotados da interface
-
-**Princípios INVEST Aplicados:**
-- **V**: Validação externa, redução de riscos de adoção
-- **E**: Estimável em documentação
-- **S**: Documentação incremental conforme sistema evolui
-- **T**: Testável através de validação com usuários (Luís, Carlos)
-
-#### US008: Avaliar Impacto Operacional da Solução
-
-**Como** Gestor Executivo, **eu quero** que o sistema capture e analise métricas sobre como a solução impactou operações (comparação antes/depois: tempo de resposta, custos, utilização de recursos, quantidade de focos controlados), **para** quantificar ROI e justificar investimentos em tecnologia operacional.
-
-**Critérios de Aceitação:**
-1. Sistema deve registrar automaticamente: tempo de detecção, tempo de primeira resposta, tempo de controle, recursos utilizados, resultado (controlado/não controlado)
-2. Dashboard de impacto mostra: comparação período "pré-sistema" vs "pós-sistema" para mesmas localidades
-3. Estatísticas não devem usar dados de período de ramp-up (primeiros 30 dias)
-4. Deve ser possível filtrar por: base, tipo de ocorrência, estação do ano, outros critérios relevantes
-5. Regressão automática: se impacto for < 0, sistema alerta para revisão
-
-**Princípios INVEST Aplicados:**
-- **V**: Demonstração de valor é crítica para sustentação do projeto
-- **E**: Estimável através de definição clara de métricas
-- **S**: Começa com coleta, análise vem incrementalmente
-- **T**: Testável contra variação de dados
-
-### 2.3 User Stories Adicionais - Requisitos Transversais
+### 2.3 User Stories - Requisitos Transversais
 
 #### US009: Gerenciar Cadastro de Bases, Veículos e Rotas
 
 **Como** Administrador do Sistema, **eu quero** poder adicionar, editar e deletar informações de bases operacionais, veículos (terrestres e aéreos), e rotas de acesso mapeadas, **para** manter a base de dados atualizada e garantir que o algoritmo de alocação trabalhe com informações corretas.
 
 **Critérios de Aceitação:**
-1. Interface CRUD para cada entidade (Base, Veículo, Rota)
-2. Validações: capacidades não-negativas, rotas com distância/tempo calculados automaticamente via mapa
-3. Histórico de alterações (auditoria)
-4. Importação em lote via CSV
-5. Sincronização com sistemas legados (se necessário)
+1. Interface CRUD para cada entidade (Rastreador, Ocorrência);
+2. Histórico de alterações (auditoria);
+3. Importação em lote via CSV;
+4. Sincronização com sistemas legados (se necessário).
 
 #### US010: Receber Alertas de Anomalias Operacionais
 
-**Como** Operador ou Gestor, **eu quero** ser notificado automaticamente quando anomalias são detectadas (ex: base sobrecarregada, recurso fora de operação, tempo de resposta anormal), **para** reagir rapidamente e prevenir degradação operacional.
+**Como** Operador ou Gestor, **eu quero** ser notificado automaticamente quando anomalias são detectadas (ex: rastreador sobrecarregado, recurso fora de operação, tempo de resposta anormal), **para** reagir rapidamente e prevenir degradação operacional.
 
 **Critérios de Aceitação:**
 1. Notificações push, SMS ou in-app conforme configuração do usuário

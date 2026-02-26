@@ -56,6 +56,13 @@ A representação em grafo desempenha papel central na metodologia adotada. O pr
 
 Essa estrutura gráfica não apenas facilita a visualização do problema, como também viabiliza a aplicação direta de algoritmos clássicos de otimização em redes, garantindo coerência entre a modelagem matemática e a estratégia de resolução.
 
+<br>
+<div align="center">
+<sub>Figura 2 - Representação Instância</sub>
+<img src="assets/img2ModelagemMat.png" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
+<br
 
 #### Fundamentação e Escolha de Algoritmos Clássicos
 
@@ -97,6 +104,7 @@ Os resultados serão analisados sob três perspectivas complementares: consistê
 
 
 ## Trabalhos Relacionados
+
 
 
 ## Referências Bibliográficas

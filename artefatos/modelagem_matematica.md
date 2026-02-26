@@ -211,7 +211,7 @@ Considerando os pesos de distância, tempo estimado e parâmetros de priorizaç�
 <br>
 <div align="center">
 <sub>Figura 2 - Representação Instância</sub>
-<img src="assets/img1ModelagemMat.png" width="100%">
+<img src="assets/img2ModelagemMat.png" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 <br>
@@ -265,9 +265,9 @@ Uma alternativa operacional é ordenar as UPs por prioridade e executar o SSP se
 
 ## 4.2 Algoritmo 2 — Network Simplex
 
-O Network Simplex é uma especialização do Método Simplex da Programação Linear, proposta por George Dantzig, adaptada especificamente para problemas de Fluxo de Custo Mínimo em redes. Diferentemente do Simplex tradicional, que opera sobre tableaux algébricos gerais, o Network Simplex explora explicitamente a estrutura do grafo, utilizando árvores geradoras que representam soluções básicas viáveis do problema.
+O Network Simplex é uma especialização do Método Simplex da Programação Linear, proposta por George Dantzig, adaptada especificamente para problemas de Fluxo de Custo Mínimo em redes. O Network Simplex explora explicitamente a estrutura do grafo, utilizando árvores geradoras que representam soluções básicas viáveis do problema.
 
-No contexto deste modelo, a formulação apresentada na Seção 1.5 constitui um problema clássico de fluxo de custo mínimo em rede. Embora as variáveis sejam contínuas, o problema possui soluções naturalmente inteiras devido ao teorema da integralidade de fluxo, uma vez que ofertas, demandas e capacidades são inteiras.
+No contexto deste modelo, a formulação apresentada na Seção 1.5 constitui um problema clássico de fluxo de custo mínimo em rede. O problema possui soluções inteiras pelo teorema da integralidade de fluxo, uma vez que ofertas, demandas e capacidades são inteiras.
 
 A cada iteração, o algoritmo mantém uma árvore geradora viável da rede e identifica arestas fora dessa estrutura que violam as condições de otimalidade, isto é, que apresentam custo reduzido negativo. Essa aresta torna-se candidata a entrar na base. A inserção dessa aresta gera um ciclo na árvore, ao longo do qual o fluxo é redistribuído até que uma das arestas do ciclo atinja sua capacidade limite, tornando-se a aresta de saída. O processo é repetido até que nenhuma aresta fora da árvore viole as condições de otimalidade, caracterizando uma solução ótima global.
 

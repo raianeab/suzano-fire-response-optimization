@@ -105,7 +105,7 @@ Os resultados serão analisados sob três perspectivas complementares: consistê
 
 ## Trabalhos Relacionados
 
-# Trabalho 1 - Network Simplex
+### Trabalho 1 - Network Simplex
 
 O trabalho de Sahs (2024) investiga o desempenho computacional do
 algoritmo clássico Network Simplex aplicado ao problema de fluxo de
@@ -151,7 +151,7 @@ específicas de sistemas reais complexos, como múltiplas categorias de
 recursos com comportamentos distintos ou critérios operacionais
 adicionais na tomada de decisão.
 
-## Modelagem Matemática do Trabalho 1
+#### Modelagem Matemática do Trabalho 1
 
 O problema é formulado como um fluxo de custo mínimo em rede direcionada
 $G = (N, A)$. Cada arco $(i,j) \in A$ possui capacidade superior
@@ -180,6 +180,51 @@ A solução ótima é obtida por meio do algoritmo Network Simplex, que
 mantém uma árvore básica viável e realiza pivoteamentos sucessivos até atingir a otimalidade quando não existem arcos não básicos com custo reduzido negativo
 
 
+### Trabalho 2 - Successive Shortest Path
+
+O trabalho de Wei et al. (2023) formula o problema de associação temporal de entidades observadas como um problema de fluxo de custo mínimo em rede. O estudo é motivado pela necessidade de manter a consistência de rastreamento ao longo do tempo em sistemas dinâmicos, sendo o problema representado por uma rede expandida temporalmente em que cada arco representa uma possível associação entre estados consecutivos.
+
+A solução de otimização é obtida por meio do algoritmo clássico Successive Shortest Path. O método constrói iterativamente uma solução ótima enviando fluxo ao longo de caminhos de custo mínimo na rede residual até que não existam melhorias adicionais possíveis. O algoritmo opera diretamente sobre a estrutura do grafo, atualizando custos reduzidos e capacidades residuais a cada iteração, mantendo-se estritamente dentro da classe de algoritmos clássicos de otimização em redes.
+
+A estrutura matemática do artigo apresenta elevada convergência com a modelagem adotada no presente projeto. Em ambos os casos, o sistema é representado como uma rede capacitada com custos associados aos arcos, e a decisão ótima corresponde à configuração de fluxo que minimiza o custo total global sob restrições de conservação de fluxo. A formulação é contínua, não utiliza variáveis binárias como elemento central da solução e preserva explicitamente a estrutura de grafo.
+
+Apesar da diferença de domínio de aplicação, a equivalência estrutural entre os modelos é clara. Ambos tratam da alocação ótima de entidades ao longo de uma rede com restrições físicas e custos operacionais. A diferença principal reside no tipo de entidade modelada e na interpretação do fluxo, enquanto a estrutura matemática e o mecanismo de solução permanecem essencialmente idênticos.
+
+O artigo apresenta como principal contribuição a demonstração de que um algoritmo clássico de fluxo de custo mínimo pode ser aplicado com sucesso em um sistema real dinâmico, preservando eficiência computacional e consistência global da solução. O método fornece solução ótima em termos de custo global, evitando decisões locais inconsistentes.
+
+Em relação ao presente projeto, a principal limitação do trabalho reside na ausência de características operacionais específicas de sistemas de alocação de recursos físicos. O modelo considera entidades homogêneas e não incorpora explicitamente múltiplas categorias de recursos com restrições operacionais distintas. Além disso, o foco do estudo está na consistência de associação temporal, e não no planejamento operacional de deslocamentos.
+
+#### Modelagem Matemática do Trabalho 2
+
+O sistema é representado por uma rede temporal direcionada $G = (N, A)$,
+na qual cada arco representa uma transição possível entre estados
+consecutivos. A variável de decisão $x_{ij}$ representa o fluxo
+associado à transição entre os nós $i$ e $j$.
+
+A função objetivo é:
+
+$$
+\min \sum_{(i,j)\in A} c_{ij} x_{ij}
+$$
+
+As restrições de conservação de fluxo são:
+
+$$
+\sum_{j} x_{ij} - \sum_{j} x_{ji} = b_i
+$$
+
+Os limites de capacidade são:
+
+$$
+0 \le x_{ij} \le u_{ij}
+$$
+
+A solução é obtida iterativamente pelo algoritmo Successive Shortest
+Path, que envia fluxo ao longo de caminhos de custo mínimo na rede
+residual até que não existam caminhos com custo reduzido negativo.
+
 ## Referências Bibliográficas
 
 SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. Dissertação (Mestrado em Ciência da Computação) — University of Nebraska at Omaha.
+
+WEI, H. et al. Online Multiple Object Tracking Using Min-Cost Flow on Temporal Window for Autonomous Driving. World Electric Vehicle Journal, v. 14, n. 9, 2023.

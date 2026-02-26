@@ -82,6 +82,13 @@ A escolha do Network Simplex como abordagem complementar se justifica por sua ro
 Assim como no SSP, a integralidade das soluções é garantida teoricamente, o que assegura viabilidade operacional sem a necessidade de variáveis binárias.
 
 
+### Desenvolvimento Computacional
+
+A etapa de desenvolvimento computacional será realizada posteriormente, com implementação prevista em Java. O sistema será estruturado segundo princípios de Programação Orientada a Objetos, com separação clara entre camadas de modelagem do grafo, cálculo de custos e prioridades, execução dos algoritmos de fluxo, integração com banco de dados e interface.
+
+A implementação será projetada para permitir comparações diretas entre diferentes algoritmos clássicos, reforçando o caráter experimental e analítico do trabalho.
+
+
 
 # Trabalhos Relacionados
 

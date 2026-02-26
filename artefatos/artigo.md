@@ -105,17 +105,81 @@ Os resultados serão analisados sob três perspectivas complementares: consistê
 
 ## Trabalhos Relacionados
 
+# Trabalho 1 - Network Simplex
+
+O trabalho de Sahs (2024) investiga o desempenho computacional do
+algoritmo clássico Network Simplex aplicado ao problema de fluxo de
+custo mínimo em redes. O estudo parte do modelo tradicional de fluxo em
+rede, amplamente utilizado em contextos de transporte, logística e
+alocação de recursos, e concentra-se na estrutura algorítmica
+responsável pela atualização da base viável durante o processo de
+otimização.
+
+O autor propõe uma estratégia denominada *double-pivot*, que modifica o
+processo de pivoteamento na árvore geradora básica do método. Enquanto o
+Network Simplex tradicional realiza atualizações locais na estrutura da
+solução, a abordagem proposta permite alterações mais amplas na base,
+com o objetivo de reduzir o número total de iterações necessárias até a
+convergência. O trabalho possui natureza predominantemente algorítmica e
+investiga propriedades estruturais do método, bem como seu comportamento
+computacional em instâncias de grande porte.
+
+O presente projeto também se fundamenta na modelagem de um sistema real
+como um problema de fluxo em rede de custo mínimo. Em ambos os casos, o
+sistema é representado por um grafo direcionado no qual nós representam
+entidades operacionais e arcos representam possibilidades de
+deslocamento ou transferência sujeitas a custos e limites de capacidade.
+A variável de decisão corresponde à quantidade de recurso alocada em
+cada arco, modelada como fluxo contínuo. A estrutura matemática preserva
+integralmente as leis de conservação de fluxo, não emprega variáveis
+binárias e mantém formulação linear explícita com estrutura de rede.
+
+A convergência conceitual entre o artigo e o presente projeto é
+significativa. Ambos assumem que a decisão ótima emerge da
+redistribuição eficiente de fluxo em uma rede capacitada com custos
+associados ao transporte. A diferença fundamental reside no foco de cada
+estudo. O trabalho possui orientação teórica e computacional, enquanto o
+presente projeto possui caráter aplicado, direcionado ao suporte à
+decisão em sistema real.
+
+A principal contribuição do artigo está na demonstração de que
+modificações estruturais no mecanismo de pivoteamento podem produzir
+ganhos mensuráveis de eficiência sem alterar a natureza clássica do
+algoritmo. Como limitação em relação ao presente projeto, observa-se que
+o modelo analisado não incorpora características operacionais
+específicas de sistemas reais complexos, como múltiplas categorias de
+recursos com comportamentos distintos ou critérios operacionais
+adicionais na tomada de decisão.
+
+## Modelagem Matemática do Trabalho 1
+
+O problema é formulado como um fluxo de custo mínimo em rede direcionada
+$G = (N, A)$. Cada arco $(i,j) \in A$ possui capacidade superior
+$u_{ij}$, custo unitário $c_{ij}$ e variável de decisão contínua
+$x_{ij}$.
+
+A função objetivo é dada por:
+
+$$
+\min \sum_{(i,j)\in A} c_{ij} x_{ij}
+$$
+
+As restrições de conservação de fluxo em cada nó $i \in N$ são:
+
+$$
+\sum_{j:(i,j)\in A} x_{ij} - \sum_{j:(j,i)\in A} x_{ji} = b_i
+$$
+
+Os fluxos respeitam as capacidades dos arcos:
+
+$$
+0 \le x_{ij} \le u_{ij}
+$$
+
+A solução ótima é obtida por meio do algoritmo Network Simplex, que
+mantém uma árvore básica viável e realiza pivoteamentos sucessivos até atingir a otimalidade quando não existem arcos não básicos com custo reduzido negativo
 
 
 ## Referências Bibliográficas
 
 SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. Dissertação (Mestrado em Ciência da Computação) — University of Nebraska at Omaha.
-
-WEI, H. et al. Online Multiple Object Tracking Using Min-Cost Flow on Temporal Window for Autonomous Driving. World Electric Vehicle Journal, v. 14, n. 9, 2023.
-
-
-[Optimizing Emergency Response Efficiency in Urban Road Networks](https://www.mdpi.com/2673-7590/5/3/123)
-
-[Forest fire management and fire suppression strategies](https://link.springer.com/article/10.1007/s11069-025-07227-x)
-
-[Innovative Strategies for Firefighting Resource Allocation in Forest Fires](https://link.springer.com/chapter/10.1007/978-3-031-88071-1_9)

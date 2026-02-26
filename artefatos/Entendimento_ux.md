@@ -186,57 +186,34 @@
 
 ### 2.1 User Stories - Equipe Operadora: Central (Carlos Alves)
 
-#### US001: Receber Recomendação de Alocação de Recursos
+#### US001: Processar Recomendação de Alocação de Recursos
 
-**Como** Operador da Central, **eu quero** que o sistema apresente uma recomendação estruturada sobre quais rastreadores seriam mais viáveis quando um novo foco de incêndio é detectado, **para** tomar decisões rápidas e tecnicamente justificadas com base em dados, em vez de apenas intuição.
-
-**Critérios de Aceitação:**
-1. O sistema deve processar a localização do foco e disponibilidade de recursos em menos de 5 segundos
-2. A recomendação deve incluir: rastreador(es) sugerido(s), recursos terrestres recomendados, recursos aéreos recomendados;
-3. O operador deve poder visualizar a recomendação em uma única tela sem necessidade de navegação complexa.
-
-**Princípios INVEST Aplicados:**
-- **I**: Independente de outras histórias de visualização
-- **N**: Pode ser negociada a complexidade do algoritmo
-- **V**: Valor direto na redução de tempo de decisão
-- **E**: Estimável através de testes de performance
-- **S**: Entregável em uma sprint com foco em alocação inicial
-- **T**: Testável comparando tempo de resposta e qualidade da sugestão
-
-
-#### US002: Visualizar Modelagem Matemática do Sistema
-
-**Como** Operador da Central, **eu quero** acessar uma documentação clara sobre o sistema e lógica de grafos utilizada pelo sistema em linguagem clara e acessível, **para** entender como as recomendações de alocação são calculadas.
+**Como** Sistema, **eu quero** processar a localização de um novo foco de incêndio, consultar disponibilidade de rastreadores, e calcular a melhor alocação, **para** gerar uma recomendação técnica em tempo adequado.
 
 **Critérios de Aceitação:**
-1. Deve existir uma seção "Sobre o sistema" acessível diretamente da interface principal
-2. A tela deve incluir: uma breve explicação sobre o sistema em linguagem não-técnica. A interface deve conter o link do Gitlab, onde está a explicação dos tipos de grafo utilizados, variáveis consideradas, função objetivo e restrições (caso o operador precise compartilhar isso com um desenvolvedor que irá seguir com o desenvolvimento do MVP).
+1. Processamento deve completar em menos de 5 segundos
+2. Deve consultar: localização do foco, disponibilidade de recursos em cada rastreador, rotas viáveis
+3. Deve calcular recomendação com: rastreador(es) principal(is), recursos terrestres, recursos aéreos
+4. Resultado deve ser armazenado em memória/cache durante sessão do operador
 
-**Princípios INVEST Aplicados:**
-- **I**: Independente, focada apenas em disponibilizar informação
-- **N**: Detalhamento pode ser negociado
-- **V**: Permite que operadores confiem e adotem o sistema
-- **E**: Estimável em termos de documentação e design
-- **S**: Pode ser desenvolvida em paralelo com a lógica core
-- **T**: Testável através de validação com usuários reais (Carlos e Luís)
+#### US001: Exibir Recomendação na Interface
 
-
-#### US003: Visualizar e Priorizar Múltiplos Focos de Incêndio
-
-**Como** Operador da Central, **eu quero** visualizar em um mapa interativo todos os focos de incêndio ativos com indicadores visuais de prioridade (cor, tamanho, numeração), **para** compreender instantaneamente a situação geral.
+**Como** Operador da Central, **eu quero** ver a recomendação de alocação calculada pelo sistema apresentada em uma tela clara, **para** revisar a sugestão rapidamente.
 
 **Critérios de Aceitação:**
-1. Mapa deve mostrar todas as bases, focos e recursos disponíveis simultaneamente;
-2. Focos devem ser coloridos e dimensionados de acordo com prioridade (ex: vermelho grande = alta prioridade);
-3. Interface deve indicar quantos recursos cada base tem alocados e sua capacidade máxima;
-4. Performance: mapa deve renderizar com 50+ focos simultaneamente sem lag.
+1. Recomendação deve aparecer em tela única sem navegação profunda
+2. Deve exibir: rastreador(es) recomendado(s), recursos terrestres, recursos aéreos
+3. Fonte e tamanho ajustados para leitura rápida sob pressão
+4. Cada elemento clicável deve ter no mínimo 44px de altura (usabilidade)
 
-**Princípios INVEST Aplicados:**
-- **I**: Independente de outras histórias de interação
-- **V**: Valor crítico na redução de tempo de visualização situacional
-- **E**: Estimável através de especificação de performance
-- **S**: Pode começar com suporte a 10 focos, evoluindo incrementalmente
-- **T**: Testável com dados reais de ocorrências históricas
+#### US002: Visualizar Focos de Incêndio no Mapa com Prioridade Visual
+
+**Como** Operador da Central, **eu quero** ver em um mapa todos os focos de incêndio ativos com cores indicando prioridade (vermelho=alta, laranja=média, amarelo=baixa), **para** identificar rapidamente qual foco precisa de atenção.
+
+**Critérios de Aceitação:**
+1. Mapa deve mostrar todos os focos detectados e ativos
+2. Focos coloridos por prioridade: vermelho (alta), laranja (média), amarelo (baixa)
+3. Mapa permite zoom/pan mantendo clareza visual
 
 
 <!-- #### US004: Validar Recomendações Antes de Dispatch
@@ -259,59 +236,77 @@
 
 ### 2.2 User Stories - Equipe Executiva: Gestores (Luís Azevedo)
 
-#### US004: Acessar Painel Executivo de Status Operacional
+#### US004: Visualizar Status Consolidado em Painel Executivo
 
-**Como** Gestor Executivo, **eu quero** acessar um painel visual (via desktop ou site web responsivo no mobile) que mostre em tempo real: ocorrências ativas, tempo de resposta de cada base, utilização de recursos **para** supervisionar a operação remotamente e tomar decisões estratégicas baseadas em dados atualizados.
-
-**Critérios de Aceitação:**
-1. Painel deve ser acessível simultaneamente via web (desktop) e mobile (web responsivo);
-2. Deve atualizar informações automaticamente a cada 30 segundos sem necessidade de refresh manual;
-3. Deve mostrar: número de ocorrências ativas, quantidade de recursos alocados, quantidade de recursos disponíveis, entre outras informações sobre os focos de incêndio;
-4. Deve ser possível clicar em qualquer ocorrência no mapa para visualizar detalhes filtrados sobre ela;
-6. Design responsivo: usável em telas de 5" até 27".
-
-**Princípios INVEST Aplicados:**
-- **I**: Independente, focado em visualização de dados existentes
-- **V**: Alto valor para gestão executiva e supervisão
-- **E**: Estimável através de especificação de componentes e dados
-- **S**: MVP pode incluir apenas situação geral, detalhes vêm depois
-- **T**: Testável com dados mock e validação visual
-
-#### US005: Visualizar Relatório de Desempenho Operacional
-
-**Como** Gestor Executivo, **eu quero** gerar um relatório que mostre métricas de desempenho operacional (utilização de recursos, entre outros), **para** demonstrar eficiência das operações a stakeholders e identificar oportunidades de melhoria.
+**Como** Gestor Executivo, **eu quero** acessar um painel que mostre em tempo real números principais: quantas ocorrências ativas, % de utilização de recursos, **para** ter visão consolidada da situação operacional.
 
 **Critérios de Aceitação:**
-1. Relatório de histórico deve cobrir período: últimas 24h, 7 dias, 30 dias ou intervalo customizado;
-2. Deve incluir gráficos de: tempo de ocorrência, distribuição de recursos (terra/ar);
-3. Exportação em PDF e CSV.
+1. Painel exibe cards/blocos com: (a) número de ocorrências ativas, (b) % utilização de recursos
+2. Informações atualizam automaticamente a cada 30 segundos
+3. Acessível via navegador web (desktop e tablet minimum 768px)
+4. Carregamento rápido (< 3 segundos)
 
-**Princípios INVEST Aplicados:**
-- **V**: Valor em demonstração de ROI e conformidade
-- **E**: Estimável através de definição de métricas
-- **S**: Começar com relatório consolidado, later dar customização
-- **T**: Testável contra cenários históricos conhecidos
+#### US004A: Explorar Detalhes de Ocorrência Específica
+
+**Como** Gestor Executivo, **eu quero** acessar o histórico de uma ocorrência para ver seus detalhes (localização, tempo decorrido, recursos alocados, ações registradas), **para** investigar situações específicas em profundidade.
+
+**Critérios de Aceitação:**
+1. Cadastrar ocorrência e abrir painel lateral com detalhes do rastreador definido
+2. Exibe: localização, recursos utilizados, status atual
+3. Histórico de ações mostra quem fez o quê e quando (auditoria)
+4. Interface responsiva mínimo 5" (mobile) até 27" (desktop)
+
+#### US005: Gerar e Visualizar Relatório de Desempenho
+
+**Como** Gestor Executivo, **eu quero** gerar um relatório consolidado de desempenho para um período selecionado (últimas 24h, 7 dias, 30 dias ou custom), **para** entender como a operação se saiu naquele período.
+
+**Critérios de Aceitação:**
+1. Permite selecionar período: 24h, 7 dias, 30 dias, ou data inicial/final para filtrar o histórico de ocorrências
+2. Geração < 5 segundos; atualização de período rápida without reload
+6. Impressão em tela otimizada para leitura
+
+#### US005A: Exportar Relatório em PDF
+
+**Como** Gestor Executivo, **eu quero** exportar o relatório em PDF (mantendo gráficos, tabelas e texto), **para** compartilhar com stakeholders e arquivar para conformidade.
+
+**Critérios de Aceitação:**
+1. Botão "Exportar PDF" disponível na página inicial
+2. PDF inclui: gráficos, tabelas de dados sobre ocorrências e rastreadores
+3. Cabeçalho com data/período do relatório
+4. Nomeação automática: "Relatorio_YYYY-MM-DD_periodo.pdf"
+5. Geração < 3 segundos, pronto para download
+
+#### US005B: Exportar Relatório em CSV
+
+**Como** Gestor Executivo, **eu quero** exportar o relatório em CSV (dados estruturados por coluna), **para** analisar em Excel/planilhas e fazer análises customizadas.
+
+**Critérios de Aceitação:**
+1. Botão "Exportar CSV" disponível após gerar relatório
+2. CSV contém dados brutos estruturados: cada coluna uma métrica (data, ocorrências, tempo médio, recursos, etc.)
+3. Header descritivo em primeira linha
+4. Nomeação: "Relatorio_YYYY-MM-DD_periodo.csv"
+5. Formato padrão UTF-8, delimitador vírgula
+6. Geração < 2 segundos pronto para download
 
 ### 2.3 User Stories - Requisitos Transversais
 
-#### US009: Gerenciar Cadastro de Bases, Veículos e Rotas
+#### US006: Gerenciar Cadastro de Rastreadores 
 
-**Como** Administrador do Sistema, **eu quero** poder adicionar, editar e deletar informações de bases operacionais, veículos (terrestres e aéreos), e rotas de acesso mapeadas, **para** manter a base de dados atualizada e garantir que o algoritmo de alocação trabalhe com informações corretas.
+**Como** Administrador do Sistema, **eu quero** adicionar, editar e deletar rastreadores, **para** manter configurações de localização e capacidade atualizadas.
 
 **Critérios de Aceitação:**
-1. Interface CRUD para cada entidade (Rastreador, Ocorrência);
-2. Histórico de alterações (auditoria);
-3. Importação em lote via CSV;
-4. Sincronização com sistemas legados (se necessário).
+1. Formulário CRUD: nome, localização (lat/lon), capacidade (caminhões, brigadistas, aeronaves), status (ativo/inativo), entre outros
+2. Editar/deletar (soft delete) rastreador existente
+3. Validação: não permitir capacidades negativas, localizações duplicadas
 
-#### US010: Receber Alertas de Anomalias Operacionais
+#### US007: Receber Alertas de Anomalias Operacionais
 
 **Como** Operador ou Gestor, **eu quero** ser notificado automaticamente quando anomalias são detectadas (ex: rastreador sobrecarregado, recurso fora de operação, tempo de resposta anormal), **para** reagir rapidamente e prevenir degradação operacional.
 
 **Critérios de Aceitação:**
-1. Notificações push, SMS ou in-app conforme configuração do usuário
+1. Notificações push ou e-mail conforme configuração do usuário
 2. Alertas devem incluir: tipo, severidade, base/recurso afetado, ação sugerida
-3. Teste mensal obrigatório
-4. Log de todos os alertas para auditoria
-5. Possibilidade de customizar limiares de alerta por base
 
+## 3. Conclusão e Próximos Passos
+
+&emsp;Este documento apresentou o entendimento completo da experiência do usuário para o projeto Apagrafo, sistema de apoio à decisão para otimizar resposta operacional a incêndios florestais. As personas de **Luís Azevedo** (Gestor Operacional) e **Carlos Alves** (Operador da Central) foram caracterizadas em profundidade, refletindo tensões reais, necessidades autênticas e o contexto operacional de uma organização florestal de grande escala.

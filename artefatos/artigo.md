@@ -105,7 +105,20 @@ Os resultados serão analisados sob três perspectivas complementares: consistê
 
 ## Trabalhos Relacionados
 
-### Trabalho 1 - Network Simplex
+Os incêndios florestais configuram-se como um dos principais desafios operacionais e ambientais da atualidade, sendo amplamente reconhecidos pelos impactos significativos à conservação da biodiversidade e da geodiversidade (FRANCA-ROCHA et al., 2017). A ocorrência recorrente ou de elevada intensidade pode comprometer a estrutura da vegetação, afetando diretamente a densidade de espécies lenhosas, a diversidade biológica e a capacidade de regeneração natural, além de provocar reduções na altura e no diâmetro dos indivíduos arbóreos (SILVA et al., 2011). Nesse contexto, além da dimensão ecológica, destaca-se o desafio operacional associado à necessidade de decisões rápidas e eficientes quanto à alocação de equipes, veículos e aeronaves no combate aos focos ativos.
+
+Diante da necessidade de selecionar bases operacionais e distribuir recursos de forma eficiente, diversos estudos têm modelado problemas semelhantes utilizando algoritmos clássicos da teoria dos grafos, especialmente em contextos de logística, transporte e resposta a emergências. Tais abordagens permitem representar bases, focos e rotas como nós e arestas em uma rede, viabilizando a aplicação de algoritmos como fluxo de custo mínimo, caminhos mínimos e circulação de custo mínimo para apoiar a tomada de decisão (TEZCAN, et al. 2025).
+
+A seleção dos trabalhos analisados nesta seção foi realizada por meio de buscas nas bases Google Scholar, arXiv e repositórios institucionais de universidades, priorizando artigos científicos recentes e disponíveis integralmente. Todos os artigos podem ser encontrados pelo Google Scholar. Foram utilizadas as seguintes palavras-chave em português e inglês: **alocação de recursos em incêndios florestais, otimização de despacho em emergências, fluxo em rede, fluxo de custo mínimo, circulação de custo mínimo, logística de emergência, graph optimization, minimum cost flow, emergency resource allocation, wildfire logistics optimization e network flow algorithms.**
+
+
+Os três trabalhos selecionados foram: Sahs (2024), desenvolvido no âmbito do programa de pós-graduação em Matemática da University of Nebraska Omaha e disponibilizado em seu repositório institucional; Wei et al. (2023), publicado na revista científica World Electric Vehicle Journal (MDPI)indexado em bases acadêmicas como Semantic Scholar, periódico internacional com processo de revisão por pares; e Wang, Wang e Yu (2019) disponibilizado na plataforma arXiv, publicado na IEEE Transactions on Pattern Analysis and Machine Intelligence, uma das principais revistas científicas da área de computação, igualmente revisada por pares.
+Os trabalhos abordam, respectivamente, o algoritmo Network Simplex, o algoritmo Successive Shortest Path e a formulação de Minimum-Cost Circulation, todos inseridos na classe de algoritmos clássicos de otimização em redes.
+
+As citações ao longo do texto são apresentadas de forma indireta, conforme recomendação da ABNT, preservando a autoria intelectual das ideias. Os respectivos DOIs (Digital Object Identifier) são informados nas referências bibliográficas, conforme padrão normativo, garantindo rastreabilidade e autenticidade das fontes.
+
+
+### Trabalho 1 - Network Simplex (2024)
 
 O trabalho de Sahs (2024) investiga o desempenho computacional do
 algoritmo clássico Network Simplex aplicado ao problema de fluxo de
@@ -180,7 +193,7 @@ A solução ótima é obtida por meio do algoritmo Network Simplex, que
 mantém uma árvore básica viável e realiza pivoteamentos sucessivos até atingir a otimalidade quando não existem arcos não básicos com custo reduzido negativo
 
 
-### Trabalho 2 - Successive Shortest Path
+### Trabalho 2 - Successive Shortest Path (2023)
 
 O trabalho de Wei et al. (2023) formula o problema de associação temporal de entidades observadas como um problema de fluxo de custo mínimo em rede. O estudo é motivado pela necessidade de manter a consistência de rastreamento ao longo do tempo em sistemas dinâmicos, sendo o problema representado por uma rede expandida temporalmente em que cada arco representa uma possível associação entre estados consecutivos.
 
@@ -223,8 +236,80 @@ A solução é obtida iterativamente pelo algoritmo Successive Shortest
 Path, que envia fluxo ao longo de caminhos de custo mínimo na rede
 residual até que não existam caminhos com custo reduzido negativo.
 
+
+
+### Trabalho 3 – Minimum-Cost Circulation (Wang et al.)
+
+O trabalho de Wang, Wang e Yu (Efficient Global Multi-object Tracking Under Minimum-cost Circulation Framework) formula o problema de rastreamento global de múltiplos objetos como um problema de **circulação de custo mínimo** em rede. O estudo parte da modelagem clássica de fluxo em redes, porém utiliza a estrutura de *minimum-cost circulation* para garantir consistência global ao longo do tempo, eliminando a necessidade de fontes e sumidouros explícitos tradicionais.
+
+O sistema é representado por um grafo direcionado expandido temporalmente, no qual cada detecção corresponde a nós conectados por arcos que representam possíveis associações entre estados consecutivos. Custos são atribuídos com base em similaridade, probabilidade ou consistência temporal. A solução ótima é obtida por meio de algoritmos clássicos de fluxo de custo mínimo aplicados à formulação de circulação, explorando propriedades estruturais da rede para garantir eficiência computacional.
+
+A convergência conceitual com o presente projeto é elevada. Em ambos os casos, o sistema é modelado como uma rede capacitada com custos associados aos arcos, e a decisão ótima emerge da redistribuição de fluxo que minimiza o custo total global sob restrições de conservação. A formulação é linear, contínua e preserva integralmente a estrutura de grafo.
+
+A principal diferença reside na natureza do problema. O artigo possui foco em consistência global de rastreamento visual, enquanto o presente projeto trata da alocação operacional de recursos físicos (caminhões, brigadistas e aeronaves) para combate a incêndios florestais. No artigo, o fluxo representa associações entre detecções; no projeto, o fluxo representa deslocamento efetivo de recursos.
+
+A principal contribuição do trabalho está na demonstração de que a formulação de circulação de custo mínimo garante solução global consistente e computacionalmente eficiente. Contudo, para o problema da Suzano, essa abordagem não foi selecionada entre as duas modelagens principais porque a estrutura de circulação pressupõe equilíbrio global fechado de fluxo, enquanto o problema operacional possui fontes reais (bases) e demandas explícitas (focos de incêndio). A formulação clássica de fluxo de custo mínimo com oferta e demanda explícitas mostrou-se mais natural e interpretável para o contexto logístico do projeto.
+
+
+#### Modelagem Matemática do Trabalho 3
+
+A rede é representada por $G = (N, A)$.
+
+Cada arco $(i,j) \in A$ possui custo unitário $c_{ij}$ e capacidade $u_{ij}$.
+A variável de decisão contínua é $x_{ij}$.
+
+A função objetivo é:
+
+$$
+\min \sum_{(i,j)\in A} c_{ij} x_{ij}
+$$
+
+Como se trata de um problema de circulação, as restrições de conservação de fluxo são:
+
+$$
+\sum_{j:(i,j)\in A} x_{ij} - \sum_{j:(j,i)\in A} x_{ji} = 0, \quad \forall i \in N
+$$
+
+Os limites de capacidade são:
+
+$$
+0 \le x_{ij} \le u_{ij}
+$$
+
+A solução é obtida por algoritmos clássicos de fluxo de custo mínimo aplicados à estrutura de circulação, explorando propriedades de rede para garantir eficiência computacional.
+
+
+### Comparação Geral entre os Trabalhos e o Projeto
+
+| Trabalho | Nome do Artigo | Algoritmo Utilizado | Tipo de Problema | Estrutura de Rede | Pontos Positivos | Pontos Negativos |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Trabalho 1** | Sahs (2024) – Network Simplex with Double Pivot | Network Simplex (variante double-pivot) | Fluxo de custo mínimo em redes | Grafo direcionado com capacidades e custos | Alta eficiência computacional; Estrutura clássica consolidada; Formulação linear contínua; Forte fundamentação teórica | Foco predominantemente algorítmico; Não incorpora múltiplas categorias de recursos operacionais; Pouca ênfase em aplicação logística real |
+| **Trabalho 2** | Wei et al. (2023) – Successive Shortest Path for Temporal Association | Successive Shortest Path | Associação temporal global como fluxo de custo mínimo | Rede expandida no tempo | Garantia de ótimo global; Aplicação bem-sucedida em sistema dinâmico; Estrutura clássica preservada; Implementação eficiente | Modela entidades homogêneas; Foco em rastreamento e não em alocação logística; Não trata restrições operacionais físicas complexas |
+| **Trabalho 3** | Wang, Wang e Yu – Efficient Global Multi-object Tracking Under Minimum-cost Circulation Framework | Algoritmo clássico de Minimum-Cost Circulation | Rastreamento global de múltiplos objetos via circulação de custo mínimo | Rede com circulação fechada (sem fonte/sumidouro explícito) | Consistência global garantida; Estrutura matemática elegante; Eficiência computacional; Forte coerência estrutural | Estrutura menos interpretável para problemas com oferta e demanda explícitas; Não modela consumo real de recursos; Menor aderência a problemas logísticos com origens e destinos definidos |
+| **Projeto Suzano** | Modelo de Alocação Ótima de Recursos para Combate a Incêndios | Network Simplex ou Successive Shortest Path | Alocação ótima de caminhões, brigadistas e aeronaves minimizando custo e tempo de resposta | Grafo direcionado com oferta (bases) e demanda (focos) explícitas | Alta aderência operacional; Representação clara de oferta e demanda; Permite múltiplos tipos de recursos; Aplicação direta em sistema real | Modelagem depende de qualidade dos dados; Pode exigir extensões para múltiplos períodos e replanejamento dinâmico |
+| **Suzano Hoje** | Processo Operacional Atual de Alocação | Decisão heurística baseada em experiência | Deslocamento de recursos para focos de incêndio | Não formalizada matematicamente | Flexibilidade operacional; Rapidez decisória; Baseado em experiência prática | Não garante ótimo global; Possível alocação ineficiente; Ausência de formalização matemática; Difícil mensuração de custo ótimo |
+
+
+
+### Considerações sobre a Escolha dos Algoritmos
+
+Entre os três trabalhos analisados, apenas dois foram considerados mais adequados para fundamentar a modelagem matemática do problema da Suzano:
+
+- **Network Simplex**
+- **Successive Shortest Path**
+
+A formulação de Minimum-Cost Circulation (Trabalho 3, Efficient Global Multi-object Tracking Under Minimum-cost Circulation Framework), embora estruturalmente elegante e matematicamente consistente, não foi priorizada na modelagem adotada. Isso ocorre porque o problema operacional da Suzano apresenta fontes e demandas explícitas, correspondentes às bases operacionais e aos focos de incêndio, respectivamente, o que se ajusta de maneira mais natural ao modelo clássico de fluxo de custo mínimo com oferta e demanda definidas. Além disso, a interpretação operacional torna-se mais direta quando há separação clara entre nós de origem (bases) e nós de destino (focos), permitindo associar o fluxo à movimentação efetiva de recursos físicos.
+
+Por outro lado, a formulação de circulação pressupõe equilíbrio global fechado de fluxo, característica mais apropriada a problemas de consistência interna, como rastreamento de objetos, do que a contextos logísticos que envolvem consumo real e deslocamento físico de recursos. Dessa forma, os algoritmos Network Simplex e Successive Shortest Path apresentaram maior aderência estrutural, clareza interpretativa e compatibilidade com a dinâmica operacional do projeto, justificando sua priorização na modelagem matemática proposta.
+
 ## Referências Bibliográficas
 
 SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. Dissertação (Mestrado em Ciência da Computação) — University of Nebraska at Omaha.
 
 WEI, H. et al. Online Multiple Object Tracking Using Min-Cost Flow on Temporal Window for Autonomous Driving. World Electric Vehicle Journal, v. 14, n. 9, 2023.
+
+FRANCA-ROCHA, W. J. S.; SANTOS, S. M. B.; GONCALVES, A. J. B.; FERREIRA-LEITE, F. Are There Mega Fires in Brazilian Savannas? The National Park of Chapada Diamantina Case (Bahia, Brazil) In: António José Bento Gonçalves; António Avelino Batista Vieira; Maria Rosário Melo Costa; José Tadeu Marques Aranha. (Org.). Wildfi res: Perspectives, Issues and Challenges of the 21st Century. 1ed. Hauppauge, NY: Nova Science Publishers, Inc. v. 1, 2017, p. 29-54. 
+
+SILVA, D. M.; LOIOLA, P. de P.; ROSATTI, N. B.; SILVA, I. A.; CIANCIARUSO, M. V.; BATALHA, M. A. Os Efeitos dos Regimes de Fogo sobre a Vegetação de Cerrado no Parque Nacional das Emas, GO: Considerações para a Conservação da Diversidade. Biodiversidade Brasileira, I(2), 2011, p. 26-39. 
+
+TEZCAN, Burcu; EREN, Tamer. Forest fire management and fire suppression strategies: a systematic literature review. Natural Hazards, v. 121, n. 9, p. 10485-10515, 2025.

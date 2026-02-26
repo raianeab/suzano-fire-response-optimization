@@ -140,8 +140,6 @@
 |-----|-----------|----------------|
 | **Tempo de Decisão** | Tempo entre recebimento do alerta e acionamento da primeira base | Menor tempo = menos área queimada |
 | **Assertividade de Alocação** | % de recomendações que resultaram em foco controlado vs. inefetividade | Indica qualidade de julgamento |
-| **Eficiência de Recursos** | Não enviar aeronaves quando caminhões bastam (economia de combustível) | Redução de custos operacionais |
-| **Consistência de Decisões** | Padrão de decisões entre Carlos e outros operadores para cenários similares | Padronização desejada |
 | **Tempo de Resposta Total** | Da detecção ao controle efetivo do incêndio | Redução contínua |
 
 &emsp;Carlos tem uma relação de confiança operacional com respeito estratégico:

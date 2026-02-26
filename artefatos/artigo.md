@@ -1,4 +1,4 @@
-# Modelo de grafos para roteirização de equipes de equipes de emergência para distribuição de gasistas em pontos de demanda
+# Apagrafos
 
 **Autores:**
 - Anne Esther Lins Figueirôa
@@ -10,197 +10,63 @@
 - Raiane Araujo Brandão
 - Vinícius de Castro Cadena
 
+# Materiais e métodos 
+Nesta seção, são descritos os materiais e métodos empregados na construção da solução proposta. A organização foi estruturada em duas partes principais: 
 
-**Sumário**
-1. [Resumo](#1-resumo)
-2. [Introdução](#2-introducao)
-3. [Recursos e Metodologia](#3-recursos-e-metodologia)
-4. [Trabalhos Relacionados](#4-trabalhos-relacionados)
-5. [Resultados](#5-resultados)
+(i) infraestrutura e recursos técnicos utilizados no desenvolvimento, compreendendo as ferramentas computacionais, ambiente de programação, banco de dados e instrumentos de apoio empregados na implementação do sistema;
 
----
+(ii) procedimentos metodológicos adotados, incluindo a formulação matemática do problema de alocação de recursos como um modelo de fluxo em rede de custo mínimo, sua implementação algorítmica, integração ao sistema computacional e estratégia de validação por meio de cenários simulados e análise de desempenho.
 
-# 1. Resumo
-[Conteúdo do Resumo]
-
-# 2. Introdução
-[Conteúdo da Introdução]
-
-# 3. Materiais e métodos 
-Nesta seção, são descritos os materiais e métodos empregados na construção da solução proposta. A organização foi estruturada em duas partes principais: (i) os recursos utilizados para desenvolvimento e implementação e (ii) os procedimentos metodológicos adotados para modelagem, implementação e validação do problema de alocação de recursos.
-
-### 3.1 Materiais
+## Materiais
 Os materiais utilizados concentram-se em ferramentas computacionais e bases de dados necessárias para o desenvolvimento e teste do modelo matemático e do sistema implementado. Entre os principais recursos empregados, destacam-se:
-- **IntelliJ IDEA** – IDE utilizada para o desenvolvimento e organização do sistema em linguagem Java, permitindo versionamento, testes e estruturação modular do código;
+- **Visual Studio Code** – IDE utilizada para o desenvolvimento e organização do sistema em linguagem Java, permitindo versionamento, testes e estruturação modular do código;
 - **Java (OpenJDK 11.0.28 – Temurin 11.0.28+6, 64-Bit Server VM)** – linguagem escolhida para implementação da solução computacional, utilizada na modelagem dos algoritmos, estruturas de dados e regras de negócio do sistema;
-- **Neo4j** – banco de dados orientado a grafos utilizado para modelagem e armazenamento das relações entre bases, focos de incêndio e recursos operacionais, permitindo consultas estruturadas sobre conexões e caminhos na rede;
-- **Supabase** – plataforma backend utilizada para armazenamento e gerenciamento de dados estruturados, autenticação e integração com a aplicação;
-- **Bases de dados fornecidas pelo parceiro** – conjunto de dados operacionais contendo informações sobre bases, recursos disponíveis, localização geográfica e registros de ocorrências;
-- **Planilhas auxiliares** – utilizadas para organização, limpeza e tratamento preliminar dos dados antes da integração ao sistema.
+- **Neo4j** – banco de dados, não relacional, orientado a grafos utilizado para modelagem e armazenamento das relações entre bases, focos de incêndio e recursos operacionais, permitindo consultas estruturadas sobre conexões e caminhos na rede;
+- **Planilhas auxiliares** – utilizadas para orientação e modelagem do projeto.
 
 Esses recursos possibilitam a modelagem, implementação, execução de testes e análise dos resultados obtidos.
 
-### 3.2 Métodos
-A metodologia adotada foi estruturada em quatro etapas principais: (i) definição do problema e modelagem matemática, (ii) implementação computacional, (iii) integração modelo–sistema e (iv) validação preliminar.
+## Métodos
+
+A metodologia adotada neste trabalho foi concebida com o objetivo de estruturar a solução de um problema real de tomada de decisão operacional enfrentado pela empresa parceira. O método foi organizado em quatro etapas principais: (i) definição do problema e modelagem matemática, (ii) escolha e fundamentação dos algoritmos de otimização, (iii) desenvolvimento computacional e (iv) validação preliminar dos resultados.
+
+A construção metodológica foi guiada por critérios clássicos da Pesquisa Operacional e da Teoria dos Grafos, priorizando soluções bem fundamentadas teoricamente, interpretáveis e comparáveis, antes da adoção de abordagens mais complexas ou heurísticas.
 
 
-#### 3.2.1 Definição do Problema e Modelagem Matemática
+### Definição do Problema e Abordagem Matemática
 
-O problema foi estruturado como um modelo de **Fluxo de Custo Mínimo (Minimum Cost Flow)** em rede bipartida direcionada, representando a alocação ótima de recursos operacionais (brigadistas, caminhões e aeronaves) de múltiplas origens (rastreadores) para múltiplos destinos (UPs com ocorrência ativa).
+A empresa parceira enfrenta um desafio recorrente na tomada de decisão sobre qual base operacional deve responder a um foco de incêndio florestal. Cada ocorrência pode ser atendida por caminhões, aeronaves ou ambos, não havendo a obrigatoriedade de que uma única base seja responsável pelo combate. A decisão ideal depende de fatores como intensidade do incêndio, localização geográfica, acessibilidade da área e risco de propagação.
 
-A rede é representada por um grafo bipartido direcionado:
+Esse cenário foi traduzido para uma formulação matemática por meio de um **modelo de Fluxo de Custo Mínimo em redes**, no qual a alocação de recursos é representada como um fluxo que parte de múltiplas origens (bases operacionais) em direção a múltiplos destinos (UPs com ocorrência ativa). A escolha por um modelo de fluxo em rede se mostrou particularmente adequada por permitir a representação explícita de restrições de disponibilidade, demandas, capacidades das rotas e custos associados ao deslocamento.
 
-- Conjunto de nós de origem \( I \): rastreadores com oferta limitada de recursos;
-- Conjunto de nós de destino \( J \): UPs com demandas específicas por tipo de recurso;
-- Conjunto de arestas \( E = I \times J \): rotas potenciais entre rastreadores e UPs.
+A modelagem foi estruturada sobre um grafo bipartido direcionado, no qual cada aresta representa uma rota potencial entre uma base e uma UP, carregando um custo logístico agregado. Esse custo reflete aspectos operacionais reais, como tempo de deslocamento, distância geográfica e confiabilidade da rota, todos devidamente normalizados para permitir comparação entre alternativas.
 
-Para cada recurso \( R \in \{B, C, A\} \), define-se a variável de decisão inteira:
+A priorização das UPs foi incorporada ao modelo por meio de um índice de criticidade que combina severidade do incêndio, valor estimado da madeira e idade da área de plantio. Esse índice atua como um peso estratégico no modelo, penalizando matematicamente o não atendimento de UPs mais críticas quando os recursos disponíveis são insuficientes para cobrir todas as ocorrências simultaneamente.
 
-\[
-f_{ij}^R \in \mathbb{Z}_{\geq 0}
-\]
+A função objetivo do modelo equilibra, portanto, dois aspectos centrais da tomada de decisão: a minimização do custo logístico total das alocações realizadas e a minimização do déficit de atendimento ponderado pela prioridade das UPs. Esse equilíbrio é controlado por um parâmetro de ponderação, permitindo ajustar o comportamento do modelo conforme a estratégia operacional desejada.
 
-onde \( f_{ij}^R \) representa a quantidade do recurso \( R \) enviada do rastreador \( i \) para a UP \( j \).
+Do ponto de vista conceitual, a formulação atende a critérios importantes definidos para o trabalho: trata-se de um **problema de custo mínimo**, modelado como **fluxo em rede**, sem o uso de variáveis binárias. Todas as decisões são representadas por variáveis de fluxo inteiras, cuja integralidade é garantida teoricamente pelo Teorema da Integralidade de Fluxo, dado que capacidades e demandas são discretas.
 
-Define-se também a variável de não atendimento:
-
-\[
-u_j^R \in \mathbb{Z}_{\geq 0}
-\]
-
-representando a parcela da demanda do recurso \( R \) na UP \( j \) que não foi atendida.
-
----
-
-**a) Custo Logístico**
-
-Cada aresta \((i,j)\) possui custo logístico normalizado \(C_{ij} \in [0,1]\), calculado a partir de:
-
-- Tempo de deslocamento;
-- Distância geográfica (via fórmula de Haversine);
-- Confiabilidade da rota.
-
-Após normalização min-max dos componentes, o custo agregado é dado por:
-
-\[
-C_{ij} = \alpha \tilde{T}_{ij} + \beta \tilde{D}_{ij} + \theta \widetilde{Conf}_{ij},
-\quad \alpha + \beta + \theta = 1
-\]
-
----
-
-**b) Prioridade das UPs**
-
-Cada UP possui um índice de prioridade \(P_j \in [0,1]\), composto por:
-
-- Severidade do incêndio;
-- Valor estimado da madeira;
-- Idade da área de plantio.
-
-Após normalização, define-se:
-
-\[
-P_j = w_S \tilde{S}_j + w_V \tilde{V}_j + w_A \tilde{A}_j,
-\quad w_S + w_V + w_A = 1
-\]
-
-Esse índice traduz a criticidade estratégica da UP.
-
----
-
-**c) Função Objetivo**
-
-A função objetivo equilibra dois critérios:
-
-1. Minimização do déficit ponderado por prioridade;
-2. Minimização do custo logístico total.
-
-\[
-\min\ \lambda \sum_{j \in J} \sum_{R} P_j u_j^R
-+
-(1-\lambda) \sum_{R} \sum_{(i,j)\in E} C_{ij} f_{ij}^R
-\]
-
-O parâmetro \(\lambda \in [0,1]\) controla o trade-off entre cobertura estratégica e eficiência logística.
-
----
-
-**d) Restrições**
-
-**Atendimento da demanda:**
-
-\[
-\sum_{i \in I} f_{ij}^R + u_j^R = Demanda_j^R,
-\quad \forall j, R
-\]
-
-**Limite de oferta por rastreador:**
-
-\[
-\sum_{j \in J} f_{ij}^R \leq Disp_i^R,
-\quad \forall i, R
-\]
-
-**Capacidade da rota:**
-
-\[
-f_{ij}^R \leq Cap_{ij}^R
-\]
-
-**Integralidade:**
-
-\[
-f_{ij}^R, u_j^R \in \mathbb{Z}_{\geq 0}
-\]
-
-Como capacidades e demandas são inteiras, pelo Teorema da Integralidade de Fluxo, a solução ótima do problema relaxado linearmente é naturalmente inteira.
-
-### 3.2.2 Desenvolvimento Computacional
-
-Após a formalização matemática, iniciou-se a implementação do modelo em Java.
-
-A estrutura do sistema foi organizada segundo os princípios de Programação Orientada a Objetos, com separação entre:
-
-- Camada de modelagem em grafos;
-- Camada de cálculo de custos e normalização;
-- Camada de execução dos algoritmos de fluxo;
-- Camada de integração com banco de dados;
-- Camada de interface.
-
-Foram implementados:
-
-- Construção automática do grafo bipartido completo;
-- Cálculo dinâmico dos parâmetros \(C_{ij}\) e \(P_j\);
-- Representação explícita de arestas de penalização para modelar \(u_j^R\);
-- Execução dos algoritmos:
-  - Min-Cost Flow via Successive Shortest Paths (SSP);
-  - Network Simplex.
-
-A implementação permite execução em tempo real para múltiplas ocorrências simultâneas.
+Os detalhes formais da modelagem matemática — incluindo definição completa de conjuntos, variáveis, parâmetros, função objetivo e restrições — estão apresentados em `modelagem_matematica.md`.
 
 
-#### 3.2.3 Validação e Análise dos Resultados
+**Representação em Grafo do Problema**
 
-A validação inicial será conduzida por meio de cenários simulados, nos quais diferentes níveis de disponibilidade e necessidade serão testados, a fim de observar o comportamento do modelo frente a variações de parâmetros.
+A representação em grafo desempenha papel central na metodologia adotada. O problema é modelado como um grafo bipartido direcionado, no qual os nós de um lado representam as bases operacionais e os nós do outro representam as UPs com foco de incêndio ativo. As arestas conectam todas as combinações possíveis entre bases e UPs, refletindo a possibilidade de envio de recursos por diferentes rotas.
 
-Posteriormente, pretende-se realizar testes exploratórios com equipe externa da empresa parceira, com o objetivo de avaliar:
-- Coerência dos resultados obtidos;
-- Adequação da alocação às necessidades reais;
-- Robustez do modelo frente a mudanças de demanda;
-
-**Os resultados serão analisados sob três perspectivas:**
-- Consistência matemática (viabilidade das soluções);
-- Eficiência computacional (tempo de execução);
-- Aplicabilidade prática (aderência ao cenário real).
+Essa estrutura gráfica não apenas facilita a visualização do problema, como também viabiliza a aplicação direta de algoritmos clássicos de otimização em redes, garantindo coerência entre a modelagem matemática e a estratégia de resolução.
 
 
-# 4. Trabalhos Relacionados
-[Conteúdo de Recursos e Metodologia]
 
-# 5. Resultados
-[Conteúdo de Recursos e Metodologia]
+# Trabalhos Relacionados
 
-# 6. Referências Bibliográficas
+
+# Referências Bibliográficas
+
+SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. Dissertação (Mestrado em Ciência da Computação) — University of Nebraska at Omaha.
+
+WEI, H. et al. Online Multiple Object Tracking Using Min-Cost Flow on Temporal Window for Autonomous Driving. World Electric Vehicle Journal, v. 14, n. 9, 2023.
+
 
 [Optimizing Emergency Response Efficiency in Urban Road Networks](https://www.mdpi.com/2673-7590/5/3/123)
 

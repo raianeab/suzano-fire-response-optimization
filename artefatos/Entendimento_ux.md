@@ -1,6 +1,35 @@
+# Entendimento da Experiência do Usuário 
+
+&emsp;O projeto Apagrafo trata-se de um Sistema de Apoio à Decisão para otimizar a resposta operacional a incêndios florestais na Suzano S.A. 
+
+&emsp;O projeto é uma plataforma digital (web responsivo) que utiliza algoritmos baseados na teoria dos grafos para fornecer recomendações automáticas e em tempo real sobre alocação de recursos operacionais.
+
+&emsp;Atualmente, a Suzano enfrenta um processo 100% manual e empírico de alocação de recursos para combate a incêndios:
+
+- Decisões baseadas apenas em experiência dos operadores (sem suporte computacional);
+- Atrasos críticos em tempo de resposta (cada segundo importa no combate a fogo);
+- Desperdício de recursos (acionamento inadequado de caminhões, helicópteros, brigadistas);
+- Aumento da área queimada devido a decisões subótimas (propagação exponencial do fogo).
+
+&emsp;Como solução, o sistema fornece:
+
+1. Motor de Alocação Inteligente: Processa simultaneamente múltiplas variáveis (distância, tempo de deslocamento, severidade do incêndio, disponibilidade de recursos, condições de acesso) para recomendar o melhor rastreador que proverá a melhor combinação de bases, caminhões, brigadistas e aeronaves.
+
+2. Página inicial: Interface intuitiva para operadores e gestores da central de monitoramento, com visualização integrada de focos de incêndio. Também traz métricas em tempo real e relatórios de desempenho para gestores, permitindo supervisão remota e avaliação de ROI.
+
+4. Transparência Matemática: Explicabilidade das recomendações baseada na modelagem de grafos, gerando confiança no sistema. Apesar de não ser algo que é essencial para o dia a dia das personas (gestor e operador), pode ser consultado para futuras iterações no projeto, caso a Suzano tenha como objetivo contratar desenvolvedores para aprimorar o sistema após a entrega do Mínimo Produto Viável.
+
+&emsp;Os benefícios esperados são:
+
+- Redução do tempo de resposta (de minutos para segundos);
+- Otimização de recursos (menor desperdício, melhor aproveitamento);
+- Aumento da segurança de brigadistas (decisões mais assertivas);
+- Padronização operacional entre diferentes unidades;
+- Rastreabilidade e governança (auditoria de decisões).
+
 ## 1. Personas
 
-&emsp;As Personas a seguir foram identificadas através do entendimento do contexto operacional da Suzano e validadas com o parceiro de negócios. Cada Persona representa um usuário típico com necessidades, dores e contexto específico em relação à solução proposta.
+&emsp;As Personas a seguir foram identificadas através do entendimento do contexto operacional da Suzano e validadas com o parceiro de negócios. Cada persona representa um usuário típico com necessidades, dores e contexto específico em relação à solução proposta.
 
 ### 1.1 Persona: Luís Azevedo 
 
@@ -9,6 +38,10 @@
 <img src="assets/LuisAzevedo.png" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
+
+&emsp;O Luís é gestor na Suzano. 
+
+
 
 #### 1.2.1 Dores e Necessidades
 

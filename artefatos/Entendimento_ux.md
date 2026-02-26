@@ -214,7 +214,7 @@
 3. Mapa permite zoom/pan mantendo clareza visual
 
 
-<!-- #### US004: Validar Recomendações Antes de Dispatch
+<!-- #### US00: Validar Recomendações Antes de Dispatch
 
 **Como** Operador da Central, **eu quero** poder revisar e ajustar a sugestão automática do sistema antes de confirmar e enviar instrução de dispatch aos recursos alocados, **para** garantir que decisões críticas passem por validação humana e possibilitar ajustes conforme conhecimento local.
 
@@ -234,7 +234,7 @@
 
 ### 2.2 User Stories - Equipe Executiva: Gestores (Luís Azevedo)
 
-#### US005: Visualizar Status Consolidado em Painel Executivo
+#### US004: Visualizar Status Consolidado em Painel Executivo
 
 **Como** Gestor Executivo, **eu quero** acessar um painel que mostre métricas principais: quantas ocorrências ativas, % de utilização de recursos, **para** ter visão consolidada da situação operacional.
 
@@ -244,7 +244,7 @@
 3. Acessível via navegador web (desktop e tablet minimum 768px)
 4. Carregamento rápido (< 3 segundos)
 
-#### US006: Explorar Detalhes de Ocorrência Específica
+#### US005: Explorar Detalhes de Ocorrência Específica
 
 **Como** Gestor Executivo, **eu quero** acessar o histórico de uma ocorrência para ver seus detalhes (localização, tempo decorrido, recursos alocados, ações registradas), **para** investigar situações específicas em profundidade.
 
@@ -254,7 +254,7 @@
 3. Histórico de ações mostra quem fez o quê e quando (auditoria)
 4. Interface responsiva mínimo 5" (mobile) até 27" (desktop)
 
-#### US007: Gerar e Visualizar Relatório de Desempenho
+#### US006: Gerar e Visualizar Relatório de Desempenho
 
 **Como** Gestor Executivo, **eu quero** gerar um relatório consolidado de desempenho para um período selecionado (últimas 24h, 7 dias, 30 dias ou custom), **para** entender como a operação se saiu naquele período.
 
@@ -263,7 +263,7 @@
 2. Geração < 5 segundos; atualização de período rápida without reload
 6. Impressão em tela otimizada para leitura
 
-#### US008: Exportar Relatório em PDF
+#### US007: Exportar Relatório em PDF
 
 **Como** Gestor Executivo, **eu quero** exportar o relatório em PDF (mantendo gráficos, tabelas e texto), **para** compartilhar com stakeholders e arquivar para conformidade.
 
@@ -274,7 +274,7 @@
 4. Nomeação automática: "Relatorio_YYYY-MM-DD_periodo.pdf"
 5. Geração < 3 segundos, pronto para download
 
-#### US009: Exportar Relatório em CSV
+#### US008: Exportar Relatório em CSV
 
 **Como** Gestor Executivo, **eu quero** exportar o relatório em CSV (dados estruturados por coluna), **para** analisar em Excel/planilhas e fazer análises customizadas.
 
@@ -288,7 +288,7 @@
 
 ### 2.3 User Stories - Requisitos Transversais
 
-#### US010: Gerenciar Cadastro de Rastreadores 
+#### US009: Gerenciar Cadastro de Rastreadores 
 
 **Como** Administrador do Sistema, **eu quero** adicionar, editar e deletar rastreadores, **para** manter configurações de localização e capacidade atualizadas.
 
@@ -297,7 +297,7 @@
 2. Editar/deletar (soft delete) rastreador existente
 3. Validação: não permitir capacidades negativas, localizações duplicadas
 
-#### US011: Receber Alertas de Anomalias Operacionais
+#### US010: Receber Alertas de Anomalias Operacionais
 
 **Como** Operador ou Gestor, **eu quero** ser notificado automaticamente quando anomalias são detectadas (ex: rastreador sobrecarregado, recurso fora de operação, tempo de resposta anormal), **para** reagir rapidamente e prevenir degradação operacional.
 

@@ -10,14 +10,14 @@
 - Raiane Araujo Brandão
 - Vinícius de Castro Cadena
 
-# Materiais e métodos 
+## Materiais e métodos 
 Nesta seção, são descritos os materiais e métodos empregados na construção da solução proposta. A organização foi estruturada em duas partes principais: 
 
 (i) infraestrutura e recursos técnicos utilizados no desenvolvimento, compreendendo as ferramentas computacionais, ambiente de programação, banco de dados e instrumentos de apoio empregados na implementação do sistema;
 
 (ii) procedimentos metodológicos adotados, incluindo a formulação matemática do problema de alocação de recursos como um modelo de fluxo em rede de custo mínimo, sua implementação algorítmica, integração ao sistema computacional e estratégia de validação por meio de cenários simulados e análise de desempenho.
 
-## Materiais
+### Materiais
 Os materiais utilizados concentram-se em ferramentas computacionais e bases de dados necessárias para o desenvolvimento e teste do modelo matemático e do sistema implementado. Entre os principais recursos empregados, destacam-se:
 - **Visual Studio Code** – IDE utilizada para o desenvolvimento e organização do sistema em linguagem Java, permitindo versionamento, testes e estruturação modular do código;
 - **Java (OpenJDK 11.0.28 – Temurin 11.0.28+6, 64-Bit Server VM)** – linguagem escolhida para implementação da solução computacional, utilizada na modelagem dos algoritmos, estruturas de dados e regras de negócio do sistema;
@@ -26,14 +26,14 @@ Os materiais utilizados concentram-se em ferramentas computacionais e bases de d
 
 Esses recursos possibilitam a modelagem, implementação, execução de testes e análise dos resultados obtidos.
 
-## Métodos
+### Métodos
 
 A metodologia adotada neste trabalho foi concebida com o objetivo de estruturar a solução de um problema real de tomada de decisão operacional enfrentado pela empresa parceira. O método foi organizado em quatro etapas principais: (i) definição do problema e modelagem matemática, (ii) escolha e fundamentação dos algoritmos de otimização, (iii) desenvolvimento computacional e (iv) validação preliminar dos resultados.
 
 A construção metodológica foi guiada por critérios clássicos da Pesquisa Operacional e da Teoria dos Grafos, priorizando soluções bem fundamentadas teoricamente, interpretáveis e comparáveis, antes da adoção de abordagens mais complexas ou heurísticas.
 
 
-### Definição do Problema e Abordagem Matemática
+#### Definição do Problema e Abordagem Matemática
 
 A empresa parceira enfrenta um desafio recorrente na tomada de decisão sobre qual base operacional deve responder a um foco de incêndio florestal. Cada ocorrência pode ser atendida por caminhões, aeronaves ou ambos, não havendo a obrigatoriedade de que uma única base seja responsável pelo combate. A decisão ideal depende de fatores como intensidade do incêndio, localização geográfica, acessibilidade da área e risco de propagação.
 
@@ -57,7 +57,7 @@ A representação em grafo desempenha papel central na metodologia adotada. O pr
 Essa estrutura gráfica não apenas facilita a visualização do problema, como também viabiliza a aplicação direta de algoritmos clássicos de otimização em redes, garantindo coerência entre a modelagem matemática e a estratégia de resolução.
 
 
-### Fundamentação e Escolha de Algoritmos Clássicos
+#### Fundamentação e Escolha de Algoritmos Clássicos
 
 A resolução do modelo foi fundamentada exclusivamente em **algoritmos clássicos de grafos**, amplamente consolidados na literatura de Pesquisa Operacional. A opção por algoritmos clássicos, como o **Successive Shortest Paths** e o **Network Simplex**, foi uma decisão metodológica consciente e estratégica.
 
@@ -65,7 +65,7 @@ Antes de explorar abordagens mais recentes, heurísticas ou híbridas, é essenc
 
 Além disso, o uso de algoritmos clássicos atende diretamente aos critérios estabelecidos para o trabalho: os métodos selecionados resolvem explicitamente problemas de custo mínimo, operam sobre modelos de fluxo em rede, não utilizam variáveis binárias, não caracterizam formulações ILP/MILP e são amplamente reconhecidos e documentados na literatura.
 
-#### Successive Shortest Paths
+**Successive Shortest Paths**
 
 O algoritmo **Successive Shortest Paths (SSP)** resolve problemas de Fluxo de Custo Mínimo por meio da identificação iterativa de caminhos de menor custo no grafo residual. A cada iteração, o algoritmo envia fluxo pelo caminho mais barato disponível, atualizando o grafo até que as demandas sejam atendidas ou a oferta se esgote.
 
@@ -73,7 +73,7 @@ No contexto deste trabalho, o SSP se encaixa naturalmente na estrutura do proble
 
 A principal vantagem do SSP reside em sua simplicidade conceitual aliada a uma base teórica sólida. Além disso, sua complexidade polinomial o torna adequado para aplicações operacionais, inclusive em cenários com múltiplas ocorrências simultâneas.
 
-#### Network Simplex
+**Network Simplex**
 
 O **Network Simplex** é uma especialização do método Simplex para problemas de fluxo em redes. Diferentemente do SSP, ele opera sobre árvores geradoras que representam soluções básicas viáveis, explorando de forma eficiente a estrutura do grafo.
 
@@ -82,24 +82,24 @@ A escolha do Network Simplex como abordagem complementar se justifica por sua ro
 Assim como no SSP, a integralidade das soluções é garantida teoricamente, o que assegura viabilidade operacional sem a necessidade de variáveis binárias.
 
 
-### Desenvolvimento Computacional
+#### Desenvolvimento Computacional
 
 A etapa de desenvolvimento computacional será realizada posteriormente, com implementação prevista em Java. O sistema será estruturado segundo princípios de Programação Orientada a Objetos, com separação clara entre camadas de modelagem do grafo, cálculo de custos e prioridades, execução dos algoritmos de fluxo, integração com banco de dados e interface.
 
 A implementação será projetada para permitir comparações diretas entre diferentes algoritmos clássicos, reforçando o caráter experimental e analítico do trabalho.
 
 
-### Validação e Análise dos Resultados
+#### Validação e Análise dos Resultados
 
 A validação inicial do modelo será conduzida por meio de cenários simulados, nos quais serão avaliados diferentes níveis de disponibilidade de recursos, padrões de demanda e configurações de prioridade. Em uma etapa posterior, pretende-se realizar testes exploratórios com a equipe da empresa parceira, visando avaliar a coerência das soluções propostas e sua aderência ao processo decisório real.
 
 Os resultados serão analisados sob três perspectivas complementares: consistência matemática das soluções, eficiência computacional dos algoritmos e aplicabilidade prática no contexto operacional estudado.
 
 
-# Trabalhos Relacionados
+## Trabalhos Relacionados
 
 
-# Referências Bibliográficas
+## Referências Bibliográficas
 
 SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. Dissertação (Mestrado em Ciência da Computação) — University of Nebraska at Omaha.
 

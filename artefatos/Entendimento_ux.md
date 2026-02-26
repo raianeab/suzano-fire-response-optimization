@@ -2,7 +2,7 @@
 
 &emsp;O projeto Apagrafo trata-se de um Sistema de Apoio à Decisão para otimizar a resposta operacional a incêndios florestais na Suzano S.A. 
 
-&emsp;O projeto é uma plataforma digital (web responsivo) que utiliza algoritmos baseados na teoria dos grafos para fornecer recomendações automáticas e em tempo real sobre alocação de recursos operacionais.
+&emsp;O projeto é uma plataforma digital (web responsivo) que utiliza algoritmos baseados na teoria dos grafos para fornecer recomendações automáticas sobre alocação de recursos operacionais.
 
 &emsp;Atualmente, a Suzano enfrenta um processo 100% manual e empírico de alocação de recursos para combate a incêndios:
 
@@ -15,7 +15,7 @@
 
 1. **Motor de Recomendação Baseado em Teoria dos Grafos**: Processa simultaneamente múltiplas variáveis (distância, tempo de deslocamento, severidade do incêndio, disponibilidade de recursos, condições de acesso) para **apresentar recomendação estruturada** sobre qual rastreador (base) seria mais viável. A decisão final é sempre do operador ou gestor — o sistema apoia, não automatiza.
 
-2. **Dashboard Operacional Integrado**: Interface unificada para operadores da central de monitoramento, mostrando visualização integrada de focos de incêndio, status de bases, e recomendações estruturadas. Também fornece métricas em tempo real e histórico de ações para rastreamento.
+2. **Dashboard Operacional Integrado**: Interface unificada para operadores da central de monitoramento, mostrando visualização integrada de focos de incêndio, status de bases, e recomendações estruturadas. Também fornece métricas e histórico de ações para rastreamento.
 
 3. **Painel Executivo com Rastreabilidade**: Métricas consolidadas de desempenho para gestores, permitindo supervisão remota e avaliação de ROI através de comparações antes/depois. Cada decisão tomada é registrada automaticamente para auditoria e aprendizado.
 
@@ -68,13 +68,13 @@
 | **Tempo para Relatório** | Tempo decorrido até apresentação de análise pós-incêndio | < 24 horas |
 
 &emsp;Luís possui uma relação de supervisão estratégica, não operacional direta:
-- Durante ocorrências: Acompanha em tempo real sem interferir nas decisões táticas do operador (confia na experiência do Carlos);
+- Durante ocorrências: Acompanha sem interferir nas decisões táticas do operador (confia na experiência do Carlos);
 - Pós-ocorrência: Revisa as decisões tomadas, questiona se houve desperdício de recursos ou atrasos desnecessários;
 - Na melhoria contínua: Fornece feedback periódico aos operadores sobre padrões, inconsistências ou oportunidades de otimização;
 - Na escalação: Em ocorrências críticas ou múltiplos focos simultâneos, pode participar de decisões sobre priorização e mobilização extraordinária de recursos. 
 
 &emsp;Luís assume papel de validador e rastreador de decisões operacionais:
-- Não toma decisões em tempo real durante incêndios (essa é responsabilidade do operador Carlos);
+- Não toma decisões em durante incêndios (essa é responsabilidade do operador Carlos);
 - Valida a qualidade das decisões feitas pelo operador através de dados históricos;
 - Justifica decisões à alta liderança através de evidências (por isso a pressão por relatórios);
 - Identifica padrões de boas e más práticas entre diferentes operadores e regionais;
@@ -92,7 +92,7 @@
 
 &emsp;Necessidades Primárias (Resultados Desejados):
 
-- **Visibilidade consolidada de operações em tempo real**: Acompanhar status de focos, tempo de resposta de cada rastreador, e utilização de recursos.
+- **Visibilidade consolidada de operações**: Acompanhar status de focos, tempo de resposta de cada rastreador, e utilização de recursos.
 - **Base técnica e dados para justificar decisões**: Poder demonstrar com evidências por que cada decisão foi tomada e qual foi seu resultado.
 - **Rastreabilidade completa de decisões**: Registrar automaticamente quem decidiu o quê, quando, por quê e qual foi o resultado — essencial para auditoria e aprendizado.
 
@@ -100,7 +100,7 @@
 
 &emsp;A solução proposta aborda as dores de Luís através de:
 
-1. **Painel Executivo em Tempo Real**: painel acessível que centraliza informações críticas: status de ocorrências ativas, tempos de ocorrência em cada UP, utilização de recursos em tempo real.
+1. **Painel Executivo**: painel acessível que centraliza informações críticas: status de ocorrências ativas, tempos de ocorrência em cada UP, utilização de recursos.
 
 2. **Relatórios Estruturados para Conformidade ESG**: Geração de relatórios com histórico de ocorrência e dados do painel, permitindo que Luís justifique investimentos em tecnologia e demonstre a stakeholders corporativos.
 
@@ -118,7 +118,7 @@
 
 #### 1.2.1 Contexto, Responsabilidade e Indicadores de Desempenho
 
-&emsp;Carlos Alves é Operador de Centrais de Monitoramento e Decisão na Suzano, atuando no Centro de Operações Integradas (COI). Ele é o responsável direto por receber, validar e processar alertas de incêndios florestais de múltiplas fontes (satélites, denúncias telefônicas, câmeras de monitoramento) e tomar decisões críticas sobre alocação de recursos operacionais em tempo real.
+&emsp;Carlos Alves é Operador de Centrais de Monitoramento e Decisão na Suzano, atuando no Centro de Operações Integradas (COI). Ele é o responsável direto por receber, validar e processar alertas de incêndios florestais de múltiplas fontes (satélites, denúncias telefônicas, câmeras de monitoramento) e tomar decisões críticas sobre alocação de recursos operacionais.
 
 &emsp;Carlos trabalha em um ambiente de alta pressão e dinamismo constante, caracterizado por:
 - Jornadas de trabalho intensas, especialmente durante períodos críticos de seca (julho a setembro);
@@ -173,7 +173,7 @@
 
 &emsp;A solução proposta aborda as dores de Carlos através de:
 
-1. **Recomendação Estruturada em Tempo Real (Não Automação Completa)**: O sistema processa dados de localização, disponibilidade de recursos, rotas de acesso, e severidade para apresentar recomendação fundamentada (qual rastreador). 
+1. **Recomendação Estruturada (Não Automação Completa)**: O sistema processa dados de localização, disponibilidade de recursos, rotas de acesso, e severidade para apresentar recomendação fundamentada (qual rastreador). 
 
 2. **Visibilidade Integrada em Mapa Interativo**: Uma tela única mostra: focos ativos (coloridos por prioridade), bases disponíveis (status de recursos), rotas viáveis, e histórico de cada foco. Carlos entende situação geral em seu relance, reduzindo carga cognitiva de processar dados desagregados.
 
@@ -238,7 +238,7 @@
 
 #### US004: Visualizar Status Consolidado em Painel Executivo
 
-**Como** Gestor Executivo, **eu quero** acessar um painel que mostre em tempo real números principais: quantas ocorrências ativas, % de utilização de recursos, **para** ter visão consolidada da situação operacional.
+**Como** Gestor Executivo, **eu quero** acessar um painel que mostre métricas principais: quantas ocorrências ativas, % de utilização de recursos, **para** ter visão consolidada da situação operacional.
 
 **Critérios de Aceitação:**
 1. Painel exibe cards/blocos com: (a) número de ocorrências ativas, (b) % utilização de recursos

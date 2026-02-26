@@ -39,11 +39,46 @@
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 
-&emsp;O Luís é gestor na Suzano. 
+#### 1.1.1 Contexto, Responsabilidade e Indicadores de Desempenho
 
+&emsp;Luís Azevedo é Gestor Operacional Senior vinculado ao Centro de Operações Integradas (COI) da Suzano, responsável pela supervisão estratégica e conformidade de operações de combate a incêndios em uma ou mais fazendas operacionais. Ele atua como elo crítico entre a operação de ponta (operadores como Carlos Alves) e a gestão executiva da empresa.
 
+&emsp;Luís trabalha em um ambiente corporativo de pressão constante, onde:
+- Monitora ocorrências de incêndios florestais em tempo quase-real de escritório (principalmente) ou central de monitoramento;
+- Supervisiona múltiplos operadores e coordenadores de combate distribuídos em diferentes regionais;
+- É responsável por validar as recomendações de alocação de recursos feitas pelos operadores;
+- Participa de reuniões estratégicas onde deve justificar decisões operacionais com dados e demonstrar ROI;
+- Enfrenta pressão constante por conformidade ESG e relatórios de sustentabilidade para clientes globais.
 
-#### 1.2.1 Dores e Necessidades
+&emsp;Luís tem responsabilidades em três dimensões:
+
+1. Operacional: Garantir respostas rápidas e eficientes a incêndios, minimizar perdas florestais, proteger brigadistas em campo;
+2. Financeira: Otimizar custos de operação (combustível de aeronaves, deslocamento de caminhões, folha de brigadistas), evitar desperdícios de recursos;
+3. Estratégica: Manter indicadores ESG dentro de metas, demonstrar conformidade regulatória, justificar investimentos tecnológicos à alta liderança.
+
+&emsp;As métricas (KPIs) que Luís é avaliado incluem:
+
+| KPI | Descrição | Meta Esperada |
+|-----|-----------|---------------|
+| **Tempo Médio de Resposta** | Tempo entre detecção e acionamento da primeira base | < 5 minutos |
+| **Taxa de Cobertura de Incêndios** | % de focos controlados vs. não controlados | > 95% |
+| **Taxa de Utilização de Recursos** | % de tempo que bases, caminhões e aeronaves estão alocados | Otimização sem desperdício |
+| **Tempo para Relatório** | Tempo decorrido até apresentação de análise pós-incêndio | < 24 horas |
+
+&emsp;Luís possui uma relação de supervisão estratégica, não operacional direta:
+- Durante ocorrências: Acompanha em tempo real sem interferir nas decisões táticas do operador (confia na experiência do Carlos);
+- Pós-ocorrência: Revisa as decisões tomadas, questiona se houve desperdício de recursos ou atrasos desnecessários;
+- Na melhoria contínua: Fornece feedback periódico aos operadores sobre padrões, inconsistências ou oportunidades de otimização;
+- Na escalação: Em ocorrências críticas ou múltiplos focos simultâneos, pode participar de decisões sobre priorização e mobilização extraordinária de recursos. 
+
+&emsp;Luís assume papel de validador e rastreador de decisões operacionais:
+- Não toma decisões em tempo real durante incêndios (essa é responsabilidade do operador Carlos);
+- Valida a qualidade das decisões feitas pelo operador através de dados históricos;
+- Justifica decisões à alta liderança através de evidências (por isso a pressão por relatórios);
+- Identifica padrões de boas e más práticas entre diferentes operadores e regionais;
+- Recomenda melhorias ao sistema e guias operacionais baseado em análise de impacto, por isso, apesar de sempre delegar desenvolvimento aos profissionais de tecnologia, precisa ter um entendimento básico da funcionalidade técnica dos grafos do sistema.
+
+#### 1.1.2 Dores e Necessidades
 
 **Dores Identificadas:**
 - **Falta de Visibilidade em Tempo Real**: Impossibilidade de supervisionar operações em tempo real do escritório ou campo via dispositivos móveis
@@ -58,17 +93,19 @@
 - Compreensão de como a solução reflete processos reais e reduz riscos
 - Visão estratégica sobre eficiência operacional e custos
 
-#### 1.2.2 Como a Solução Atende este Cenário
+#### 1.1.3 Como a Solução Atende este Cenário
 
-&emsp;A solução proposta aborda as dores de Carlos através de:
+&emsp;A solução proposta aborda as dores de Luís através de:
 
-1. **Painel Executivo em Tempo Real**: Dashboard acessível que centraliza informações críticas: status de ocorrências, tempos de resposta de cada base, utilização de recursos.
+1. **Painel Executivo em Tempo Real**: Dashboard acessível que centraliza informações críticas: status de ocorrências ativas, tempos de resposta de cada base, utilização de recursos, indicadores de desempenho em tempo real.
 
-2. **Métricas de Desempenho Operacional**: Sistema que rastreia KPIs relevantes (tempo de resposta médio, taxa de utilização de recursos) permitindo avaliação e demonstração de eficiência.
+2. **Métricas de Desempenho Operacional Rastreáveis**: Sistema que captura automaticamente todos os KPIs mencionados (tempo de resposta médio, taxa de utilização de bases, área queimada média, custo por ocorrência), permitindo avaliação contínua e demonstração de eficiência à alta liderança.
 
-3. **Alinhamento com Processos Reais**: A solução modelou o contexto real de operação (bases, veículos, rotas) em sua arquitetura, garantindo que a ferramenta seja intuitiva para operadores de ponta e gere alta adesão.
+3. **Relatórios Estruturados para Conformidade ESG**: Geração automática de relatórios com comparações antes/depois, permitindo que Luís justifique investimentos em tecnologia e demonstre ROI a stakeholders corporativos.
 
-4. **Redução de Riscos e Otimização de Custos**: Ao otimizar alocação de recursos através do algoritmo de grafos, reduz resposta lenta e subutilização de bases, impactando diretamente em custos operacionais e conformidade com protocolos de segurança.
+4. **Alinhamento com Processos Reais e Rastreamento de Decisões**: A solução modelou o contexto real de operação (bases, rotas, capacidades de recursos) mantendo auditoria de cada decisão tomada, permitindo que Luís valide a qualidade das decisões de seus operadores com base em dados, não apenas em percepção.
+
+5. **Redução de Variabilidade Entre Operadores**: Ao fornecer recomendações estruturadas, reduz inconsistências entre diferentes operadores (cada um tem um estilo diferente), tornando as operações mais padronizadas e previsíveis — facilitando supervisão e relatórios consolidados.
 
 ### 1.2 Persona: Carlos Alves
 
@@ -78,7 +115,46 @@
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 
-#### 1.1.1 Dores e Necessidades
+#### 1.2.1 Contexto, Responsabilidade e Indicadores de Desempenho
+
+&emsp;Carlos Alves é Operador de Centrais de Monitoramento e Decisão na Suzano, atuando no Centro de Operações Integradas (COI). Ele é o responsável direto por receber, validar e processar alertas de incêndios florestais de múltiplas fontes (satélites, denúncias telefônicas, câmeras de monitoramento) e tomar decisões críticas sobre alocação de recursos operacionais em tempo real.
+
+&emsp;Carlos trabalha em um ambiente de alta pressão e dinamismo constante, caracterizado por:
+- Jornadas de trabalho intensas, especialmente durante períodos críticos de seca (julho a setembro);
+- Necessidade de tomar decisões em questão de minutos ou até segundos;
+- Estar conectado a sistemas de detecção em tempo quase-real (satélites, sensores, câmeras via Starlink);
+- Coordenar comunicação com múltiplos rastreadores (bases operacionais) distribuídos geograficamente;
+- Ser responsável direto pela segurança de brigadistas em campo (decisões erradas podem resultar em morte ou ferimentos).
+
+&emsp;Carlos é responsável por decisões operacionais de impacto crítico:
+
+1. Alocação de Recursos: Decidir quais bases, caminhões, brigadistas e aeronaves devem ser acionados;
+2. Definição de Estratégia: Escolher entre resposta terrestre (caminhões + brigadistas), aérea (helicópteros/aviões), ou combinada;
+3. Autosuficiência Decisória: Geralmente não pode esperar aprovação de gestores — precisa decidir em segundos;
+4. Segurança de Equipes: Suas decisões determinam se brigadistas vão para um local de alto risco ou não.
+
+&emsp;As métricas de desempenho de Carlos incluem:
+
+| KPI | Descrição | Impacto Direto |
+|-----|-----------|----------------|
+| **Tempo de Decisão** | Tempo entre recebimento do alerta e acionamento da primeira base | Menor tempo = menos área queimada |
+| **Assertividade de Alocação** | % de recomendações que resultaram em foco controlado vs. inefetividade | Indica qualidade de julgamento |
+| **Eficiência de Recursos** | Não enviar aeronaves quando caminhões bastam (economia de combustível) | Redução de custos operacionais |
+| **Consistência de Decisões** | Padrão de decisões entre Carlos e outros operadores para cenários similares | Padronização desejada |
+| **Tempo de Resposta Total** | Da detecção ao controle efetivo do incêndio | Redução contínua |
+
+&emsp;Carlos tem uma relação de confiança operacional com respeito estratégico:
+- Durante ocorrências: Luís acompanha mas não interfere nas decisões táticas de Carlos (respeitam sua experiência);
+- Feedback pós-ocorrência: Luís questiona e analisa as decisões de Carlos para melhorias contínuas.
+
+&emsp;Carlos é o protagonista principal na tomada de decisão operacional:
+- Recebe dados de múltiplas fontes (satélite, câmeras, denúncias) e precisa processar simultaneamente;
+- Usa experiência acumulada (\"esse padrão de fogo é típico de copa, precisa de aeronave\") para tomar decisões;
+- Sozinho decide quais bases acionar sem esperar aprovação;
+- Sua decisão é auditada posteriormente por Luís e gestores para fins de aprendizado;
+- Anseia por suporte computacional que reduza a sobrecarga cognitiva mantendo suas decisões rápidas(relacionadas à definição do rastreador de onde virão os recursos). 
+
+#### 1.2.2 Dores e Necessidades
 
 **Dores Identificadas:**
 - **Sobrecarga Cognitiva**: Necessidade de processar múltiplas informações simultaneamente (localização de focos, disponibilidade de recursos, capacidade das bases) sem suporte computacional adequado
@@ -94,7 +170,7 @@
 - Interface rápida e responsiva para tomadas de decisão em tempo real
 - Redução da carga cognitiva através de automação inteligente
 
-#### 1.1.2 Como a Solução Atende este Cenário
+#### 1.2.3 Como a Solução Atende este Cenário
 
 &emsp;A solução proposta aborda as dores de Carlos através de:
 

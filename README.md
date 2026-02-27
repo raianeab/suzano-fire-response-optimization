@@ -7,9 +7,9 @@
 
 <br>
 
-# Nome do projeto
+# Nome do projeto Apagrafo
 
-## Nome do grupo - Apagráfos
+## Nome do grupo - Apagrafos
 
 ## 👨‍🎓 Integrantes: 
 
@@ -52,8 +52,6 @@
 
 - [dominio](apps/dominio/README.md) - Módulo de domínio com código, testes e documentação.
 
-### Benefícios esperados
-(Descreva os benefícios que seu parceiro terá com a implementação da solução criada)
 
 #### Status e entregas por sprint
 - Sprint 1: 
@@ -62,10 +60,6 @@
 - Sprint 4: 
 - Sprint 5: 
 
-### Documentação completa
-- Detalhes do contexto, requisitos e arquitetura estão em `document/documentacao.md`.
-
-Inclua um link para o vídeo de demonstração do funcionamento de seu projeto (sprint 5)
 
 
 ## 📁 Estrutura de pastas
@@ -80,9 +74,6 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 - <b>README.md</b>: arquivo que serve como guia e explicação geral sobre o projeto (o mesmo que você está lendo agora).
 
-## 🔧 Instalação
-
-Acrescentar as informações necessárias sobre pré-requisitos (IDEs, serviços etc.) e instalação básica do projeto, descrevendo as versões utilizadas.
 
 
 ## 🗃 Histórico de lançamentos

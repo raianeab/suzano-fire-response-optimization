@@ -58,7 +58,7 @@ Essa estrutura gráfica não apenas facilita a visualização do problema, como 
 
 <br> 
 <div align="center">
-<sub>Figura 2 - Representação da Instância</sub>
+<sub>Figura 1 - Representação da Instância</sub>
 <img src="assets/img2ModelagemMat.png" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>

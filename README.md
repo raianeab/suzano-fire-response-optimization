@@ -19,7 +19,7 @@
 
 - <a href="https://www.linkedin.com/in/raianearaujobrandao/">Raiane Araujo</a>
 
-- <a href="https://www.linkedin.com/in/jo%C3%A3o-vitor-furtado-de-freitas-4b1974244/">João Victor</a>
+- <a href="https://www.linkedin.com/in/jo%C3%A3o-vitor-furtado-de-freitas-4b1974244/">João Vitor</a>
 
 - <a href="https://www.linkedin.com/in/eduardo-jesus-/">Eduardo Jesus</a>
 
@@ -48,7 +48,9 @@
 &emsp; O projeto visa solucionar o desafio da Suzano na gestão de respostas a incêndios florestais, um processo atualmente prejudicado pela alocação manual e subjetiva de recursos, o que gera atrasos operacionais, eleva os custos e aumenta a área queimada. Para otimizar esse cenário, o grupo desenvolveu um Sistema de Apoio à Decisão inteligente baseado em algoritmos de grafos, capaz de processar simultaneamente múltiplas variáveis, como tempo de deslocamento da malha viária e disponibilidade de frotas. Essa plataforma atua como um orquestrador logístico, fornecendo aos operadores recomendações matemáticas e em tempo real sobre quais bases, caminhões e aeronaves devem ser acionados para cada ocorrência. Com isso, a solução garante a redução do tempo médio de resposta, minimiza os impactos ambientais e aumenta significativamente a segurança das equipes de combate em campo.
 
 ### Intruções para Uso
-(explique como funciona o projeto, quais recursos serão usados para executar o projeto)
+
+
+- [dominio](apps/dominio/README.md) - Módulo de domínio com código, testes e documentação.
 
 ### Benefícios esperados
 (Descreva os benefícios que seu parceiro terá com a implementação da solução criada)
@@ -98,3 +100,22 @@ Acrescentar as informações necessárias sobre pré-requisitos (IDEs, serviços
 
 ## 📋 Licença/License
 
+<p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
+<a property="dct:title" rel="cc:attributionURL" href="https://git.inteli.edu.br/graduacao/2026-1a/t15/g02.git">Apagrafos</a> 
+by 
+<a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://github.com/Inteli-College/2025-1B-T18-IN02-G02">
+INTELI, 
+<a href="https://www.linkedin.com/in/antonio-augusto-tavares-ribeiro-andré-613937345/">Antonio Augusto</a>, 
+<a href="https://www.linkedin.com/in/anneestherlf/">Anne Esther</a>, 
+<a href="https://www.linkedin.com/in/raianearaujobrandao/">Raiane Araujo</a>, 
+<a href="https://www.linkedin.com/in/jo%C3%A3o-vitor-furtado-de-freitas-4b1974244/">João Vitor</a>, 
+<a href="https://www.linkedin.com/in/eduardo-jesus-/">Eduardo Jesus</a>, 
+<a href="https://www.linkedin.com/in/luiz-gustavo-0b33b62b7/">Luiz Oliveira</a>, 
+<a href="https://www.linkedin.com/in/bruno-gabriel-giordano-guilherme-kadayan-ab86762a0/">Bruno Kadayan</a>, 
+<a href="https://github.com/ViniCadena1405">Vinícius Cadena</a>
+</a> 
+is licensed under 
+<a href="https://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">
+Creative Commons Attribution 4.0 International
+</a>
+</p>

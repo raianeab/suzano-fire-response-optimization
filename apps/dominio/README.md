@@ -2,7 +2,7 @@
 
 Este é o projeto `dominio` do repositório, desenvolvido em Java 11, organizado com Maven e utilizando JUnit 4 para testes.  
 
-O README descreve como configurar, compilar e gerar documentação e testes do projeto.
+O README descreve como configurar, compilar e gerar documentação e testes do projeto. O objetivo dessas instruções é fazer com que o projeto seja executado no `Visual Studio Code` sem apresentar erros.
 
 ---
 

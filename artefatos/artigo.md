@@ -10,21 +10,21 @@
 - Raiane Araujo Brandão
 - Vinícius de Castro Cadena
 
-## Materiais e métodos 
+## Materiais e Métodos 
 Nesta seção, são descritos os materiais e métodos empregados na construção da solução proposta. A organização foi estruturada em duas partes principais: 
 
-(i) infraestrutura e recursos técnicos utilizados no desenvolvimento, compreendendo as ferramentas computacionais, ambiente de programação, banco de dados e instrumentos de apoio empregados na implementação do sistema;
+(i) infraestrutura e recursos técnicos utilizados no desenvolvimento, compreendendo as ferramentas computacionais, o ambiente de programação, o banco de dados e os instrumentos de apoio empregados na implementação do sistema;
 
-(ii) procedimentos metodológicos adotados, incluindo a formulação matemática do problema de alocação de recursos como um modelo de fluxo em rede de custo mínimo, sua implementação algorítmica, integração ao sistema computacional e estratégia de validação por meio de cenários simulados e análise de desempenho.
+(ii) procedimentos metodológicos adotados, incluindo a formulação matemática do problema de alocação de recursos como um modelo de fluxo em rede de custo mínimo, sua implementação algorítmica, a integração ao sistema computacional e a estratégia de validação por meio de cenários simulados e análise de desempenho.
 
 ### Materiais
 Os materiais utilizados concentram-se em ferramentas computacionais e bases de dados necessárias para o desenvolvimento e teste do modelo matemático e do sistema implementado. Entre os principais recursos empregados, destacam-se:
-- **Visual Studio Code** – IDE utilizada para o desenvolvimento e organização do sistema em linguagem Java, permitindo versionamento, testes e estruturação modular do código;
-- **Java (OpenJDK 11.0.28 – Temurin 11.0.28+6, 64-Bit Server VM)** – linguagem escolhida para implementação da solução computacional, utilizada na modelagem dos algoritmos, estruturas de dados e regras de negócio do sistema;
-- **Neo4j** – banco de dados, não relacional, orientado a grafos utilizado para modelagem e armazenamento das relações entre bases, focos de incêndio e recursos operacionais, permitindo consultas estruturadas sobre conexões e caminhos na rede;
-- **Planilhas auxiliares** – utilizadas para orientação e modelagem do projeto.
+- **Visual Studio Code:** IDE utilizada para o desenvolvimento e organização do sistema em linguagem Java, permitindo versionamento, testes e estruturação modular do código;
+- **Java (OpenJDK 11.0.28 – Temurin 11.0.28+6, 64-Bit Server VM):** linguagem escolhida para implementação da solução computacional, utilizada na modelagem dos algoritmos, estruturas de dados e regras de negócio do sistema;
+- **Neo4j:** banco de dados, não relacional, orientado a grafos utilizado para modelagem e armazenamento das relações entre bases, focos de incêndio e recursos operacionais, permitindo consultas estruturadas sobre conexões e caminhos na rede;
+- **Planilhas auxiliares:** utilizadas para orientação e modelagem do projeto.
 
-Esses recursos possibilitam a modelagem, implementação, execução de testes e análise dos resultados obtidos.
+Esses recursos possibilitam a modelagem, a implementação, execução de testes e a análise dos resultados obtidos.
 
 ### Métodos
 
@@ -35,34 +35,34 @@ A construção metodológica foi guiada por critérios clássicos da Pesquisa Op
 
 #### Definição do Problema e Abordagem Matemática
 
-A empresa parceira enfrenta um desafio recorrente na tomada de decisão sobre qual base operacional deve responder a um foco de incêndio florestal. Cada ocorrência pode ser atendida por caminhões, aeronaves ou ambos, não havendo a obrigatoriedade de que uma única base seja responsável pelo combate. A decisão ideal depende de fatores como intensidade do incêndio, localização geográfica, acessibilidade da área e risco de propagação.
+A empresa parceira enfrenta um desafio recorrente na tomada de decisão sobre qual base operacional deve responder a um foco de incêndio florestal. Cada ocorrência pode ser atendida por caminhões, aeronaves ou ambos, não havendo a obrigatoriedade de que uma única base seja responsável pelo combate. A decisão ideal depende de fatores como a intensidade do incêndio, a localização geográfica, a acessibilidade da área e o risco de propagação.
 
-Esse cenário foi traduzido para uma formulação matemática por meio de um **modelo de Fluxo de Custo Mínimo em redes**, no qual a alocação de recursos é representada como um fluxo que parte de múltiplas origens (bases operacionais) em direção a múltiplos destinos (UPs com ocorrência ativa). A escolha por um modelo de fluxo em rede se mostrou particularmente adequada por permitir a representação explícita de restrições de disponibilidade, demandas, capacidades das rotas e custos associados ao deslocamento.
+Esse cenário foi traduzido para uma formulação matemática por meio de um **modelo de Fluxo de Custo Mínimo em redes**, no qual a alocação de recursos é representada como um fluxo que parte de múltiplas origens (bases operacionais) em direção a múltiplos destinos (UPs com ocorrência ativa). A escolha por um modelo de fluxo em rede mostrou-se particularmente adequada por permitir a representação explícita de restrições de disponibilidade, demandas, capacidades das rotas e custos associados ao deslocamento.
 
-A modelagem foi estruturada sobre um grafo bipartido direcionado, no qual cada aresta representa uma rota potencial entre uma base e uma UP, carregando um custo logístico agregado. Esse custo reflete aspectos operacionais reais, como tempo de deslocamento, distância geográfica e confiabilidade da rota, todos devidamente normalizados para permitir comparação entre alternativas.
+A modelagem foi estruturada sobre um grafo bipartido direcionado, no qual cada aresta representa uma rota potencial entre uma base e uma UP, carregando um custo logístico agregado. Esse custo reflete aspectos operacionais reais, como tempo de deslocamento, distância geográfica e confiabilidade da rota, todos devidamente normalizados para permitir a comparação entre alternativas.
 
-A priorização das UPs foi incorporada ao modelo por meio de um índice de criticidade que combina severidade do incêndio, valor estimado da madeira e idade da área de plantio. Esse índice atua como um peso estratégico no modelo, penalizando matematicamente o não atendimento de UPs mais críticas quando os recursos disponíveis são insuficientes para cobrir todas as ocorrências simultaneamente.
+A priorização das UPs foi incorporada ao modelo por meio de um índice de criticidade que combina a severidade do incêndio, o valor estimado da madeira e a idade da área de plantio. Esse índice atua como um peso estratégico no modelo, penalizando matematicamente o não atendimento de UPs mais críticas quando os recursos disponíveis são insuficientes para cobrir todas as ocorrências simultaneamente.
 
 A função objetivo do modelo equilibra, portanto, dois aspectos centrais da tomada de decisão: a minimização do custo logístico total das alocações realizadas e a minimização do déficit de atendimento ponderado pela prioridade das UPs. Esse equilíbrio é controlado por um parâmetro de ponderação, permitindo ajustar o comportamento do modelo conforme a estratégia operacional desejada.
 
 Do ponto de vista conceitual, a formulação atende a critérios importantes definidos para o trabalho: trata-se de um **problema de custo mínimo**, modelado como **fluxo em rede**, sem o uso de variáveis binárias. Todas as decisões são representadas por variáveis de fluxo inteiras, cuja integralidade é garantida teoricamente pelo Teorema da Integralidade de Fluxo, dado que capacidades e demandas são discretas.
 
-Os detalhes formais da modelagem matemática — incluindo definição completa de conjuntos, variáveis, parâmetros, função objetivo e restrições — estão apresentados em `modelagem_matematica.md`.
+Os detalhes formais da modelagem matemática — incluindo a definição completa de conjuntos, variáveis, parâmetros, função objetivo e restrições — estão apresentados em `modelagem_matematica.md`.
 
 
 **Representação em Grafo do Problema**
 
-A representação em grafo desempenha papel central na metodologia adotada. O problema é modelado como um grafo bipartido direcionado, no qual os nós de um lado representam as bases operacionais e os nós do outro representam as UPs com foco de incêndio ativo. As arestas conectam todas as combinações possíveis entre bases e UPs, refletindo a possibilidade de envio de recursos por diferentes rotas.
+A representação em grafo desempenha um papel central na metodologia adotada. O problema é modelado como um grafo bipartido direcionado, no qual os nós de um lado representam as bases operacionais e os nós do outro representam as UPs com foco de incêndio ativo. As arestas conectam todas as combinações possíveis entre bases e UPs, refletindo a possibilidade de envio de recursos por diferentes rotas.
 
 Essa estrutura gráfica não apenas facilita a visualização do problema, como também viabiliza a aplicação direta de algoritmos clássicos de otimização em redes, garantindo coerência entre a modelagem matemática e a estratégia de resolução.
 
-<br>
+<br> 
 <div align="center">
-<sub>Figura 2 - Representação Instância</sub>
+<sub>Figura 2 - Representação da Instância</sub>
 <img src="assets/img2ModelagemMat.png" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
-<br
+<br>
 
 #### Fundamentação e Escolha de Algoritmos Clássicos
 
@@ -86,12 +86,12 @@ O **Network Simplex** é uma especialização do método Simplex para problemas 
 
 A escolha do Network Simplex como abordagem complementar se justifica por sua robustez e eficiência em problemas de grande escala, além de sua capacidade de garantir soluções globalmente ótimas para problemas de fluxo de custo mínimo. No contexto deste trabalho, o algoritmo é particularmente relevante por lidar de forma eficaz com múltiplas origens, múltiplos destinos, custos nas arestas e restrições de capacidade.
 
-Assim como no SSP, a integralidade das soluções é garantida teoricamente, o que assegura viabilidade operacional sem a necessidade de variáveis binárias.
+Assim como no SSP, a integralidade das soluções é garantida teoricamente, o que assegura a viabilidade operacional sem a necessidade de variáveis binárias.
 
 
 #### Desenvolvimento Computacional
 
-A etapa de desenvolvimento computacional será realizada posteriormente, com implementação prevista em Java. O sistema será estruturado segundo princípios de Programação Orientada a Objetos, com separação clara entre camadas de modelagem do grafo, cálculo de custos e prioridades, execução dos algoritmos de fluxo, integração com banco de dados e interface.
+A etapa de desenvolvimento computacional será realizada posteriormente, com implementação prevista em Java. O sistema será estruturado segundo princípios de Programação Orientada a Objetos, com separação clara entre as camadas de modelagem do grafo, cálculo de custos e prioridades, execução dos algoritmos de fluxo, integração com o banco de dados e interface.
 
 A implementação será projetada para permitir comparações diretas entre diferentes algoritmos clássicos, reforçando o caráter experimental e analítico do trabalho.
 
@@ -105,11 +105,11 @@ Os resultados serão analisados sob três perspectivas complementares: consistê
 
 ## Trabalhos Relacionados
 
-Os incêndios florestais configuram-se como um dos principais desafios operacionais e ambientais da atualidade, sendo amplamente reconhecidos pelos impactos significativos à conservação da biodiversidade e da geodiversidade (FRANCA-ROCHA et al., 2017). A ocorrência recorrente ou de elevada intensidade pode comprometer a estrutura da vegetação, afetando diretamente a densidade de espécies lenhosas, a diversidade biológica e a capacidade de regeneração natural, além de provocar reduções na altura e no diâmetro dos indivíduos arbóreos (SILVA et al., 2011). Nesse contexto, além da dimensão ecológica, destaca-se o desafio operacional associado à necessidade de decisões rápidas e eficientes quanto à alocação de equipes, veículos e aeronaves no combate aos focos ativos.
+Os incêndios florestais configuram-se como um dos principais desafios operacionais e ambientais da atualidade. De acordo com Franca-Rocha et al. (2017), os incêndios são amplamente reconhecidos pelos impactos significativos à conservação da biodiversidade e da geodiversidade. A ocorrência recorrente ou de elevada intensidade pode comprometer a estrutura da vegetação, afetando diretamente a densidade de espécies lenhosas, a diversidade biológica e a capacidade de regeneração natural, além de provocar reduções na altura e no diâmetro dos indivíduos arbóreos (SILVA et al., 2011). Nesse contexto, além da dimensão ecológica, destaca-se o desafio operacional associado à necessidade de decisões rápidas e eficientes quanto à alocação de equipes, veículos e aeronaves no combate aos focos ativos.
 
 Diante da necessidade de selecionar bases operacionais e distribuir recursos de forma eficiente, diversos estudos têm modelado problemas semelhantes utilizando algoritmos clássicos da teoria dos grafos, especialmente em contextos de logística, transporte e resposta a emergências. Tais abordagens permitem representar bases, focos e rotas como nós e arestas em uma rede, viabilizando a aplicação de algoritmos como fluxo de custo mínimo, caminhos mínimos e circulação de custo mínimo para apoiar a tomada de decisão (TEZCAN, et al. 2025).
 
-A seleção dos trabalhos analisados nesta seção foi realizada por meio de buscas nas bases Google Scholar, arXiv e repositórios institucionais de universidades, priorizando artigos científicos recentes e disponíveis integralmente. Todos os artigos podem ser encontrados pelo Google Scholar. Foram utilizadas as seguintes palavras-chave em português e inglês: **alocação de recursos em incêndios florestais, otimização de despacho em emergências, fluxo em rede, fluxo de custo mínimo, circulação de custo mínimo, logística de emergência, graph optimization, minimum cost flow, emergency resource allocation, wildfire logistics optimization e network flow algorithms.**
+A seleção dos trabalhos analisados nesta seção foi realizada por meio de buscas nas bases Google Scholar, arXiv e repositórios institucionais de universidades, priorizando artigos científicos recentes e disponíveis integralmente. Todos os artigos podem ser encontrados pelo Google Scholar. Foram utilizadas as seguintes palavras-chave em português e inglês: **alocação de recursos em incêndios florestais, otimização de despacho em emergências, fluxo em rede, fluxo de custo mínimo, circulação de custo mínimo, logística de emergência, otimização em grafos, logística de incêndios florestais e algoritmos de fluxo em rede.**
 
 
 Os três trabalhos selecionados foram: Sahs (2024), desenvolvido no âmbito do programa de pós-graduação em Matemática da University of Nebraska Omaha e disponibilizado em seu repositório institucional; Wei et al. (2023), publicado na revista científica World Electric Vehicle Journal (MDPI)indexado em bases acadêmicas como Semantic Scholar, periódico internacional com processo de revisão por pares; e Wang, Wang e Yu (2019) disponibilizado na plataforma arXiv, publicado na IEEE Transactions on Pattern Analysis and Machine Intelligence, uma das principais revistas científicas da área de computação, igualmente revisada por pares.
@@ -118,58 +118,21 @@ Os trabalhos abordam, respectivamente, o algoritmo Network Simplex, o algoritmo 
 As citações ao longo do texto são apresentadas de forma indireta, conforme recomendação da ABNT, preservando a autoria intelectual das ideias. Os respectivos DOIs (Digital Object Identifier) são informados nas referências bibliográficas, conforme padrão normativo, garantindo rastreabilidade e autenticidade das fontes.
 
 
-### Trabalho 1 - Network Simplex (2024)
+### Trabalho 1: The Double-Pivot Network Simplex Method - Network Simplex (Sahs, 2024)
 
-O trabalho de Sahs (2024) investiga o desempenho computacional do
-algoritmo clássico Network Simplex aplicado ao problema de fluxo de
-custo mínimo em redes. O estudo parte do modelo tradicional de fluxo em
-rede, amplamente utilizado em contextos de transporte, logística e
-alocação de recursos, e concentra-se na estrutura algorítmica
-responsável pela atualização da base viável durante o processo de
-otimização.
+O trabalho de Sahs (2024) investiga o desempenho computacional do algoritmo clássico Network Simplex aplicado ao problema de fluxo de custo mínimo em redes. O estudo parte do modelo tradicional de fluxo em rede, amplamente utilizado em contextos de transporte, logística e alocação de recursos, e concentra-se na estrutura algorítmica responsável pela atualização da base viável durante o processo de otimização.
 
-O autor propõe uma estratégia denominada *double-pivot*, que modifica o
-processo de pivoteamento na árvore geradora básica do método. Enquanto o
-Network Simplex tradicional realiza atualizações locais na estrutura da
-solução, a abordagem proposta permite alterações mais amplas na base,
-com o objetivo de reduzir o número total de iterações necessárias até a
-convergência. O trabalho possui natureza predominantemente algorítmica e
-investiga propriedades estruturais do método, bem como seu comportamento
-computacional em instâncias de grande porte.
+Segundo Sahs (2024), a estratégia denominada *double-pivot*, modifica o processo de pivoteamento na árvore geradora básica do método. Enquanto o Network Simplex tradicional realiza atualizações locais na estrutura da solução, a abordagem proposta permite alterações mais amplas na base, com o objetivo de reduzir o número total de iterações necessárias até a convergência. O trabalho possui natureza predominantemente algorítmica e investiga propriedades estruturais do método, bem como seu comportamento computacional em instâncias de grande porte.
 
-O presente projeto também se fundamenta na modelagem de um sistema real
-como um problema de fluxo em rede de custo mínimo. Em ambos os casos, o
-sistema é representado por um grafo direcionado no qual nós representam
-entidades operacionais e arcos representam possibilidades de
-deslocamento ou transferência sujeitas a custos e limites de capacidade.
-A variável de decisão corresponde à quantidade de recurso alocada em
-cada arco, modelada como fluxo contínuo. A estrutura matemática preserva
-integralmente as leis de conservação de fluxo, não emprega variáveis
-binárias e mantém formulação linear explícita com estrutura de rede.
+O presente projeto também se fundamenta na modelagem de um sistema real como um problema de fluxo em rede de custo mínimo. Em ambos os casos, o sistema é representado por um grafo direcionado no qual nós representam entidades operacionais e arcos representam possibilidades de deslocamento ou transferência sujeitas a custos e limites de capacidade. A variável de decisão corresponde à quantidade de recurso alocada em cada arco, modelada como fluxo. A estrutura matemática preserva integralmente as leis de conservação de fluxo, não emprega variáveis binárias e mantém uma formulação linear explícita com estrutura de rede.
 
-A convergência conceitual entre o artigo e o presente projeto é
-significativa. Ambos assumem que a decisão ótima emerge da
-redistribuição eficiente de fluxo em uma rede capacitada com custos
-associados ao transporte. A diferença fundamental reside no foco de cada
-estudo. O trabalho possui orientação teórica e computacional, enquanto o
-presente projeto possui caráter aplicado, direcionado ao suporte à
-decisão em sistema real.
+A convergência conceitual entre o artigo e o presente projeto é significativa. Ambos assumem que a decisão ótima emerge da redistribuição eficiente de fluxo em uma rede capacitada com custos associados ao transporte. A diferença fundamental reside no foco de cada estudo: o trabalho de Sahs (2024) O trabalho possui orientação teórica e computacional, enquanto o presente projeto possui caráter aplicado, direcionado ao suporte à decisão em um sistema real.
 
-A principal contribuição do artigo está na demonstração de que
-modificações estruturais no mecanismo de pivoteamento podem produzir
-ganhos mensuráveis de eficiência sem alterar a natureza clássica do
-algoritmo. Como limitação em relação ao presente projeto, observa-se que
-o modelo analisado não incorpora características operacionais
-específicas de sistemas reais complexos, como múltiplas categorias de
-recursos com comportamentos distintos ou critérios operacionais
-adicionais na tomada de decisão.
+A principal contribuição do artigo está na demonstração de que modificações estruturais no mecanismo de pivoteamento podem produzir ganhos mensuráveis de eficiência sem alterar a natureza clássica do algoritmo. Como limitação em relação ao presente projeto, observa-se que o modelo analisado não incorpora características operacionais específicas de sistemas reais complexos, como múltiplas categorias de recursos com comportamentos distintos ou critérios operacionais adicionais na tomada de decisão.
 
 #### Modelagem Matemática do Trabalho 1
 
-O problema é formulado como um fluxo de custo mínimo em rede direcionada
-$G = (N, A)$. Cada arco $(i,j) \in A$ possui capacidade superior
-$u_{ij}$, custo unitário $c_{ij}$ e variável de decisão contínua
-$x_{ij}$.
+O problema é formulado como um fluxo de custo mínimo em uma rede direcionada $G = (N, A)$. Cada arco $(i,j) \in A$ possui capacidade superior $u_{ij}$, custo unitário $c_{ij}$ e variável de decisão $x_{ij}$.
 
 A função objetivo é dada por:
 
@@ -189,30 +152,26 @@ $$
 0 \le x_{ij} \le u_{ij}
 $$
 
-A solução ótima é obtida por meio do algoritmo Network Simplex, que
-mantém uma árvore básica viável e realiza pivoteamentos sucessivos até atingir a otimalidade quando não existem arcos não básicos com custo reduzido negativo
+A solução ótima é obtida por meio do algoritmo Network Simplex, que mantém uma árvore básica viável e realiza pivoteamentos sucessivos até atingir a otimalidade,, quando não existem arcos não básicos com custo reduzido negativo.
 
 
-### Trabalho 2 - Successive Shortest Path (2023)
+### Trabalho 2: Online Multiple Object Tracking Using Min-Cost Flow on Temporal Window for Autonomous Driving - Successive Shortest Path (Wei et al., 2023)
 
-O trabalho de Wei et al. (2023) formula o problema de associação temporal de entidades observadas como um problema de fluxo de custo mínimo em rede. O estudo é motivado pela necessidade de manter a consistência de rastreamento ao longo do tempo em sistemas dinâmicos, sendo o problema representado por uma rede expandida temporalmente em que cada arco representa uma possível associação entre estados consecutivos.
+O trabalho de Wei et al. (2023) formula o problema de associação temporal de entidades observadas como um problema de fluxo de custo mínimo em rede. O estudo é motivado pela necessidade de manter a consistência de rastreamento ao longo do tempo em sistemas dinâmicos, sendo o problema representado por uma rede expandida temporalmente, em que cada arco representa uma possível associação entre estados consecutivos.
 
-A solução de otimização é obtida por meio do algoritmo clássico Successive Shortest Path. O método constrói iterativamente uma solução ótima enviando fluxo ao longo de caminhos de custo mínimo na rede residual até que não existam melhorias adicionais possíveis. O algoritmo opera diretamente sobre a estrutura do grafo, atualizando custos reduzidos e capacidades residuais a cada iteração, mantendo-se estritamente dentro da classe de algoritmos clássicos de otimização em redes.
+Conforme Wei et al. (2023), a solução de otimização é obtida por meio do algoritmo clássico Successive Shortest Path. O método constrói iterativamente uma solução ótima, enviando fluxo ao longo de caminhos de custo mínimo na rede residual até que não existam melhorias adicionais possíveis. O algoritmo opera diretamente sobre a estrutura do grafo, atualizando custos reduzidos e capacidades residuais a cada iteração, mantendo-se estritamente dentro da classe de algoritmos clássicos de otimização em redes.
 
-A estrutura matemática do artigo apresenta elevada convergência com a modelagem adotada no presente projeto. Em ambos os casos, o sistema é representado como uma rede capacitada com custos associados aos arcos, e a decisão ótima corresponde à configuração de fluxo que minimiza o custo total global sob restrições de conservação de fluxo. A formulação é contínua, não utiliza variáveis binárias como elemento central da solução e preserva explicitamente a estrutura de grafo.
+A estrutura matemática do artigo apresenta elevada convergência com a modelagem adotada no presente projeto. Em ambos os casos, o sistema é representado como uma rede capacitada com custos associados aos arcos, e a decisão ótima corresponde à configuração de fluxo que minimiza o custo total global sob restrições de conservação de fluxo. A formulação, não utiliza variáveis binárias como elemento central da solução e preserva explicitamente a estrutura de grafo.
 
 Apesar da diferença de domínio de aplicação, a equivalência estrutural entre os modelos é clara. Ambos tratam da alocação ótima de entidades ao longo de uma rede com restrições físicas e custos operacionais. A diferença principal reside no tipo de entidade modelada e na interpretação do fluxo, enquanto a estrutura matemática e o mecanismo de solução permanecem essencialmente idênticos.
 
-O artigo apresenta como principal contribuição a demonstração de que um algoritmo clássico de fluxo de custo mínimo pode ser aplicado com sucesso em um sistema real dinâmico, preservando eficiência computacional e consistência global da solução. O método fornece solução ótima em termos de custo global, evitando decisões locais inconsistentes.
+O artigo apresenta como principal contribuição a demonstração de que um algoritmo clássico de fluxo de custo mínimo pode ser aplicado com sucesso em um sistema real dinâmico, preservando a eficiência computacional e a consistência global da solução. O método fornece uma solução ótima em termos de custo global, evitando decisões locais inconsistentes.
 
 Em relação ao presente projeto, a principal limitação do trabalho reside na ausência de características operacionais específicas de sistemas de alocação de recursos físicos. O modelo considera entidades homogêneas e não incorpora explicitamente múltiplas categorias de recursos com restrições operacionais distintas. Além disso, o foco do estudo está na consistência de associação temporal, e não no planejamento operacional de deslocamentos.
 
 #### Modelagem Matemática do Trabalho 2
 
-O sistema é representado por uma rede temporal direcionada $G = (N, A)$,
-na qual cada arco representa uma transição possível entre estados
-consecutivos. A variável de decisão $x_{ij}$ representa o fluxo
-associado à transição entre os nós $i$ e $j$.
+O sistema é representado por uma rede temporal direcionada $G = (N, A)$, na qual cada arco representa uma transição possível entre estados consecutivos. A variável de decisão $x_{ij}$ representa o fluxo associado à transição entre os nós $i$ e $j$.
 
 A função objetivo é:
 
@@ -232,19 +191,17 @@ $$
 0 \le x_{ij} \le u_{ij}
 $$
 
-A solução é obtida iterativamente pelo algoritmo Successive Shortest
-Path, que envia fluxo ao longo de caminhos de custo mínimo na rede
-residual até que não existam caminhos com custo reduzido negativo.
+A solução é obtida iterativamente pelo algoritmo Successive Shortest Path, que envia fluxo ao longo de caminhos de custo mínimo na rede residual até que não existam caminhos com custo reduzido negativo.
 
 
 
-### Trabalho 3 – Minimum-Cost Circulation (Wang et al.)
+### Trabalho 3: Efficient Global Multi-object Tracking Under Minimum-cost Circulation Framework - Minimum-Cost Circulation (Wang, Wang e Yu, 2019)
 
-O trabalho de Wang, Wang e Yu (Efficient Global Multi-object Tracking Under Minimum-cost Circulation Framework) formula o problema de rastreamento global de múltiplos objetos como um problema de **circulação de custo mínimo** em rede. O estudo parte da modelagem clássica de fluxo em redes, porém utiliza a estrutura de *minimum-cost circulation* para garantir consistência global ao longo do tempo, eliminando a necessidade de fontes e sumidouros explícitos tradicionais.
+O trabalho de Wang, Wang e Yu (2019) formula o problema de rastreamento global de múltiplos objetos como um problema de **circulação de custo mínimo** em rede. O estudo parte da modelagem clássica de fluxo em redes, porém utiliza a estrutura de *minimum-cost circulation* para garantir consistência global ao longo do tempo, eliminando a necessidade de fontes e sumidouros explícitos tradicionais.
 
-O sistema é representado por um grafo direcionado expandido temporalmente, no qual cada detecção corresponde a nós conectados por arcos que representam possíveis associações entre estados consecutivos. Custos são atribuídos com base em similaridade, probabilidade ou consistência temporal. A solução ótima é obtida por meio de algoritmos clássicos de fluxo de custo mínimo aplicados à formulação de circulação, explorando propriedades estruturais da rede para garantir eficiência computacional.
+Segundo Wang, Wang e Yu (2020), o sistema é representado por um grafo direcionado expandido temporalmente, no qual cada detecção corresponde a nós conectados por arcos que representam possíveis associações entre estados consecutivos. Custos são atribuídos com base em similaridade, probabilidade ou consistência temporal. A solução ótima é obtida por meio de algoritmos clássicos de fluxo de custo mínimo aplicados à formulação de circulação, explorando propriedades estruturais da rede para garantir eficiência computacional.
 
-A convergência conceitual com o presente projeto é elevada. Em ambos os casos, o sistema é modelado como uma rede capacitada com custos associados aos arcos, e a decisão ótima emerge da redistribuição de fluxo que minimiza o custo total global sob restrições de conservação. A formulação é linear, contínua e preserva integralmente a estrutura de grafo.
+A convergência conceitual com o presente projeto é elevada. Em ambos os casos, o sistema é modelado como uma rede capacitada com custos associados aos arcos, e a decisão ótima emerge da redistribuição de fluxo que minimiza o custo total global sob restrições de conservação. A formulação é linear e preserva integralmente a estrutura de grafo.
 
 A principal diferença reside na natureza do problema. O artigo possui foco em consistência global de rastreamento visual, enquanto o presente projeto trata da alocação operacional de recursos físicos (caminhões, brigadistas e aeronaves) para combate a incêndios florestais. No artigo, o fluxo representa associações entre detecções; no projeto, o fluxo representa deslocamento efetivo de recursos.
 
@@ -253,10 +210,7 @@ A principal contribuição do trabalho está na demonstração de que a formula�
 
 #### Modelagem Matemática do Trabalho 3
 
-A rede é representada por $G = (N, A)$.
-
-Cada arco $(i,j) \in A$ possui custo unitário $c_{ij}$ e capacidade $u_{ij}$.
-A variável de decisão contínua é $x_{ij}$.
+A rede é representada por $G = (N, A)$. Cada arco $(i,j) \in A$ possui custo unitário $c_{ij}$ e capacidade $u_{ij}$. A variável de decisão contínua é $x_{ij}$.
 
 A função objetivo é:
 
@@ -293,23 +247,30 @@ A solução é obtida por algoritmos clássicos de fluxo de custo mínimo aplica
 
 ### Considerações sobre a Escolha dos Algoritmos
 
-Entre os três trabalhos analisados, apenas dois foram considerados mais adequados para fundamentar a modelagem matemática do problema da Suzano:
+Entre os três trabalhos analisados, apenas dois foram considerados mais adequados para fundamentar a modelagem matemática do problema da empresa parceira:
 
 - **Network Simplex**
 - **Successive Shortest Path**
 
-A formulação de Minimum-Cost Circulation (Trabalho 3, Efficient Global Multi-object Tracking Under Minimum-cost Circulation Framework), embora estruturalmente elegante e matematicamente consistente, não foi priorizada na modelagem adotada. Isso ocorre porque o problema operacional da Suzano apresenta fontes e demandas explícitas, correspondentes às bases operacionais e aos focos de incêndio, respectivamente, o que se ajusta de maneira mais natural ao modelo clássico de fluxo de custo mínimo com oferta e demanda definidas. Além disso, a interpretação operacional torna-se mais direta quando há separação clara entre nós de origem (bases) e nós de destino (focos), permitindo associar o fluxo à movimentação efetiva de recursos físicos.
+A formulação de **Minimum-Cost Circulation** (Trabalho 3, Efficient Global Multi-object Tracking Under Minimum-cost Circulation Framework), embora estruturalmente elegante e matematicamente consistente, não foi priorizada na modelagem adotada. Isso ocorre porque o problema operacional em questão apresenta fontes e demandas explícitas, correspondentes às bases operacionais e aos focos de incêndio, respectivamente, o que se ajusta de maneira mais natural ao modelo clássico de fluxo de custo mínimo com oferta e demanda definidas. Além disso, a interpretação operacional torna-se mais direta quando há uma separação clara entre nós de origem (bases) e nós de destino (focos), permitindo associar o fluxo à movimentação efetiva de recursos físicos.
 
-Por outro lado, a formulação de circulação pressupõe equilíbrio global fechado de fluxo, característica mais apropriada a problemas de consistência interna, como rastreamento de objetos, do que a contextos logísticos que envolvem consumo real e deslocamento físico de recursos. Dessa forma, os algoritmos Network Simplex e Successive Shortest Path apresentaram maior aderência estrutural, clareza interpretativa e compatibilidade com a dinâmica operacional do projeto, justificando sua priorização na modelagem matemática proposta.
+Por outro lado, a formulação de circulação pressupõe um equilíbrio global fechado de fluxo, característica mais apropriada a problemas de consistência interna, como orastreamento de objetos, do que a contextos logísticos que envolvem consumo real e deslocamento físico de recursos. Dessa forma, os algoritmos Network Simplex e Successive Shortest Path apresentaram maior aderência estrutural, clareza interpretativa e compatibilidade com a dinâmica operacional do projeto, justificando sua priorização na modelagem matemática proposta.
 
 ## Referências Bibliográficas
 
-SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. Dissertação (Mestrado em Ciência da Computação) — University of Nebraska at Omaha.
+FRANCA-ROCHA, W. J. S. et al. Are There Mega Fires in Brazilian Savannas? The National Park of Chapada Diamantina Case (Bahia, Brazil). *In*: GONÇALVES, A. J. B. et al. (org.). **Wildfires: Perspectives, Issues and Challenges of the 21st Century**. Hauppauge, NY: Nova Science Publishers, 2017. p. 29-54.
 
-WEI, H. et al. Online Multiple Object Tracking Using Min-Cost Flow on Temporal Window for Autonomous Driving. World Electric Vehicle Journal, v. 14, n. 9, 2023.
 
-FRANCA-ROCHA, W. J. S.; SANTOS, S. M. B.; GONCALVES, A. J. B.; FERREIRA-LEITE, F. Are There Mega Fires in Brazilian Savannas? The National Park of Chapada Diamantina Case (Bahia, Brazil) In: António José Bento Gonçalves; António Avelino Batista Vieira; Maria Rosário Melo Costa; José Tadeu Marques Aranha. (Org.). Wildfi res: Perspectives, Issues and Challenges of the 21st Century. 1ed. Hauppauge, NY: Nova Science Publishers, Inc. v. 1, 2017, p. 29-54. 
+SAHS, J. M. **The Double-Pivot Network Simplex Method**. 2024. Dissertação (Mestrado em Matemática) – University of Nebraska at Omaha, Omaha, 2024.
 
-SILVA, D. M.; LOIOLA, P. de P.; ROSATTI, N. B.; SILVA, I. A.; CIANCIARUSO, M. V.; BATALHA, M. A. Os Efeitos dos Regimes de Fogo sobre a Vegetação de Cerrado no Parque Nacional das Emas, GO: Considerações para a Conservação da Diversidade. Biodiversidade Brasileira, I(2), 2011, p. 26-39. 
 
-TEZCAN, Burcu; EREN, Tamer. Forest fire management and fire suppression strategies: a systematic literature review. Natural Hazards, v. 121, n. 9, p. 10485-10515, 2025.
+SILVA, D. M. et al. Os Efeitos dos Regimes de Fogo sobre a Vegetação de Cerrado no Parque Nacional das Emas, GO: Considerações para a Conservação da Diversidade. **Biodiversidade Brasileira**, Brasília, DF, v. 1, n. 2, p. 26-39, 2011.
+
+
+TEZCAN, B.; EREN, T. Forest fire management and fire suppression strategies: a systematic literature review. **Natural Hazards**, v. 121, n. 9, p. 10485-10515, 2025.
+
+
+WANG, Y.; WANG, C.; YU, F. Efficient Global Multi-object Tracking Under Minimum-cost Circulation Framework. *In*: EUROPEAN CONFERENCE ON COMPUTER VISION, 16., 2020, Glasgow. **Proceedings...** Cham: Springer, 2020. p. 1-17.
+
+
+WEI, H. et al. Online Multiple Object Tracking Using Min-Cost Flow on Temporal Window for Autonomous Driving. **World Electric Vehicle Journal**, v. 14, n. 9, p. 245, 2023. DOI: 10.3390/wevj14090245.

@@ -105,7 +105,7 @@ Os resultados serão analisados sob três perspectivas complementares: consistê
 
 ## Trabalhos Relacionados
 
-Os incêndios florestais configuram-se como um dos principais desafios operacionais e ambientais da atualidade. De acordo com Franca-Rocha et al. (2017), os incêndios são amplamente reconhecidos pelos impactos significativos à conservação da biodiversidade e da geodiversidade. A ocorrência recorrente ou de elevada intensidade pode comprometer a estrutura da vegetação, afetando diretamente a densidade de espécies lenhosas, a diversidade biológica e a capacidade de regeneração natural, além de provocar reduções na altura e no diâmetro dos indivíduos arbóreos (SILVA et al., 2011). Nesse contexto, além da dimensão ecológica, destaca-se o desafio operacional associado à necessidade de decisões rápidas e eficientes quanto à alocação de equipes, veículos e aeronaves no combate aos focos ativos.
+Os incêndios florestais configuram-se como um dos principais desafios operacionais e ambientais da atualidade. De acordo com Santos et al. (2022), os incêndios são amplamente reconhecidos pelos impactos significativos à conservação da biodiversidade e da geodiversidade. A ocorrência recorrente ou de elevada intensidade pode comprometer a estrutura da vegetação, afetando diretamente a densidade de espécies lenhosas, a diversidade biológica e a capacidade de regeneração natural, além de provocar reduções na altura e no diâmetro dos indivíduos arbóreos (SILVA et al., 2011). Nesse contexto, além da dimensão ecológica, destaca-se o desafio operacional associado à necessidade de decisões rápidas e eficientes quanto à alocação de equipes, veículos e aeronaves no combate aos focos ativos.
 
 Diante da necessidade de selecionar bases operacionais e distribuir recursos de forma eficiente, diversos estudos têm modelado problemas semelhantes utilizando algoritmos clássicos da teoria dos grafos, especialmente em contextos de logística, transporte e resposta a emergências. Tais abordagens permitem representar bases, focos e rotas como nós e arestas em uma rede, viabilizando a aplicação de algoritmos como fluxo de custo mínimo, caminhos mínimos e circulação de custo mínimo para apoiar a tomada de decisão (TEZCAN, et al. 2025).
 
@@ -258,19 +258,16 @@ Por outro lado, a formulação de circulação pressupõe um equilíbrio global 
 
 ## Referências Bibliográficas
 
-FRANCA-ROCHA, W. J. S. et al. Are There Mega Fires in Brazilian Savannas? The National Park of Chapada Diamantina Case (Bahia, Brazil). *In*: GONÇALVES, A. J. B. et al. (org.). **Wildfires: Perspectives, Issues and Challenges of the 21st Century**. Hauppauge, NY: Nova Science Publishers, 2017. p. 29-54.
+SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. 110 f. Dissertação (Mestrado em Matemática ) – Graduate College, University of Nebraska at Omaha, Omaha, 2024. Disponível em: https://doi.org/10.13140/RG.2.2.18687.62882. Acesso em: 26 fev. 2026.
+
+SANTOS, S. M. B. et al. Avaliação da regeneração da vegetação pós-incêndio no Parque Nacional da Chapada Diamantina do Brasil através de sensoriamento remoto. Physis Terrae - Revista Ibero-Afro-Americana de Geografia Física e Ambiente, v. 4, n. 1-2, p. 1-19, dez. 2022. Disponível em: https://doi.org/10.21814/physisterrae.4482. Acesso em: 26 fev. 2026.
+
+SILVA, D. M. et al. Os Efeitos dos Regimes de Fogo sobre a Vegetação de Cerrado no Parque Nacional das Emas, GO: Considerações para a Conservação da Diversidade. Biodiversidade Brasileira, Brasília, DF, v. 1, n. 2, p. 26-39, 2011. Disponível em: https://www.researchgate.net/publication/266078665. Acesso em: 26 fev. 2026.
 
 
-SAHS, J. M. **The Double-Pivot Network Simplex Method**. 2024. Dissertação (Mestrado em Matemática) – University of Nebraska at Omaha, Omaha, 2024.
+TEZCAN, B.; EREN, T. Forest fire management and fire suppression strategies: a systematic literature review. Natural Hazards, v. 121, n. 9, p. 10485-10515, 2025. Disponível em: https://doi.org/10.1007/s11069-025-07227-x. Acesso em: 26 fev. 2026.
 
+WANG, C.; WANG, Y.; YU, G. Efficient Global MOT Under Minimum-Cost Circulation Framework. IEEE Transactions on Pattern Analysis and Machine Intelligence, v. 44, n. 4, p. 1888-1904, abr. 2022. Disponível em: https://doi.org/10.1109/TPAMI.2020.3026257. Acesso em: 26 fev. 2026.
 
-SILVA, D. M. et al. Os Efeitos dos Regimes de Fogo sobre a Vegetação de Cerrado no Parque Nacional das Emas, GO: Considerações para a Conservação da Diversidade. **Biodiversidade Brasileira**, Brasília, DF, v. 1, n. 2, p. 26-39, 2011.
+WEI, H. et al. Online Multiple Object Tracking Using Min-Cost Flow on Temporal Window for Autonomous Driving. World Electric Vehicle Journal, v. 14, n. 9, p. 245, set. 2023. Disponível em: https://doi.org/10.3390/wevj14090245. Acesso em: 26 fev. 2026.
 
-
-TEZCAN, B.; EREN, T. Forest fire management and fire suppression strategies: a systematic literature review. **Natural Hazards**, v. 121, n. 9, p. 10485-10515, 2025.
-
-
-WANG, Y.; WANG, C.; YU, F. Efficient Global Multi-object Tracking Under Minimum-cost Circulation Framework. *In*: EUROPEAN CONFERENCE ON COMPUTER VISION, 16., 2020, Glasgow. **Proceedings...** Cham: Springer, 2020. p. 1-17.
-
-
-WEI, H. et al. Online Multiple Object Tracking Using Min-Cost Flow on Temporal Window for Autonomous Driving. **World Electric Vehicle Journal**, v. 14, n. 9, p. 245, 2023. DOI: 10.3390/wevj14090245.

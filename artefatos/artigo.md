@@ -1,4 +1,4 @@
-# Apagrafos
+# Apagrafo: Otimização no Combate a Incêndios
 
 **Autores:**
 - Anne Esther Lins Figueirôa
@@ -105,7 +105,7 @@ Os resultados serão analisados sob três perspectivas complementares: consistê
 
 ## Trabalhos Relacionados
 
-Os incêndios florestais configuram-se como um dos principais desafios operacionais e ambientais da atualidade. De acordo com Santos et al. (2022), os incêndios são amplamente reconhecidos pelos impactos significativos à conservação da biodiversidade e da geodiversidade. A ocorrência recorrente ou de elevada intensidade pode comprometer a estrutura da vegetação, afetando diretamente a densidade de espécies lenhosas, a diversidade biológica e a capacidade de regeneração natural, além de provocar reduções na altura e no diâmetro dos indivíduos arbóreos (SILVA et al., 2011). Nesse contexto, além da dimensão ecológica, destaca-se o desafio operacional associado à necessidade de decisões rápidas e eficientes quanto à alocação de equipes, veículos e aeronaves no combate aos focos ativos.
+Os incêndios florestais configuram-se como um dos principais desafios operacionais e ambientais da atualidade. De acordo com Santos et al. (2022), os incêndios são amplamente reconhecidos pelos impactos significativos à conservação da biodiversidade e da geodiversidade. Nesse contexto, além da dimensão ecológica, destaca-se o desafio operacional associado à necessidade de decisões rápidas e eficientes quanto à alocação de equipes, veículos e aeronaves no combate aos focos ativos.
 
 Diante da necessidade de selecionar bases operacionais e distribuir recursos de forma eficiente, diversos estudos têm modelado problemas semelhantes utilizando algoritmos clássicos da teoria dos grafos, especialmente em contextos de logística, transporte e resposta a emergências. Tais abordagens permitem representar bases, focos e rotas como nós e arestas em uma rede, viabilizando a aplicação de algoritmos como fluxo de custo mínimo, caminhos mínimos e circulação de custo mínimo para apoiar a tomada de decisão (TEZCAN, et al. 2025).
 
@@ -152,7 +152,7 @@ $$
 0 \le x_{ij} \le u_{ij}
 $$
 
-A solução ótima é obtida por meio do algoritmo Network Simplex, que mantém uma árvore básica viável e realiza pivoteamentos sucessivos até atingir a otimalidade,, quando não existem arcos não básicos com custo reduzido negativo.
+A solução ótima é obtida por meio do algoritmo Network Simplex, que mantém uma árvore básica viável e realiza pivoteamentos sucessivos até atingir a otimalidade, quando não existem arcos não básicos com custo reduzido negativo.
 
 
 ### Trabalho 2: Online Multiple Object Tracking Using Min-Cost Flow on Temporal Window for Autonomous Driving - Successive Shortest Path (Wei et al., 2023)
@@ -199,7 +199,7 @@ A solução é obtida iterativamente pelo algoritmo Successive Shortest Path, qu
 
 O trabalho de Wang, Wang e Yu (2019) formula o problema de rastreamento global de múltiplos objetos como um problema de **circulação de custo mínimo** em rede. O estudo parte da modelagem clássica de fluxo em redes, porém utiliza a estrutura de *minimum-cost circulation* para garantir consistência global ao longo do tempo, eliminando a necessidade de fontes e sumidouros explícitos tradicionais.
 
-Segundo Wang, Wang e Yu (2020), o sistema é representado por um grafo direcionado expandido temporalmente, no qual cada detecção corresponde a nós conectados por arcos que representam possíveis associações entre estados consecutivos. Custos são atribuídos com base em similaridade, probabilidade ou consistência temporal. A solução ótima é obtida por meio de algoritmos clássicos de fluxo de custo mínimo aplicados à formulação de circulação, explorando propriedades estruturais da rede para garantir eficiência computacional.
+Segundo Wang, Wang e Yu (2019), o sistema é representado por um grafo direcionado expandido temporalmente, no qual cada detecção corresponde a nós conectados por arcos que representam possíveis associações entre estados consecutivos. Custos são atribuídos com base em similaridade, probabilidade ou consistência temporal. A solução ótima é obtida por meio de algoritmos clássicos de fluxo de custo mínimo aplicados à formulação de circulação, explorando propriedades estruturais da rede para garantir eficiência computacional.
 
 A convergência conceitual com o presente projeto é elevada. Em ambos os casos, o sistema é modelado como uma rede capacitada com custos associados aos arcos, e a decisão ótima emerge da redistribuição de fluxo que minimiza o custo total global sob restrições de conservação. A formulação é linear e preserva integralmente a estrutura de grafo.
 
@@ -254,7 +254,7 @@ Entre os três trabalhos analisados, apenas dois foram considerados mais adequad
 
 A formulação de **Minimum-Cost Circulation** (Trabalho 3, Efficient Global Multi-object Tracking Under Minimum-cost Circulation Framework), embora estruturalmente elegante e matematicamente consistente, não foi priorizada na modelagem adotada. Isso ocorre porque o problema operacional em questão apresenta fontes e demandas explícitas, correspondentes às bases operacionais e aos focos de incêndio, respectivamente, o que se ajusta de maneira mais natural ao modelo clássico de fluxo de custo mínimo com oferta e demanda definidas. Além disso, a interpretação operacional torna-se mais direta quando há uma separação clara entre nós de origem (bases) e nós de destino (focos), permitindo associar o fluxo à movimentação efetiva de recursos físicos.
 
-Por outro lado, a formulação de circulação pressupõe um equilíbrio global fechado de fluxo, característica mais apropriada a problemas de consistência interna, como orastreamento de objetos, do que a contextos logísticos que envolvem consumo real e deslocamento físico de recursos. Dessa forma, os algoritmos Network Simplex e Successive Shortest Path apresentaram maior aderência estrutural, clareza interpretativa e compatibilidade com a dinâmica operacional do projeto, justificando sua priorização na modelagem matemática proposta.
+Por outro lado, a formulação de circulação pressupõe um equilíbrio global fechado de fluxo, característica mais apropriada a problemas de consistência interna, como o rastreamento de objetos, do que a contextos logísticos que envolvem consumo real e deslocamento físico de recursos. Dessa forma, os algoritmos Network Simplex e Successive Shortest Path apresentaram maior aderência estrutural, clareza interpretativa e compatibilidade com a dinâmica operacional do projeto, justificando sua priorização na modelagem matemática proposta.
 
 ## Referências Bibliográficas
 
@@ -262,12 +262,9 @@ SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. 110 f. Dissertação 
 
 SANTOS, S. M. B. et al. Avaliação da regeneração da vegetação pós-incêndio no Parque Nacional da Chapada Diamantina do Brasil através de sensoriamento remoto. Physis Terrae - Revista Ibero-Afro-Americana de Geografia Física e Ambiente, v. 4, n. 1-2, p. 1-19, dez. 2022. Disponível em: https://doi.org/10.21814/physisterrae.4482. Acesso em: 26 fev. 2026.
 
-SILVA, D. M. et al. Os Efeitos dos Regimes de Fogo sobre a Vegetação de Cerrado no Parque Nacional das Emas, GO: Considerações para a Conservação da Diversidade. Biodiversidade Brasileira, Brasília, DF, v. 1, n. 2, p. 26-39, 2011. Disponível em: https://www.researchgate.net/publication/266078665. Acesso em: 26 fev. 2026.
-
-
 TEZCAN, B.; EREN, T. Forest fire management and fire suppression strategies: a systematic literature review. Natural Hazards, v. 121, n. 9, p. 10485-10515, 2025. Disponível em: https://doi.org/10.1007/s11069-025-07227-x. Acesso em: 26 fev. 2026.
 
-WANG, C.; WANG, Y.; YU, G. Efficient Global MOT Under Minimum-Cost Circulation Framework. IEEE Transactions on Pattern Analysis and Machine Intelligence, v. 44, n. 4, p. 1888-1904, abr. 2022. Disponível em: https://doi.org/10.1109/TPAMI.2020.3026257. Acesso em: 26 fev. 2026.
+WANG, C.; WANG, Y.; YU, G. Efficient Global MOT Under Minimum-Cost Circulation Framework. IEEE Transactions on Pattern Analysis and Machine Intelligence, v. 44, n. 4, p. 1888-1904, abr. 2019. Disponível em: https://doi.org/10.1109/TPAMI.2020.3026257. Acesso em: 26 fev. 2026.
 
 WEI, H. et al. Online Multiple Object Tracking Using Min-Cost Flow on Temporal Window for Autonomous Driving. World Electric Vehicle Journal, v. 14, n. 9, p. 245, set. 2023. Disponível em: https://doi.org/10.3390/wevj14090245. Acesso em: 26 fev. 2026.
 

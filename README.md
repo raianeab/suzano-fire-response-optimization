@@ -7,7 +7,7 @@
 
 <br>
 
-# Nome do projeto Apagrafo
+# Apagrafo: Otimização no Combate a Incêndios
 
 ## Nome do grupo - Apagrafos
 
@@ -54,7 +54,7 @@
 
 
 #### Status e entregas por sprint
-- Sprint 1: 
+- Sprint 1: Entendimento do usuário, entendimento da experiência do usuário, classes de domínio do problema, modelagem matemática e representação do problema em grafos.
 - Sprint 2: 
 - Sprint 3: 
 - Sprint 4: 

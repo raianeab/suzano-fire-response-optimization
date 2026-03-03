@@ -22,6 +22,82 @@
 }
 
 /* ========================================
+   ABOUT PAGE
+   ======================================== */
+
+.about-page {
+    padding: 30px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    color: var(--text-dark);
+    background: #ffffff;
+}
+
+.about-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    line-height: 1.6;
+    font-size: 15px;
+}
+
+.about-text {
+    color: #1f2937;
+}
+
+.about-name {
+    color: #1f2937;
+    text-decoration: underline;
+    text-decoration-color: #1f2937;
+}
+
+.about-link {
+    color: #004AAD;
+    font-weight: 500;
+    text-decoration: underline;
+}
+
+.about-cta {
+    margin-top: 6px;
+}
+
+.gitlab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #1f2937;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.gitlab-btn:hover {
+    opacity: 0.95;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.gitlab-icon svg {
+    display: block;
+}
+
+.gitlab-icon img {
+    display: block;
+    width: 24px;
+    height: 24px;
+}
+
+.gitlab-label {
+    white-space: nowrap;
+}
+
+/* ========================================
    GRID SYSTEM
    ======================================== */
 

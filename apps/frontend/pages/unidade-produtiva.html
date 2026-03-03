@@ -1,14 +1,54 @@
-<div class="page-content">
-    <h1>Unidades Produtivas</h1>
-    <div class="widget-card">
-        <p>Esta página exibirá informações sobre as unidades produtivas monitoradas.</p>
-        <p>Funcionalidades planejadas:</p>
-        <ul>
-            <li>Lista de todas as unidades produtivas</li>
-            <li>Área monitorada por unidade</li>
-            <li>Status de risco de incêndio</li>
-            <li>Recursos alocados por unidade</li>
-            <li>Mapa de distribuição</li>
-        </ul>
-    </div>
+<div class="page-content up-page">
+    <h1>Bem-vindo!</h1>
+
+    <form class="up-form" id="up-form">
+        <div class="up-row">
+            <div class="up-field">
+                <label for="lat">Latitude</label>
+                <input id="lat" name="lat" type="text" placeholder="Latitude" />
+            </div>
+            <div class="up-field">
+                <label for="lng">Longitude</label>
+                <input id="lng" name="lng" type="text" placeholder="Longitude" />
+            </div>
+            <div class="up-field up-action">
+                <button type="button" class="primary-btn" id="collect-location">Coletar localização atual</button>
+            </div>
+        </div>
+
+        <div class="up-row">
+            <div class="up-field up-wide">
+                <label for="name">Nome</label>
+                <input id="name" name="name" type="text" placeholder="Nome" />
+            </div>
+            <div class="up-field">
+                <label for="animal">Animal</label>
+                <input id="animal" name="animal" type="text" placeholder="Urso" />
+            </div>
+            <div class="up-field">
+                <label for="base">Base</label>
+                <input id="base" name="base" type="text" placeholder="SP" />
+            </div>
+        </div>
+
+        <div class="up-row up-submit">
+            <button type="submit" class="primary-btn">Adicionar</button>
+        </div>
+    </form>
 </div>
+
+<script>
+    (function() {
+        const form = document.getElementById('up-form');
+        const collectBtn = document.getElementById('collect-location');
+
+        collectBtn.addEventListener('click', () => {
+            // Placeholder: integrar com geolocalização futuramente
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Placeholder: enviar dados ao backend futuramente
+        });
+    })();
+</script>

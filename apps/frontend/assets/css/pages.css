@@ -591,6 +591,76 @@
     border-top: 1px solid #e2e8f0;
 }
 
+/* ========================================
+   ADICIONAR UP
+   ======================================== */
+
+.up-page h1 {
+    font-size: 22px;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+.up-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.up-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.up-row.up-submit {
+    grid-template-columns: 200px;
+}
+
+.up-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.up-field label {
+    font-size: 14px;
+    color: var(--text-dark);
+}
+
+.up-field input {
+    padding: 12px 10px;
+    border: 1px solid #d0d7e2;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--text-dark);
+    outline: none;
+}
+
+.up-field input::placeholder {
+    color: #8c8c8c;
+}
+
+.up-field input:focus {
+    border-color: var(--apagrafo-blue);
+    box-shadow: 0 0 0 2px rgba(0, 74, 153, 0.12);
+}
+
+.up-field.up-action {
+    align-self: flex-start;
+}
+
+.up-field.up-wide {
+    grid-column: span 2;
+}
+
+.up-form .primary-btn {
+    width: 200px;
+    justify-content: center;
+}
+
 .sq {
     width: 10px;
     height: 10px;

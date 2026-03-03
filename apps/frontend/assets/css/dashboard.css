@@ -204,6 +204,14 @@ h3 {
     width: 100%;
 }
 
+.donut-table-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
 /* MAPA */
 .map-container {
     flex: 1;
@@ -298,7 +306,8 @@ h3 {
     /* Remove a borda da última linha para igualar à imagem */
 }
 
-.donut-wrapper {
+.donut-wrapper,
+.donut-wrapper-alt {
     flex: 1;
     display: flex;
     align-items: center;

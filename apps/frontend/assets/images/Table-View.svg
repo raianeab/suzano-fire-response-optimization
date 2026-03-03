@@ -1,0 +1,22 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<rect width="20" height="20" fill="#1E1E1E"/>
+<path d="M-5691 -5949C-5691 -5950.1 -5690.1 -5951 -5689 -5951H6306C6307.1 -5951 6308 -5950.1 6308 -5949V6854C6308 6855.1 6307.1 6856 6306 6856H-5689C-5690.1 6856 -5691 6855.1 -5691 6854V-5949Z" fill="#444444"/>
+<path d="M-5689 -5951V-5950H6306V-5951V-5952H-5689V-5951ZM6308 -5949H6307V6854H6308H6309V-5949H6308ZM6306 6856V6855H-5689V6856V6857H6306V6856ZM-5691 6854H-5690V-5949H-5691H-5692V6854H-5691ZM-5689 6856V6855C-5689.55 6855 -5690 6854.55 -5690 6854H-5691H-5692C-5692 6855.66 -5690.66 6857 -5689 6857V6856ZM6308 6854H6307C6307 6854.55 6306.55 6855 6306 6855V6856V6857C6307.66 6857 6309 6855.66 6309 6854H6308ZM6306 -5951V-5950C6306.55 -5950 6307 -5949.55 6307 -5949H6308H6309C6309 -5950.66 6307.66 -5952 6306 -5952V-5951ZM-5689 -5951V-5952C-5690.66 -5952 -5692 -5950.66 -5692 -5949H-5691H-5690C-5690 -5949.55 -5689.55 -5950 -5689 -5950V-5951Z" fill="white" fill-opacity="0.1"/>
+<g clip-path="url(#clip0_0_1)">
+<rect width="1609" height="941" transform="translate(-1121 -254)" fill="white"/>
+<rect x="-10" y="-9" width="40" height="39" rx="5" fill="#B9B9B9" fill-opacity="0.2"/>
+<rect x="-9.5" y="-8.5" width="39" height="38" rx="4.5" stroke="black" stroke-opacity="0.15"/>
+<rect x="-220.5" y="-25.5" width="311" height="304" rx="9.5" stroke="black" stroke-opacity="0.23"/>
+<rect x="-801.5" y="-76.5" width="1267" height="697" rx="9.5" stroke="black" stroke-opacity="0.23"/>
+<rect width="20" height="20" fill="url(#pattern0_0_1)"/>
+</g>
+<defs>
+<pattern id="pattern0_0_1" patternContentUnits="objectBoundingBox" width="1" height="1">
+<use xlink:href="#image0_0_1" transform="scale(0.0111111)"/>
+</pattern>
+<clipPath id="clip0_0_1">
+<rect width="1609" height="941" fill="white" transform="translate(-1121 -254)"/>
+</clipPath>
+<image id="image0_0_1" width="90" height="90" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAABaCAYAAAA4qEECAAAACXBIWXMAAAsTAAALEwEAmpwYAAABi0lEQVR4nO2cQU4CQBAESxN8A75QxXcqKn5G8d7GhKungd2dpiuZY4dUhcBtIYQQQgghhBBCCMbcAjfNttO4A56BPfADyPR+gFdgB2xGR74HPheIoMF3ALYjv8nXGFmn+xj1zX5eQFaT72lE6LcFRDX5/n6zL85xAVFNvu8Rof/78GzPTEdhJTTW2xIdhZXQWG9LdBRWQmO9LdFRWAmN9bbEfx98bXdxZgtqkUtoEhqnS2gSGqebFjrbM9NRWAmN9bZER2ElNNbbEh2FldBYb0t0FFZCY70t0VFYCY31tkRHYSU01tsSHYWV0FhvS3QUVkJjvS3RUVgJjfW2REdhJTTW2xIdhZXQWG9LdBRWQmO9LdFRWAmN9bZER2ElNNbbEh2FldBYb0t0FFZCY70t0VFYCY31tkRHYSU01tsSHYWV0FhvS+Q5NvgaEXq/gKgm38uI0LsFRDX5Hkc9AntYQFaT7n3k88bb06uz1xh5y2A2p1dnX8z/II8nx4cZD3WHEEIIIYQQQgghsCC/mUMah3bCJNsAAAAASUVORK5CYII="/>
+</defs>
+</svg>

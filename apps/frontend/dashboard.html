@@ -10,6 +10,43 @@
 </head>
 
 <body>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Toggle buttons for all widgets
+            document.querySelectorAll('.view-toggles .toggle-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const view = this.dataset.view;
+                    const widget = this.closest('.widget-card');
+                    
+                    // Para table-widget
+                    if (widget.classList.contains('table-widget')) {
+                        const tableWrapper = widget.querySelector('.resources-table-wrapper');
+                        const chartWrapper = widget.querySelector('.donut-wrapper-alt');
+                        if (view === 'table') {
+                            tableWrapper.style.display = 'flex';
+                            chartWrapper.style.display = 'none';
+                        } else if (view === 'chart') {
+                            tableWrapper.style.display = 'none';
+                            chartWrapper.style.display = 'flex';
+                        }
+                    }
+                    
+                    // Para chart-widget
+                    if (widget.classList.contains('chart-widget')) {
+                        const chartWrapper = widget.querySelector('.donut-wrapper');
+                        const tableWrapper = widget.querySelector('.donut-table-wrapper');
+                        if (view === 'table') {
+                            tableWrapper.style.display = 'flex';
+                            chartWrapper.style.display = 'none';
+                        } else if (view === 'chart') {
+                            tableWrapper.style.display = 'none';
+                            chartWrapper.style.display = 'flex';
+                        }
+                    }
+                });
+            });
+        });
+    </script>
     <div class="app-container">
         <aside class="sidebar">
             <div class="logo-area">
@@ -67,8 +104,8 @@
                             <div class="card-title-row">
                                 <h3>Recursos alocados</h3>
                                 <div class="view-toggles">
-                                    <button class="toggle-btn">📋</button>
-                                    <button class="toggle-btn">🕒</button>
+                                    <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Logo de Tabela"></button>
+                                    <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
                                 </div>
                             </div>
                             <div class="resources-table-wrapper">
@@ -95,14 +132,22 @@
                                     </tbody>
                                 </table>
                             </div>
+                            <div class="donut-wrapper-alt" style="display: none;">
+                                <div class="donut-chart"></div>
+                                <div class="donut-legend">
+                                    <div><span class="sq c1"></span> Caminhão</div>
+                                    <div><span class="sq c2"></span> Aeronave</div>
+                                    <div><span class="sq c3"></span> Brigadista</div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="widget-card chart-widget">
                             <div class="card-title-row">
                                 <h3>Recursos disponíveis</h3>
                                 <div class="view-toggles">
-                                    <button class="toggle-btn">📊</button>
-                                    <button class="toggle-btn">🕒</button>
+                                    <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Logo de Tabela"></button>
+                                    <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
                                 </div>
                             </div>
                             <div class="donut-wrapper">
@@ -112,6 +157,30 @@
                                     <div><span class="sq c2"></span> Aeronave</div>
                                     <div><span class="sq c3"></span> Brigadista</div>
                                 </div>
+                            </div>
+                            <div class="donut-table-wrapper" style="display: none;">
+                                <table class="resources-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Tipo</th>
+                                            <th>Quantidade</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Caminhão</td>
+                                            <td>10</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Aeronave</td>
+                                            <td>10</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Brigadista</td>
+                                            <td>10</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>

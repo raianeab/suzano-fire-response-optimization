@@ -441,3 +441,7 @@ h3 {
 .c3 {
     background: #93c5fd;
 }
+
+a {
+    text-decoration: none;
+}

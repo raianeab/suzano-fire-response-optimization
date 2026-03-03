@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico de Ocorrências - Operador</title>
+    <link rel="stylesheet" href="./assets/css/hist-ocorrencias.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.view-toggles .toggle-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const view = this.dataset.view;
+                    const widget = this.closest('.widget-card');
+
+                    // Lógica para alternar entre tabela e gráfico
+                    const tableWrapper = widget.querySelector('.resources-table-wrapper') || widget.querySelector('.donut-table-wrapper');
+                    const chartWrapper = widget.querySelector('.donut-wrapper-alt') || widget.querySelector('.donut-wrapper');
+
+                    if (view === 'table') {
+                        tableWrapper.style.display = 'flex';
+                        chartWrapper.style.display = 'none';
+                    } else {
+                        tableWrapper.style.display = 'none';
+                        chartWrapper.style.display = 'flex';
+                    }
+                });
+            });
+        });
+    </script>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <img src="./assets/images/logo-apagrafo.png" alt="Apagrafo Logo" class="main-logo">
+            </div>
+            <nav class="side-nav">
+                <span class="nav-label">Menu</span>
+                <div class="nav-item"><a href="dashboard-operador.html">Página Inicial</a></div>
+                <div class="nav-item active">Histórico de ocorrências</div>
+                <div class="nav-item">Editar rastreadores</div>
+                <div class="nav-item">Adicionar ocorrência</div>
+                <div class="nav-item">Adicionar UP</div>
+                <div class="nav-item">Sobre o sistema</div>
+            </nav>
+            <div class="logout-footer">
+                <div class="logout-btn">Sair</div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <h2>Bem-vindo!</h2>
+                <div class="header-datetime">Fevereiro, 19 2026 | 16:32:11</div>
+            </header>
+
+            <div class="dashboard-viewport">
+                <div class="action-bar">
+                    <button class="btn-pdf">Baixar Relatório PDF</button>
+                    <span class="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
+                </div>
+
+                <div class="search-container">
+                    <input type="text" placeholder="Digite aqui para pesquisar" class="search-input">
+                    <span class="search-icon">🔍</span>
+                </div>
+
+                <div class="filters-card">
+                    <p class="filter-label">Filtrar ocorrências por:</p>
+                    <div class="filter-row">
+                        <select class="filter-select">
+                            <option>Base</option>
+                        </select>
+                        <select class="filter-select">
+                            <option>Fazenda</option>
+                        </select>
+                        <div class="period-container">
+                            <label>Período:</label>
+                            <input type="text" placeholder="dd/mm/aaaa" class="filter-select date-input">
+                            <span>a</span>
+                            <input type="text" placeholder="dd/mm/aaaa" class="filter-select date-input">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="occurrence-list">
+                    <div class="occurrence-card">
+                        <div class="occurrence-header">
+                            <strong>Ocorrência 4</strong> | Fevereiro, 24 2026 | 17:23 | Aberta por Hamilton Silva
+                        </div>
+                        <div class="tag-row">
+                            <span class="tag gray">UP49</span>
+                            <span class="tag gray">Base RJ</span>
+                            <span class="tag gray">Fazenda Ovelha</span>
+                            <span class="tag gray">Tipo Rasteiro</span>
+                            <span class="tag gray">Nível Alto</span>
+                            <span class="tag gray">Recursos necessários: 1 aeronave, 2 caminhões e 3 brigadistas</span>
+                        </div>
+                        <div class="status-row">
+                            <div class="tag green-info">Recursos alocados: Rastreador23 (1 aeronave) e Rastreador22 (2
+                                caminhões e 3 brigadistas).</div>
+                            <div class="status-badge red">Em Combate <span class="arrow-down">▼</span></div>
+                        </div>
+                    </div>
+
+                    <div class="occurrence-card">
+                        <div class="occurrence-header">
+                            <strong>Ocorrência 3</strong> | Fevereiro, 24 2026 | 17:23 | Aberta por Cláudia Souza
+                        </div>
+                        <div class="tag-row">
+                            <span class="tag gray">UP50</span>
+                            <span class="tag gray">Base MS</span>
+                            <span class="tag gray">Fazenda Abelha</span>
+                            <span class="tag gray">Tipo Rasteiro</span>
+                            <span class="tag gray">Nível Alto</span>
+                            <span class="tag gray">Recursos necessários: 1 aeronave, 2 caminhões e 3 brigadistas</span>
+                        </div>
+                        <div class="status-row">
+                            <div class="tag green-info">Recursos alocados: Rastreador23 (1 aeronave) e Rastreador22 (2
+                                caminhões e 3 brigadistas).</div>
+                            <div class="status-badge orange">Em Supervisão <span class="arrow-down">▼</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

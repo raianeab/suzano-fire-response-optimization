@@ -68,7 +68,7 @@ Essa estrutura gráfica não apenas facilita a visualização do problema, como 
 
 <br> 
 <div align="center">
-<sub>Figura 1 - Representação da Instância</sub>
+<sub>Figura 2 - Representação da Instância</sub>
 <img src="assets/img2ModelagemMat.png" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
@@ -267,6 +267,9 @@ A formulação de **Minimum-Cost Circulation** (Trabalho 3, Efficient Global Mul
 Por outro lado, a formulação de circulação pressupõe um equilíbrio global fechado de fluxo, característica mais apropriada a problemas de consistência interna, como o rastreamento de objetos, do que a contextos logísticos que envolvem consumo real e deslocamento físico de recursos. Dessa forma, os algoritmos Network Simplex e Successive Shortest Path apresentaram maior aderência estrutural, clareza interpretativa e compatibilidade com a dinâmica operacional do projeto, justificando sua priorização na modelagem matemática proposta.
 
 ## Referências Bibliográficas
+
+MUNDO LOGÍSTICA. Gigantes da logística: operação Suzano. Mundo Logística, 2024. Disponível em: https://mundologistica.com.br/noticias/gigantes-da-logistica-operacao-suzano
+. Acesso em: 2 mar. 2026.
 
 SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. 110 f. Dissertação (Mestrado em Matemática ) – Graduate College, University of Nebraska at Omaha, Omaha, 2024. Disponível em: https://doi.org/10.13140/RG.2.2.18687.62882. Acesso em: 26 fev. 2026.
 

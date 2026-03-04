@@ -1,54 +1,54 @@
-<div class="page-content up-page">
-    <h1>Bem-vindo!</h1>
-
-    <form class="up-form" id="up-form">
-        <div class="up-row">
-            <div class="up-field">
-                <label for="lat">Latitude</label>
-                <input id="lat" name="lat" type="text" placeholder="Latitude" />
-            </div>
-            <div class="up-field">
-                <label for="lng">Longitude</label>
-                <input id="lng" name="lng" type="text" placeholder="Longitude" />
-            </div>
-            <div class="up-field up-action">
-                <button type="button" class="primary-btn" id="collect-location">Coletar localização atual</button>
-            </div>
+<div class="add-up-container" style="padding: 20px; font-family: 'Inter', sans-serif; color: #333;">
+    
+    <p style="font-weight: 500; margin-bottom: 10px;">Localização:</p>
+    <div style="display: flex; align-items: flex-end; gap: 15px; margin-bottom: 30px;">
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="lat">Latitude</label>
+            <input id="lat" type="text" style="width: 150px; height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px;">
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="lng">Longitude</label>
+            <input id="lng" type="text" style="width: 150px; height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px;">
         </div>
 
-        <div class="up-row">
-            <div class="up-field up-wide">
-                <label for="name">Nome</label>
-                <input id="name" name="name" type="text" placeholder="Nome" />
-            </div>
-            <div class="up-field">
-                <label for="animal">Animal</label>
-                <input id="animal" name="animal" type="text" placeholder="Urso" />
-            </div>
-            <div class="up-field">
-                <label for="base">Base</label>
-                <input id="base" name="base" type="text" placeholder="SP" />
-            </div>
+        <span style="margin-bottom: 10px; color: #666;">ou</span>
+
+        <button type="button" class="primary-btn" style="height: 42px; padding: 0 25px; background-color: #004691; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">
+            Coletar localização atual
+        </button>
+    </div>
+
+    <p style="font-weight: 500; margin-bottom: 10px;">Detalhes da UP:</p>
+    <div style="display: flex; align-items: flex-end; gap: 15px; margin-bottom: 30px;">
+        <div style="display: flex; flex-direction: column; gap: 5px; flex-grow: 1;">
+            <label for="name">Nome</label>
+            <input id="name" type="text" placeholder="Nome da Unidade" style="height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px;">
         </div>
 
-        <div class="up-row up-submit">
-            <button type="submit" class="primary-btn">Adicionar</button>
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="fazenda">Fazenda</label>
+            <select id="fazenda" style="width: 150px; height: 42px; border-radius: 8px; border: 1px solid #333; padding: 0 10px; background-color: white; cursor: pointer;">
+                <option value="" disabled selected>Urso</option>
+                <option value="fazenda1">Fazenda 1</option>
+                <option value="fazenda2">Fazenda 2</option>
+            </select>
         </div>
-    </form>
+
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="base">Base</label>
+            <select id="base" style="width: 150px; height: 42px; border-radius: 8px; border: 1px solid #333; padding: 0 10px; background-color: white; cursor: pointer;">
+                <option value="" disabled selected>SP</option>
+                <option value="base1">Base 1</option>
+                <option value="base2">Base 2</option>
+            </select>
+        </div>
+    </div>
+
+    <div style="margin-top: 10px;">
+        <button type="submit" style="width: 220px; height: 45px; background-color: #014999; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 500;">
+            Adicionar
+        </button>
+    </div>
+
 </div>
-
-<script>
-    (function() {
-        const form = document.getElementById('up-form');
-        const collectBtn = document.getElementById('collect-location');
-
-        collectBtn.addEventListener('click', () => {
-            // Placeholder: integrar com geolocalização futuramente
-        });
-
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            // Placeholder: enviar dados ao backend futuramente
-        });
-    })();
-</script>

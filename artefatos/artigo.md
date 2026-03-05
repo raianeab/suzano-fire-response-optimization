@@ -10,6 +10,16 @@
 - Raiane Araujo Brandão
 - Vinícius de Castro Cadena
 
+## Indrodução
+
+A Suzano é uma das maiores empresas globais do setor de celulose e papel, com operações amplamente distribuídas pelo território brasileiro e forte atuação no mercado internacional. Sua cadeia produtiva envolve desde o manejo de extensas áreas florestais até o transporte de madeira, processamento industrial e exportação por portos estratégicos, exigindo uma estrutura logística robusta e integrada. Essa operação envolve milhares de rotas de distribuição, grande volume de movimentação de madeira e uma rede de infraestrutura que inclui estradas internas, centros de distribuição e unidades industriais espalhadas pelo país, evidenciando a complexidade operacional associada às atividades florestais e logísticas.
+
+<br> <div align="center"> <strong>Figura 1 - Distribuição logística da empresa no Brasil</strong><br> <img src="assets/suzanoint.jpg" width="70%"><br> <sub>Fonte: Mundo Logística (2024)</sub> </div> <br>
+
+Nesse contexto, um dos desafios relevantes está relacionado ao gerenciamento de ocorrências de incêndios florestais, que podem comprometer áreas produtivas, gerar perdas econômicas significativas e impactar o funcionamento das operações. A resposta a esses eventos exige decisões rápidas sobre a mobilização de recursos para o combate aos incêndios de forma otimizada, visando à minimização de custos logísticos e das perdas de capital associadas ao avanço do fogo, especialmente quando múltiplos focos surgem simultaneamente em diferentes localidades. No entanto, a definição de quais bases operacionais devem atender cada ocorrência e em quais quantidades de recursos mobilizar costuma depender, em grande parte, da experiência operacional e da análise manual das equipes responsáveis. Essa situação pode dificultar a avaliação simultânea de diversos fatores relevantes, como a distância entre as bases e as áreas afetadas, o tempo de deslocamento, a disponibilidade de recursos e as características das áreas impactadas, incluindo a severidade do incêndio, o valor econômico da madeira e a idade do plantio.
+
+Diante desse cenário, observa-se que o combate a incêndios florestais em operações logísticas de grande escala envolve decisões complexas que precisam ser tomadas em curto intervalo de tempo e considerando múltiplas variáveis simultaneamente. Atualmente, a escolha de quais bases operacionais devem responder a cada foco de incêndio e quais recursos devem ser mobilizados é realizada majoritariamente de forma manual, baseada na experiência dos operadores e em informações disponíveis no momento da ocorrência. No entanto, esse processo nem sempre considera de forma integrada fatores relevantes como a distância entre as bases e o foco do incêndio, o tempo estimado de chegada, a disponibilidade de caminhões, equipes e aeronaves, a intensidade do foco, as condições de acessibilidade da área e a possibilidade de resposta combinada entre recursos terrestres e aéreos. Como consequência, podem ocorrer atrasos na resposta, utilização subótima dos recursos disponíveis e maior risco de propagação do incêndio, o que evidencia a relevância do problema no contexto operacional e logístico das atividades florestais. Assim, o objetivo deste artigo é desenvolver uma modelagem capaz de apoiar a tomada de decisão na alocação de recursos para o combate a incêndios florestais, determinando de forma estruturada quais bases operacionais devem atender cada ocorrência e em quais quantidades de recursos devem ser mobilizadas, considerando simultaneamente aspectos logísticos, operacionais e de priorização das áreas afetadas, de modo a tornar o processo de decisão mais eficiente, consistente e orientado por dados.
+
 ## Materiais e Métodos 
 Nesta seção, são descritos os materiais e métodos empregados na construção da solução proposta. A organização foi estruturada em duas partes principais: 
 
@@ -58,7 +68,7 @@ Essa estrutura gráfica não apenas facilita a visualização do problema, como 
 
 <br> 
 <div align="center">
-<sub>Figura 1 - Representação da Instância</sub>
+<sub>Figura 2 - Representação da Instância</sub>
 <img src="assets/img2ModelagemMat.png" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
@@ -257,6 +267,9 @@ A formulação de **Minimum-Cost Circulation** (Trabalho 3, Efficient Global Mul
 Por outro lado, a formulação de circulação pressupõe um equilíbrio global fechado de fluxo, característica mais apropriada a problemas de consistência interna, como o rastreamento de objetos, do que a contextos logísticos que envolvem consumo real e deslocamento físico de recursos. Dessa forma, os algoritmos Network Simplex e Successive Shortest Path apresentaram maior aderência estrutural, clareza interpretativa e compatibilidade com a dinâmica operacional do projeto, justificando sua priorização na modelagem matemática proposta.
 
 ## Referências Bibliográficas
+
+MUNDO LOGÍSTICA. Gigantes da logística: operação Suzano. Mundo Logística, 2024. Disponível em: https://mundologistica.com.br/noticias/gigantes-da-logistica-operacao-suzano
+. Acesso em: 2 mar. 2026.
 
 SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. 110 f. Dissertação (Mestrado em Matemática ) – Graduate College, University of Nebraska at Omaha, Omaha, 2024. Disponível em: https://doi.org/10.13140/RG.2.2.18687.62882. Acesso em: 26 fev. 2026.
 

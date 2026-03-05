@@ -17,7 +17,6 @@ public class BaseOperacional {
 
     private Long id;
     private String nome;
-    private String descricao;
     private String statusOperacional;
 
     /**
@@ -26,12 +25,11 @@ public class BaseOperacional {
      * Inicializa a base com nome, descrição e status operacional.
      *
      * @param nome nome da base operacional
-     * @param descricao descrição detalhada da base
+
      * @param statusOperacional situação atual da base
      */
-    public BaseOperacional(String nome, String descricao, String statusOperacional) {
+    public BaseOperacional(String nome, String statusOperacional) {
         this.nome = nome;
-        this.descricao = descricao;
         this.statusOperacional = statusOperacional;
     }
 
@@ -54,15 +52,6 @@ public class BaseOperacional {
     }
 
     /**
-     * Retorna a descrição da base operacional.
-     *
-     * @return descrição da base
-     */
-    public String getDescricao() {
-        return descricao;
-    }
-
-    /**
      * Retorna o status operacional da base.
      *
      * @return status atual da base
@@ -80,14 +69,6 @@ public class BaseOperacional {
         this.nome = nome;
     }
 
-    /**
-     * Atualiza a descrição da base operacional.
-     *
-     * @param descricao nova descrição da base
-     */
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
-    }
 
     /**
      * Atualiza o status operacional da base.

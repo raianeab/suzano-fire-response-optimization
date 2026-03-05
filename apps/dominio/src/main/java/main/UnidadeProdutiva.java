@@ -3,8 +3,9 @@ package main;
 /**
  * Classe que representa uma Unidade Produtiva.
  *
- * Uma unidade produtiva possui um código identificador
- * e uma área territorial associada.
+ * Uma unidade produtiva possui um código identificador,
+ * uma área territorial associada, coordenadas geográficas
+ * e a fazenda operacional à qual pertence.
  *
  * Essa entidade pode ser utilizada para representar áreas
  * operacionais, propriedades rurais ou regiões produtivas
@@ -18,19 +19,29 @@ public class UnidadeProdutiva {
     private Long id;
     private String codigo;
     private Double area;
+    private Double latitude;
+    private Double longitude;
+    private FazendaOperacional fazenda;
 
     /**
      * Construtor da classe UnidadeProdutiva.
      *
-     * Inicializa a unidade produtiva com seu código
-     * e área correspondente.
+     * Inicializa a unidade produtiva com seu código,
+     * área, coordenadas geográficas e fazenda operacional associada.
      *
      * @param codigo código identificador da unidade
-     * @param area área total da unidade (em hectares ou km²)
+     * @param area área total da unidade em hectares
+     * @param latitude coordenada geográfica de latitude
+     * @param longitude coordenada geográfica de longitude
+     * @param fazenda fazenda operacional à qual pertence
      */
-    public UnidadeProdutiva(String codigo, Double area) {
+    public UnidadeProdutiva(String codigo, Double area, Double latitude,
+                            Double longitude, FazendaOperacional fazenda) {
         this.codigo = codigo;
         this.area = area;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.fazenda = fazenda;
     }
 
     /**
@@ -54,10 +65,37 @@ public class UnidadeProdutiva {
     /**
      * Retorna a área da unidade produtiva.
      *
-     * @return área da unidade
+     * @return área da unidade em hectares
      */
     public Double getArea() {
         return area;
+    }
+
+    /**
+     * Retorna a latitude da unidade produtiva.
+     *
+     * @return latitude da unidade
+     */
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    /**
+     * Retorna a longitude da unidade produtiva.
+     *
+     * @return longitude da unidade
+     */
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    /**
+     * Retorna a fazenda operacional associada à unidade produtiva.
+     *
+     * @return fazenda operacional
+     */
+    public FazendaOperacional getFazenda() {
+        return fazenda;
     }
 
     /**
@@ -79,13 +117,40 @@ public class UnidadeProdutiva {
     }
 
     /**
+     * Atualiza a latitude da unidade produtiva.
+     *
+     * @param latitude nova latitude
+     */
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    /**
+     * Atualiza a longitude da unidade produtiva.
+     *
+     * @param longitude nova longitude
+     */
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
+    /**
+     * Atualiza a fazenda operacional associada.
+     *
+     * @param fazenda nova fazenda operacional
+     */
+    public void setFazenda(FazendaOperacional fazenda) {
+        this.fazenda = fazenda;
+    }
+
+    /**
      * Calcula a distância estimada até a base operacional mais próxima.
      *
      * Atualmente retorna um valor fixo para fins de simulação.
      * Em uma implementação futura, esse cálculo poderá considerar
      * coordenadas geográficas e algoritmos de distância.
      *
-     * @return distância estimada até a base mais próxima (em quilômetros)
+     * @return distância estimada até a base mais próxima em quilômetros
      */
     public Double calcularDistanciaBaseProxima() {
         return 15.5;

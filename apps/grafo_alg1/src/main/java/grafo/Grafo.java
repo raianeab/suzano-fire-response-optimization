@@ -1,62 +1,59 @@
 package grafo;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class Grafo {
+    private List<No> nosOrigem;
+    private List<No> nosDestino;
+    private Map<Long, No> nosporId;
 
-    private int numeroNos;
-    private List<List<Aresta>> adj;
+    public Grafo() {
+        this.nosOrigem = new ArrayList<>();
+        this.nosDestino = new ArrayList<>();
+        this.nosporId = new HashMap<>();
+    }
 
-    public Grafo(int numeroNos) {
-        this.numeroNos = numeroNos;
-        adj = new ArrayList<>();
+    public void adicionarNoOrigem(long id) {
+        No no = new No(id);
+        nosOrigem.add(no);
+        nosporId.put(id, no);
+    }
 
-        for (int i = 0; i < numeroNos; i++) {
-            adj.add(new ArrayList<>());
+    public void adicionarNoDestino(long id, int demanda) {
+        No no = new No(id, demanda);
+        nosDestino.add(no);
+        nosporId.put(id, no);
+    }
+
+    public void adicionarAresta(long rastreadorId, long upId, double custoLogistico, int capacidade) {
+        No origem = nosporId.get(rastreadorId);
+        No destino = nosporId.get(upId);
+        if (origem != null && destino != null) {
+            Aresta aresta = new Aresta(rastreadorId, upId, custoLogistico, capacidade);
+            origem.adicionarAresta(aresta);
         }
     }
 
-    public int tamanho() {
-        return numeroNos;
+    public No getNoPorId(long id)
+    {
+        return nosporId.get(id);
+    }
+    public List<No> getNosOrigem()
+    {
+        return nosOrigem;
+    }
+    public List<No> getNosDestino()
+    {
+        return nosDestino;
     }
 
-    public List<Aresta> adj(int u) {
-        validarNo(u);
-        return adj.get(u);
-    }
-
-    public void adicionarAresta(int origem, int destino, double custo, int capacidade) {
-        validarNo(origem);
-        validarNo(destino);
-
-        if (capacidade < 0) {
-            throw new IllegalArgumentException("capacidade < 0");
-        }
-
-        Aresta ida = new Aresta(origem, destino, custo, capacidade);
-        Aresta volta = new Aresta(destino, origem, -custo, 0);
-
-        ida.setReversa(volta);
-        volta.setReversa(ida);
-
-        adj.get(origem).add(ida);
-        adj.get(destino).add(volta);
-    }
-
-    private void validarNo(int u) {
-        if (u < 0 || u >= numeroNos) {
-            throw new IllegalArgumentException("Nó inválido: " + u);
-        }
-    }
-
-    public List<Aresta> arestas() {
-        List<Aresta> lista = new ArrayList<>();
-
-        for (int u = 0; u < numeroNos; u++) {
-            lista.addAll(adj.get(u));
-        }
-
-        return lista;
+    public boolean temDemandaInsatisfeita() {
+        for (No no : nosDestino)
+            if (no.getDemanda() > 0)
+                return true;
+        return false;
     }
 }

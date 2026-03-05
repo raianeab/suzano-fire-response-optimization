@@ -19,6 +19,7 @@ public class NucleoOperacional {
     private String codigo;
     private String nome;
     private String status;
+    private BaseOperacional base;
 
     /**
      * Construtor da classe NucleoOperacional.
@@ -29,10 +30,11 @@ public class NucleoOperacional {
      * @param nome nome do núcleo operacional
      * @param status status atual do núcleo
      */
-    public NucleoOperacional(String codigo, String nome, String status) {
+    public NucleoOperacional(String codigo, String nome, String status, BaseOperacional base) {
         this.codigo = codigo;
         this.nome = nome;
         this.status = status;
+        this.base = base;
     }
 
     /**
@@ -71,6 +73,11 @@ public class NucleoOperacional {
         return status;
     }
 
+    public BaseOperacional getBase()
+    {
+        return base;
+    }
+
     /**
      * Atualiza o código identificador do núcleo.
      *
@@ -96,5 +103,10 @@ public class NucleoOperacional {
      */
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public void setBase(BaseOperacional base)
+    {
+        this.base = base;
     }
 }

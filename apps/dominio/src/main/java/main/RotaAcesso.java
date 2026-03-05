@@ -20,6 +20,8 @@ import java.time.LocalDateTime;
 public class RotaAcesso {
 
     private Long id;
+    private Long rastreadorId;
+    private Long upId;
     private Double distanciaKm;
     private int tempoEstimadoMinutos;
     private String tipoAcesso;
@@ -58,6 +60,24 @@ public class RotaAcesso {
      */
     public Long getId() {
         return id;
+    }
+
+    /**
+     * Retorna o identificador do rastreador associado à rota.
+     *
+     * @return id do rastreador
+     */
+    public Long getRastreadorId() {
+        return rastreadorId;
+    }
+
+    /**
+     * Retorna o identificador da unidade produtiva associada à rota.
+     *
+     * @return id da UP
+     */
+    public Long getUpId() {
+        return upId;
     }
 
     /**
@@ -112,6 +132,24 @@ public class RotaAcesso {
      */
     public LocalDateTime getDataUltimaAtualizacao() {
         return dataUltimaAtualizacao;
+    }
+
+    /**
+     * Atualiza o identificador do rastreador associado à rota.
+     *
+     * @param rastreadorId id do rastreador
+     */
+    public void setRastreadorId(Long rastreadorId) {
+        this.rastreadorId = rastreadorId;
+    }
+
+    /**
+     * Atualiza o identificador da unidade produtiva associada à rota.
+     *
+     * @param upId id da UP
+     */
+    public void setUpId(Long upId) {
+        this.upId = upId;
     }
 
     /**

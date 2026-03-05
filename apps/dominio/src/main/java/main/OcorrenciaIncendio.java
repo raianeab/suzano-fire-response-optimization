@@ -1,14 +1,17 @@
 package main;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Classe que representa uma ocorrência de incêndio registrada no sistema.
  *
  * Uma ocorrência possui informações como severidade,
  * tipo do incêndio, status atual, data e hora de detecção,
- * coordenadas geográficas (latitude e longitude) e a
- * unidade produtiva associada.
+ * coordenadas geográficas (latitude e longitude),
+ * a unidade produtiva associada e os recursos necessários
+ * para o combate ao incêndio.
  *
  * Essa classe é responsável por armazenar os dados da ocorrência
  * e fornecer métodos relacionados à análise inicial do evento,
@@ -28,6 +31,7 @@ public class OcorrenciaIncendio {
     private Double latitude;
     private Double longitude;
     private UnidadeProdutiva unidadeProdutiva;
+    private Map<String, Integer> recursosNecessarios;
 
     /**
      * Construtor da classe OcorrenciaIncendio.
@@ -53,6 +57,7 @@ public class OcorrenciaIncendio {
         this.latitude = latitude;
         this.longitude = longitude;
         this.unidadeProdutiva = unidadeProdutiva;
+        this.recursosNecessarios = new HashMap<>();
     }
 
     /**
@@ -125,6 +130,35 @@ public class OcorrenciaIncendio {
      */
     public UnidadeProdutiva getUnidadeProdutiva() {
         return unidadeProdutiva;
+    }
+
+    /**
+     * Retorna o mapa de recursos necessários para o combate ao incêndio.
+     *
+     * @return mapa com tipo de recurso e quantidade necessária
+     */
+    public Map<String, Integer> getRecursosNecessarios() {
+        return recursosNecessarios;
+    }
+
+    /**
+     * Retorna a quantidade necessária de um tipo específico de recurso.
+     *
+     * @param tipoRecurso tipo do recurso
+     * @return quantidade necessária, ou 0 se não houver demanda
+     */
+    public int getDemanda(String tipoRecurso) {
+        return recursosNecessarios.getOrDefault(tipoRecurso, 0);
+    }
+
+    /**
+     * Adiciona ou atualiza a quantidade necessária de um tipo de recurso.
+     *
+     * @param tipoRecurso tipo do recurso
+     * @param quantidade quantidade necessária
+     */
+    public void adicionarRecurso(String tipoRecurso, int quantidade) {
+        recursosNecessarios.put(tipoRecurso, quantidade);
     }
 
     /**
@@ -202,28 +236,5 @@ public class OcorrenciaIncendio {
      */
     public int calcularTempoResposta() {
         return 30;
-    }
-
-    /**
-     * Determina o recurso mais adequado para atender a ocorrência.
-     *
-     * Atualmente, retorna um valor fixo representando
-     * um recurso terrestre.
-     *
-     * @return identificação do recurso recomendado
-     */
-    public String verificarMelhorRecurso() {
-        return "RecursoTerrestre";
-    }
-
-    /**
-     * Determina a melhor rota para atendimento da ocorrência.
-     *
-     * Atualmente, retorna uma rota padrão.
-     *
-     * @return identificação da rota recomendada
-     */
-    public String verificarMelhorRota() {
-        return "RotaPrincipal";
     }
 }

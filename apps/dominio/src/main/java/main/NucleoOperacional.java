@@ -17,7 +17,6 @@ public class NucleoOperacional {
 
     private Long id;
     private String codigo;
-    private String nome;
     private String status;
     private BaseOperacional base;
 

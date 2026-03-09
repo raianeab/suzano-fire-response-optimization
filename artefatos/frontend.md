@@ -1,132 +1,48 @@
-# Frontend - Prevenção de Incêndios Florestais
+# Documentação do Front-end
 
-## 📁 Estrutura do Projeto
+Esta documentação detalha a implementação da interface contida na pasta `/apps/webapp`, focando na experiência do operador e na visualização de dados para tomada de decisão.
 
-```
-frontend/
-├── index.html                 # Ponto de entrada único da aplicação
-├── assets/
-│   ├── css/
-│   │   ├── main.css          # Estilos globais e variáveis CSS
-│   │   ├── components.css    # Estilos dos componentes (sidebar, header)
-│   │   └── pages.css         # Estilos específicos das páginas (widgets, charts)
-│   └── images/
-│       ├── logo-apagrafo.png
-│       ├── Table-View.svg
-│       └── Doughnut-Chart.svg
-├── components/
-│   ├── sidebar.html          # Componente de navegação lateral
-│   └── header.html           # Componente do cabeçalho
-├── pages/
-│   ├── dashboard.html        # Página principal com dashboard widgets
-│   ├── historico.html        # Histórico de ocorrências
-│   ├── rastreadores.html     # Página de rastreadores
-│   ├── ocorrencia.html       # Página de ocorrências
-│   ├── unidade-produtiva.html # Página de unidades produtivas
-│   └── sobre.html            # Página sobre a aplicação
-└── js/
-    └── router.js             # Sistema de roteamento (Single Page Application)
-```
+## 1. Guia de Execução Local
 
-## 🚀 Como Funciona
+Para rodar o front-end localmente, siga os passos abaixo:
 
-A aplicação é uma Single Page Application (SPA) que usa JavaScript vanilla com um sistema de roteamento simples:
+**1.1. 📋 Pré-requisitos**
+* **Visual Studio Code** instalado no computador.
+* **Extensão Live Server** instalada no Visual Studio Code.
 
-### Fluxo de Carregamento
+**1.2. 🚀 Instalação e Execução**
+1. **Clonar o Repositório:**
+   Abra o terminal e execute:
+   ```bash
+   git clone [URL_DO_REPOSITORIO]
 
-1. **index.html** é carregado no navegador
-2. Um script no index.html carrega dinamicamente os componentes:
-   - `components/sidebar.html` → injetado em `#sidebar-container`
-   - `components/header.html` → injetado em `#header-container`
-3. Depois que os componentes são carregados, `router.js` é inicializado
-4. O router carrega a página padrão (`dashboard.html`) em `#main-content`
-5. Cliques nos itens de navegação (.nav-item) disparam a troca de página
+2. Abrir no VS Code:
+   Abra a pasta raiz do projeto no seu Visual Studio Code.
 
-### Sistema de Roteamento (router.js)
+3. Localizar o Arquivo:
+   No navegador de arquivos (Explorer) do VS Code, navegue até:
+`apps/webapp/index.html`
 
-O arquivo `js/router.js` define:
-- **Tabela de rotas**: Mapeia URL segments para arquivos de página
-- **loadPage()**: Função assíncrona que carrega o HTML da página e injeta no DOM
-- **Listeners**: Detecta cliques em `.nav-item` e carrega a página correspondente
+4. Executar:
+   Clique com o botão direito sobre o arquivo index.html e selecione a opção: "Open with Live Server" (Abrir com Live Server). O projeto abrirá automaticamente no seu navegador padrão no endereço http://127.0.0.1:5500.
 
-```javascript
-const routes = {
-    '': 'dashboard',
-    'dashboard': 'dashboard',
-    'historico': 'historico',
-    'rastreadores': 'rastreadores',
-    'ocorrencia': 'ocorrencia',
-    'unidade-produtiva': 'unidade-produtiva',
-    'sobre': 'sobre'
-};
-```
+## 2. User Stories Priorizadas
 
-## 🎨 Organização de CSS
+As seguintes User Stories foram priorizadas e implementadas nesta entrega parcial (sprint 3, primeira versão do front-end funcional)
 
-### main.css
-- Variáveis CSS (cores, tipografia, espaçamento)
-- Estilos base do body/html
-- Layout principal do app-container e main-wrapper
+## 3. Correspondência com o Protótipo
 
-### components.css
-- Sidebar (navegação lateral)
-- Header (cabeçalho)
-- Buttons (botões)
-- Estilos de interação (hover, active)
+A implementação buscou fidelidade ao planejamento visual, com as seguintes observações:
 
-### pages.css
-- Dashboard widgets
-- Mapas
-- Charts (donut, bar)
-- Tables
-- Cores de status
+- Fidelidade Visual: O layout de colunas para o cadastro e o painel lateral de sugestões foram mantidos conforme o protótipo.- Melhorias Realizadas: Refinamos a tipografia e o contraste das cores para garantir acessibilidade (WCAG), facilitando a leitura em ambientes de operação de baixa luminosidade.Justificativa de 
 
-## 🔄 Transição de Arquivos
+## 4. Visualização de Dados e Canvas 
 
-### Arquivos Removidos (em processo)
-- ❌ `dashboard.html` (antigo - na raiz)
-- ❌ `hist-ocorrencias-operador.html`
-- ❌ `dashboard-operador.html`
+O elemento central desta entrega é a visualização para tomada de decisão:
 
-### Arquivos Preservados
-- ✅ `dashboard.css` → Reorganizado em `assets/css/`
-- ✅ `hist-ocorrencias.css` → Integrado em `assets/css/`
+- Estrutura de Canvas: Implementamos uma área de visualização clara que apresenta as sugestões do algoritmo de forma gráfica e intuitiva.
 
-## 📱 Recursos
+- Interatividade: O operador pode clicar nas opções sugeridas, o que dispara um feedback visual imediato (highlight) indicando a escolha selecionada.
 
-- **Menu Responsivo**: Sidebar com item ativo destacado
-- **Componentes Reutilizáveis**: HTML sem duplicação
-- **Roteamento Dinâmico**: Mudança de páginas sem recarregar
-- **Widgets Dashboard**: Mapas, tabelas, gráficos donuts, gráficos de barras
-- **Design Consistente**: Paleta de cores Apagrafo definida em variáveis CSS
+- Representação Adequada: Utilizamos elementos visuais (cards/gráficos) que permitem diferenciar rapidamente a prioridade de cada ocorrência.
 
-## 🔧 Desenvolvimento
-
-Para estender a aplicação:
-
-1. **Adicionar nova página**: 
-   - Criar `pages/nova-pagina.html`
-   - Adicionar rota em `js/router.js`
-   - Adicionar item de menu em `components/sidebar.html`
-
-2. **Adicionar novo componente**:
-   - Criar arquivo em `components/`
-   - Carregar dinamicamente em `index.html`
-
-3. **Estilos**:
-   - Estilos globais → `assets/css/main.css`
-   - Estilos de componentes → `assets/css/components.css`
-   - Estilos de página → `assets/css/pages.css`
-
-## 🎯 Status
-
-✅ Refactoring completo da estrutura
-✅ Migração de HTML duplicado para componentes
-✅ Sistema de roteamento implementado
-✅ CSS reorganizado e centralizado
-⏳ Testes e refinamentos
-
----
-
-**Versão**: 1.0.0  
-**Data**: Fevereiro 2026

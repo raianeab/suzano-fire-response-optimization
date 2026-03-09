@@ -1,14 +1,193 @@
-<div class="page-content">
-    <h1>Ocorrências</h1>
-    <div class="widget-card">
-        <p>Esta página exibirá detalhes das ocorrências ativas e recentes.</p>
-        <p>Funcionalidades planejadas:</p>
-        <ul>
-            <li>Lista de incidentes ativos</li>
-            <li>Detalhes por ocorrência</li>
-            <li>Recursos alocados</li>
-            <li>Timeline de eventos</li>
-            <li>Criação de novas ocorrências</li>
-        </ul>
+<div class="dashboard-viewport" style="padding: 20px; font-family: 'Inter', sans-serif;">
+    <div class="widget-card" style="background: #fff; padding: 25px; border-radius: 12px; border: 1px solid #ddd; position: relative;">
+        
+        <div id="toast-notification" style="display: none; position: absolute; top: 10px; right: 25px; background: #00ff9d; color: white; padding: 8px 15px; border-radius: 6px; font-size: 13px; font-weight: 600; z-index: 100;">
+            Ocorrência Adicionada!
+        </div>
+
+        <p class="filter-label" style="font-weight: 600; margin-bottom: 12px; color: #333;">Detalhes da ocorrência:</p>
+        
+        <div class="filter-row" style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px;">
+            <select id="sel-base" class="filter-select" style="flex: 1; min-width: 120px; height: 42px; border-radius: 8px; border: 1px solid #333; padding: 0 10px; background: white;">
+                <option value="" selected disabled>Base</option>
+                <option value="SP">SP</option>
+                <option value="MS">MS</option>
+            </select>
+
+            <select id="sel-fazenda" class="filter-select" disabled style="flex: 1; min-width: 120px; height: 42px; border-radius: 8px; border: 1px solid #ccc; padding: 0 10px; background: #f5f5f5;">
+                <option value="" selected disabled>Fazenda</option>
+                <option value="Urso">Urso</option>
+                <option value="Abelha">Abelha</option>
+            </select>
+
+            <select id="sel-up" class="filter-select" disabled style="flex: 1; min-width: 120px; height: 42px; border-radius: 8px; border: 1px solid #ccc; padding: 0 10px; background: #f5f5f5;">
+                <option value="" selected disabled>UP</option>
+                <option value="UP49">UP49</option>
+                <option value="UP50">UP50</option>
+            </select>
+
+            <select id="sel-tipo" class="filter-select" disabled style="flex: 1; min-width: 120px; height: 42px; border-radius: 8px; border: 1px solid #ccc; padding: 0 10px; background: #f5f5f5;">
+                <option value="" selected disabled>Tipo</option>
+                <option value="Rasteiro">Rasteiro</option>
+                <option value="Copa">Copa</option>
+            </select>
+
+            <select id="sel-nivel" class="filter-select" disabled style="flex: 1; min-width: 120px; height: 42px; border-radius: 8px; border: 1px solid #ccc; padding: 0 10px; background: #f5f5f5;">
+                <option value="" selected disabled>Nível</option>
+                <option value="Alto">Alto</option>
+                <option value="Médio">Médio</option>
+            </select>
+        </div>
+
+        <p class="filter-label" style="font-weight: 600; margin-top: 24px; margin-bottom: 12px; color: #333;">Quantidade de recursos necessários (em números):</p>
+        
+        <div class="trackers-table-wrapper" style="border: 1px solid #ddd; border-radius: 12px; overflow: hidden;">
+            <table class="trackers-table" style="width: 100%; border-collapse: collapse; text-align: center;">
+                <thead style="background-color: #f8f9fa; border-bottom: 1px solid #ddd;">
+                    <tr>
+                        <th style="padding: 12px;">Tipo</th>
+                        <th style="padding: 12px;">Recurso</th>
+                        <th style="padding: 12px;">Quantidade Selecionada</th>
+                        <th style="padding: 12px;">Excluir</th>
+                    </tr>
+                </thead>
+                <tbody id="resource-table-body">
+                    <tr id="resource-input-row" style="background-color: #fff; border-top: 1px solid #ddd;">
+                        <td style="padding: 10px;">
+                            <select id="resource-type" style="width: 90%; height: 35px; border-radius: 6px; border: 1px solid #999; padding: 0 5px;">
+                                <option value="" selected disabled>Tipo</option>
+                                <option value="terrestre">Veículo Terrestre</option>
+                                <option value="aereo">Veículo Aéreo</option>
+                            </select>
+                        </td>
+                        <td style="padding: 10px;">
+                            <select id="resource-item" disabled style="width: 90%; height: 35px; border-radius: 6px; border: 1px solid #999; padding: 0 5px; background: #f5f5f5;">
+                                <option value="" selected disabled>Recurso</option>
+                            </select>
+                        </td>
+                        <td style="padding: 10px;">
+                            <select id="resource-qty" style="width: 90%; height: 35px; border-radius: 6px; border: 1px solid #999; padding: 0 5px;">
+                                <option value="" selected disabled>Qtd</option>
+                                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                            </select>
+                        </td>
+                        <td style="padding: 10px;">
+                            <button id="add-resource-btn" type="button" style="background: #004691; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer;">+ Adicionar</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display: flex; justify-content: flex-start; margin-top: 30px;">
+            <button id="main-submit-btn" class="primary-btn" type="button" style="width: 220px; height: 45px; background-color: #004691; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 500;">
+                Adicionar Ocorrência
+            </button>
+        </div>
     </div>
+
+    <div id="success-card-container" style="margin-top: 20px; display: flex; flex-direction: column-reverse; gap: 15px;"></div>
 </div>
+
+<script>
+    (function() {
+        // --- 1. FILTRO DINÂMICO DE RECURSOS ---
+        const resType = document.getElementById('resource-type');
+        const resItem = document.getElementById('resource-item');
+        const recursos = {
+            terrestre: ["Caminhão Pipa", "Caminhão Tanque", "Trator de Esteira"],
+            aereo: ["Helicóptero", "Aeronave Tanque"]
+        };
+
+        resType.addEventListener('change', () => {
+            const categoria = resType.value;
+            resItem.disabled = false;
+            resItem.style.background = "white";
+            resItem.innerHTML = '<option value="" selected disabled>Recurso</option>';
+            
+            recursos[categoria].forEach(nome => {
+                const opt = document.createElement('option');
+                opt.value = nome;
+                opt.textContent = nome;
+                resItem.appendChild(opt);
+            });
+        });
+
+        // --- 2. HIERARQUIA DE FILTROS DA OCORRÊNCIA ---
+        const hierarchy = [
+            document.getElementById('sel-base'), document.getElementById('sel-fazenda'),
+            document.getElementById('sel-up'), document.getElementById('sel-tipo'),
+            document.getElementById('sel-nivel')
+        ];
+
+        hierarchy.forEach((select, index) => {
+            select.addEventListener('change', () => {
+                if (index + 1 < hierarchy.length) {
+                    const next = hierarchy[index + 1];
+                    next.disabled = false;
+                    next.style.backgroundColor = "white";
+                    next.style.borderColor = "#333";
+                }
+            });
+        });
+
+        // --- 3. GESTÃO DA TABELA ---
+        const resTableBody = document.getElementById('resource-table-body');
+        const resInputRow = document.getElementById('resource-input-row');
+        let resourceList = [];
+
+        document.getElementById('add-resource-btn').addEventListener('click', () => {
+            const typeText = resType.options[resType.selectedIndex].text;
+            const item = resItem.value;
+            const qty = document.getElementById('resource-qty').value;
+
+            if (item && qty) {
+                const row = document.createElement('tr');
+                row.style.borderTop = "1px solid #eee";
+                row.innerHTML = `<td style="padding:12px">${typeText}</td><td style="padding:12px">${item}</td><td style="padding:12px">${qty}</td><td style="padding:12px"><button class="remove-btn" style="background:none; border:none; cursor:pointer;">🗑️</button></td>`;
+                
+                row.querySelector('.remove-btn').addEventListener('click', () => {
+                    row.remove();
+                    resourceList = resourceList.filter(r => r.item !== item);
+                });
+
+                resTableBody.insertBefore(row, resInputRow);
+                resourceList.push({ item, qty });
+                resItem.value = ""; document.getElementById('resource-qty').value = "";
+            }
+        });
+
+        // --- 4. GERAÇÃO DE MÚLTIPLOS CARDS E AVISO TEMPORÁRIO ---
+        let count = 1;
+        document.getElementById('main-submit-btn').addEventListener('click', () => {
+            const base = document.getElementById('sel-base').value;
+            if (!base || resourceList.length === 0) return alert("Preencha os dados.");
+
+            // Mostrar aviso por 3 segundos
+            const toast = document.getElementById('toast-notification');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+
+            // Criar novo card
+            const container = document.getElementById('success-card-container');
+            const resSummary = resourceList.map(r => `${r.qty} ${r.item.toLowerCase()}`).join(' e ');
+            const newCard = document.createElement('div');
+            
+            newCard.innerHTML = `
+                <div style="background:#f0f0f0; padding:20px; border-radius:12px; border:1px solid #ddd; width: 100%;">
+                    <p style="margin:0; font-weight:600; color:#444;">Ocorrência ${count++} | ${new Date().toLocaleDateString('pt-BR')} | Aberta por Eduardo Jesus</p>
+                    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                        <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Base ${base}</span>
+                        <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Recursos: ${resSummary}</span>
+                    </div>
+                    <div style="background:#009a60; color:white; padding:10px; border-radius:6px; margin-top:15px; font-size:14px;">Recursos alocados com sucesso.</div>
+                </div>
+            `;
+            container.appendChild(newCard);
+
+            // Resetar formulário para nova entrada
+            resourceList = [];
+            Array.from(resTableBody.querySelectorAll('tr:not(#resource-input-row)')).forEach(tr => tr.remove());
+        });
+    })();
+</script>

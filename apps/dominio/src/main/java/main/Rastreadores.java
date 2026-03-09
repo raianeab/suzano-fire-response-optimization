@@ -34,8 +34,9 @@ public class Rastreadores {
      * @param latitude coordenada geográfica de latitude
      * @param longitude coordenada geográfica de longitude
      */
-    public Rastreadores(String nome, String status, int capacidadeOperacional,
+    public Rastreadores(Long id,String nome, String status, int capacidadeOperacional,
                         Double latitude, Double longitude) {
+        this.id = id;
         this.nome = nome;
         this.status = status;
         this.capacidadeOperacional = capacidadeOperacional;

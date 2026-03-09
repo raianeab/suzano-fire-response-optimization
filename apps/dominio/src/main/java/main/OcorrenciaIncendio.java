@@ -39,6 +39,7 @@ public class OcorrenciaIncendio {
      * Inicializa a ocorrência com suas principais
      * características e localização.
      *
+     * @param id identificador único da ocorrência
      * @param severidade nível de severidade do incêndio
      * @param tipoIncendio tipo do incêndio identificado
      * @param status status atual da ocorrência
@@ -47,9 +48,10 @@ public class OcorrenciaIncendio {
      * @param longitude coordenada geográfica de longitude
      * @param unidadeProdutiva unidade produtiva associada à ocorrência
      */
-    public OcorrenciaIncendio(String severidade, String tipoIncendio, String status,
+    public OcorrenciaIncendio(Long id, String severidade, String tipoIncendio, String status,
                               LocalDateTime dataHoraDeteccao, Double latitude,
                               Double longitude, UnidadeProdutiva unidadeProdutiva) {
+        this.id = id;
         this.severidade = severidade;
         this.tipoIncendio = tipoIncendio;
         this.status = status;

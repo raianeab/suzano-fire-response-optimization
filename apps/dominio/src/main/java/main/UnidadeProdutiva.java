@@ -35,8 +35,9 @@ public class UnidadeProdutiva {
      * @param longitude coordenada geográfica de longitude
      * @param fazenda fazenda operacional à qual pertence
      */
-    public UnidadeProdutiva(String codigo, Double area, Double latitude,
+    public UnidadeProdutiva(Long id,String codigo, Double area, Double latitude,
                             Double longitude, FazendaOperacional fazenda) {
+        this.id = id;
         this.codigo = codigo;
         this.area = area;
         this.latitude = latitude;

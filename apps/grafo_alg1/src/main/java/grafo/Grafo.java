@@ -49,6 +49,13 @@ public class Grafo {
     {
         return nosDestino;
     }
+    public List<No> getTodosNos()
+    {
+        List<No> todos = new ArrayList<>();
+        todos.addAll(nosOrigem);
+        todos.addAll(nosDestino);
+        return todos;
+    }
 
     public boolean temDemandaInsatisfeita() {
         for (No no : nosDestino)

@@ -122,7 +122,6 @@ A implementação buscou fidelidade ao planejamento visual, com as seguintes obs
 </div>
 <br>
 
-
 <br>
 <div align="center">
 <sub>Figura 5 - Tela do histórico de ocorrências com 3 cards com visualização de dados em destaque </sub>
@@ -130,6 +129,9 @@ A implementação buscou fidelidade ao planejamento visual, com as seguintes obs
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 <br>
+
+
+- Justificativa das alterações realizadas: adicionamos um botão que permite adicionar mais de uma ocorrência em apenas um envio de "formulário" pois identificamos que, quando mais de 1 ocorrência está ocorrendo ao mesmo tempo, a usabilidade de adicionar uma ocorrência por vez torna-se desagradável e demorada. Além disso, adicionamos os 3 cards na tela de histórico de ocorrências (que expõem a quantidade de ocorrências em combate, em supervisão e encerrado).
 
 
 ## 4. Visualização de Dados e Canvas 

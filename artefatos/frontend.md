@@ -7,7 +7,7 @@ Esta documentação detalha a implementação da interface contida na pasta `/ap
 Para rodar o front-end localmente, siga os passos abaixo:
 
 **1.1. 📋 Pré-requisitos**
-* **Visual Studio Code** instalado no computador.
+* **Visual Studio Code** instalado no computador. Para instalar, acesse <https://code.visualstudio.com/download> e selecione o link referente ao seu sistema operacional.
 * **Extensão Live Server** instalada no Visual Studio Code.
 
 **1.2. 🚀 Instalação e Execução**
@@ -15,26 +15,122 @@ Para rodar o front-end localmente, siga os passos abaixo:
    Abra o terminal e execute:
    ```bash
    git clone [URL_DO_REPOSITORIO]
-
-2. Abrir no VS Code:
+2. **Abrir no VS Code:**
    Abra a pasta raiz do projeto no seu Visual Studio Code.
 
-3. Localizar o Arquivo:
+3. **Localizar o Arquivo:** 
    No navegador de arquivos (Explorer) do VS Code, navegue até:
 `apps/webapp/index.html`
 
-4. Executar:
+4. **Executar:**
    Clique com o botão direito sobre o arquivo index.html e selecione a opção: "Open with Live Server" (Abrir com Live Server). O projeto abrirá automaticamente no seu navegador padrão no endereço http://127.0.0.1:5500.
+
+
+As ferramentas utilizadas para desenvolvimento dos gráficos e do front-end foram:
+
+- JavaScript puro (sem React, Vue, Angular)
+- CSS customizado com variáveis CSS (sem Bootstrap, Tailwind, etc.)
+- HTML vanilla com componentes carregados dinamicamente via fetch()
+- Google Fonts para tipografia
+
+Características arquiteturais:
+
+- Roteador customizado simples (router.js) - mapeia rotas para páginas HTML
+- Carregamento dinâmico de componentes - sidebar, header e páginas são carregados como HTML fragmentos
+- Estrutura modular - componentes reutilizáveis (header, sidebar) e páginas separadas
+- MPA dinâmica - carrega HTMLs conforme a navegação, não SPA tradicional
+- CSS modular - separação em main.css, components.css, pages.css, etc.
+
+É uma abordagem bem leve e sem dependências externas, focada em simplicidade de iteração e desempenho.
+
 
 ## 2. User Stories Priorizadas
 
-As seguintes User Stories foram priorizadas e implementadas nesta entrega parcial (sprint 3, primeira versão do front-end funcional)
+As seguintes User Stories foram principais implementações nesta entrega parcial (sprint 3, primeira versão do front-end funcional).
+
+### 2.1 User Stories - Equipe Operadora: Central (Carlos Alves)
+
+#### US002: Exibir Recomendação na Interface
+
+**Como** Operador da Central, **eu quero** ver a recomendação de alocação calculada pelo sistema apresentada em uma tela clara, **para** revisar a sugestão rapidamente.
+
+**Critérios de Aceitação:**
+1. Recomendação deve aparecer em tela única 
+2. Deve exibir: rastreador(es) recomendado(s), recursos terrestres, recursos aéreos
+3. Fonte e tamanho ajustados para leitura rápida sob pressão
+
+<br>
+<div align="center">
+<sub>Figura 1 - GIF da Tela de Cadastro de Ocorrências e Sugestão de Rastreadores </sub>
+<img src="gif_aqui" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
+<br>
+
+#### US003: Visualizar Focos de Incêndio no Mapa com Prioridade Visual
+
+**Como** Operador da Central, **eu quero** ver em um mapa todos os focos de incêndio ativos com cores indicando prioridade (vermelho=alta, laranja=média, amarelo=baixa), **para** identificar rapidamente qual foco precisa de atenção.
+
+**Critérios de Aceitação:**
+1. Mapa deve mostrar todos os focos detectados e ativos
+2. Focos coloridos por prioridade: vermelho (alta), laranja (média), amarelo (baixa)
+3. Mapa permite zoom/pan mantendo clareza visual
+
+<br>
+<div align="center">
+<sub>Figura 2 - GIF da Página Inicial com interação no Mapa</sub>
+<img src="gif_aqui" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
+<br>
+
+### 2.2 User Stories - Equipe Executiva: Gestores (Luís Azevedo)
+
+#### US004: Visualizar Status Consolidado em Painel Executivo
+
+**Como** Gestor Executivo, **eu quero** acessar um painel que mostre métricas principais: quantas ocorrências ativas, % de utilização de recursos, **para** ter visão consolidada da situação operacional.
+
+**Critérios de Aceitação:**
+1. Painel exibe cards/blocos com: (a) número de ocorrências ativas, (b) % utilização de recursos
+2. Informações atualizam automaticamente a cada 30 segundos
+3. Acessível via navegador web (desktop e tablet minimum 768px)
+4. Carregamento rápido (< 3 segundos)
+
+
+<br>
+<div align="center">
+<sub>Figura 3 - GIF da Página Inicial com os gráficos e da tela de histórico de ocorrências com os dados críticos em destaque </sub>
+<img src="gif_aqui" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
+<br>
 
 ## 3. Correspondência com o Protótipo
 
 A implementação buscou fidelidade ao planejamento visual, com as seguintes observações:
 
-- Fidelidade Visual: O layout de colunas para o cadastro e o painel lateral de sugestões foram mantidos conforme o protótipo.- Melhorias Realizadas: Refinamos a tipografia e o contraste das cores para garantir acessibilidade (WCAG), facilitando a leitura em ambientes de operação de baixa luminosidade.Justificativa de 
+- Fidelidade Visual: O layout para o cadastro e o painel de sugestões foram mantidos conforme o protótipo, por exemplo.
+
+- Alterações realizadas: adicionamos um botão que permite adicionar mais de uma ocorrência e visualizar suas respectivas sugestões. Além disso, adicionamos 3 cards de visualização de dados na tela de histórico de ocorrências.
+
+
+<br>
+<div align="center">
+<sub>Figura 4 - Tela com botão de adição de mais uma ocorrência em um único cadastro (adicionada após iteração do protótipo)</sub>
+<img src="img_aqui" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
+<br>
+
+
+<br>
+<div align="center">
+<sub>Figura 5 - Tela do histórico de ocorrências com 3 cards com visualização de dados em destaque </sub>
+<img src="gif_aqui" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
+<br>
+
 
 ## 4. Visualização de Dados e Canvas 
 
@@ -42,7 +138,38 @@ O elemento central desta entrega é a visualização para tomada de decisão:
 
 - Estrutura de Canvas: Implementamos uma área de visualização clara que apresenta as sugestões do algoritmo de forma gráfica e intuitiva.
 
-- Interatividade: O operador pode clicar nas opções sugeridas, o que dispara um feedback visual imediato (highlight) indicando a escolha selecionada.
+- Interatividade: O operador pode clicar nas opções sugeridas, o que dispara um feedback visual imediato (highlight) indicando a escolha selecionada (isso acontece principalmente na tela principal).
 
 - Representação Adequada: Utilizamos elementos visuais (cards/gráficos) que permitem diferenciar rapidamente a prioridade de cada ocorrência.
 
+<br>
+<div align="center">
+<sub>Figura 6 - GIF demonstrando interações com visualizações de dados </sub>
+<img src="gif_aqui" width="100%">
+<sub>Fonte: Elaborado pelos autores (2026)</sub>
+</div>
+<br>
+
+
+
+## 5. Conclusão
+
+A implementação do front-end da plataforma de prevenção de incêndios florestais resultou em uma interface intuitiva, responsiva e orientada para a tomada de decisão rápida em cenários críticos.
+
+**Principais Conquistas:**
+
+1. **Arquitetura Leve e Escalável:** A abordagem vanilla stack (JavaScript puro, CSS customizado, HTML dinâmico) elimina dependências externas, garantindo desempenho otimizado e facilidade de manutenção sem overhead de frameworks pesados.
+
+2. **Alinhamento com Requisitos:** As três User Stories principais (US002, US003, US004) foram implementadas com sucesso, atendendo às necessidades específicas do Operador da Central (Carlos Alves) e do Gestor Executivo (Luís Azevedo), permitindo visualização clara de recomendações, mapa interativo de focos e painel consolidado de métricas.
+
+3. **Fidelidade ao Design:** O layout mantém elevada fidelidade ao protótipo aprovado, com melhorias iterativas (adição de botão multi-ocorrência, cards de dados no histórico) que agregam valor sem desviar da visão original.
+
+4. **Experiência do Usuário Otimizada:** Componentes modularizados, carregamento dinâmico eficiente e feedback visual imediato garantem uma experiência responsiva compatível com ambientes de pressão operacional.
+
+**Próximas Etapas Recomendadas:**
+
+- Integração com API backend para alimentação dinâmica de dados (focos de incêndio, recursos disponíveis, histórico de ocorrências)
+- Implementação de gráficos avançados (D3.js) para análises mais detalhadas no painel executivo
+- Testes de usabilidade (guerrilha) com usuários em cenários simulados
+
+A entrega atual fornece uma base sólida e funcional para iterações futuras e integração com o backend da plataforma, além do sistema de decisão em grafos. 

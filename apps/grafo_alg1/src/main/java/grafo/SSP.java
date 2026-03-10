@@ -1,5 +1,6 @@
 package grafo;
 
+<<<<<<< Updated upstream
 import java.util.List;
 
 public class SSP {
@@ -56,3 +57,8 @@ public class SSP {
         destino.setDemanda(destino.getDemanda() - fluxo);
     }
 }
+=======
+    public class SSP {
+
+    }
+>>>>>>> Stashed changes

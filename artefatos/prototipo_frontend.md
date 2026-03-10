@@ -19,6 +19,7 @@
 <br>
 
 &emsp; Como é possível ver na imagem acima, foram descritas algumas necessidades das personas, baseadas nas user stories, no canto superior da folha, como a página inicial e a tela de explicação sobre o sistema. Ao longo do processo, foram detectadas outras necessidades que adicionamos como novas user stories durante a sprint 02.
+
 &emsp; A primeira tela desenhada consiste na página de login, para que apenas funcionários autorizados e que façam parte da Suzano possam acessar o sistema. O tipo de acesso depende do cargo do usuário e é definido durante o cadastro. (operador e gestor). A partir do cadastro, o sistema identifica o tipo de usuário e redireciona para o ambiente correspondente.
 
 &emsp; A próxima tela é a Página inicial,  que tem como objetivo acompanhar o status das bases, recursos e localização de focos de incêndio e a uma página chamada “Alinhamento” que explicaria para o gestor como o sistema funciona. Já no fluxo do operador, a ideia é que ele também tenha acesso ao dashboard, acesso a uma página “Sugestão Base” que seria a exibição do algoritmo de fato, e também outra chamada “Modelagem Matemática” onde seria explicado a modelagem matemática por trás do algoritmo de grafos.
@@ -140,3 +141,9 @@ Por fim, a interface disponibiliza um gráfico do tipo Donut, que apresenta a di
  &emsp;Os wireframes da interface foram desenvolvidos na ferramenta Figma, permitindo estruturar visualmente as telas e validar os fluxos de navegação do sistema.
 
  &emsp;Os protótipos de alta fidelidade foram implementados utilizando HTML e CSS, com estilização baseada em princípios de design responsivo, possibilitando a adaptação da interface a diferentes tamanhos de tela. Nesta etapa, o frontend foi desenvolvido apenas para fins de visualização e validação da interface, não possuindo ainda integração com o backend do sistema.
+
+## 7. Próximas Implementações
+
+ &emsp;Algumas funcionalidades previstas para o sistema ainda não foram implementadas nesta etapa do projeto e estão planejadas para a próxima sprint de desenvolvimento. Entre elas, destaca-se a implementação do mapa de visualização das UPs (Unidades de Produção), que permitirá a representação geográfica das ocorrências e dos recursos operacionais diretamente na interface do sistema, com integração ao backend para obtenção e atualização dos dados em tempo real.
+
+ &emsp;Além disso, a seção “Como Rodar”, que apresentará as instruções necessárias para executar a aplicação localmente, também será desenvolvida na próxima sprint. Essa seção terá como objetivo orientar os usuários sobre a configuração do ambiente e a execução da aplicação com a integração completa entre frontend e backend.

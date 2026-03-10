@@ -37,6 +37,9 @@ public class No {
     {
         return demanda;
     }
+    public void setDemanda(int demanda){
+        this.demanda = demanda;
+    }
     public List<Aresta> getArestas()
     {
         return arestas;

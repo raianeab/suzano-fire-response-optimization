@@ -10,37 +10,33 @@ public class RastreadoresTest {
     public void createRastreadores_ValidInputs_CorrectValues() {
         // Criando entidade
         Rastreadores rastreador = new Rastreadores(
-                "Rastreador-001", "Ativo", 100, -21.7945, -48.1759
+                1L, "Rastreador-001", "Ativo", -21.7945, -48.1759
         );
 
         assertEquals("Rastreador-001", rastreador.getNome());
         assertEquals("Ativo", rastreador.getStatus());
-        assertEquals(100, rastreador.getCapacidadeOperacional());
         assertEquals(-21.7945, rastreador.getLatitude(), 0.0001);
         assertEquals(-48.1759, rastreador.getLongitude(), 0.0001);
-        assertNull(rastreador.getId());
+        assertEquals(1L, (long) rastreador.getId());
 
-        //Testando os sets
+        // Testando os sets
         rastreador.setNome("Rastreador-002");
         rastreador.setStatus("Inativo");
-        rastreador.setCapacidadeOperacional(200);
         rastreador.setLatitude(32.5445);
         rastreador.setLongitude(-32.2135);
 
         assertEquals("Rastreador-002", rastreador.getNome());
         assertEquals("Inativo", rastreador.getStatus());
-        assertEquals(200, rastreador.getCapacidadeOperacional());
         assertEquals(32.5445, rastreador.getLatitude(), 0.0001);
         assertEquals(-32.2135, rastreador.getLongitude(), 0.0001);
 
-        //Metodos adicionais
+        // Testando recursos
+        rastreador.adicionarRecurso("Veiculo4x4", 3);
+        rastreador.adicionarRecurso("Helicoptero", 1);
+
+        assertEquals(3, rastreador.getDisponibilidade("Veiculo4x4"));
+        assertEquals(1, rastreador.getDisponibilidade("Helicoptero"));
+        assertEquals(0, rastreador.getDisponibilidade("Aviao"));
         assertTrue(rastreador.verificarCapacidade());
-
-        rastreador.alocarEquipe();
-        assertEquals(199, rastreador.getCapacidadeOperacional());
-
-        rastreador.alocarRecursos();
-        assertEquals(198, rastreador.getCapacidadeOperacional());
-
     }
 }

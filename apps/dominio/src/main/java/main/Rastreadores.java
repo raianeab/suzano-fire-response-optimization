@@ -1,14 +1,13 @@
 package main;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Classe que representa um Rastreador utilizado no monitoramento operacional.
  *
- * Um rastreador possui nome, status, capacidade operacional
- * e coordenadas geográficas (latitude e longitude).
- *
- * Essa classe é responsável por armazenar informações do dispositivo
- * e controlar sua capacidade disponível para alocação de equipes
- * ou recursos.
+ * Um rastreador possui nome, id, status, coordenadas geográficas
+ * e os recursos disponíveis para alocação.
  *
  * @author G02
  * @version 1.0
@@ -18,165 +17,67 @@ public class Rastreadores {
     private Long id;
     private String nome;
     private String status;
-    private int capacidadeOperacional;
     private Double latitude;
     private Double longitude;
+    private Map<String, Integer> recursosDisponiveis;
 
     /**
      * Construtor da classe Rastreadores.
      *
-     * Inicializa o rastreador com suas informações básicas
-     * e localização geográfica.
-     *
+     * @param id identificador único do rastreador
      * @param nome nome identificador do rastreador
      * @param status status atual do rastreador
-     * @param capacidadeOperacional capacidade disponível para operações
      * @param latitude coordenada geográfica de latitude
      * @param longitude coordenada geográfica de longitude
      */
-    public Rastreadores(Long id,String nome, String status, int capacidadeOperacional,
+    public Rastreadores(Long id, String nome, String status,
                         Double latitude, Double longitude) {
         this.id = id;
         this.nome = nome;
         this.status = status;
-        this.capacidadeOperacional = capacidadeOperacional;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.recursosDisponiveis = new HashMap<>();
     }
 
+    public Long getId() { return id; }
+    public String getNome() { return nome; }
+    public String getStatus() { return status; }
+    public Double getLatitude() { return latitude; }
+    public Double getLongitude() { return longitude; }
+    public Map<String, Integer> getRecursosDisponiveis() { return recursosDisponiveis; }
+
+    public void setNome(String nome) { this.nome = nome; }
+    public void setStatus(String status) { this.status = status; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
+
     /**
-     * Retorna o identificador único do rastreador.
+     * Adiciona ou atualiza a quantidade disponível de um tipo de recurso.
      *
-     * @return id do rastreador
+     * @param tipoRecurso tipo do recurso
+     * @param quantidade quantidade disponível
      */
-    public Long getId() {
-        return id;
+    public void adicionarRecurso(String tipoRecurso, int quantidade) {
+        recursosDisponiveis.put(tipoRecurso, quantidade);
     }
 
     /**
-     * Retorna o nome do rastreador.
+     * Retorna a quantidade disponível de um tipo de recurso.
      *
-     * @return nome do rastreador
+     * @param tipoRecurso tipo do recurso
+     * @return quantidade disponível, ou 0 se não houver
      */
-    public String getNome() {
-        return nome;
+    public int getDisponibilidade(String tipoRecurso) {
+        return recursosDisponiveis.getOrDefault(tipoRecurso, 0);
     }
 
     /**
-     * Retorna o status atual do rastreador.
+     * Verifica se o rastreador possui algum recurso disponível.
      *
-     * @return status do rastreador
-     */
-    public String getStatus() {
-        return status;
-    }
-
-    /**
-     * Retorna a capacidade operacional disponível.
-     *
-     * @return capacidade operacional atual
-     */
-    public int getCapacidadeOperacional() {
-        return capacidadeOperacional;
-    }
-
-    /**
-     * Retorna a latitude do rastreador.
-     *
-     * @return latitude
-     */
-    public Double getLatitude() {
-        return latitude;
-    }
-
-    /**
-     * Retorna a longitude do rastreador.
-     *
-     * @return longitude
-     */
-    public Double getLongitude() {
-        return longitude;
-    }
-
-    /**
-     * Atualiza o nome do rastreador.
-     *
-     * @param nome novo nome do rastreador
-     */
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    /**
-     * Atualiza o status do rastreador.
-     *
-     * @param status novo status
-     */
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    /**
-     * Atualiza a capacidade operacional do rastreador.
-     *
-     * @param capacidadeOperacional nova capacidade disponível
-     */
-    public void setCapacidadeOperacional(int capacidadeOperacional) {
-        this.capacidadeOperacional = capacidadeOperacional;
-    }
-
-    /**
-     * Atualiza a latitude do rastreador.
-     *
-     * @param latitude nova latitude
-     */
-    public void setLatitude(Double latitude) {
-        this.latitude = latitude;
-    }
-
-    /**
-     * Atualiza a longitude do rastreador.
-     *
-     * @param longitude nova longitude
-     */
-    public void setLongitude(Double longitude) {
-        this.longitude = longitude;
-    }
-
-    /**
-     * Verifica se o rastreador possui capacidade operacional disponível.
-     *
-     * A capacidade é considerada disponível quando o valor
-     * for maior que zero.
-     *
-     * @return true se houver capacidade disponível,
-     *         false caso contrário
+     * @return true se houver pelo menos um recurso com quantidade > 0
      */
     public boolean verificarCapacidade() {
-        return this.capacidadeOperacional > 0;
-    }
-
-    /**
-     * Aloca uma equipe ao rastreador.
-     *
-     * Caso exista capacidade operacional disponível,
-     * o valor da capacidade é decrementado em uma unidade.
-     */
-    public void alocarEquipe() {
-        if (verificarCapacidade()) {
-            this.capacidadeOperacional--;
-        }
-    }
-
-    /**
-     * Aloca recursos ao rastreador.
-     *
-     * Caso exista capacidade operacional disponível,
-     * o valor da capacidade é decrementado em uma unidade.
-     */
-    public void alocarRecursos() {
-        if (verificarCapacidade()) {
-            this.capacidadeOperacional--;
-        }
+        return recursosDisponiveis.values().stream().anyMatch(q -> q > 0);
     }
 }

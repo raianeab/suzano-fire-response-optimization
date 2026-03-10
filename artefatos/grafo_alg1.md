@@ -27,7 +27,7 @@ O algoritmo é executado uma vez para cada subtipo de `Recurso` disponível no r
 Cada aresta `(i, j)` com `i` sendo os rastreadores e `j` as UPs carrega, por tipo de recurso `R`:
 
 ```java
-class Aresta {
+class Aresta (Rastreadores i, UnidadeProdutiva j) {
     long   rastreadorId;
     long   upId;
     double custoLogistico;   // C_ij normalizado [0,1] — ver modelagem matemática §1.5.3

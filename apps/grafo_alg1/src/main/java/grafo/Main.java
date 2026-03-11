@@ -8,7 +8,7 @@ public class Main {
     public static void main(String[] args) {
         try {
             LeitorDados leitor = new LeitorDados();
-            
+
             // 1. Carregamento dos dados do Excel
             List<UnidadeProdutiva> unidades = leitor.lerUnidadesProdutivas("data/Fazendas_MS_com_ID.xlsx");
             List<Rastreadores> rastreadores = leitor.lerRastreadores("data/rastreadores.xlsx");
@@ -31,25 +31,25 @@ public class Main {
 
             for (String tipo : tiposParaProcessar) {
                 List<OcorrenciaIncendio> ocorrenciasDestaRodada = new ArrayList<>();
-                
+
                 if (!unidades.isEmpty()) {
                     // Seleciona a UP (ex: índice 200)
-                    UnidadeProdutiva up = unidades.get(200); 
-                    
-                    // CORREÇÃO DO ID: 
+                    UnidadeProdutiva up = unidades.get(200);
+
+                    // CORREÇÃO DO ID:
                     // Em vez de System.currentTimeMillis(), usamos o ID da própria UP.
                     // Assim, o ID do destino no Grafo será EXATAMENTE o que está no mapaNomesUPs.
                     OcorrenciaIncendio oc = new OcorrenciaIncendio(
                         up.getId(), // ID fixo e sincronizado
-                        "Alta", 
-                        "Fogo", 
+                        "Alta",
+                        "Fogo",
                         "Ativo",
-                        LocalDateTime.now(), 
-                        up.getLatitude(), 
-                        up.getLongitude(), 
+                        LocalDateTime.now(),
+                        up.getLatitude(),
+                        up.getLongitude(),
                         up
                     );
-                    
+
                     int qtdNecessaria = tipo.equals("Veículo 4x4") ? 2 : 1;
                     oc.adicionarRecurso(tipo, qtdNecessaria);
                     ocorrenciasDestaRodada.add(oc);
@@ -58,7 +58,7 @@ public class Main {
                 System.out.println("\n--- Iniciando Alocação: " + tipo + " ---");
 
                 // 4. Construção do Grafo (Usando a lista de rastreadores original para cada rodada)
-                List<Grafo> grafos = construtor.construirGrafos(rastreadores, ocorrenciasDestaRodada, new ArrayList<>());
+                List<Grafo> grafos = construtor.construirGrafos(rastreadores, ocorrenciasDestaRodada);
 
                 if (grafos != null && !grafos.isEmpty()) {
                     SSP ssp = new SSP();

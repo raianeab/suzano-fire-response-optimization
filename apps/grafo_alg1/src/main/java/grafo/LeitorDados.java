@@ -17,12 +17,12 @@ public class LeitorDados {
         List<UnidadeProdutiva> unidades = new ArrayList<>();
         Map<String, NucleoOperacional> nucleos = new HashMap<>();
         Map<String, FazendaOperacional> fazendas = new HashMap<>();
+        Map<String, BaseOperacional> bases = new HashMap<>();
 
         try (FileInputStream fis = new FileInputStream(caminhoArquivo);
              Workbook workbook = new XSSFWorkbook(fis)) {
 
             Sheet sheet = workbook.getSheetAt(0);
-            BaseOperacional base = new BaseOperacional("Base1", "Ativo");
             DataFormatter formatter = new DataFormatter();
 
             // Começa em 1 para pular o cabeçalho
@@ -42,6 +42,7 @@ public class LeitorDados {
                     String nomeNucleo  = formatter.formatCellValue(row.getCell(4)).trim();
                     String xStr        = formatter.formatCellValue(row.getCell(5)).replace(",", ".").trim();
                     String yStr        = formatter.formatCellValue(row.getCell(6)).replace(",", ".").trim();
+                    String estado      = formatter.formatCellValue(row.getCell(7)).replace(",", ".").trim();
 
                     // Conversões seguras
                     long idUp    = idStr.isEmpty() ? 0L : Long.parseLong(idStr);
@@ -50,6 +51,10 @@ public class LeitorDados {
                     if (Double.isNaN(x)) x = 0.0;
                     double y     = yStr.isEmpty() ? 0.0 : Double.parseDouble(yStr);
                     if (Double.isNaN(y)) y = 0.0;
+
+                    BaseOperacional base = bases.computeIfAbsent(
+                            estado, b -> new BaseOperacional(b,"Ativo")
+                    );
 
                     NucleoOperacional nucleo = nucleos.computeIfAbsent(
                             nomeNucleo, n -> new NucleoOperacional(n, "Ativo", base)

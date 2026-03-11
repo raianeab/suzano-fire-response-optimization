@@ -6,8 +6,8 @@ import java.util.*;
 public class ConstrutorGrafo {
 
     public List<Grafo> construirGrafos(List<Rastreadores> rastreadores,
-                                       List<OcorrenciaIncendio> ocorrencias,
-                                       List<RotaAcesso> rotas) {
+                                       List<OcorrenciaIncendio> ocorrencias
+                                       ) {
         List<Grafo> grafos = new ArrayList<>();
         Set<String> tiposRecurso = new LinkedHashSet<>();
 
@@ -51,8 +51,6 @@ public class ConstrutorGrafo {
                 double dist = calcularHaversine(r.getLatitude(), r.getLongitude(),
                         oc.getLatitude(), oc.getLongitude());
 
-                // IMPORTANTE: A capacidade da aresta deve ser o MÍNIMO entre
-                // o que o rastreador tem e o que a ocorrência precisa.
                 int capacidadeAresta = Math.min(r.getDisponibilidade(tipoRecurso), demandaOcorrencia);
 
                 g.adicionarAresta(r.getId(), oc.getId(), dist, capacidadeAresta);

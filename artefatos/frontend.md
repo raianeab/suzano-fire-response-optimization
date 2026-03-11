@@ -15,6 +15,7 @@ Para rodar o front-end localmente, siga os passos abaixo:
    Abra o terminal e execute:
    ```bash
    git clone [URL_DO_REPOSITORIO]
+   ```
 2. **Abrir no VS Code:**
    Abra a pasta raiz do projeto no seu Visual Studio Code.
 
@@ -107,11 +108,13 @@ As seguintes User Stories foram principais implementações nesta entrega parcia
 
 ## 3. Correspondência com o Protótipo
 
-A implementação buscou fidelidade ao planejamento visual, com as seguintes observações:
+A implementação buscou fidelidade ao planejamento visual definido durante a etapa de prototipação, com base nos wireframes e protótipos desenvolvidos previamente. Os wireframes serviram como referência para estruturar a organização das telas, a hierarquia das informações e os fluxos de navegação do sistema.
 
-- Fidelidade Visual: O layout para o cadastro e o painel de sugestões foram mantidos conforme o protótipo, por exemplo.
+- **Uso dos wireframes:** os wireframes elaborados no Figma foram utilizados como base estrutural para o desenvolvimento da interface. A partir deles foram definidos elementos como a organização da página inicial, a área de visualização do mapa de ocorrências, o cadastro de ocorrências e a exibição das recomendações do algoritmo.
 
-- Alterações realizadas: adicionamos um botão que permite adicionar mais de uma ocorrência e visualizar suas respectivas sugestões. Além disso, adicionamos 3 cards de visualização de dados na tela de histórico de ocorrências.
+- **Fidelidade Visual:** o layout para o cadastro de ocorrências e o painel de sugestões foi mantido conforme o protótipo planejado, preservando a organização dos componentes e a lógica de navegação definida na fase de design.
+
+- **Alterações realizadas:** adicionamos um botão que permite adicionar mais de uma ocorrência e visualizar suas respectivas sugestões. Além disso, adicionamos 3 cards de visualização de dados na tela de histórico de ocorrências.
 
 
 <br>
@@ -124,25 +127,24 @@ A implementação buscou fidelidade ao planejamento visual, com as seguintes obs
 
 <br>
 <div align="center">
-<sub>Figura 5 - Tela do histórico de ocorrências com 3 cards com visualização de dados em destaque </sub>
+<sub>Figura 5 - Tela do histórico de ocorrências com 3 cards com visualização de dados em destaque</sub>
 <img src="gif_aqui" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 <br>
 
-
-- Justificativa das alterações realizadas: adicionamos um botão que permite adicionar mais de uma ocorrência em apenas um envio de "formulário" pois identificamos que, quando mais de 1 ocorrência está ocorrendo ao mesmo tempo, a usabilidade de adicionar uma ocorrência por vez torna-se desagradável e demorada. Além disso, adicionamos os 3 cards na tela de histórico de ocorrências (que expõem a quantidade de ocorrências em combate, em supervisão e encerrado).
+- **Justificativa das alterações realizadas:** adicionamos um botão que permite cadastrar múltiplas ocorrências em um único envio de formulário, pois identificamos que, quando mais de um foco de incêndio ocorre simultaneamente, a necessidade de registrar cada ocorrência separadamente torna o processo mais lento e menos eficiente para o operador. Além disso, os três cards adicionados na tela de histórico apresentam indicadores rápidos sobre a quantidade de ocorrências em combate, em supervisão e encerradas, facilitando a visualização de informações importantes para a tomada de decisão.
 
 
 ## 4. Visualização de Dados e Canvas 
 
 O elemento central desta entrega é a visualização para tomada de decisão:
 
-- Estrutura de Canvas: Implementamos uma área de visualização clara que apresenta as sugestões do algoritmo de forma gráfica e intuitiva.
+- **Estrutura de Canvas:** Implementamos uma área de visualização clara que apresenta as sugestões do algoritmo de forma gráfica e intuitiva.
 
-- Interatividade: O operador pode clicar nas opções sugeridas, o que dispara um feedback visual imediato (highlight) indicando a escolha selecionada (isso acontece principalmente na tela principal).
+- **Interatividade:** O operador pode clicar nas opções sugeridas, o que dispara um feedback visual imediato (highlight) indicando a escolha selecionada (isso acontece principalmente na tela principal).
 
-- Representação Adequada: Utilizamos elementos visuais (cards/gráficos) que permitem diferenciar rapidamente a prioridade de cada ocorrência.
+- **Representação Adequada:** Utilizamos elementos visuais (cards/gráficos) que permitem diferenciar rapidamente a prioridade de cada ocorrência.
 
 <br>
 <div align="center">
@@ -152,9 +154,19 @@ O elemento central desta entrega é a visualização para tomada de decisão:
 </div>
 <br>
 
+## 5. Ferramentas de Interface
 
+ &emsp;Os wireframes da interface foram desenvolvidos na ferramenta Figma, permitindo estruturar visualmente as telas e validar os fluxos de navegação do sistema.
 
-## 5. Conclusão
+ &emsp;Os protótipos de alta fidelidade foram implementados utilizando HTML e CSS, com estilização baseada em princípios de design responsivo, possibilitando a adaptação da interface a diferentes tamanhos de tela. Nesta etapa, o frontend foi desenvolvido apenas para fins de visualização e validação da interface, não possuindo ainda integração com o backend do sistema.
+
+## 6. Próximas Implementações
+
+ &emsp;Algumas funcionalidades previstas para o sistema ainda não foram implementadas nesta etapa do projeto e estão planejadas para a próxima sprint de desenvolvimento. Entre elas, destaca-se a implementação do mapa de visualização das UPs (Unidades de Produção), que permitirá a representação geográfica das ocorrências e dos recursos operacionais diretamente na interface do sistema, com integração ao backend para obtenção e atualização dos dados em tempo real.
+
+ &emsp;Além disso, a seção “Como Rodar”, que apresentará as instruções necessárias para executar a aplicação localmente, também será desenvolvida na próxima sprint. Essa seção terá como objetivo orientar os usuários sobre a configuração do ambiente e a execução da aplicação com a integração completa entre frontend e backend.
+
+## 7. Conclusão
 
 A implementação do front-end da plataforma de prevenção de incêndios florestais resultou em uma interface intuitiva, responsiva e orientada para a tomada de decisão rápida em cenários críticos.
 

@@ -63,4 +63,7 @@ public class Grafo {
                 return true;
         return false;
     }
+    public List<Aresta> getArestasSaindoDe(No no) {
+        return no.getArestas();
+    }
 }

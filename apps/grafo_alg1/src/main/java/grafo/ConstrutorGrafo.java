@@ -1,9 +1,6 @@
 package grafo;
 
-import main.OcorrenciaIncendio;
-import main.Rastreadores;
-import main.RotaAcesso;
-
+import main.*;
 import java.util.*;
 
 public class ConstrutorGrafo {
@@ -12,115 +9,65 @@ public class ConstrutorGrafo {
                                        List<OcorrenciaIncendio> ocorrencias,
                                        List<RotaAcesso> rotas) {
         List<Grafo> grafos = new ArrayList<>();
+        Set<String> tiposRecurso = new LinkedHashSet<>();
 
-        Set<String> tiposRecurso = new HashSet<>();
         for (OcorrenciaIncendio oc : ocorrencias)
             tiposRecurso.addAll(oc.getRecursosNecessarios().keySet());
 
-        for (String tipoRecurso : tiposRecurso) {
-            Grafo g = construirGrafo(rastreadores, ocorrencias, rotas, tipoRecurso);
-            grafos.add(g);
+        for (String tipo : tiposRecurso) {
+            grafos.add(construirGrafoIndividual(rastreadores, ocorrencias, tipo));
         }
-
         return grafos;
     }
 
-    private Grafo construirGrafo(List<Rastreadores> rastreadores,
-                                 List<OcorrenciaIncendio> ocorrencias,
-                                 List<RotaAcesso> rotas,
-                                 String tipoRecurso) {
+    public Grafo construirGrafoIndividual(List<Rastreadores> rastreadores,
+                                           List<OcorrenciaIncendio> ocorrencias,
+                                           String tipoRecurso) {
         Grafo g = new Grafo();
 
-        // nós de origem — só rastreadores ativos com o recurso disponível
+        // 1. Origem: Rastreadores (Capacidade disponível)
         for (Rastreadores r : rastreadores) {
             if ("Ativo".equals(r.getStatus()) && r.getDisponibilidade(tipoRecurso) > 0)
                 g.adicionarNoOrigem(r.getId());
         }
 
-        // nós de destino — ocorrências com demanda do tipo de recurso
+        // 2. Destino: Ocorrências (Demanda exata)
         for (OcorrenciaIncendio oc : ocorrencias) {
             int demanda = oc.getDemanda(tipoRecurso);
-            if (demanda > 0)
+            if (demanda > 0) {
+                // O Grafo deve limitar a entrada no nó de destino à demanda exata
                 g.adicionarNoDestino(oc.getId(), demanda);
+            }
         }
 
-        // coleta distâncias e tempos para normalização
-        List<Double> distancias = new ArrayList<>();
-        List<Double> tempos = new ArrayList<>();
-        List<RotaAcesso> rotasValidas = new ArrayList<>();
+        // 3. Arestas: Conexão Direta
+        for (Rastreadores r : rastreadores) {
+            if (!"Ativo".equals(r.getStatus()) || r.getDisponibilidade(tipoRecurso) <= 0) continue;
 
-        for (RotaAcesso rota : rotas) {
-            if (!rota.verificarAcessibilidade()) continue;
-            Rastreadores rastreador = buscarRastreadorPorId(rastreadores, rota.getRastreadorId());
-            OcorrenciaIncendio ocorrencia = buscarOcorrenciaPorUpId(ocorrencias, rota.getUpId());
-            if (rastreador == null || ocorrencia == null) continue;
-            if (rastreador.getDisponibilidade(tipoRecurso) <= 0) continue;
+            for (OcorrenciaIncendio oc : ocorrencias) {
+                int demandaOcorrencia = oc.getDemanda(tipoRecurso);
+                if (demandaOcorrencia <= 0) continue;
 
-            double dist = calcularHaversine(
-                    rastreador.getLatitude(), rastreador.getLongitude(),
-                    ocorrencia.getLatitude(), ocorrencia.getLongitude()
-            );
-            distancias.add(dist);
-            tempos.add((double) rota.getTempoEstimadoMinutos());
-            rotasValidas.add(rota);
+                double dist = calcularHaversine(r.getLatitude(), r.getLongitude(),
+                        oc.getLatitude(), oc.getLongitude());
+
+                // IMPORTANTE: A capacidade da aresta deve ser o MÍNIMO entre
+                // o que o rastreador tem e o que a ocorrência precisa.
+                int capacidadeAresta = Math.min(r.getDisponibilidade(tipoRecurso), demandaOcorrencia);
+
+                g.adicionarAresta(r.getId(), oc.getId(), dist, capacidadeAresta);
+            }
         }
-
-        if (rotasValidas.isEmpty()) return g;
-
-        double distMin = distancias.stream().mapToDouble(d -> d).min().orElse(0);
-        double distMax = distancias.stream().mapToDouble(d -> d).max().orElse(1);
-        double tempoMin = tempos.stream().mapToDouble(d -> d).min().orElse(0);
-        double tempoMax = tempos.stream().mapToDouble(d -> d).max().orElse(1);
-
-        // arestas com custo normalizado e capacidade do rastreador
-        for (int idx = 0; idx < rotasValidas.size(); idx++) {
-            RotaAcesso rota = rotasValidas.get(idx);
-            Rastreadores rastreador = buscarRastreadorPorId(rastreadores, rota.getRastreadorId());
-            OcorrenciaIncendio ocorrencia = buscarOcorrenciaPorUpId(ocorrencias, rota.getUpId());
-
-            double distNorm = distMin == distMax ? 0 :
-                    NormalizadorMinMax.normalizar(distancias.get(idx), distMin, distMax);
-            double tempoNorm = tempoMin == tempoMax ? 0 :
-                    NormalizadorMinMax.normalizar(tempos.get(idx), tempoMin, tempoMax);
-            double dificuldade = converterDificuldade(rota.getDificuldadeTerreno());
-            double custo = (distNorm + tempoNorm + dificuldade) / 3.0;
-
-            g.adicionarAresta(rota.getRastreadorId(), ocorrencia.getId(),
-                    custo, rastreador.getDisponibilidade(tipoRecurso));
-        }
-
         return g;
     }
 
-    private Rastreadores buscarRastreadorPorId(List<Rastreadores> rastreadores, Long id) {
-        for (Rastreadores r : rastreadores)
-            if (r.getId().equals(id)) return r;
-        return null;
-    }
-
-    private OcorrenciaIncendio buscarOcorrenciaPorUpId(List<OcorrenciaIncendio> ocorrencias, Long upId) {
-        for (OcorrenciaIncendio oc : ocorrencias)
-            if (oc.getUnidadeProdutiva().getId().equals(upId)) return oc;
-        return null;
-    }
-
     private double calcularHaversine(double lat1, double lon1, double lat2, double lon2) {
-        final int RAIO_TERRA = 6371;
+        final int R = 6371;
         double dLat = Math.toRadians(lat2 - lat1);
         double dLon = Math.toRadians(lon2 - lon1);
-        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
-                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        return RAIO_TERRA * c;
-    }
-
-    private double converterDificuldade(String dificuldade) {
-        switch (dificuldade) {
-            case "Baixa": return 0.0;
-            case "Média": return 0.5;
-            case "Alta":  return 1.0;
-            default:      return 0.5;
-        }
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) *
+                        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 }

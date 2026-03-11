@@ -28,7 +28,7 @@ public class BaseOperacional {
 
      * @param statusOperacional situação atual da base
      */
-    public BaseOperacional(String nome, String statusOperacional) {
+    public BaseOperacional( String nome, String statusOperacional) {
         this.nome = nome;
         this.statusOperacional = statusOperacional;
     }

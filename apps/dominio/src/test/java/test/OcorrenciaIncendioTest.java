@@ -18,11 +18,11 @@ public class OcorrenciaIncendioTest {
         BaseOperacional base = new BaseOperacional("Base Sul", "Ativo");
         NucleoOperacional nucleo = new NucleoOperacional("C1", "Núcleo Central", base);
         FazendaOperacional fazenda = new FazendaOperacional("Fazenda Leste", "Ativa", nucleo);
-        UnidadeProdutiva unidade = new UnidadeProdutiva("C1JH01", 350.0, -21.7945, -48.1759, fazenda);
+        UnidadeProdutiva unidade = new UnidadeProdutiva(1L, "C1JH01", 350.0, -21.7945, -48.1759, fazenda);
         LocalDateTime dataHoraDeteccao = LocalDateTime.of(2024, 2, 11, 14, 30);
 
         OcorrenciaIncendio ocorrencia = new OcorrenciaIncendio(
-                "Alta", "Florestal", "Ativo", dataHoraDeteccao,
+                1L, "Alta", "Florestal", "Ativo", dataHoraDeteccao,
                 -21.7945, -48.1759, unidade
         );
 
@@ -33,7 +33,7 @@ public class OcorrenciaIncendioTest {
         assertEquals(-21.7945, ocorrencia.getLatitude(), 0.0001);
         assertEquals(-48.1759, ocorrencia.getLongitude(), 0.0001);
         assertEquals(unidade, ocorrencia.getUnidadeProdutiva());
-        assertNull(ocorrencia.getId());
+        assertEquals((Long) 1L, ocorrencia.getId());
 
         ocorrencia.setSeveridade("Baixa");
         ocorrencia.setTipoIncendio("Copa");

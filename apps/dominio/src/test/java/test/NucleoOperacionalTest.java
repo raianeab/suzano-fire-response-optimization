@@ -13,7 +13,7 @@ public class NucleoOperacionalTest {
         BaseOperacional base = new BaseOperacional("Base Sul", "Ativo");
 
         NucleoOperacional nucleo = new NucleoOperacional(
-                "C1", "Núcleo Central", base
+                "C1", "Ativo", base
         );
 
         assertEquals("C1", nucleo.getCodigo());

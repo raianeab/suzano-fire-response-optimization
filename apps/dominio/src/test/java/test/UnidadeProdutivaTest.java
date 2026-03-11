@@ -14,11 +14,11 @@ public class UnidadeProdutivaTest {
         BaseOperacional base = new BaseOperacional("Base Sul", "Ativo");
         NucleoOperacional nucleo = new NucleoOperacional("C1", "Núcleo Central", base);
         FazendaOperacional fazenda = new FazendaOperacional("Fazenda Leste", "Ativa", nucleo);
-        UnidadeProdutiva unidade = new UnidadeProdutiva("C1JH01", 350.0, -21.7945, -48.1759, fazenda);
+        UnidadeProdutiva unidade = new UnidadeProdutiva(1L, "C1JH01", 350.0, -21.7945, -48.1759, fazenda);
 
         assertEquals("C1JH01", unidade.getCodigo());
         assertEquals(350.0, unidade.getArea(), 0.01);
-        assertNull(unidade.getId());
+        assertEquals((Long) 1L, unidade.getId());
 
         unidade.setCodigo("C1JR27");
         unidade.setArea(230.0);

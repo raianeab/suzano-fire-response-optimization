@@ -10,7 +10,7 @@
 - Raiane Araujo Brandão
 - Vinícius de Castro Cadena
 
-## Indrodução
+## Introdução
 
 A Suzano é uma das maiores empresas globais do setor de celulose e papel, com operações amplamente distribuídas pelo território brasileiro e forte atuação no mercado internacional. Sua cadeia produtiva envolve desde o manejo de extensas áreas florestais até o transporte de madeira, processamento industrial e exportação por portos estratégicos, exigindo uma estrutura logística robusta e integrada. Essa operação envolve milhares de rotas de distribuição, grande volume de movimentação de madeira e uma rede de infraestrutura que inclui estradas internas, centros de distribuição e unidades industriais espalhadas pelo país, evidenciando a complexidade operacional associada às atividades florestais e logísticas.
 

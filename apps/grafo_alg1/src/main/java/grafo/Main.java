@@ -42,7 +42,7 @@ public class Main {
                     OcorrenciaIncendio oc = new OcorrenciaIncendio(
                         up.getId(), // ID fixo e sincronizado
                         "Alta",
-                        "Fogo",
+                        "Subterrâneo",
                         "Ativo",
                         LocalDateTime.now(),
                         up.getLatitude(),

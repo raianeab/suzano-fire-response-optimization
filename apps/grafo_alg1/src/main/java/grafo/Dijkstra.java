@@ -1,7 +1,5 @@
 package grafo;
 
-import java.util.*;
-
 public class Dijkstra {
 
     public Aresta menorCaminho(Grafo g, long destinoId) {

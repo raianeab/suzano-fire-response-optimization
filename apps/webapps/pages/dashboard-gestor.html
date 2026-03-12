@@ -5,7 +5,7 @@
         <span class="last-sync" id="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
     </div>
 
-    <div class="widgets-container">
+    <div class="widgets-container" id="relatorio-conteudo" style="background: white; padding: 10px;">
         <div class="widget-row top">
             
             <div class="widget-card map-widget">
@@ -51,7 +51,7 @@
                 </div>
 
                 <div class="content-wrapper chart-view" style="display: none;">
-                    <div class="donut-chart"></div>
+                    <canvas class="donut-chart" width="130" height="130" style="flex-shrink: 0;"></canvas>
                     <div class="donut-legend"></div> 
                 </div>
             </div>
@@ -81,7 +81,7 @@
                 </div>
 
                 <div class="content-wrapper chart-view">
-                    <div class="donut-chart"></div>
+                    <canvas class="donut-chart" width="130" height="130" style="flex-shrink: 0;"></canvas>
                     <div class="donut-legend"></div> 
                 </div>
             </div>
@@ -92,65 +92,27 @@
                 <h3>Distribuição de severidade dos incêndios</h3>
                 
                 <style>
-                    /* Trava a altura do gráfico para as barras crescerem */
                     .severity-chart-container {
-                        display: flex;
-                        height: 230px; 
-                        margin-top: 20px;
-                        padding-bottom: 25px; /* Espaço para o texto UP1, UP2... */
+                        display: flex; height: 230px; margin-top: 20px; padding-bottom: 25px;
                     }
-                    /* Eixo Y isolado e perfeito */
                     .y-axis {
-                        display: flex;
-                        flex-direction: column;
-                        justify-content: space-between;
-                        padding-right: 15px;
-                        padding-bottom: 0; 
-                        font-size: 11px;
-                        color: #64748b;
-                        font-weight: 500;
+                        display: flex; flex-direction: column; justify-content: space-between;
+                        padding-right: 15px; padding-bottom: 0; font-size: 11px; color: #64748b; font-weight: 500;
                     }
-                    /* O Container das barras */
                     .bar-chart {
-                        flex: 1;
-                        display: flex;
-                        align-items: flex-end; /* Garante que as barras colem no chão */
-                        justify-content: space-between;
-                        border-left: 2px solid #cbd5e1;
-                        border-bottom: 2px solid #cbd5e1;
-                        position: relative;
-                        padding: 0 10px; 
-                        margin: 0; /* Reseta margens antigas */
+                        flex: 1; display: flex; align-items: flex-end; justify-content: space-between;
+                        border-left: 2px solid #cbd5e1; border-bottom: 2px solid #cbd5e1;
+                        position: relative; padding: 0 10px; margin: 0;
                     }
-                    /* Desativa o "::before" antigo que estava quebrando o layout */
-                    .bar-chart::before {
-                        display: none !important; 
-                    }
-                    /* Coluna de cada barra */
+                    .bar-chart::before { display: none !important; }
                     .bar-col {
-                        flex: 1;
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        position: relative;
-                        height: 100%;
-                        justify-content: flex-end; /* Barras nascem de baixo pra cima */
+                        flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;
+                        height: 100%; justify-content: flex-end;
                     }
-                    /* Estética das barras */
-                    .bar {
-                        width: 65% !important; /* Deixa as barras mais gordinhas e visíveis */
-                        border-radius: 4px 4px 0 0 !important;
-                        min-height: 4px; /* Segurança para o zero */
-                    }
-                    /* Textos do Eixo X (UP1, UP2) */
+                    .bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; }
                     .bar-col label {
-                        position: absolute;
-                        bottom: -25px;
-                        font-size: 10px;
-                        color: #64748b;
-                        width: 100%;
-                        text-align: center;
-                        transform: none !important; /* Garante texto reto */
+                        position: absolute; bottom: -25px; font-size: 10px; color: #64748b;
+                        width: 100%; text-align: center; transform: none !important;
                     }
                 </style>
 
@@ -181,24 +143,22 @@
                 </div>
             </div>
         </div>
-
     </div> 
 </div> 
 
 <script>
-    // Função para ler a tabela e gerar o gráfico + legenda
+    // Função nova que desenha no Canvas (agora o PDF vai entender)
     function updateCharts() {
         document.querySelectorAll('.resource-widget').forEach(widget => {
             const rows = widget.querySelectorAll('.resources-table tbody tr');
-            const chart = widget.querySelector('.donut-chart');
+            const canvas = widget.querySelector('.donut-chart');
             const legend = widget.querySelector('.donut-legend');
             
-            if (!chart || !legend) return; // Segurança caso a div não exista
+            if (!canvas || !legend) return;
 
             let data = [];
             let total = 0;
 
-            // Coleta os dados das linhas da tabela
             rows.forEach(row => {
                 const label = row.cells[0].innerText;
                 const value = parseFloat(row.cells[1].innerText) || 0;
@@ -206,34 +166,49 @@
                 total += value;
             });
 
-            // Paleta de cores do Apagrafo
             const colors = ['#004AAD', '#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd'];
-            
-            let currentPercent = 0;
-            let gradientParts = [];
             let legendHtml = '';
 
-            // Monta o CSS do gráfico e o HTML da legenda
-            data.forEach((item, index) => {
-                const percent = (item.value / total) * 100;
-                const nextPercent = currentPercent + percent;
-                const color = colors[index % colors.length];
-                
-                gradientParts.push(`${color} ${currentPercent}% ${nextPercent}%`);
-                legendHtml += `<div><span class="sq" style="background: ${color}"></span> ${item.label} (${item.value})</div>`;
-                
-                currentPercent = nextPercent;
-            });
+            // Renderizando o Gráfico no Canvas nativo
+            if (total > 0 && canvas.getContext) {
+                const ctx = canvas.getContext('2d');
+                const x = canvas.width / 2;
+                const y = canvas.height / 2;
+                const raio = Math.min(x, y);
 
-            // Aplica os valores
-            if (total > 0) {
-                chart.style.background = `conic-gradient(${gradientParts.join(', ')})`;
+                ctx.clearRect(0, 0, canvas.width, canvas.height); // Limpa o canvas
+
+                let anguloInicial = -0.5 * Math.PI; // Começa no topo
+
+                data.forEach((item, index) => {
+                    const anguloFatia = (item.value / total) * 2 * Math.PI;
+                    const cor = colors[index % colors.length];
+
+                    // Desenha a fatia
+                    ctx.fillStyle = cor;
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.arc(x, y, raio, anguloInicial, anguloInicial + anguloFatia);
+                    ctx.fill();
+
+                    anguloInicial += anguloFatia;
+
+                    // Cria a legenda
+                    legendHtml += `<div><span class="sq" style="background: ${cor}; width: 10px; height: 10px; display: inline-block; margin-right: 5px; border-radius: 2px;"></span> ${item.label} (${item.value})</div>`;
+                });
+
+                // Desenha o furo branco no meio para virar uma rosca (donut)
+                ctx.fillStyle = '#ffffff'; 
+                ctx.beginPath();
+                ctx.arc(x, y, raio * 0.55, 0, 2 * Math.PI);
+                ctx.fill();
             }
+
             legend.innerHTML = legendHtml;
         });
     }
 
-    // Lógica do botão de troca (Tabela <-> Gráfico)
+    // Toggle Tabela/Gráfico
     document.querySelectorAll('.view-toggles .toggle-btn').forEach(button => {
         button.addEventListener('click', function() {
             const view = this.dataset.view;
@@ -249,13 +224,99 @@
                 } else if (view === 'chart') {
                     if (tableView) tableView.style.display = 'none';
                     if (chartView) chartView.style.display = 'flex';
-                    // Chama a função para garantir que o gráfico carregue ao abrir
                     updateCharts(); 
                 }
             }
         });
     });
 
-    // Roda a função uma vez ao carregar a página
+  // Lógica do botão PDF - Relatório Limpo (Apenas os dois gráficos centralizados)
+    document.querySelector('.btn-pdf').addEventListener('click', function() {
+        const elementoRelatorio = document.getElementById('relatorio-conteudo');
+        
+        // Elementos que vamos manipular
+        const mapWidget = elementoRelatorio.querySelector('.map-widget');
+        const bottomRow = elementoRelatorio.querySelector('.widget-row.bottom');
+        const topRow = elementoRelatorio.querySelector('.widget-row.top');
+        const resourceWidgets = elementoRelatorio.querySelectorAll('.resource-widget');
+        
+        // 1. Guarda os estilos originais para não quebrar sua tela depois do download
+        const originais = {
+            container: elementoRelatorio.getAttribute('style') || '',
+            topRow: topRow ? topRow.getAttribute('style') || '' : '',
+            map: mapWidget ? mapWidget.getAttribute('style') || '' : '',
+            bottom: bottomRow ? bottomRow.getAttribute('style') || '' : ''
+        };
+
+        // 2. Prepara os gráficos para aparecerem
+        resourceWidgets.forEach(w => {
+            w.dataset.origStyle = w.getAttribute('style') || ''; // Salva estilo do card
+            const tv = w.querySelector('.table-view');
+            const cv = w.querySelector('.chart-view');
+            if(tv) tv.style.display = 'none';
+            if(cv) cv.style.display = 'flex';
+            
+            // Deixa os cards maiores e bonitos para preencherem a folha A4
+            w.style.flex = '0 0 45%'; 
+            w.style.maxWidth = '45%';
+        });
+        updateCharts();
+
+        // 3. MÁGICA DO LAYOUT LIMPO PARA O PDF:
+        // Esconde o mapa e o gráfico de baixo
+        if (mapWidget) mapWidget.style.display = 'none';
+        if (bottomRow) bottomRow.style.display = 'none';
+        
+        // Centraliza os dois gráficos na linha de cima
+        if (topRow) {
+            topRow.style.justifyContent = 'center';
+            topRow.style.gap = '40px'; // Dá um espaço elegante entre eles
+        }
+
+        // Ajusta a "tela virtual" do PDF para 1000px (tamanho perfeito para 2 cards)
+        elementoRelatorio.style.width = '1000px';
+        elementoRelatorio.style.minWidth = '1000px';
+        elementoRelatorio.style.backgroundColor = '#ffffff';
+        elementoRelatorio.style.padding = '40px'; // Borda branca em volta
+        elementoRelatorio.style.display = 'flex';
+        elementoRelatorio.style.flexDirection = 'column';
+
+        const gerarRelatorio = function() {
+            const opcoes = {
+                margin:       10, 
+                filename:     'Relatorio_Recursos_Apagrafo.pdf',
+                image:        { type: 'jpeg', quality: 1 },
+                html2canvas:  { 
+                    scale: 2, 
+                    useCORS: true, 
+                    windowWidth: 1000 
+                }, 
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+
+            html2pdf().set(opcoes).from(elementoRelatorio).save().then(() => {
+                // 4. Devolve o layout da tela exatamente como era antes
+                elementoRelatorio.setAttribute('style', originais.container);
+                if (topRow) topRow.setAttribute('style', originais.topRow);
+                if (mapWidget) mapWidget.setAttribute('style', originais.map);
+                if (bottomRow) bottomRow.setAttribute('style', originais.bottom);
+                resourceWidgets.forEach(w => {
+                    w.setAttribute('style', w.dataset.origStyle);
+                });
+            });
+        };
+
+        // Injeta a biblioteca e gera
+        if (typeof window.html2pdf !== 'undefined') {
+            gerarRelatorio();
+        } else {
+            const script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+            script.onload = gerarRelatorio;
+            script.onerror = () => alert("Erro ao carregar a biblioteca de PDF.");
+            document.head.appendChild(script);
+        }
+    });
+
     window.onload = updateCharts;
 </script>

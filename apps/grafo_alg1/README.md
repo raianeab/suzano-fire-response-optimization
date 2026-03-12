@@ -174,6 +174,23 @@ O programa será executado diretamente no terminal integrado do VSCode.
 
 ------------------------------------------------------------------------
 
+### 4. Executar os testes
+
+Para executar os testes unitários:
+
+1. Clique no ícone de **Beaker** (ícone de teste) na barra lateral esquerda do VSCode
+2. Clique no botão **Executar Testes** (ícone de play)
+
+Os testes serão executados e o resultado será exibido na aba de testes do VSCode.
+
+Você pode também executar os testes via terminal com:
+
+``` bash
+mvn test
+```
+
+------------------------------------------------------------------------
+
 ## Observações importantes
 
 -   O diretório `target/` é gerado automaticamente pelo Maven.

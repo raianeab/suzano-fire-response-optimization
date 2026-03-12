@@ -1,10 +1,10 @@
 # Documentação do Front-end
 
-Esta documentação detalha a implementação da interface contida na pasta `/apps/webapp`, focando na experiência do operador e na visualização de dados para tomada de decisão.
+ &emsp;Esta documentação detalha a implementação da interface contida na pasta `/apps/webapp`, focando na experiência do operador e na visualização de dados para tomada de decisão.
 
 ## 1. Guia de Execução Local
 
-Para rodar o front-end localmente, siga os passos abaixo:
+ &emsp;Para rodar o front-end localmente, siga os passos abaixo:
 
 **1.1. 📋 Pré-requisitos**
 * **Visual Studio Code** instalado no computador. Para instalar, acesse <https://code.visualstudio.com/download> e selecione o link referente ao seu sistema operacional.
@@ -27,14 +27,14 @@ Para rodar o front-end localmente, siga os passos abaixo:
    Clique com o botão direito sobre o arquivo index.html e selecione a opção: "Open with Live Server" (Abrir com Live Server). O projeto abrirá automaticamente no seu navegador padrão no endereço http://127.0.0.1:5500.
 
 
-As ferramentas utilizadas para desenvolvimento dos gráficos e do front-end foram:
+ &emsp;As ferramentas utilizadas para desenvolvimento dos gráficos e do front-end foram:
 
 - JavaScript puro (sem React, Vue, Angular)
 - CSS customizado com variáveis CSS (sem Bootstrap, Tailwind, etc.)
 - HTML vanilla com componentes carregados dinamicamente via fetch()
 - Google Fonts para tipografia
 
-Características arquiteturais:
+ &emsp;Características arquiteturais:
 
 - Roteador customizado simples (router.js) - mapeia rotas para páginas HTML
 - Carregamento dinâmico de componentes - sidebar, header e páginas são carregados como HTML fragmentos
@@ -42,12 +42,12 @@ Características arquiteturais:
 - MPA dinâmica - carrega HTMLs conforme a navegação, não SPA tradicional
 - CSS modular - separação em main.css, components.css, pages.css, etc.
 
-É uma abordagem bem leve e sem dependências externas, focada em simplicidade de iteração e desempenho.
+ &emsp;É uma abordagem bem leve e sem dependências externas, focada em simplicidade de iteração e desempenho.
 
 
 ## 2. User Stories Priorizadas
 
-As seguintes User Stories foram principais implementações nesta entrega parcial (sprint 3, primeira versão do front-end funcional).
+ &emsp;As seguintes User Stories foram principais implementações nesta entrega parcial (sprint 3, primeira versão do front-end funcional).
 
 ### 2.1 User Stories - Equipe Operadora: Central (Carlos Alves)
 

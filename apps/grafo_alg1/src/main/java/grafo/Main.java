@@ -1,5 +1,4 @@
 package grafo;
-
 import main.*;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -52,13 +51,11 @@ public class Main {
             for (Rastreadores r : rastreadores) {
                 mapaNomesRastreadores.put(r.getId(), r.getNome());
             }
-
             Map<Long, String> mapaNomesUPs = new HashMap<>();
 
             for (UnidadeProdutiva up : unidades) {
                 mapaNomesUPs.put(up.getId(), "UP: " + up.getCodigo());
             }
-
             // 3. Tipos de recursos que serão processados
             String[] tiposParaProcessar = {
                     "Avião",
@@ -67,6 +64,8 @@ public class Main {
             };
 
             ConstrutorGrafo construtor = new ConstrutorGrafo();
+
+            long inicioTotal = System.currentTimeMillis();
 
             for (String tipo : tiposParaProcessar) {
 
@@ -96,6 +95,7 @@ public class Main {
                 }
 
                 System.out.println("\n--- Iniciando Alocação: " + tipo + " ---");
+                //long inicioCiclo = System.currentTimeMillis();
 
                 // 4. Construção do grafo logístico
                 List<Grafo> grafos =
@@ -124,7 +124,8 @@ public class Main {
                     );
                 }
             }
-
+            long fimTotal = System.currentTimeMillis();
+            System.out.println("\nTempo total de execução: " + (fimTotal - inicioTotal) + " ms");
         } catch (Exception e) {
 
             System.err.println("Erro na execução: " + e.getMessage());

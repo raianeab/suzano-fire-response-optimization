@@ -106,15 +106,15 @@ public class ResultadoAlocacao {
             String nomeRastreador =
                     nomesRastreadores.getOrDefault(rId, "Rastreador #" + rId);
 
-            for (var entradaUP : entradaR.getValue().entrySet()) {
+        for (var entradaUP : entradaR.getValue().entrySet()) {
+            Long upId = entradaUP.getKey();
 
-                Long upId = entradaUP.getKey();
+            // Aqui ele busca o up.getCodigo() que você mapeou na Main
+            String codigoUP = tradutorCodigosUP.get(upId);
 
-                String codigoUP = tradutorCodigosUP.get(upId);
-
-                if (codigoUP == null) {
-                    codigoUP = "ID: " + upId;
-                }
+            if (codigoUP == null) {
+                codigoUP = "ID: " + upId; // Caso o ID não bata
+            }
 
                 double dist =
                         distancias.getOrDefault(rId + "-" + upId, 0.0);
@@ -131,14 +131,10 @@ public class ResultadoAlocacao {
         System.out.println("----------------------------------------------------------------------------------\n");
     }
 
-
-    /**
-     * Verifica se houve alguma alocação registrada.
-     *
-     * @return true se houver pelo menos uma alocação
-     */
-    public boolean temAlocacoes() {
-        return !alocacoes.isEmpty();
+    public int getQuantidadeAlocada(Long rastreadorId, Long upId) {
+        return alocacoes
+                .getOrDefault(rastreadorId, Collections.emptyMap())
+                .getOrDefault(upId, 0);
     }
-}
 
+}

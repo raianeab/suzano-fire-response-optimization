@@ -83,10 +83,7 @@ public class ConstrutorGrafo {
                 continue;
 
             for (OcorrenciaIncendio oc : ocorrencias) {
-
-                int demandaOcorrencia = oc.getDemanda(tipoRecurso);
-                if (demandaOcorrencia <= 0)
-                    continue;
+                if (oc.getDemanda(tipoRecurso) <= 0) continue;
 
                 // Distância geográfica entre rastreador e ocorrência
                 double dist = calcularHaversine(
@@ -94,11 +91,8 @@ public class ConstrutorGrafo {
                         oc.getLatitude(), oc.getLongitude()
                 );
 
-                // Capacidade máxima de envio de recurso
-                int capacidadeAresta =
-                        Math.min(r.getDisponibilidade(tipoRecurso), demandaOcorrencia);
+                g.adicionarAresta(r.getId(), oc.getId(), dist, r.getDisponibilidade(tipoRecurso));
 
-                g.adicionarAresta(r.getId(), oc.getId(), dist, capacidadeAresta);
             }
         }
 

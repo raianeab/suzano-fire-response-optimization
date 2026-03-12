@@ -186,29 +186,34 @@ Todos os testes realizados passaram sem erros.
 
 ### 5.2 Resultados com dados reais
 
-Execução realizada com os dados fornecidos pelo parceiro Suzano (`Fazendas_MS_com_ID.xlsx`) e rastreadores gerados aleatoriamente, simulando uma ocorrência na UP de índice 200 (`C2DO`) com demanda de 1 Avião, 2 Veículos 4x4 e 1 Veículo 4x2:
+Execução realizada com os dados fornecidos pelo parceiro Suzano (`Fazendas_MS_com_ID.xlsx`) e rastreadores gerados pelo grupo como caso de teste (`rastreadores.xlsx`), simulando **duas ocorrências simultâneas** — UP de índice 200 (`C2DO`) e UP de índice 100 (`C1EL`) — cada uma com demanda de 1 Avião, 2 Veículos 4x4 e 1 Veículo 4x2:
 ```
+--- Iniciando Alocação: Avião ---
 RELATÓRIO DE LOGÍSTICA - RECURSO: AVIÃO
 🚛 Rastreador Espingarda  ➔  📍 CÓDIGO UP: UP: C2DO  | Qtd: 1 | Dist: 172,91 km
-Tempo de execução: 10 ms
+🚛 Rastreador IPUÃ        ➔  📍 CÓDIGO UP: UP: C1EL  | Qtd: 1 | Dist: 165,47 km
+Tempo de execução (Avião): 9 ms
 
+--- Iniciando Alocação: Veículo 4x4 ---
 RELATÓRIO DE LOGÍSTICA - RECURSO: VEÍCULO 4X4
 🚛 Rastreador Espingarda  ➔  📍 CÓDIGO UP: UP: C2DO  | Qtd: 2 | Dist: 172,91 km
-Tempo de execução: 1 ms
+🚛 Rastreador IPUÃ        ➔  📍 CÓDIGO UP: UP: C1EL  | Qtd: 2 | Dist: 165,47 km
+Tempo de execução (Veículo 4x4): 2 ms
 
+--- Iniciando Alocação: Veículo 4x2 ---
 RELATÓRIO DE LOGÍSTICA - RECURSO: VEÍCULO 4X2
 🚛 Rastreador Espingarda  ➔  📍 CÓDIGO UP: UP: C2DO  | Qtd: 1 | Dist: 172,91 km
-Tempo de execução: 1 ms
+🚛 Rastreador IPUÃ        ➔  📍 CÓDIGO UP: UP: C1EL  | Qtd: 1 | Dist: 165,47 km
+Tempo de execução (Veículo 4x2): 1 ms
 
-Tempo total de execução: 16 ms
+Tempo total de execução: 14 ms
 ```
 
-O Rastreador Espingarda foi alocado para todos os tipos de recurso por ser o único rastreador ativo com disponibilidade dos recursos solicitados. A distância de 172,91 km foi calculada pelo Haversine a partir das coordenadas geográficas. O tempo total de execução de 16 ms demonstra viabilidade para uso em tempo real.
+O algoritmo alocou corretamente cada rastreador para a ocorrência mais próxima — Espingarda para C2DO (172,91 km) e IPUÃ para C1EL (165,47 km) — demonstrando que o SSP minimiza o custo logístico total ao escolher sempre o caminho de menor distância disponível em cada iteração. O tempo total de 14 ms demonstra viabilidade para uso em tempo real com múltiplas ocorrências simultâneas.
 
 ### 5.3 Comparação com Network Simplex
 
 A comparação com o algoritmo 2 (Network Simplex) será realizada após sua implementação em `/apps/grafo_alg2`.
-
 
 ## 6. Referências
 

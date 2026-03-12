@@ -24,89 +24,78 @@
                 </div>
             </div>
 
-            <div class="widget-card chart-widget">
-                <div class="card-title-row">
-                    <h3>Recursos alocados</h3>
-                    <div class="view-toggles">
-                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Logo de Tabela"></button>
-                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
-                    </div>
-                </div>
-                <div class="donut-wrapper">
-                    <div class="donut-chart"></div>
-                    <div class="donut-legend">
-                        <div><span class="sq c1"></span> Caminhão</div>
-                        <div><span class="sq c2"></span> Aeronave</div>
-                        <div><span class="sq c3"></span> Brigadista</div>
-                    </div>
-                </div>
-                <div class="donut-table-wrapper" style="display: none;">
-                    <table class="resources-table">
-                        <thead>
-                            <tr>
-                                <th>Tipo</th>
-                                <th>Quantidade</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Caminhão</td>
-                                <td>10</td>
-                            </tr>
-                            <tr>
-                                <td>Aeronave</td>
-                                <td>10</td>
-                            </tr>
-                            <tr>
-                                <td>Brigadista</td>
-                                <td>10</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            <div class="widget-row top">
+    <div class="widget-card map-widget">
+        <h3>Mapa de focos de incêndio</h3>
+        </div>
 
-            <div class="widget-card chart-widget">
-                <div class="card-title-row">
-                    <h3>Recursos disponíveis</h3>
-                    <div class="view-toggles">
-                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Logo de Tabela"></button>
-                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
-                    </div>
-                </div>
-                <div class="donut-wrapper">
-                    <div class="donut-chart"></div>
-                    <div class="donut-legend">
-                        <div><span class="sq c1"></span> Caminhão</div>
-                        <div><span class="sq c2"></span> Aeronave</div>
-                        <div><span class="sq c3"></span> Brigadista</div>
-                    </div>
-                </div>
-                <div class="donut-table-wrapper" style="display: none;">
-                    <table class="resources-table">
-                        <thead>
-                            <tr>
-                                <th>Tipo</th>
-                                <th>Quantidade</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Caminhão</td>
-                                <td>10</td>
-                            </tr>
-                            <tr>
-                                <td>Aeronave</td>
-                                <td>10</td>
-                            </tr>
-                            <tr>
-                                <td>Brigadista</td>
-                                <td>10</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+    <div class="widget-card resource-widget" id="widget-alocados">
+        <div class="card-title-row">
+            <h3>Recursos alocados</h3>
+            <div class="view-toggles">
+                <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
+                <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
             </div>
+        </div>
+        
+        <div class="content-wrapper table-view">
+            <table class="resources-table">
+                <thead>
+                    <tr><th>Tipo</th><th>Quantidade</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Avião</td><td>10</td></tr>
+                    <tr><td>Helicóptero</td><td>5</td></tr>
+                    <tr><td>Brigadista fixo</td><td>2</td></tr>
+                    <tr><td>Brigadista spot</td><td>7</td></tr>
+                    <tr><td>Veículo pipa fixo</td><td>4</td></tr>
+                    <tr><td>Veículo spot</td><td>3</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="content-wrapper chart-view" style="display: none;">
+            <div class="donut-chart"></div>
+            <div class="donut-legend">
+                <div><span class="sq c1"></span> Avião</div>
+                <div><span class="sq c2"></span> Veículo</div>
+                <div><span class="sq c3"></span> Brigadista</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="widget-card resource-widget" id="widget-disponiveis">
+        <div class="card-title-row">
+            <h3>Recursos disponíveis</h3>
+            <div class="view-toggles">
+                <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
+                <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
+            </div>
+        </div>
+
+        <div class="content-wrapper table-view" style="display: none;">
+            <table class="resources-table">
+                <thead>
+                    <tr><th>Tipo</th><th>Quantidade</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Caminhão</td><td>10</td></tr>
+                    <tr><td>Aeronave</td><td>10</td></tr>
+                    <tr><td>Brigadista</td><td>10</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="content-wrapper chart-view">
+            <div class="donut-chart"></div>
+            <div class="donut-legend">
+                <div><span class="sq c1"></span> Caminhão</div>
+                <div><span class="sq c2"></span> Aeronave</div>
+                <div><span class="sq c3"></span> Brigadista</div>
+            </div>
+        </div>
+    </div>
+</div>
         </div>
 
         <div class="widget-row bottom">

@@ -1,6 +1,7 @@
 <div class="dashboard-viewport">
     <div class="action-bar">
         <button class="btn-pdf">Baixar Relatório PDF</button>
+        <button class="btn-csv">Exportar CSV</button>
         <span class="last-sync" id="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
     </div>
 
@@ -24,89 +25,65 @@
                 </div>
             </div>
 
-            <div class="widget-card chart-widget">
-                <div class="card-title-row">
-                    <h3>Recursos alocados</h3>
-                    <div class="view-toggles">
-                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Logo de Tabela"></button>
-                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
-                    </div>
-                </div>
-                <div class="donut-wrapper">
-                    <div class="donut-chart"></div>
-                    <div class="donut-legend">
-                        <div><span class="sq c1"></span> Caminhão</div>
-                        <div><span class="sq c2"></span> Aeronave</div>
-                        <div><span class="sq c3"></span> Brigadista</div>
-                    </div>
-                </div>
-                <div class="donut-table-wrapper" style="display: none;">
-                    <table class="resources-table">
-                        <thead>
-                            <tr>
-                                <th>Tipo</th>
-                                <th>Quantidade</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Caminhão</td>
-                                <td>10</td>
-                            </tr>
-                            <tr>
-                                <td>Aeronave</td>
-                                <td>10</td>
-                            </tr>
-                            <tr>
-                                <td>Brigadista</td>
-                                <td>10</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+            <div class="widget-row top">
+    <div class="widget-card resource-widget" id="alocados">
+        <div class="card-title-row">
+            <h3>Recursos alocados</h3>
+            <div class="view-toggles">
+                <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
+                <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
             </div>
+        </div>
+        
+        <div class="content-wrapper table-view">
+            <table class="resources-table">
+                <thead>
+                    <tr><th>Tipo</th><th>Quantidade</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Avião</td><td>10</td></tr>
+                    <tr><td>Helicóptero</td><td>5</td></tr>
+                    <tr><td>Brigadista fixo</td><td>2</td></tr>
+                    <tr><td>Brigadista spot</td><td>7</td></tr>
+                    <tr><td>Veículo pipa fixo</td><td>4</td></tr>
+                </tbody>
+            </table>
+        </div>
 
-            <div class="widget-card chart-widget">
-                <div class="card-title-row">
-                    <h3>Recursos disponíveis</h3>
-                    <div class="view-toggles">
-                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Logo de Tabela"></button>
-                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
-                    </div>
-                </div>
-                <div class="donut-wrapper">
-                    <div class="donut-chart"></div>
-                    <div class="donut-legend">
-                        <div><span class="sq c1"></span> Caminhão</div>
-                        <div><span class="sq c2"></span> Aeronave</div>
-                        <div><span class="sq c3"></span> Brigadista</div>
-                    </div>
-                </div>
-                <div class="donut-table-wrapper" style="display: none;">
-                    <table class="resources-table">
-                        <thead>
-                            <tr>
-                                <th>Tipo</th>
-                                <th>Quantidade</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Caminhão</td>
-                                <td>10</td>
-                            </tr>
-                            <tr>
-                                <td>Aeronave</td>
-                                <td>10</td>
-                            </tr>
-                            <tr>
-                                <td>Brigadista</td>
-                                <td>10</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+        <div class="content-wrapper chart-view" style="display: none;">
+            <div class="donut-chart"></div>
+        </div>
+    </div>
+
+    <div class="widget-card resource-widget" id="disponiveis">
+        <div class="card-title-row">
+            <h3>Recursos disponíveis</h3>
+            <div class="view-toggles">
+                <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
+                <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
             </div>
+        </div>
+
+        <div class="content-wrapper table-view" style="display: none;">
+            <table class="resources-table">
+                <thead>
+                    <tr><th>Tipo</th><th>Quantidade</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Avião</td><td>2</td></tr>
+                    <tr><td>Helicóptero</td><td>1</td></tr>
+                    <tr><td>Brigadista fixo</td><td>8</td></tr>
+                    <tr><td>Brigadista spot</td><td>12</td></tr>
+                    <tr><td>Veículo pipa fixo</td><td>5</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="content-wrapper chart-view">
+            <div class="donut-chart"></div>
+        </div>
+    </div>
+</div>
         </div>
 
         <div class="widget-row bottom">
@@ -168,33 +145,28 @@
 </div>
 
 <script>
-    // Toggle buttons para os widgets
+    // Seleciona todos os botões de troca (tabela/gráfico)
     document.querySelectorAll('.view-toggles .toggle-btn').forEach(button => {
         button.addEventListener('click', function() {
+            // Pega o valor do atributo data-view (table ou chart)
             const view = this.dataset.view;
-            const widget = this.closest('.widget-card');
             
-            if (widget.classList.contains('table-widget')) {
-                const tableWrapper = widget.querySelector('.resources-table-wrapper');
-                const chartWrapper = widget.querySelector('.donut-wrapper-alt');
-                if (view === 'table') {
-                    tableWrapper.style.display = 'flex';
-                    chartWrapper.style.display = 'none';
-                } else if (view === 'chart') {
-                    tableWrapper.style.display = 'none';
-                    chartWrapper.style.display = 'flex';
-                }
-            }
+            // Encontra o card pai (resource-widget) deste botão específico
+            const widget = this.closest('.resource-widget');
             
-            if (widget.classList.contains('chart-widget')) {
-                const chartWrapper = widget.querySelector('.donut-wrapper');
-                const tableWrapper = widget.querySelector('.donut-table-wrapper');
+            if (widget) {
+                // Seleciona os wrappers de conteúdo baseado nas classes do seu CSS
+                const tableView = widget.querySelector('.table-view');
+                const chartView = widget.querySelector('.chart-view');
+                
                 if (view === 'table') {
-                    tableWrapper.style.display = 'flex';
-                    chartWrapper.style.display = 'none';
+                    // Mostra a tabela e esconde o gráfico
+                    if (tableView) tableView.style.display = 'flex';
+                    if (chartView) chartView.style.display = 'none';
                 } else if (view === 'chart') {
-                    tableWrapper.style.display = 'none';
-                    chartWrapper.style.display = 'flex';
+                    // Esconde a tabela e mostra o gráfico
+                    if (tableView) tableView.style.display = 'none';
+                    if (chartView) chartView.style.display = 'flex';
                 }
             }
         });

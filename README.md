@@ -51,6 +51,7 @@
 
 
 - [dominio](apps/dominio/README.md) - Módulo de domínio com código, testes e documentação.
+- [grafo_alg1](apps/grafo_alg1/README.md) - Módulo do algorítmo 1 com código, testes e documentação.
 
 
 #### Status e entregas por sprint

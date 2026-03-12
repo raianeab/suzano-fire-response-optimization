@@ -33,7 +33,7 @@ public class ConstrutorGrafoTest {
         oc.adicionarRecurso("Helicoptero", 1);
 
         List<OcorrenciaIncendio> ocorrencias = Arrays.asList(oc);
-        List<RotaAcesso> rotas = Collections.emptyList();
+        //List<RotaAcesso> rotas = Collections.emptyList();
 
         ConstrutorGrafo construtor = new ConstrutorGrafo();
         List<Grafo> grafos = construtor.construirGrafos(rastreadores, ocorrencias);

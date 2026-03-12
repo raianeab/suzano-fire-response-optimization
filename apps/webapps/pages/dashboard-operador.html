@@ -134,10 +134,44 @@
                         flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;
                         height: 100%; justify-content: flex-end;
                     }
-                    .bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; }
+                    .bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; cursor: pointer; transition: box-shadow 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
+                    .bar.r { background: #ef4444; }
+                    .bar.o { background: #f97316; }
+                    .bar.y { background: #facc15; }
                     .bar-col label {
                         position: absolute; bottom: -25px; font-size: 10px; color: #64748b;
                         width: 100%; text-align: center; transform: none !important;
+                    }
+                    .bar { position: relative; }
+                    .bar::after {
+                        content: attr(data-value);
+                        position: absolute;
+                        bottom: 100%;
+                        left: 50%;
+                        transform: translate(-50%, -6px);
+                        background: rgba(255,255,255,0.9);
+                        color: #0f172a;
+                        padding: 4px 8px;
+                        border-radius: 6px;
+                        border: 1px solid #cbd5e1;
+                        box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+                        font-size: 11px;
+                        font-weight: 600;
+                        opacity: 0;
+                        pointer-events: none;
+                        transition: opacity 0.12s ease, transform 0.12s ease;
+                        white-space: nowrap;
+                    }
+                    .bar:hover::after {
+                        opacity: 1;
+                        transform: translate(-50%, -10px);
+                    }
+                    .bar.selected {
+                        box-shadow: 0 0 0 3px rgba(14,165,233,0.9), 0 0 0 7px rgba(14,165,233,0.25);
+                        outline: 2px solid rgba(14,165,233,0.9);
+                        outline-offset: 2px;
+                        filter: brightness(1.05);
+                        background: #0ea5e9 !important;
                     }
                 </style>
 
@@ -148,22 +182,22 @@
                         <span>Baixo</span>
                     </div>
                     <div class="bar-chart">
-                        <div class="bar-col"><div class="bar r" style="height: 95%"></div><label>UP1</label></div>
-                        <div class="bar-col"><div class="bar y" style="height: 20%"></div><label>UP2</label></div>
-                        <div class="bar-col"><div class="bar y" style="height: 35%"></div><label>UP3</label></div>
-                        <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>UP4</label></div>
-                        <div class="bar-col"><div class="bar o" style="height: 55%"></div><label>UP5</label></div>
-                        <div class="bar-col"><div class="bar o" style="height: 65%"></div><label>UP6</label></div>
-                        <div class="bar-col"><div class="bar o" style="height: 50%"></div><label>UP10</label></div>
-                        <div class="bar-col"><div class="bar r" style="height: 100%"></div><label>UP15</label></div>
-                        <div class="bar-col"><div class="bar y" style="height: 25%"></div><label>UP16</label></div>
-                        <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>UP17</label></div>
-                        <div class="bar-col"><div class="bar r" style="height: 90%"></div><label>UP20</label></div>
-                        <div class="bar-col"><div class="bar r" style="height: 80%"></div><label>UP21</label></div>
-                        <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>UP22</label></div>
-                        <div class="bar-col"><div class="bar y" style="height: 15%"></div><label>UP30</label></div>
-                        <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>UP31</label></div>
-                        <div class="bar-col"><div class="bar o" style="height: 70%"></div><label>UP32</label></div>
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 95%; background:#ef4444;"></div><label>UP1</label></div>
+                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 20%; background:#facc15;"></div><label>UP2</label></div>
+                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 35%; background:#facc15;"></div><label>UP3</label></div>
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP4</label></div>
+                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 55%; background:#f97316;"></div><label>UP5</label></div>
+                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 65%; background:#f97316;"></div><label>UP6</label></div>
+                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 50%; background:#f97316;"></div><label>UP10</label></div>
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 100%; background:#ef4444;"></div><label>UP15</label></div>
+                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 25%; background:#facc15;"></div><label>UP16</label></div>
+                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 30%; background:#facc15;"></div><label>UP17</label></div>
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 90%; background:#ef4444;"></div><label>UP20</label></div>
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 80%; background:#ef4444;"></div><label>UP21</label></div>
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP22</label></div>
+                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 15%; background:#facc15;"></div><label>UP30</label></div>
+                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 60%; background:#f97316;"></div><label>UP31</label></div>
+                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 70%; background:#f97316;"></div><label>UP32</label></div>
                     </div>
                 </div>
             </div>
@@ -449,8 +483,52 @@
         }
     });
 
-    window.onload = function() {
+    function hydrateSeverityTooltips() {
+        const levelMap = { r: 'Alto', o: 'Médio', y: 'Baixo' };
+        document.querySelectorAll('.bar-chart .bar').forEach(bar => {
+            const h = bar.style.height || bar.getAttribute('data-height') || '';
+            const clean = h.trim();
+            const displayHeight = clean ? (clean.endsWith('%') ? clean : `${clean}%`) : '';
+            const levelKey = ['r','o','y'].find(k => bar.classList.contains(k));
+            const levelText = levelMap[levelKey] || '';
+            const label = levelText && displayHeight ? `${levelText} • ${displayHeight}` : (levelText || displayHeight || '');
+            if (label) bar.setAttribute('data-value', label);
+        });
+    }
+
+    function attachBarSelection() {
+        const bars = Array.from(document.querySelectorAll('.bar-chart .bar'));
+        bars.forEach(bar => {
+            bar.setAttribute('role', 'button');
+            bar.setAttribute('tabindex', '0');
+
+            const cs = window.getComputedStyle(bar);
+            const baseColor = bar.dataset.color || bar.dataset.origBg || cs.backgroundColor || '';
+            bar.dataset.origBg = baseColor;
+            if (baseColor) {
+                bar.style.setProperty('background-color', baseColor, 'important');
+            }
+
+            function toggleBar() {
+                const isSelected = bar.classList.toggle('selected');
+                const targetColor = isSelected ? '#0ea5e9' : (bar.dataset.origBg || cs.backgroundColor);
+                bar.style.setProperty('background-color', targetColor, 'important');
+            }
+
+            bar.addEventListener('click', toggleBar);
+            bar.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleBar();
+                }
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
         updateCharts();
+        hydrateSeverityTooltips();
+        attachBarSelection();
         ensureLeaflet(initLiveMap);
-    };
+    });
 </script>

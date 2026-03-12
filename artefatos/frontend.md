@@ -101,7 +101,7 @@
 <br>
 <div align="center">
 <sub>Figura 3 - GIF da Página Inicial com os gráficos e da tela de histórico de ocorrências com os dados críticos em destaque </sub>
-<img src="gif_aqui" width="100%">
+<img src="..\artefatos\assets\telaInicialHistOcorrencia.gif" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 <br>
@@ -120,7 +120,7 @@ A implementação buscou fidelidade ao planejamento visual definido durante a et
 <br>
 <div align="center">
 <sub>Figura 4 - Tela com botão de adição de mais uma ocorrência em um único cadastro (adicionada após iteração do protótipo)</sub>
-<img src="img_aqui" width="100%">
+<img src="..\artefatos\assets\OcorrenciaAmais.gif" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 <br>
@@ -128,7 +128,7 @@ A implementação buscou fidelidade ao planejamento visual definido durante a et
 <br>
 <div align="center">
 <sub>Figura 5 - Tela do histórico de ocorrências com 3 cards com visualização de dados em destaque</sub>
-<img src="gif_aqui" width="100%">
+<img src="..\artefatos\assets\3cardHistorico.png" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 <br>
@@ -148,9 +148,7 @@ O elemento central desta entrega é a visualização para tomada de decisão:
 
 <br>
 <div align="center">
-<sub>Figura 6 - GIF demonstrando interações com visualizações de dados </sub>
-<img src="gif_aqui" width="100%">
-<sub>Fonte: Elaborado pelos autores (2026)</sub>
+<sub>Para ver a demonstração interações com visualizações de dados apenas reveja a Figura 3.</sub>
 </div>
 <br>
 

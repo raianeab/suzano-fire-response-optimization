@@ -1,6 +1,5 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-<div id="main-content">
+<link rel="stylesheet" href="./assets/css/cadastro.css">
 
 <div class="container">
 
@@ -13,33 +12,34 @@
     <p class="access-text">Acessar como:</p>
 
     <div class="role-buttons">
-        <button type="button" class="btn-role gestor active">Gestor</button>
+        <button type="button" class="btn-role selected-role" data-role="gestor">Gestor</button>
         <span class="ou">ou</span>
-        <button type="button" class="btn-role operador">Operador</button>
+        <button type="button" class="btn-role" data-role="operador">Operador</button>
     </div>
 
     <hr class="divider">
 
-    <form class="form">
+    <form class="form" onsubmit="cadastrar(event)">
+        <input type="hidden" id="tipoUsuario" value="gestor">
 
         <div class="input-group">
             <i class="fa-regular fa-user"></i>
-            <input type="text" placeholder="Nome completo" required>
+            <input id="nome" type="text" placeholder="Nome completo" required>
         </div>
 
         <div class="input-group">
             <i class="fa-regular fa-envelope"></i>
-            <input type="email" placeholder="Email" required>
+            <input id="email" type="email" placeholder="Email" required>
         </div>
 
         <div class="input-group">
             <i class="fa-solid fa-lock"></i>
-            <input type="password" placeholder="Senha" required>
+            <input id="senha" type="password" placeholder="Senha" required>
         </div>
 
         <div class="input-group">
             <i class="fa-solid fa-lock"></i>
-            <input type="password" placeholder="Confirmar senha" required>
+            <input id="confirmarSenha" type="password" placeholder="Confirmar senha" required>
         </div>
 
         <button type="submit" class="btn-submit">Criar conta</button>
@@ -51,6 +51,24 @@
     </form>
 
 </div>
-</div>
 
-<script src="script.js"></script>
+<script>
+
+const botoes = document.querySelectorAll(".btn-role");
+const inputTipo = document.getElementById("tipoUsuario");
+
+botoes.forEach(botao => {
+
+    botao.addEventListener("click", () => {
+
+        botoes.forEach(b => b.classList.remove("selected-role"));
+
+        botao.classList.add("selected-role");
+
+        inputTipo.value = botao.dataset.role;
+
+    });
+
+});
+
+</script>

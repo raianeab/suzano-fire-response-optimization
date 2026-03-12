@@ -27,7 +27,7 @@ A classe `RotaAcesso` foi removida do fluxo do algoritmo. A distância entre ras
 
 Cada aresta `(i, j)` com `i` sendo o rastreador e `j` a UP carrega, por tipo de recurso `R`:
 ```java
-class Aresta {
+class Aresta (Rastreadores i, UnidadeProdutiva j) {
     long   rastreadorId;
     long   upId;
     double custoLogistico;   // distância em km calculada pelo Haversine

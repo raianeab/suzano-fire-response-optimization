@@ -8,7 +8,7 @@ import java.util.*;
 public class ResultadoAlocacao {
     // Mapa: ID do Rastreador -> (ID da UP -> Quantidade Alocada)
     private Map<Long, Map<Long, Integer>> alocacoes = new HashMap<>();
-    
+
     // Mapa: "ID_Rastreador-ID_UP" -> Distância em km
     private Map<String, Double> distancias = new HashMap<>();
 
@@ -38,6 +38,8 @@ public class ResultadoAlocacao {
         return;
     }
 
+
+
     System.out.println("\n----------------------------------------------------------------------------------");
     System.out.println("   RELATÓRIO DE LOGÍSTICA - RECURSO: " + recurso.toUpperCase());
     System.out.println("----------------------------------------------------------------------------------");
@@ -48,10 +50,10 @@ public class ResultadoAlocacao {
 
         for (var entradaUP : entradaR.getValue().entrySet()) {
             Long upId = entradaUP.getKey();
-            
+
             // Aqui ele busca o up.getCodigo() que você mapeou na Main
             String codigoUP = tradutorCodigosUP.get(upId);
-            
+
             if (codigoUP == null) {
                 codigoUP = "ID: " + upId; // Caso o ID não bata
             }
@@ -66,8 +68,10 @@ public class ResultadoAlocacao {
     System.out.println("----------------------------------------------------------------------------------\n");
     }
 
-    // Método auxiliar para verificar se houve alguma movimentação
-    public boolean temAlocacoes() {
-        return !alocacoes.isEmpty();
+    public int getQuantidadeAlocada(Long rastreadorId, Long upId) {
+        return alocacoes
+                .getOrDefault(rastreadorId, Collections.emptyMap())
+                .getOrDefault(upId, 0);
     }
+
 }

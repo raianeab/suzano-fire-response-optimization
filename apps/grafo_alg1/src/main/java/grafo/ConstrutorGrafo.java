@@ -45,15 +45,13 @@ public class ConstrutorGrafo {
             if (!"Ativo".equals(r.getStatus()) || r.getDisponibilidade(tipoRecurso) <= 0) continue;
 
             for (OcorrenciaIncendio oc : ocorrencias) {
-                int demandaOcorrencia = oc.getDemanda(tipoRecurso);
-                if (demandaOcorrencia <= 0) continue;
+                if (oc.getDemanda(tipoRecurso) <= 0) continue;
 
                 double dist = calcularHaversine(r.getLatitude(), r.getLongitude(),
                         oc.getLatitude(), oc.getLongitude());
 
-                int capacidadeAresta = Math.min(r.getDisponibilidade(tipoRecurso), demandaOcorrencia);
+                g.adicionarAresta(r.getId(), oc.getId(), dist, r.getDisponibilidade(tipoRecurso));
 
-                g.adicionarAresta(r.getId(), oc.getId(), dist, capacidadeAresta);
             }
         }
         return g;

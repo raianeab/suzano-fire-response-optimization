@@ -67,10 +67,7 @@
                             </select>
                         </td>
                         <td style="padding: 10px;">
-                            <select id="resource-qty" style="width: 90%; height: 35px; border-radius: 6px; border: 1px solid #999; padding: 0 5px;">
-                                <option value="" selected disabled>Qtd</option>
-                                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
-                            </select>
+                            <input id="resource-qty" type="number" min="1" step="1" placeholder="Qtd" style="width: 90%; height: 35px; border-radius: 6px; border: 1px solid #999; padding: 0 5px;" />
                         </td>
                         <td style="padding: 10px;">
                             <button id="add-resource-btn" type="button" style="background: #004691; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer;">+ Adicionar</button>
@@ -100,6 +97,7 @@
         // --- 1. FILTRO DINÂMICO DE RECURSOS ---
         const resType = document.getElementById('resource-type');
         const resItem = document.getElementById('resource-item');
+        const resQty = document.getElementById('resource-qty');
         const recursos = {
             terrestre: ["Caminhão Pipa", "Caminhão Tanque", "Trator de Esteira"],
             aereo: ["Helicóptero", "Aeronave Tanque"]
@@ -145,29 +143,44 @@
         document.getElementById('add-resource-btn').addEventListener('click', () => {
             const typeText = resType.options[resType.selectedIndex].text;
             const item = resItem.value;
-            const qty = document.getElementById('resource-qty').value;
+            const qty = resQty.value;
 
-            if (item && qty) {
+            if (item && qty && Number(qty) > 0) {
                 const row = document.createElement('tr');
                 row.style.borderTop = "1px solid #eee";
                 row.innerHTML = `<td style="padding:12px">${typeText}</td><td style="padding:12px">${item}</td><td style="padding:12px">${qty}</td><td style="padding:12px"><button class="remove-btn" style="background:none; border:none; cursor:pointer;">🗑️</button></td>`;
                 
                 row.querySelector('.remove-btn').addEventListener('click', () => {
                     row.remove();
-                    resourceList = resourceList.filter(r => r.item !== item);
+                    resourceList = resourceList.filter(r => !(r.item === item && r.qty === qty));
                 });
 
                 resTableBody.insertBefore(row, resInputRow);
-                resourceList.push({ item, qty });
-                resItem.value = ""; document.getElementById('resource-qty').value = "";
+                resourceList.push({ item, qty, type: typeText });
+                resItem.value = ""; resQty.value = "";
+            } else {
+                alert("Informe tipo, recurso e uma quantidade válida.");
             }
         });
 
         // --- 4. GERAÇÃO DE MÚLTIPLOS CARDS E AVISO TEMPORÁRIO ---
         let count = 1;
         document.getElementById('main-submit-btn').addEventListener('click', () => {
-            const base = document.getElementById('sel-base').value;
-            if (!base || resourceList.length === 0) return alert("Preencha os dados.");
+            const baseSel = document.getElementById('sel-base');
+            const fazSel = document.getElementById('sel-fazenda');
+            const upSel = document.getElementById('sel-up');
+            const tipoSel = document.getElementById('sel-tipo');
+            const nivelSel = document.getElementById('sel-nivel');
+
+            const base = baseSel.value;
+            const fazenda = fazSel.value;
+            const up = upSel.value;
+            const tipo = tipoSel.value;
+            const nivel = nivelSel.value;
+
+            if (!base || !fazenda || !up || !tipo || !nivel || resourceList.length === 0) {
+                return alert("Preencha todos os dados e adicione ao menos um recurso.");
+            }
 
             // Mostrar aviso por 3 segundos
             const toast = document.getElementById('toast-notification');
@@ -184,6 +197,10 @@
                     <p style="margin:0; font-weight:600; color:#444;">Ocorrência ${count++} | ${new Date().toLocaleDateString('pt-BR')} | Aberta por Eduardo Jesus</p>
                     <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
                         <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Base ${base}</span>
+                        <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Fazenda ${fazenda}</span>
+                        <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">UP ${up}</span>
+                        <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Tipo ${tipo}</span>
+                        <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Nível ${nivel}</span>
                         <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Recursos: ${resSummary}</span>
                     </div>
                     <div style="background:#009a60; color:white; padding:10px; border-radius:6px; margin-top:15px; font-size:14px;">Recursos alocados com sucesso.</div>
@@ -194,6 +211,8 @@
             // Resetar formulário para nova entrada
             resourceList = [];
             Array.from(resTableBody.querySelectorAll('tr:not(#resource-input-row)')).forEach(tr => tr.remove());
+            resQty.value = "";
+            resItem.value = "";
         });
     })();
 </script>

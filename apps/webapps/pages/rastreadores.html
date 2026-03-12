@@ -96,7 +96,7 @@
 <div class="modal-overlay" id="edit-modal" aria-hidden="true">
     <div class="modal-card">
         <div class="modal-header">
-            <h3>Editar rastreador</h3>
+            <h3 id="modal-title">Editar rastreador</h3>
             <button class="modal-close" id="close-modal">×</button>
         </div>
         <div class="modal-body">
@@ -140,6 +140,42 @@
         const cancelBtn = document.getElementById('cancel-edit');
         const saveBtn = document.getElementById('save-edit');
         const form = document.getElementById('edit-form');
+        const modalTitle = document.getElementById('modal-title');
+        const tbody = document.querySelector('.trackers-table tbody');
+        const addBtn = document.getElementById('add-tracker-btn');
+
+        let currentId = null; // null -> creating new
+
+        // Load mock data from table for editing
+        function readTableIntoState() {
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            return rows.map(row => {
+                const cells = row.querySelectorAll('td');
+                const id = row.querySelector('.edit-btn').dataset.id;
+                return {
+                    id: Number(id),
+                    name: cells[1].textContent.trim(),
+                    lat: cells[2].textContent.trim(),
+                    lng: cells[3].textContent.trim(),
+                    aeronaves: cells[4].textContent.trim(),
+                    caminhoes: cells[5].textContent.trim(),
+                    brigadistas: cells[6].textContent.trim(),
+                    base: cells[7].textContent.trim(),
+                    created_at: cells[8].textContent.trim(),
+                    updated_at: cells[9].textContent.trim()
+                };
+            });
+        }
+
+        function setFormValues(data) {
+            form.elements['name'].value = data.name || '';
+            form.elements['lat'].value = data.lat || '';
+            form.elements['lng'].value = data.lng || '';
+            form.elements['aeronaves'].value = data.aeronaves || '';
+            form.elements['caminhoes'].value = data.caminhoes || '';
+            form.elements['brigadistas'].value = data.brigadistas || '';
+            form.elements['base'].value = data.base || '';
+        }
 
         function openModal() {
             modal.setAttribute('aria-hidden', 'false');
@@ -150,17 +186,27 @@
             modal.setAttribute('aria-hidden', 'true');
             modal.classList.remove('open');
             form.reset();
+            currentId = null;
         }
-
+        
         document.querySelectorAll('.edit-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                // Placeholder: load data via backend when available
-                openModal();
+                const id = Number(btn.dataset.id);
+                const dataset = readTableIntoState();
+                const tracker = dataset.find(item => item.id === id);
+                if (tracker) {
+                    currentId = id;
+                    setFormValues(tracker);
+                    modalTitle.textContent = 'Editar rastreador';
+                    openModal();
+                }
             });
         });
 
-        document.getElementById('add-tracker-btn').addEventListener('click', () => {
-            // Placeholder for backend creation flow
+        addBtn.addEventListener('click', () => {
+            currentId = null;
+            form.reset();
+            modalTitle.textContent = 'Adicionar rastreador';
             openModal();
         });
 
@@ -168,7 +214,64 @@
 
         saveBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            // Placeholder: send form data to backend
+            const formData = new FormData(form);
+            const payload = {
+                name: formData.get('name'),
+                lat: formData.get('lat'),
+                lng: formData.get('lng'),
+                aeronaves: formData.get('aeronaves'),
+                caminhoes: formData.get('caminhoes'),
+                brigadistas: formData.get('brigadistas'),
+                base: formData.get('base')
+            };
+
+            const now = new Date();
+            const stamp = now.toLocaleDateString('pt-BR').replaceAll('/', '_') + '.' + now.toLocaleTimeString('pt-BR', { hour12: false }).replaceAll(':', '_');
+
+            if (currentId) {
+                // Update existing row in table
+                const row = tbody.querySelector(`.edit-btn[data-id="${currentId}"]`).closest('tr');
+                if (row) {
+                    const cells = row.querySelectorAll('td');
+                    cells[1].textContent = payload.name;
+                    cells[2].textContent = payload.lat;
+                    cells[3].textContent = payload.lng;
+                    cells[4].textContent = payload.aeronaves;
+                    cells[5].textContent = payload.caminhoes;
+                    cells[6].textContent = payload.brigadistas;
+                    cells[7].textContent = payload.base;
+                    cells[9].textContent = stamp; // updated_at
+                }
+            } else {
+                // Add new mock row
+                const dataset = readTableIntoState();
+                const nextId = (Math.max(...dataset.map(d => d.id)) || 0) + 1;
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td><button class="edit-btn" data-id="${nextId}"><img src="./assets/images/Pencil.png" alt="Editar"></button></td>
+                    <td>${payload.name}</td>
+                    <td>${payload.lat}</td>
+                    <td>${payload.lng}</td>
+                    <td>${payload.aeronaves}</td>
+                    <td>${payload.caminhoes}</td>
+                    <td>${payload.brigadistas}</td>
+                    <td>${payload.base}</td>
+                    <td>${stamp}</td>
+                    <td>${stamp}</td>`;
+                // Rebind edit to new button
+                newRow.querySelector('.edit-btn').addEventListener('click', () => {
+                    const dataset = readTableIntoState();
+                    const tracker = dataset.find(item => item.id === nextId);
+                    if (tracker) {
+                        currentId = nextId;
+                        setFormValues(tracker);
+                        modalTitle.textContent = 'Editar rastreador';
+                        openModal();
+                    }
+                });
+                tbody.appendChild(newRow);
+            }
+
             closeModal();
         });
     })();

@@ -10,35 +10,38 @@ public class Main {
             List<Rastreadores> rastreadores = leitor.lerRastreadores("data/rastreadores.xlsx");
 
             Map<Long, String> mapaNomesRastreadores = new HashMap<>();
-
             for (Rastreadores r : rastreadores)
                 mapaNomesRastreadores.put(r.getId(), r.getNome());
 
             Map<Long, String> mapaNomesUPs = new HashMap<>();
-
             for (UnidadeProdutiva up : unidades)
                 mapaNomesUPs.put(up.getId(), "UP: " + up.getCodigo());
 
             String[] tiposParaProcessar = {"Avião", "Veículo 4x4", "Veículo 4x2"};
-
             ConstrutorGrafo construtor = new ConstrutorGrafo();
-
             long inicioTotal = System.currentTimeMillis();
 
             for (String tipo : tiposParaProcessar) {
                 List<OcorrenciaIncendio> ocorrenciasDestaRodada = new ArrayList<>();
 
-                if (!unidades.isEmpty()) {
-                    UnidadeProdutiva up = unidades.get(200);
-                    OcorrenciaIncendio oc = new OcorrenciaIncendio(
-                            up.getId(), "Alta", "Subterrâneo", "Ativo",
-                            LocalDateTime.now(), up.getLatitude(), up.getLongitude(), up
-                    );
+                UnidadeProdutiva up1 = unidades.get(200);
+                UnidadeProdutiva up2 = unidades.get(100);
 
-                    int qtdNecessaria = tipo.equals("Veículo 4x4") ? 2 : 1;
-                    oc.adicionarRecurso(tipo, qtdNecessaria);
-                    ocorrenciasDestaRodada.add(oc);
-                }
+                OcorrenciaIncendio oc1 = new OcorrenciaIncendio(
+                        up1.getId(), "Alta", "Subterrâneo", "Ativo",
+                        LocalDateTime.now(), up1.getLatitude(), up1.getLongitude(), up1
+                );
+                OcorrenciaIncendio oc2 = new OcorrenciaIncendio(
+                        up2.getId(), "Média", "Florestal", "Ativo",
+                        LocalDateTime.now(), up2.getLatitude(), up2.getLongitude(), up2
+                );
+
+                int qtdNecessaria = tipo.equals("Veículo 4x4") ? 2 : 1;
+                oc1.adicionarRecurso(tipo, qtdNecessaria);
+                oc2.adicionarRecurso(tipo, qtdNecessaria);
+
+                ocorrenciasDestaRodada.add(oc1);
+                ocorrenciasDestaRodada.add(oc2);
 
                 System.out.println("\n--- Iniciando Alocação: " + tipo + " ---");
                 long inicioCiclo = System.currentTimeMillis();
@@ -56,8 +59,10 @@ public class Main {
                 long fimCiclo = System.currentTimeMillis();
                 System.out.println("Tempo de execução (" + tipo + "): " + (fimCiclo - inicioCiclo) + " ms");
             }
+
             long fimTotal = System.currentTimeMillis();
             System.out.println("\nTempo total de execução: " + (fimTotal - inicioTotal) + " ms");
+
         } catch (Exception e) {
             System.err.println("Erro na execução: " + e.getMessage());
             e.printStackTrace();

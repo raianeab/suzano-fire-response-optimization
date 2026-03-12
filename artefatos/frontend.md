@@ -63,7 +63,7 @@
 <br>
 <div align="center">
 <sub>Figura 1 - GIF da Tela de Cadastro de Ocorrências e Sugestão de Rastreadores </sub>
-<img src="gif_aqui" width="100%">
+<img src="..\artefatos\assets\castradoOcorrencia.gif" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 <br>

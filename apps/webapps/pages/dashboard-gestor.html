@@ -52,7 +52,8 @@
 
                 <div class="content-wrapper chart-view" style="display: none;">
                     <div class="donut-chart"></div>
-                    <div class="donut-legend"></div> </div>
+                    <div class="donut-legend"></div> 
+                </div>
             </div>
 
             <div class="widget-card resource-widget" id="disponiveis">
@@ -81,34 +82,110 @@
 
                 <div class="content-wrapper chart-view">
                     <div class="donut-chart"></div>
-                    <div class="donut-legend"></div> </div>
+                    <div class="donut-legend"></div> 
+                </div>
             </div>
+        </div> 
+        
+        <div class="widget-row bottom" style="flex: none; min-height: 320px; margin-bottom: 20px;">
+            <div class="widget-card full-width" style="height: 100%;">
+                <h3>Distribuição de severidade dos incêndios</h3>
+                
+                <style>
+                    /* Trava a altura do gráfico para as barras crescerem */
+                    .severity-chart-container {
+                        display: flex;
+                        height: 230px; 
+                        margin-top: 20px;
+                        padding-bottom: 25px; /* Espaço para o texto UP1, UP2... */
+                    }
+                    /* Eixo Y isolado e perfeito */
+                    .y-axis {
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: space-between;
+                        padding-right: 15px;
+                        padding-bottom: 0; 
+                        font-size: 11px;
+                        color: #64748b;
+                        font-weight: 500;
+                    }
+                    /* O Container das barras */
+                    .bar-chart {
+                        flex: 1;
+                        display: flex;
+                        align-items: flex-end; /* Garante que as barras colem no chão */
+                        justify-content: space-between;
+                        border-left: 2px solid #cbd5e1;
+                        border-bottom: 2px solid #cbd5e1;
+                        position: relative;
+                        padding: 0 10px; 
+                        margin: 0; /* Reseta margens antigas */
+                    }
+                    /* Desativa o "::before" antigo que estava quebrando o layout */
+                    .bar-chart::before {
+                        display: none !important; 
+                    }
+                    /* Coluna de cada barra */
+                    .bar-col {
+                        flex: 1;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        position: relative;
+                        height: 100%;
+                        justify-content: flex-end; /* Barras nascem de baixo pra cima */
+                    }
+                    /* Estética das barras */
+                    .bar {
+                        width: 65% !important; /* Deixa as barras mais gordinhas e visíveis */
+                        border-radius: 4px 4px 0 0 !important;
+                        min-height: 4px; /* Segurança para o zero */
+                    }
+                    /* Textos do Eixo X (UP1, UP2) */
+                    .bar-col label {
+                        position: absolute;
+                        bottom: -25px;
+                        font-size: 10px;
+                        color: #64748b;
+                        width: 100%;
+                        text-align: center;
+                        transform: none !important; /* Garante texto reto */
+                    }
+                </style>
 
-        </div> <div class="widget-row bottom">
-            <div class="widget-card full-width">
-                <h3>Nº de Ocorrências X Tempo</h3>
-                <div class="bar-chart">
-                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Jan/2025</label></div>
-                    <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>Fev/2025</label></div>
-                    <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>Mar/2025</label></div>
-                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Abr/2025</label></div>
-                    <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>Mai/2025</label></div>
-                    <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>Jun/2025</label></div>
-                    <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>Jul/2025</label></div>
-                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Ago/2025</label></div>
-                    <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>Set/2025</label></div>
-                    <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>Out/2025</label></div>
-                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Nov/2025</label></div>
-                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Dez/2025</label></div>
-                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Jan/2026</label></div>
-                    <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>Fev/2026</label></div>
-                    <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>Mar/2026</label></div>
-                    <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>Abr/2026</label></div>
+                <div class="severity-chart-container">
+                    <div class="y-axis">
+                        <span>Alto</span>
+                        <span>Médio</span>
+                        <span>Baixo</span>
+                    </div>
+                    <div class="bar-chart">
+                        <div class="bar-col"><div class="bar r" style="height: 95%"></div><label>UP1</label></div>
+                        <div class="bar-col"><div class="bar y" style="height: 20%"></div><label>UP2</label></div>
+                        <div class="bar-col"><div class="bar y" style="height: 35%"></div><label>UP3</label></div>
+                        <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>UP4</label></div>
+                        <div class="bar-col"><div class="bar o" style="height: 55%"></div><label>UP5</label></div>
+                        <div class="bar-col"><div class="bar o" style="height: 65%"></div><label>UP6</label></div>
+                        <div class="bar-col"><div class="bar o" style="height: 50%"></div><label>UP10</label></div>
+                        <div class="bar-col"><div class="bar r" style="height: 100%"></div><label>UP15</label></div>
+                        <div class="bar-col"><div class="bar y" style="height: 25%"></div><label>UP16</label></div>
+                        <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>UP17</label></div>
+                        <div class="bar-col"><div class="bar r" style="height: 90%"></div><label>UP20</label></div>
+                        <div class="bar-col"><div class="bar r" style="height: 80%"></div><label>UP21</label></div>
+                        <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>UP22</label></div>
+                        <div class="bar-col"><div class="bar y" style="height: 15%"></div><label>UP30</label></div>
+                        <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>UP31</label></div>
+                        <div class="bar-col"><div class="bar o" style="height: 70%"></div><label>UP32</label></div>
+                    </div>
                 </div>
             </div>
         </div>
 
-    </div> </div> <script>
+    </div> 
+</div> 
+
+<script>
     // Função para ler a tabela e gerar o gráfico + legenda
     function updateCharts() {
         document.querySelectorAll('.resource-widget').forEach(widget => {

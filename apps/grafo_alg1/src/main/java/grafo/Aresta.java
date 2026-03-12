@@ -96,5 +96,15 @@ public class Aresta {
     public int getCapacidadeResidual() {
         return capacidade - fluxo;
     }
+
+    /**
+     * Atualiza a capacidade máxima da aresta.
+     * Usado pelo SSP para sincronizar o teto com o estoque atual do rastreador.
+     *
+     * @param capacidade nova capacidade máxima
+     */
+    public void setCapacidade(int capacidade) {
+        this.capacidade = capacidade;
+    }
 }
 

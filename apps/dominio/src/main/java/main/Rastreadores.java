@@ -20,6 +20,7 @@ public class Rastreadores {
     private Double latitude;
     private Double longitude;
     private Map<String, Integer> recursosDisponiveis;
+    private Map<String, Integer> recursosOriginais;
 
     /**
      * Construtor da classe Rastreadores.
@@ -38,6 +39,7 @@ public class Rastreadores {
         this.latitude = latitude;
         this.longitude = longitude;
         this.recursosDisponiveis = new HashMap<>();
+        this.recursosOriginais = new HashMap<>();
     }
 
     public Long getId() { return id; }
@@ -54,12 +56,14 @@ public class Rastreadores {
 
     /**
      * Adiciona ou atualiza a quantidade disponível de um tipo de recurso.
+     * Salva também o valor original para restauração futura.
      *
      * @param tipoRecurso tipo do recurso
      * @param quantidade quantidade disponível
      */
     public void adicionarRecurso(String tipoRecurso, int quantidade) {
         recursosDisponiveis.put(tipoRecurso, quantidade);
+        recursosOriginais.put(tipoRecurso, quantidade);
     }
 
     /**
@@ -70,6 +74,30 @@ public class Rastreadores {
      */
     public int getDisponibilidade(String tipoRecurso) {
         return recursosDisponiveis.getOrDefault(tipoRecurso, 0);
+    }
+
+    /**
+     * Reduz a quantidade disponível de um tipo de recurso após alocação.
+     *
+     * @param tipoRecurso tipo do recurso
+     * @param quantidade quantidade a reduzir
+     */
+    public void reduzirRecurso(String tipoRecurso, int quantidade) {
+        int atual = recursosDisponiveis.getOrDefault(tipoRecurso, 0);
+        recursosDisponiveis.put(tipoRecurso, Math.max(0, atual - quantidade));
+    }
+
+    /**
+     * Devolve a quantidade de um tipo de recurso após fim da ocorrência.
+     * Nunca ultrapassa o valor original.
+     *
+     * @param tipoRecurso tipo do recurso
+     * @param quantidade quantidade a devolver
+     */
+    public void devolverRecurso(String tipoRecurso, int quantidade) {
+        int atual = recursosDisponiveis.getOrDefault(tipoRecurso, 0);
+        int original = recursosOriginais.getOrDefault(tipoRecurso, 0);
+        recursosDisponiveis.put(tipoRecurso, Math.min(original, atual + quantidade));
     }
 
     /**

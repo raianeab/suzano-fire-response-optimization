@@ -1,6 +1,8 @@
 package grafo;
 
-import main.*;
+import main.UnidadeProdutiva;
+import main.Rastreadores;
+import main.OcorrenciaIncendio;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -20,58 +22,58 @@ public class Main {
 
             // 1. Leitura dos dados do Excel
             List<UnidadeProdutiva> unidades = leitor.lerUnidadesProdutivas("data/Fazendas_MS_com_ID.xlsx");
-            List<Rastreadores> rastreadores = leitor.lerRastreadores("data/rastreadores.xlsx");
 
             // 2. Mapas auxiliares para o relatório (ID → Nome legível)
             Map<Long, String> mapaNomesRastreadores = new HashMap<>();
-            for (Rastreadores r : rastreadores)
+            Map<Long, String> mapaNomesUPs = new HashMap<>();
+
+            // Lê rastreadores uma vez só para montar o mapa de nomes
+            List<Rastreadores> rastreatoresRef = leitor.lerRastreadores("data/rastreadores.xlsx");
+            for (Rastreadores r : rastreatoresRef)
                 mapaNomesRastreadores.put(r.getId(), r.getNome());
 
-            Map<Long, String> mapaNomesUPs = new HashMap<>();
             for (UnidadeProdutiva up : unidades)
                 mapaNomesUPs.put(up.getId(), "UP: " + up.getCodigo());
 
-            // 3. Tipos de recursos processados — cada tipo gera um grafo independente
-            String[] tiposParaProcessar = {"Avião", "Veículo 4x4", "Veículo 4x2"};
+            // 3. Geração de 10 ocorrências simultâneas em UPs aleatórias
+            List<OcorrenciaIncendio> ocorrencias = gerarOcorrenciasAleatorias(unidades, 10);
 
+            String[] tiposParaProcessar = {"Avião", "Veículo 4x4", "Veículo 4x2"};
             ConstrutorGrafo construtor = new ConstrutorGrafo();
             long inicioTotal = System.currentTimeMillis();
 
             for (String tipo : tiposParaProcessar) {
 
-                // 4. Criação de duas ocorrências simultâneas para teste
-                // Em produção, as ocorrências virão do front via JSON
-                List<OcorrenciaIncendio> ocorrenciasDestaRodada = new ArrayList<>();
+                // Relê os rastreadores a cada tipo para garantir estoque independente por recurso
+                // Avião zerado não deve afetar Veículo 4x4 — cada tipo tem seu próprio ciclo
+                List<Rastreadores> rastreadores = leitor.lerRastreadores("data/rastreadores.xlsx");
 
-                UnidadeProdutiva up1 = unidades.get(200);
-                UnidadeProdutiva up2 = unidades.get(100);
+                // 4. Demanda alta para forçar complementação entre rastreadores:
+                // Avião: demanda 5, maior estoque individual é 3 → precisa de 2 rastreadores
+                // Veículo 4x4: demanda 10, maior estoque individual é 8 → precisa de 2 rastreadores
+                // Veículo 4x2: demanda 8, maior estoque individual é 7 → precisa de 2 rastreadores
+                int qtdNecessaria;
+                if (tipo.equals("Avião")) {
+                    qtdNecessaria = 5;
+                } else if (tipo.equals("Veículo 4x4")) {
+                    qtdNecessaria = 10;
+                } else {
+                    qtdNecessaria = 8;
+                }
 
-                OcorrenciaIncendio oc1 = new OcorrenciaIncendio(
-                        up1.getId(), "Alta", "Subterrâneo", "Ativo",
-                        LocalDateTime.now(), up1.getLatitude(), up1.getLongitude(), up1
-                );
-                OcorrenciaIncendio oc2 = new OcorrenciaIncendio(
-                        up2.getId(), "Média", "Florestal", "Ativo",
-                        LocalDateTime.now(), up2.getLatitude(), up2.getLongitude(), up2
-                );
+                for (OcorrenciaIncendio oc : ocorrencias)
+                    oc.adicionarRecurso(tipo, qtdNecessaria);
 
-                int qtdNecessaria = tipo.equals("Veículo 4x4") ? 2 : 1;
-                oc1.adicionarRecurso(tipo, qtdNecessaria);
-                oc2.adicionarRecurso(tipo, qtdNecessaria);
-
-                ocorrenciasDestaRodada.add(oc1);
-                ocorrenciasDestaRodada.add(oc2);
-
-                System.out.println("\n--- Iniciando Alocação: " + tipo + " ---");
+                System.out.println("\n--- Iniciando Alocação: " + tipo + " (demanda por UP: " + qtdNecessaria + ") ---");
                 long inicioCiclo = System.currentTimeMillis();
 
                 // 5. Construção do grafo — um por tipo de recurso
-                List<Grafo> grafos = construtor.construirGrafos(rastreadores, ocorrenciasDestaRodada);
+                List<Grafo> grafos = construtor.construirGrafos(rastreadores, ocorrencias);
 
                 if (grafos != null && !grafos.isEmpty()) {
                     // 6. Execução do SSP — minimiza custo logístico total
                     SSP ssp = new SSP();
-                    ResultadoAlocacao resultado = ssp.executar(grafos.get(0));
+                    ResultadoAlocacao resultado = ssp.executar(grafos.get(0), rastreadores, tipo);
 
                     // 7. Relatório com nomes legíveis
                     resultado.imprimirComNomes(tipo, mapaNomesRastreadores, mapaNomesUPs);
@@ -90,5 +92,40 @@ public class Main {
             System.err.println("Erro na execução: " + e.getMessage());
             e.printStackTrace();
         }
+    }
+
+    /**
+     * Gera uma lista de ocorrências de incêndio em UPs aleatórias.
+     * As UPs são embaralhadas para evitar duplicatas.
+     *
+     * @param unidades lista de unidades produtivas disponíveis
+     * @param quantidade número de ocorrências a gerar
+     * @return lista de ocorrências criadas
+     */
+    private static List<OcorrenciaIncendio> gerarOcorrenciasAleatorias(
+            List<UnidadeProdutiva> unidades, int quantidade) {
+
+        String[] severidades = {"Alta", "Média", "Baixa"};
+        String[] tipos = {"Subterrâneo", "Florestal", "Superficial"};
+        Random random = new Random();
+
+        List<UnidadeProdutiva> embaralhadas = new ArrayList<>(unidades);
+        Collections.shuffle(embaralhadas, random);
+
+        List<OcorrenciaIncendio> ocorrencias = new ArrayList<>();
+        for (int i = 0; i < Math.min(quantidade, embaralhadas.size()); i++) {
+            UnidadeProdutiva up = embaralhadas.get(i);
+            ocorrencias.add(new OcorrenciaIncendio(
+                    up.getId(),
+                    severidades[random.nextInt(severidades.length)],
+                    tipos[random.nextInt(tipos.length)],
+                    "Ativo",
+                    LocalDateTime.now(),
+                    up.getLatitude(),
+                    up.getLongitude(),
+                    up
+            ));
+        }
+        return ocorrencias;
     }
 }

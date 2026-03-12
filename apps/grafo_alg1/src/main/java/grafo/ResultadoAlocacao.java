@@ -85,6 +85,7 @@ public class ResultadoAlocacao {
      * @param nomesRastreadores mapa de tradução de IDs de rastreadores para nomes
      * @param tradutorCodigosUP mapa de tradução de IDs de UPs para seus códigos
      */
+
     public void imprimirComNomes(
             String recurso,
             Map<Long, String> nomesRastreadores,
@@ -95,46 +96,54 @@ public class ResultadoAlocacao {
             return;
         }
 
-        System.out.println("\n----------------------------------------------------------------------------------");
-        System.out.println("   RELATÓRIO DE LOGÍSTICA - RECURSO: " + recurso.toUpperCase());
-        System.out.println("----------------------------------------------------------------------------------");
-
+        // Monta lista de linhas para ordenar
+        List<String[]> linhas = new ArrayList<>();
         for (var entradaR : alocacoes.entrySet()) {
-
             Long rId = entradaR.getKey();
-
-            String nomeRastreador =
-                    nomesRastreadores.getOrDefault(rId, "Rastreador #" + rId);
-
-        for (var entradaUP : entradaR.getValue().entrySet()) {
-            Long upId = entradaUP.getKey();
-
-            // Aqui ele busca o up.getCodigo() que você mapeou na Main
-            String codigoUP = tradutorCodigosUP.get(upId);
-
-            if (codigoUP == null) {
-                codigoUP = "ID: " + upId; // Caso o ID não bata
-            }
-
-                double dist =
-                        distancias.getOrDefault(rId + "-" + upId, 0.0);
-
+            String nomeRastreador = nomesRastreadores.getOrDefault(rId, "Rastreador #" + rId);
+            for (var entradaUP : entradaR.getValue().entrySet()) {
+                Long upId = entradaUP.getKey();
+                String codigoUP = tradutorCodigosUP.getOrDefault(upId, "ID: " + upId);
+                double dist = distancias.getOrDefault(rId + "-" + upId, 0.0);
                 int qtd = entradaUP.getValue();
-
-                System.out.printf(
-                        "🚛 %-18s  ➔  📍 CÓDIGO UP: %-10s | Qtd: %d | Dist: %.2f km%n",
-                        nomeRastreador, codigoUP, qtd, dist
-                );
+                // [0]=codigoUP, [1]=dist, [2]=linha formatada
+                linhas.add(new String[]{
+                        codigoUP,
+                        String.valueOf(dist),
+                        String.format("🚛 %-18s  ➔  📍 CÓDIGO UP: %-10s | Qtd: %d | Dist: %.2f km",
+                                nomeRastreador, codigoUP, qtd, dist)
+                });
             }
         }
 
+        // Ordena por UP e depois por distância
+        linhas.sort(Comparator
+                .comparing((String[] l) -> l[0])
+                .thenComparingDouble(l -> Double.parseDouble(l[1])));
+
+        System.out.println("\n----------------------------------------------------------------------------------");
+        System.out.println("   RELATÓRIO DE LOGÍSTICA - RECURSO: " + recurso.toUpperCase());
+        System.out.println("----------------------------------------------------------------------------------");
+        for (String[] linha : linhas)
+            System.out.println(linha[2]);
         System.out.println("----------------------------------------------------------------------------------\n");
     }
+
 
     public int getQuantidadeAlocada(Long rastreadorId, Long upId) {
         return alocacoes
                 .getOrDefault(rastreadorId, Collections.emptyMap())
                 .getOrDefault(upId, 0);
+    }
+
+    /**
+     * Retorna o mapa completo de alocações.
+     * Usado pelo SSP para devolver recursos ao encerrar uma ocorrência.
+     *
+     * @return mapa rastreadorId -> (upId -> quantidade)
+     */
+    public Map<Long, Map<Long, Integer>> getAlocacoes() {
+        return alocacoes;
     }
 
 }

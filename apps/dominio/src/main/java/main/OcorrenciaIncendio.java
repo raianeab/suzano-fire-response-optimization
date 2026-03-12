@@ -1,8 +1,7 @@
 package main;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Classe que representa uma ocorrência de incêndio registrada no sistema.
@@ -12,11 +11,6 @@ import java.util.Map;
  * coordenadas geográficas (latitude e longitude),
  * a unidade produtiva associada e os recursos necessários
  * para o combate ao incêndio.
- *
- * Essa classe é responsável por armazenar os dados da ocorrência
- * e fornecer métodos relacionados à análise inicial do evento,
- * como cálculo estimado de tempo de resposta e sugestão
- * de melhor recurso e rota.
  *
  * @author G02
  * @version 1.0
@@ -33,11 +27,20 @@ public class OcorrenciaIncendio {
     private UnidadeProdutiva unidadeProdutiva;
     private Map<String, Integer> recursosNecessarios;
 
+    // Mapeamento de grupos para subtipos de recurso
+    private static final Map<String, List<String>> GRUPOS_RECURSO = new HashMap<>();
+    static {
+        GRUPOS_RECURSO.put("aereo", Arrays.asList(
+                "Aviao", "Helicoptero"
+        ));
+        GRUPOS_RECURSO.put("terrestre", Arrays.asList(
+                "Veiculo4x4", "Veiculo4x2", "VeiculoPipaFixo", "VeiculoPipaSpot",
+                "VeiculoMultiUso", "BrigadistaFixo", "BrigadistaSpot"
+        ));
+    }
+
     /**
      * Construtor da classe OcorrenciaIncendio.
-     *
-     * Inicializa a ocorrência com suas principais
-     * características e localização.
      *
      * @param id identificador único da ocorrência
      * @param severidade nível de severidade do incêndio
@@ -164,6 +167,29 @@ public class OcorrenciaIncendio {
     }
 
     /**
+     * Adiciona recursos necessários para todos os subtipos de um grupo.
+     * Usado quando o operador escolhe "aereo" ou "terrestre" na interface.
+     *
+     * @param grupo grupo de recurso ("aereo" ou "terrestre")
+     * @param quantidade quantidade necessária para cada subtipo do grupo
+     */
+    public void adicionarRecursosPorGrupo(String grupo, int quantidade) {
+        List<String> subtipos = GRUPOS_RECURSO.getOrDefault(grupo.toLowerCase(), Collections.emptyList());
+        for (String subtipo : subtipos)
+            recursosNecessarios.put(subtipo, quantidade);
+    }
+
+    /**
+     * Retorna os subtipos de recurso de um grupo.
+     *
+     * @param grupo grupo de recurso ("aereo" ou "terrestre")
+     * @return lista de subtipos do grupo
+     */
+    public List<String> getSubtiposPorGrupo(String grupo) {
+        return GRUPOS_RECURSO.getOrDefault(grupo.toLowerCase(), Collections.emptyList());
+    }
+
+    /**
      * Atualiza o nível de severidade da ocorrência.
      *
      * @param severidade nova severidade
@@ -220,9 +246,6 @@ public class OcorrenciaIncendio {
     /**
      * Registra a ocorrência no sistema.
      *
-     * Atualmente, o método retorna verdadeiro
-     * indicando sucesso no registro.
-     *
      * @return true se o registro for realizado com sucesso
      */
     public boolean registrarOcorrencia() {
@@ -231,8 +254,6 @@ public class OcorrenciaIncendio {
 
     /**
      * Calcula o tempo estimado de resposta para a ocorrência.
-     *
-     * Atualmente, retorna um valor fixo de 30 minutos.
      *
      * @return tempo estimado de resposta em minutos
      */

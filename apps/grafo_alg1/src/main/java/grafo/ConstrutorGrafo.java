@@ -1,7 +1,12 @@
 package grafo;
 
-import main.*;
-import java.util.*;
+import main.OcorrenciaIncendio;
+import main.Rastreadores;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Classe responsável por construir grafos a partir das informações

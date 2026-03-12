@@ -80,7 +80,7 @@
 <br>
 <div align="center">
 <sub>Figura 2 - GIF da Página Inicial com interação no Mapa</sub>
-<img src="gif_aqui" width="100%">
+<img src="..\artefatos\assets\movimentacaoMapa.gif" width="100%">
 <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
 <br>

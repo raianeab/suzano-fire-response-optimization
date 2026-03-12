@@ -1,6 +1,23 @@
 <div class="dashboard-viewport">
+    <style>
+        .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .action-buttons { display: flex; gap: 12px; align-items: center; }
+        .btn-csv { background: #0a6cc4; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; }
+        .btn-csv:hover { background: #095ea8; }
+        .status-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+        .status-card { border-radius: 8px; text-align: center; padding: 16px 12px; color: #fff; font-weight: 700; }
+        .status-card .percent { font-size: 24px; display: block; line-height: 1.2; }
+        .status-card .status-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.95; }
+        .status-card.red { background: #bf1e1e; }
+        .status-card.amber { background: #a97000; }
+        .status-card.green { background: #0a9b61; }
+    </style>
+
     <div class="action-bar">
-        <button class="btn-pdf">Baixar Relatório PDF</button>
+        <div class="action-buttons">
+            <button class="btn-pdf">Baixar Relatório PDF</button>
+            <button class="btn-csv">Exportar CSV</button>
+        </div>
         <span class="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
     </div>
 
@@ -12,14 +29,29 @@
     <div class="filters-card">
         <p class="filter-label">Filtrar ocorrências por:</p>
         <div class="filter-row">
-            <select class="filter-select"><option>Base</option></select>
+            <select class="filter-select"><option>Núcleo</option></select>
             <select class="filter-select"><option>Fazenda</option></select>
             <div class="period-container">
                 <label>Período:</label>
-                <input type="text" placeholder="dd/mm/aaaa" class="filter-select date-input">
+                <input type="date" class="filter-select date-input">
                 <span>a</span>
-                <input type="text" placeholder="dd/mm/aaaa" class="filter-select date-input">
+                <input type="date" class="filter-select date-input">
             </div>
+        </div>
+    </div>
+
+    <div class="status-summary">
+        <div class="status-card red">
+            <span class="percent">25%</span>
+            <span class="status-label">Em combate</span>
+        </div>
+        <div class="status-card amber">
+            <span class="percent">25%</span>
+            <span class="status-label">Em supervisão</span>
+        </div>
+        <div class="status-card green">
+            <span class="percent">50%</span>
+            <span class="status-label">Encerrado</span>
         </div>
     </div>
 
@@ -30,7 +62,7 @@
             </div>
             <div class="tag-row">
                 <span class="tag gray">UP49</span>
-                <span class="tag gray">Base RJ</span>
+                <span class="tag gray">Núcleo RJ</span>
                 <span class="tag gray">Fazenda Ovelha</span>
                 <span class="tag gray">Tipo Rasteiro</span>
                 <span class="tag gray">Nível Alto</span>
@@ -48,7 +80,7 @@
             </div>
             <div class="tag-row">
                 <span class="tag gray">UP50</span>
-                <span class="tag gray">Base MS</span>
+                <span class="tag gray">Núcleo MS</span>
                 <span class="tag gray">Fazenda Abelha</span>
                 <span class="tag gray">Tipo Rasteiro</span>
                 <span class="tag gray">Nível Alto</span>
@@ -57,6 +89,24 @@
             <div class="status-row">
                 <div class="tag green-info">Recursos alocados: Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas).</div>
                 <div class="status-badge orange">Em Supervisão <span class="arrow-down"></span></div>
+            </div>
+        </div>
+
+        <div class="occurrence-card">
+            <div class="occurrence-header">
+                <strong>Ocorrência 2</strong> | Fevereiro, 24 2026 | 17:23 | Aberta por Bruno Santos
+            </div>
+            <div class="tag-row">
+                <span class="tag gray">UP42</span>
+                <span class="tag gray">Núcleo SP</span>
+                <span class="tag gray">Fazenda Abelha</span>
+                <span class="tag gray">Tipo Rasteiro</span>
+                <span class="tag gray">Nível Alto</span>
+                <span class="tag gray">Recursos necessários: 1 aeronave, 2 caminhões e 3 brigadistas</span>
+            </div>
+            <div class="status-row">
+                <div class="tag green-info">Recursos alocados: Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas).</div>
+                <div class="status-badge red">Em Combate <span class="arrow-down"></span></div>
             </div>
         </div>
     </div>

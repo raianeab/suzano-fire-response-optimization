@@ -75,10 +75,12 @@
     flex-direction: column;
 }
 
-/* Garante que o gráfico fique centralizado no espaço de 180px */
+/* Coloca o gráfico e a legenda lado a lado */
 .chart-view {
+    flex-direction: row; /* Muda de coluna para linha */
     align-items: center;
-    justify-content: center;
+    justify-content: space-around; /* Espalha bem no espaço */
+    padding: 10px 0;
 }
 
 /* Tabela com cabeçalho que não some no scroll */
@@ -151,6 +153,38 @@
 .header-datetime {
     font-size: 14px;
     opacity: 0.9;
+}
+
+/* Diminuímos levemente para caber com folga nos 180px de altura */
+.donut-chart {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    /* Mantém o centro transparente */
+    mask-image: radial-gradient(transparent 50%, black 51%);
+    -webkit-mask-image: radial-gradient(transparent 50%, black 51%);
+    flex-shrink: 0; /* Impede que o gráfico seja esmagado */
+}
+
+/* Ajusta a legenda para rolar sozinha se tiver muitos recursos */
+.donut-legend {
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 140px; /* Fica do tamanho do gráfico */
+    overflow-y: auto; /* O scroll acontece só na legenda, não no bloco todo */
+    padding-right: 10px;
+    width: 50%; /* Garante que a legenda não invada o gráfico */
+}
+
+/* Estiliza o scrollzinho interno da legenda */
+.donut-legend::-webkit-scrollbar {
+    width: 4px;
+}
+.donut-legend::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 10px;
 }
 
 /* ========================================

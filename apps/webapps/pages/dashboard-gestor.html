@@ -7,6 +7,7 @@
 
     <div class="widgets-container">
         <div class="widget-row top">
+            
             <div class="widget-card map-widget">
                 <h3>Mapa de focos de incêndio</h3>
                 <div class="map-container">
@@ -25,150 +26,159 @@
                 </div>
             </div>
 
-            <div class="widget-row top">
-    <div class="widget-card resource-widget" id="alocados">
-        <div class="card-title-row">
-            <h3>Recursos alocados</h3>
-            <div class="view-toggles">
-                <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
-                <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
+            <div class="widget-card resource-widget" id="alocados">
+                <div class="card-title-row">
+                    <h3>Recursos alocados</h3>
+                    <div class="view-toggles">
+                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
+                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
+                    </div>
+                </div>
+                
+                <div class="content-wrapper table-view">
+                    <table class="resources-table">
+                        <thead>
+                            <tr><th>Tipo</th><th>Quantidade</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Avião</td><td>10</td></tr>
+                            <tr><td>Helicóptero</td><td>5</td></tr>
+                            <tr><td>Brigadista fixo</td><td>2</td></tr>
+                            <tr><td>Brigadista spot</td><td>7</td></tr>
+                            <tr><td>Veículo pipa fixo</td><td>4</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="content-wrapper chart-view" style="display: none;">
+                    <div class="donut-chart"></div>
+                    <div class="donut-legend"></div> </div>
             </div>
-        </div>
-        
-        <div class="content-wrapper table-view">
-            <table class="resources-table">
-                <thead>
-                    <tr><th>Tipo</th><th>Quantidade</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>Avião</td><td>10</td></tr>
-                    <tr><td>Helicóptero</td><td>5</td></tr>
-                    <tr><td>Brigadista fixo</td><td>2</td></tr>
-                    <tr><td>Brigadista spot</td><td>7</td></tr>
-                    <tr><td>Veículo pipa fixo</td><td>4</td></tr>
-                </tbody>
-            </table>
-        </div>
 
-        <div class="content-wrapper chart-view" style="display: none;">
-            <div class="donut-chart"></div>
-        </div>
-    </div>
+            <div class="widget-card resource-widget" id="disponiveis">
+                <div class="card-title-row">
+                    <h3>Recursos disponíveis</h3>
+                    <div class="view-toggles">
+                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
+                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
+                    </div>
+                </div>
 
-    <div class="widget-card resource-widget" id="disponiveis">
-        <div class="card-title-row">
-            <h3>Recursos disponíveis</h3>
-            <div class="view-toggles">
-                <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
-                <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
+                <div class="content-wrapper table-view" style="display: none;">
+                    <table class="resources-table">
+                        <thead>
+                            <tr><th>Tipo</th><th>Quantidade</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Avião</td><td>2</td></tr>
+                            <tr><td>Helicóptero</td><td>1</td></tr>
+                            <tr><td>Brigadista fixo</td><td>8</td></tr>
+                            <tr><td>Brigadista spot</td><td>12</td></tr>
+                            <tr><td>Veículo pipa fixo</td><td>5</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="content-wrapper chart-view">
+                    <div class="donut-chart"></div>
+                    <div class="donut-legend"></div> </div>
             </div>
-        </div>
 
-        <div class="content-wrapper table-view" style="display: none;">
-            <table class="resources-table">
-                <thead>
-                    <tr><th>Tipo</th><th>Quantidade</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>Avião</td><td>2</td></tr>
-                    <tr><td>Helicóptero</td><td>1</td></tr>
-                    <tr><td>Brigadista fixo</td><td>8</td></tr>
-                    <tr><td>Brigadista spot</td><td>12</td></tr>
-                    <tr><td>Veículo pipa fixo</td><td>5</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="content-wrapper chart-view">
-            <div class="donut-chart"></div>
-        </div>
-    </div>
-</div>
-        </div>
-
-        <div class="widget-row bottom">
+        </div> <div class="widget-row bottom">
             <div class="widget-card full-width">
                 <h3>Nº de Ocorrências X Tempo</h3>
                 <div class="bar-chart">
-                    <div class="bar-col">
-                        <div class="bar r" style="height: 85%"></div><label>Jan/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar y" style="height: 30%"></div><label>Fev/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar y" style="height: 30%"></div><label>Mar/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar r" style="height: 85%"></div><label>Abr/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar o" style="height: 60%"></div><label>Mai/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar o" style="height: 60%"></div><label>Jun/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar o" style="height: 60%"></div><label>Jul/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar r" style="height: 85%"></div><label>Ago/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar y" style="height: 30%"></div><label>Set/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar y" style="height: 30%"></div><label>Out/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar r" style="height: 85%"></div><label>Nov/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar r" style="height: 85%"></div><label>Dez/2025</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar r" style="height: 85%"></div><label>Jan/2026</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar y" style="height: 30%"></div><label>Fev/2026</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar o" style="height: 60%"></div><label>Mar/2026</label>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar o" style="height: 60%"></div><label>Abr/2026</label>
-                    </div>
+                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Jan/2025</label></div>
+                    <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>Fev/2025</label></div>
+                    <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>Mar/2025</label></div>
+                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Abr/2025</label></div>
+                    <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>Mai/2025</label></div>
+                    <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>Jun/2025</label></div>
+                    <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>Jul/2025</label></div>
+                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Ago/2025</label></div>
+                    <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>Set/2025</label></div>
+                    <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>Out/2025</label></div>
+                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Nov/2025</label></div>
+                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Dez/2025</label></div>
+                    <div class="bar-col"><div class="bar r" style="height: 85%"></div><label>Jan/2026</label></div>
+                    <div class="bar-col"><div class="bar y" style="height: 30%"></div><label>Fev/2026</label></div>
+                    <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>Mar/2026</label></div>
+                    <div class="bar-col"><div class="bar o" style="height: 60%"></div><label>Abr/2026</label></div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
 
-<script>
-    // Seleciona todos os botões de troca (tabela/gráfico)
+    </div> </div> <script>
+    // Função para ler a tabela e gerar o gráfico + legenda
+    function updateCharts() {
+        document.querySelectorAll('.resource-widget').forEach(widget => {
+            const rows = widget.querySelectorAll('.resources-table tbody tr');
+            const chart = widget.querySelector('.donut-chart');
+            const legend = widget.querySelector('.donut-legend');
+            
+            if (!chart || !legend) return; // Segurança caso a div não exista
+
+            let data = [];
+            let total = 0;
+
+            // Coleta os dados das linhas da tabela
+            rows.forEach(row => {
+                const label = row.cells[0].innerText;
+                const value = parseFloat(row.cells[1].innerText) || 0;
+                data.push({ label, value });
+                total += value;
+            });
+
+            // Paleta de cores do Apagrafo
+            const colors = ['#004AAD', '#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd'];
+            
+            let currentPercent = 0;
+            let gradientParts = [];
+            let legendHtml = '';
+
+            // Monta o CSS do gráfico e o HTML da legenda
+            data.forEach((item, index) => {
+                const percent = (item.value / total) * 100;
+                const nextPercent = currentPercent + percent;
+                const color = colors[index % colors.length];
+                
+                gradientParts.push(`${color} ${currentPercent}% ${nextPercent}%`);
+                legendHtml += `<div><span class="sq" style="background: ${color}"></span> ${item.label} (${item.value})</div>`;
+                
+                currentPercent = nextPercent;
+            });
+
+            // Aplica os valores
+            if (total > 0) {
+                chart.style.background = `conic-gradient(${gradientParts.join(', ')})`;
+            }
+            legend.innerHTML = legendHtml;
+        });
+    }
+
+    // Lógica do botão de troca (Tabela <-> Gráfico)
     document.querySelectorAll('.view-toggles .toggle-btn').forEach(button => {
         button.addEventListener('click', function() {
-            // Pega o valor do atributo data-view (table ou chart)
             const view = this.dataset.view;
-            
-            // Encontra o card pai (resource-widget) deste botão específico
             const widget = this.closest('.resource-widget');
             
             if (widget) {
-                // Seleciona os wrappers de conteúdo baseado nas classes do seu CSS
                 const tableView = widget.querySelector('.table-view');
                 const chartView = widget.querySelector('.chart-view');
                 
                 if (view === 'table') {
-                    // Mostra a tabela e esconde o gráfico
                     if (tableView) tableView.style.display = 'flex';
                     if (chartView) chartView.style.display = 'none';
                 } else if (view === 'chart') {
-                    // Esconde a tabela e mostra o gráfico
                     if (tableView) tableView.style.display = 'none';
                     if (chartView) chartView.style.display = 'flex';
+                    // Chama a função para garantir que o gráfico carregue ao abrir
+                    updateCharts(); 
                 }
             }
         });
     });
+
+    // Roda a função uma vez ao carregar a página
+    window.onload = updateCharts;
 </script>

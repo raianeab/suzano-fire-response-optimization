@@ -79,8 +79,12 @@
 .chart-view {
     flex-direction: row; /* Muda de coluna para linha */
     align-items: center;
-    justify-content: space-around; /* Espalha bem no espaço */
+    justify-content: flex-start; /* Evita esticar o bloco */
     padding: 10px 0;
+    gap: 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    min-width: 0; /* Permite respeitar a largura do card */
 }
 
 /* Tabela com cabeçalho que não some no scroll */

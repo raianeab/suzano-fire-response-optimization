@@ -1,8 +1,8 @@
-// Sistema de Rotas Simples
 const routes = {
 
     'login': 'login',
     'cadastro': 'cadastro',
+
     '': 'dashboard',
     'dashboard': 'dashboard',
     'historico': 'historico',
@@ -10,82 +10,108 @@ const routes = {
     'ocorrencia': 'ocorrencia',
     'unidade-produtiva': 'unidade-produtiva',
     'sobre': 'sobre'
+
 };
 
-// verifica tipo de usuário
-function getUserType() {
-    return localStorage.getItem("tipoUsuario") || "operador";
+function getUserType(){
+    return localStorage.getItem("tipoUsuario");
 }
 
-// rotas permitidas para gestor
 const gestorAllowedRoutes = [
     "dashboard",
     "historico",
     "sobre"
 ];
 
-// resolve qual página carregar dependendo do usuário
-function resolvePage(pageName) {
+function resolvePage(pageName){
 
     const userType = getUserType();
 
-    if (userType === "gestor") {
+    if(userType === "gestor"){
 
-        if (pageName === "dashboard") return "dashboard-gestor";
-        if (pageName === "historico") return "historico-gestor";
-        if (pageName === "sobre") return "sobre-gestor";
+        if(pageName === "dashboard") return "dashboard-gestor";
+        if(pageName === "historico") return "historico-gestor";
+        if(pageName === "sobre") return "sobre-gestor";
+
+    }
+
+    if(userType === "operador"){
+
+        if(pageName === "dashboard") return "dashboard-operador";
+        if(pageName === "historico") return "historico-operador";
+        if(pageName === "rastreadores") return "rastreadores-operador";
+        if(pageName === "ocorrencia") return "ocorrencia-operador";
+        if(pageName === "sobre") return "sobre-operador";
 
     }
 
     return pageName;
 }
 
-async function loadPage(pageRoute) {
+function checkAuth(route){
 
     const userType = getUserType();
 
-    // BLOQUEIO DE ROTAS PARA GESTOR
-    if (userType === "gestor" && !gestorAllowedRoutes.includes(pageRoute)) {
+    if(route === "login" || route === "cadastro"){
+        return true;
+    }
+
+    if(!userType){
+
+        navigateTo("login");
+        return false;
+
+    }
+
+    return true;
+}
+
+async function loadPage(pageRoute){
+
+    if(!checkAuth(pageRoute)) return;
+
+    const userType = getUserType();
+
+    if(userType === "gestor" && !gestorAllowedRoutes.includes(pageRoute)){
         pageRoute = "dashboard";
     }
 
-    const basePage = routes[pageRoute] || 'dashboard';
+    const basePage = routes[pageRoute] || 'login';
     const pageName = resolvePage(basePage);
 
     const mainContent = document.getElementById('main-content');
 
-    try {
+    try{
 
         const response = await fetch(`./pages/${pageName}.html`);
 
-        if (!response.ok) throw new Error('Página não encontrada');
+        if(!response.ok) throw new Error('Página não encontrada');
 
         const content = await response.text();
+
         mainContent.innerHTML = content;
 
-        // Executar scripts da página se houver
         const scripts = mainContent.querySelectorAll('script');
 
-        scripts.forEach(script => {
+        scripts.forEach(script=>{
             eval(script.textContent);
         });
 
-        // Ativar links internos de rota
-        mainContent.querySelectorAll('[data-route-link]').forEach(link => {
+        mainContent.querySelectorAll('[data-route-link]').forEach(link=>{
 
-            link.addEventListener('click', (event) => {
+            link.addEventListener('click', event=>{
 
                 event.preventDefault();
 
                 const targetRoute = event.currentTarget.getAttribute('data-route-link');
 
-                if (targetRoute) navigateTo(targetRoute);
+                if(targetRoute) navigateTo(targetRoute);
 
             });
 
         });
 
-    } catch (error) {
+    }catch(error){
 
         mainContent.innerHTML =
         `<div style="padding:20px;color:red;">
@@ -93,18 +119,18 @@ async function loadPage(pageRoute) {
         </div>`;
 
     }
+
 }
 
-function setActiveNav(routeKey) {
+function setActiveNav(routeKey){
 
     const userType = getUserType();
 
-    document.querySelectorAll('.nav-item').forEach(item => {
+    document.querySelectorAll('.nav-item').forEach(item=>{
 
         const route = item.dataset.route;
 
-        // esconder itens proibidos do gestor
-        if (userType === "gestor" && !gestorAllowedRoutes.includes(route)) {
+        if(userType === "gestor" && !gestorAllowedRoutes.includes(route)){
             item.style.display = "none";
         }
 
@@ -114,9 +140,9 @@ function setActiveNav(routeKey) {
 
 }
 
-function navigateTo(routeKey) {
+function navigateTo(routeKey){
 
-    const resolved = routes[routeKey] ? routeKey : 'dashboard';
+    const resolved = routes[routeKey] ? routeKey : 'login';
 
     setActiveNav(resolved);
 
@@ -125,46 +151,35 @@ function navigateTo(routeKey) {
     window.location.hash = resolved === 'dashboard'
         ? ''
         : `#${resolved}`;
+
 }
 
-function checkAuth() {
+function initializeRouter(){
 
-    const userType = localStorage.getItem("tipoUsuario");
+    document.querySelectorAll('.nav-item').forEach(item=>{
 
-    if (!userType) {
-
-        window.location.hash = "login";
-        return false;
-
-    }
-
-    return true;
-}
-
-
-// Função para inicializar router e listeners
-function initializeRouter() {
-    if (!checkAuth()) return;
-
-    document.querySelectorAll('.nav-item').forEach(item => {
-
-        item.addEventListener('click', (e) => {
+        item.addEventListener('click', e=>{
 
             const pageRoute = e.currentTarget.dataset.route;
 
-            if (pageRoute) navigateTo(pageRoute);
+            if(pageRoute) navigateTo(pageRoute);
 
         });
 
     });
 
-    // Rota inicial
-    const initial =
-        (window.location.hash || '').replace('#', '') || 'dashboard';
+    const userType = getUserType();
 
-    navigateTo(initial);
+    let initialRoute;
+
+    if(!userType){
+        initialRoute = "login";
+    }else{
+        initialRoute = (window.location.hash || '').replace('#','') || 'dashboard';
+    }
+
+    navigateTo(initialRoute);
 
 }
 
-// Exportar função
 window.initializeRouter = initializeRouter;

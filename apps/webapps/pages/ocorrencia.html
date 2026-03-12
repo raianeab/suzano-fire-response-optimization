@@ -1,5 +1,6 @@
 <div class="dashboard-viewport" style="padding: 20px; font-family: 'Inter', sans-serif;">
-    <div class="widget-card" style="background: #fff; padding: 25px; border-radius: 12px; border: 1px solid #ddd; position: relative;">
+    <div style="display: flex; gap: 16px; align-items: stretch;">
+        <div class="widget-card" style="flex: 1; background: #fff; padding: 25px; border-radius: 12px; border: 1px solid #ddd; position: relative;">
         
         <div id="toast-notification" style="display: none; position: absolute; top: 10px; right: 25px; background: #00ff9d; color: white; padding: 8px 15px; border-radius: 6px; font-size: 13px; font-weight: 600; z-index: 100;">
             Ocorrência Adicionada!
@@ -83,6 +84,11 @@
             <button id="main-submit-btn" class="primary-btn" type="button" style="width: 220px; height: 45px; background-color: #004691; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 500;">
                 Adicionar Ocorrência
             </button>
+        </div>
+        </div>
+
+        <div style="width: 70px; min-width: 70px; background: #f4f4f4; border: 1px solid #ddd; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+            <button id="side-add-btn" type="button" style="background: #e8e8e8; border: 1px solid #ccc; width: 42px; height: 42px; border-radius: 10px; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);">+</button>
         </div>
     </div>
 

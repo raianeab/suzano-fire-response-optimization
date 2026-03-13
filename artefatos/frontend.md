@@ -17,7 +17,7 @@ Para facilitar a execução local durante o desenvolvimento, recomendamos utiliz
 1. **Clonar o Repositório:**
    Abra o terminal e execute:
    ```bash
-   git clone [URL_DO_REPOSITORIO]
+   git clone https://git.inteli.edu.br/graduacao/2026-1a/t15/g02.git
    ```
 2. **Abrir no VS Code:**
    Abra a pasta raiz do projeto no seu Visual Studio Code.

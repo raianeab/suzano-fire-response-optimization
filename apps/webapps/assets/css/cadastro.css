@@ -1,0 +1,159 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #ffffff;
+}
+
+#main-content {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    width: 340px;
+    text-align: center;
+}
+
+.logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.main-logo{
+    width:180px;
+}
+
+.divider {
+    border: none;
+    border-top: 1px solid #cfcfcf;
+    margin: 10px 0 15px 0;
+}
+
+.access-text {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.role-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.btn-role {
+    padding: 6px 18px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s;
+    opacity: 0.5;
+}
+
+/* cores base */
+.btn-role.gestor {
+    background-color: #1b4f8a;
+    color: white;
+}
+
+.btn-role.operador {
+    background-color: #63b366;
+    color: white;
+}
+
+/* botão selecionado */
+.btn-role.active {
+    opacity: 1;
+    transform: scale(1.05);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+.ou {
+    font-size: 14px;
+    color: #777;
+}
+
+.form {
+    margin-top: 10px;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 12px;
+}
+
+.input-group i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #555;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px 12px 10px 38px;
+    border-radius: 6px;
+    border: 1px solid #999;
+    background-color: #ffffff;
+    outline: none;
+    transition: 0.3s;
+}
+
+.input-group input:focus {
+    border-color: #1b4f8a;
+    background-color: #fff;
+}
+
+.btn-submit {
+    width: 100%;
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 6px;
+    border: none;
+    background-color: #1b4f8a;
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-submit:hover {
+    background-color: #163d6b;
+}
+
+.login-text {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #666;
+}
+
+.login-text a {
+    color: #444;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-text a:hover {
+    text-decoration: underline;
+}
+
+.selected-role {
+    border: 2px solid #1b4f8a;
+    background-color: #eaf2fb;
+    color: #1b4f8a;
+    font-weight: 600;
+}

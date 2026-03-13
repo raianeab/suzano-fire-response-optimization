@@ -25,7 +25,7 @@ O diagrama de classes representa as entidades principais do domínio, seus atrib
    <b>Figura 4 -</b> Diagrama de classes
 </p>
 <p align="center">
-   <img src="images/diagrama_Classe.png" alt="Diagrama de Classes" border="0">
+   <img src="assets/diagrama_Classe.png" alt="Diagrama de Classes" border="0">
 </p>
 <p align="center">
    Fonte: Elaborado pelos próprios alunos (2026)

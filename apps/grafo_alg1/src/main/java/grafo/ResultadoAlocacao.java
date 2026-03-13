@@ -92,7 +92,7 @@ public class ResultadoAlocacao {
             Map<Long, String> tradutorCodigosUP) {
 
         if (alocacoes.isEmpty()) {
-            System.out.println("⚠️  Nenhuma alocação para: " + recurso);
+            System.out.println("Nenhuma alocação para: " + recurso);
             return;
         }
 
@@ -110,7 +110,7 @@ public class ResultadoAlocacao {
                 linhas.add(new String[]{
                         codigoUP,
                         String.valueOf(dist),
-                        String.format("🚛 %-18s  ➔  📍 CÓDIGO UP: %-10s | Qtd: %d | Dist: %.2f km",
+                        String.format(" %-18s  ➔  CÓDIGO UP: %-10s | Qtd: %d | Dist: %.2f km",
                                 nomeRastreador, codigoUP, qtd, dist)
                 });
             }

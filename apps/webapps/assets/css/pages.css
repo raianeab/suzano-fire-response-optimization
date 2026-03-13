@@ -1,6 +1,4 @@
-/* ========================================
-   DASHBOARD VIEWPORT
-   ======================================== */
+/* DASHBOARD VIEWPORT */
 
 .dashboard-viewport {
     flex: 1;
@@ -21,9 +19,7 @@
     color: var(--text-muted);
 }
 
-/* ========================================
-   ABOUT PAGE
-   ======================================== */
+/* ABOUT PAGE */
 
 .about-page {
     padding: 30px 40px;
@@ -97,9 +93,7 @@
     white-space: nowrap;
 }
 
-/* ========================================
-   GRID SYSTEM
-   ======================================== */
+/* GRID SYSTEM */
 
 .widgets-container {
     flex: 1;
@@ -175,9 +169,7 @@
     gap: 4px;
 }
 
-/* ========================================
-   MAP STYLES
-   ======================================== */
+/* MAP STYLES */
 
 .map-container {
     flex: 1;
@@ -218,9 +210,7 @@
     overflow-wrap: break-word;
 }
 
-/* ========================================
-   TABLES
-   ======================================== */
+/* TABLES */
 
 .resources-table-wrapper {
     flex: 1;
@@ -256,9 +246,7 @@
     border-bottom: none;
 }
 
-/* ========================================
-   DONUT CHARTS
-   ======================================== */
+/* DONUT CHARTS */
 
 .donut-wrapper {
     flex: 1;
@@ -301,9 +289,7 @@
     width: 100%;
 }
 
-/* ========================================
-   BAR CHARTS
-   ======================================== */
+/* BAR CHARTS */
 
 .bar-chart {
     flex: 1;
@@ -374,9 +360,7 @@
     white-space: nowrap;
 }
 
-/* ========================================
-   COLOR UTILITIES
-   ======================================== */
+/* COLOR UTILITIES */
 
 .dot {
     height: 8px;
@@ -386,9 +370,7 @@
     margin-right: 5px;
 }
 
-/* ========================================
-   TRACKERS PAGE
-   ======================================== */
+/* TRACKERS PAGE */
 
 .trackers-page {
     display: flex;
@@ -591,9 +573,7 @@
     border-top: 1px solid #e2e8f0;
 }
 
-/* ========================================
-   ADICIONAR UP
-   ======================================== */
+/* ADICIONAR UP */
 
 .up-page h1 {
     font-size: 22px;
@@ -692,9 +672,7 @@
 .c3 {
     background: var(--color-blue-3);
 }
-/* ========================================
-   HISTÓRICO DE OCORRÊNCIAS
-   ======================================== */
+/* HISTÓRICO DE OCORRÊNCIAS */
 
 /* Container de Busca */
 .search-container {

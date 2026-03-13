@@ -206,7 +206,6 @@
 </div> 
 
 <script>
-    // --- LEAFLET MAP ---
     let leafletMap;
 
     function ensureLeaflet(callback) {
@@ -273,14 +272,12 @@
         try {
             addLayer(tileUrl, tileOptions);
         } catch (e) {
-            // Fallback para Esri se Carto falhar
             tileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
             tileOptions = { maxZoom: 19, attribution: '© Esri, HERE, Garmin' };
             addLayer(tileUrl, tileOptions);
         }
         L.control.scale().addTo(leafletMap);
 
-        // Exemplo de marcadores estáticos/mockados
         const mockPoints = [
             { lat: -15.78, lng: -47.93, label: 'Brasília' },
             { lat: -23.55, lng: -46.63, label: 'SP' },
@@ -301,7 +298,6 @@
         if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => leafletMap && leafletMap.zoomOut());
         if (resetBtn) resetBtn.addEventListener('click', () => leafletMap && leafletMap.setView([-15.78, -47.93], 4));
 
-        // Garantir render mesmo se carregado em tab oculta/resize
         setTimeout(() => {
             if (leafletMap && leafletMap.invalidateSize) {
                 leafletMap.invalidateSize();
@@ -312,7 +308,6 @@
         window.addEventListener('resize', () => leafletMap && leafletMap.invalidateSize());
     }
 
-    // Função nova que desenha no Canvas (agora o PDF vai entender)
     function updateCharts() {
         document.querySelectorAll('.resource-widget').forEach(widget => {
             const rows = widget.querySelectorAll('.resources-table tbody tr');
@@ -334,22 +329,19 @@
             const colors = ['#004AAD', '#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd'];
             let legendHtml = '';
 
-            // Renderizando o Gráfico no Canvas nativo
             if (total > 0 && canvas.getContext) {
                 const ctx = canvas.getContext('2d');
                 const x = canvas.width / 2;
                 const y = canvas.height / 2;
                 const raio = Math.min(x, y);
 
-                ctx.clearRect(0, 0, canvas.width, canvas.height); // Limpa o canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                let anguloInicial = -0.5 * Math.PI; // Começa no topo
-
+                let anguloInicial = -0.5 * Math.PI;
                 data.forEach((item, index) => {
                     const anguloFatia = (item.value / total) * 2 * Math.PI;
                     const cor = colors[index % colors.length];
 
-                    // Desenha a fatia
                     ctx.fillStyle = cor;
                     ctx.beginPath();
                     ctx.moveTo(x, y);
@@ -358,11 +350,9 @@
 
                     anguloInicial += anguloFatia;
 
-                    // Cria a legenda
                     legendHtml += `<div><span class="sq" style="background: ${cor}; width: 10px; height: 10px; display: inline-block; margin-right: 5px; border-radius: 2px;"></span> ${item.label} (${item.value})</div>`;
                 });
 
-                // Desenha o furo branco no meio para virar uma rosca (donut)
                 ctx.fillStyle = '#ffffff'; 
                 ctx.beginPath();
                 ctx.arc(x, y, raio * 0.55, 0, 2 * Math.PI);
@@ -373,7 +363,6 @@
         });
     }
 
-    // Toggle Tabela/Gráfico
     document.querySelectorAll('.view-toggles .toggle-btn').forEach(button => {
         button.addEventListener('click', function() {
             const view = this.dataset.view;
@@ -395,17 +384,14 @@
         });
     });
 
-  // Lógica do botão PDF - Relatório Limpo (Apenas os dois gráficos centralizados)
     document.querySelector('.btn-pdf').addEventListener('click', function() {
         const elementoRelatorio = document.getElementById('relatorio-conteudo');
         
-        // Elementos que vamos manipular
         const mapWidget = elementoRelatorio.querySelector('.map-widget');
         const bottomRow = elementoRelatorio.querySelector('.widget-row.bottom');
         const topRow = elementoRelatorio.querySelector('.widget-row.top');
         const resourceWidgets = elementoRelatorio.querySelectorAll('.resource-widget');
         
-        // 1. Guarda os estilos originais para não quebrar sua tela depois do download
         const originais = {
             container: elementoRelatorio.getAttribute('style') || '',
             topRow: topRow ? topRow.getAttribute('style') || '' : '',
@@ -413,36 +399,30 @@
             bottom: bottomRow ? bottomRow.getAttribute('style') || '' : ''
         };
 
-        // 2. Prepara os gráficos para aparecerem
         resourceWidgets.forEach(w => {
-            w.dataset.origStyle = w.getAttribute('style') || ''; // Salva estilo do card
+            w.dataset.origStyle = w.getAttribute('style') || '';
             const tv = w.querySelector('.table-view');
             const cv = w.querySelector('.chart-view');
             if(tv) tv.style.display = 'none';
             if(cv) cv.style.display = 'flex';
             
-            // Deixa os cards maiores e bonitos para preencherem a folha A4
             w.style.flex = '0 0 45%'; 
             w.style.maxWidth = '45%';
         });
         updateCharts();
 
-        // 3. MÁGICA DO LAYOUT LIMPO PARA O PDF:
-        // Esconde o mapa e o gráfico de baixo
         if (mapWidget) mapWidget.style.display = 'none';
         if (bottomRow) bottomRow.style.display = 'none';
         
-        // Centraliza os dois gráficos na linha de cima
         if (topRow) {
             topRow.style.justifyContent = 'center';
-            topRow.style.gap = '40px'; // Dá um espaço elegante entre eles
+            topRow.style.gap = '40px'; 
         }
 
-        // Ajusta a "tela virtual" do PDF para 1000px (tamanho perfeito para 2 cards)
         elementoRelatorio.style.width = '1000px';
         elementoRelatorio.style.minWidth = '1000px';
         elementoRelatorio.style.backgroundColor = '#ffffff';
-        elementoRelatorio.style.padding = '40px'; // Borda branca em volta
+        elementoRelatorio.style.padding = '40px'; 
         elementoRelatorio.style.display = 'flex';
         elementoRelatorio.style.flexDirection = 'column';
 
@@ -460,7 +440,6 @@
             };
 
             html2pdf().set(opcoes).from(elementoRelatorio).save().then(() => {
-                // 4. Devolve o layout da tela exatamente como era antes
                 elementoRelatorio.setAttribute('style', originais.container);
                 if (topRow) topRow.setAttribute('style', originais.topRow);
                 if (mapWidget) mapWidget.setAttribute('style', originais.map);
@@ -471,7 +450,6 @@
             });
         };
 
-        // Injeta a biblioteca e gera
         if (typeof window.html2pdf !== 'undefined') {
             gerarRelatorio();
         } else {

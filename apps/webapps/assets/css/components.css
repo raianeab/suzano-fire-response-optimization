@@ -1,7 +1,4 @@
-/* ========================================
-   SIDEBAR COMPONENT
-   ======================================== */
-
+/* SIDEBAR COMPONENT */
 .sidebar {
     width: 250px;
     background: white;
@@ -66,7 +63,6 @@
     padding-bottom: 20px;
 }
 
-/* Container que limita a altura e permite scroll */
 .content-wrapper {
     height: 180px; 
     overflow-y: auto;
@@ -75,19 +71,18 @@
     flex-direction: column;
 }
 
-/* Coloca o gráfico e a legenda lado a lado */
 .chart-view {
-    flex-direction: row; /* Muda de coluna para linha */
+    flex-direction: row;
     align-items: center;
-    justify-content: flex-start; /* Evita esticar o bloco */
+    justify-content: flex-start;
     padding: 10px 0;
     gap: 12px;
     flex-wrap: nowrap;
     overflow-x: auto;
-    min-width: 0; /* Permite respeitar a largura do card */
+    min-width: 0;
 }
 
-/* Tabela com cabeçalho que não some no scroll */
+
 .resources-table {
     width: 100%;
     border-collapse: collapse;
@@ -110,7 +105,7 @@
     border-bottom: 1px solid #F8F9FA;
 }
 
-/* Scrollbar fina para parecer um app moderno */
+
 .content-wrapper::-webkit-scrollbar {
     width: 4px;
 }
@@ -134,9 +129,7 @@
     color: var(--apagrafo-blue);
 }
 
-/* ========================================
-   HEADER COMPONENT
-   ======================================== */
+/* HEADER COMPONENT */
 
 .top-header {
     background: var(--apagrafo-blue);
@@ -159,30 +152,28 @@
     opacity: 0.9;
 }
 
-/* Diminuímos levemente para caber com folga nos 180px de altura */
 .donut-chart {
     width: 130px;
     height: 130px;
     border-radius: 50%;
-    /* Mantém o centro transparente */
     mask-image: radial-gradient(transparent 50%, black 51%);
     -webkit-mask-image: radial-gradient(transparent 50%, black 51%);
-    flex-shrink: 0; /* Impede que o gráfico seja esmagado */
+    flex-shrink: 0;
 }
 
-/* Ajusta a legenda para rolar sozinha se tiver muitos recursos */
+
 .donut-legend {
     font-size: 11px;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    max-height: 140px; /* Fica do tamanho do gráfico */
-    overflow-y: auto; /* O scroll acontece só na legenda, não no bloco todo */
+    max-height: 140px;
+    overflow-y: auto;
     padding-right: 10px;
-    width: 50%; /* Garante que a legenda não invada o gráfico */
+    width: 50%;
 }
 
-/* Estiliza o scrollzinho interno da legenda */
+
 .donut-legend::-webkit-scrollbar {
     width: 4px;
 }
@@ -191,9 +182,7 @@
     border-radius: 10px;
 }
 
-/* ========================================
-   BUTTONS
-   ======================================== */
+/* BUTTONS */
 
 .btn-pdf {
     background: var(--apagrafo-blue);
@@ -231,15 +220,14 @@
     box-shadow: 0 4px 8px rgba(0, 74, 173, 0.2);
 }
 
-/* Novas regras para alinhar os botões e jogar a data para a direita */
 .action-bar {
     display: flex;
     align-items: center;
-    gap: 15px; /* Define o espaço entre o botão PDF e o CSV */
+    gap: 15px;
 }
 
 .last-sync {
-    margin-left: auto; /* Empurra o texto da data para o canto direito */
+    margin-left: auto; 
 }
 
 .toggle-btn {

@@ -203,7 +203,7 @@
             resItem.disabled = true;
             resItem.style.background = '#f5f5f5';
             resType.value = '';
-            // reset selects hierarchy
+
             formEl.querySelectorAll('.filter-select').forEach((sel, idx) => {
                 sel.value = '';
                 if (idx > 0) {
@@ -246,12 +246,10 @@
             if (!anyAdded) alert('Preencha ao menos uma ocorrência completa para adicionar.');
         }
 
-        // cria um novo formulário ao clicar no + (para editar duas ocorrências em paralelo)
         document.getElementById('side-add-btn').addEventListener('click', () => {
             addForm();
         });
 
-        // inicia com um formulário; o + adiciona o segundo
         addForm();
 
         document.getElementById('bulk-submit-btn').addEventListener('click', () => {

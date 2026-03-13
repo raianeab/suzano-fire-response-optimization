@@ -144,9 +144,8 @@
         const tbody = document.querySelector('.trackers-table tbody');
         const addBtn = document.getElementById('add-tracker-btn');
 
-        let currentId = null; // null -> creating new
-
-        // Load mock data from table for editing
+        let currentId = null; 
+        
         function readTableIntoState() {
             const rows = Array.from(tbody.querySelectorAll('tr'));
             return rows.map(row => {
@@ -229,7 +228,7 @@
             const stamp = now.toLocaleDateString('pt-BR').replaceAll('/', '_') + '.' + now.toLocaleTimeString('pt-BR', { hour12: false }).replaceAll(':', '_');
 
             if (currentId) {
-                // Update existing row in table
+                
                 const row = tbody.querySelector(`.edit-btn[data-id="${currentId}"]`).closest('tr');
                 if (row) {
                     const cells = row.querySelectorAll('td');
@@ -240,10 +239,10 @@
                     cells[5].textContent = payload.caminhoes;
                     cells[6].textContent = payload.brigadistas;
                     cells[7].textContent = payload.base;
-                    cells[9].textContent = stamp; // updated_at
+                    cells[9].textContent = stamp;
                 }
             } else {
-                // Add new mock row
+                
                 const dataset = readTableIntoState();
                 const nextId = (Math.max(...dataset.map(d => d.id)) || 0) + 1;
                 const newRow = document.createElement('tr');
@@ -258,7 +257,7 @@
                     <td>${payload.base}</td>
                     <td>${stamp}</td>
                     <td>${stamp}</td>`;
-                // Rebind edit to new button
+                    
                 newRow.querySelector('.edit-btn').addEventListener('click', () => {
                     const dataset = readTableIntoState();
                     const tracker = dataset.find(item => item.id === nextId);

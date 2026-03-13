@@ -1,6 +1,4 @@
-/* ========================================
-   VARIABLE DEFINITIONS & BASE STYLES
-   ======================================== */
+/* VARIABLE DEFINITIONS & BASE STYLES */
 
 :root {
     --apagrafo-blue: #004AAD;
@@ -30,9 +28,7 @@ html {
     background-color: #FFFFFF;
 }
 
-/* ========================================
-   APP LAYOUT
-   ======================================== */
+/* APP LAYOUT */
 
 .app-container {
     display: flex;
@@ -47,9 +43,7 @@ html {
     background: #ffffff;
 }
 
-/* ========================================
-   MAIN CONTENT AREA
-   ======================================== */
+/* MAIN CONTENT AREA */
 
 #main-content {
     flex: 1;

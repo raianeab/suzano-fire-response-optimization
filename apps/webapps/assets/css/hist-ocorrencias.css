@@ -212,7 +212,6 @@ h3 {
     width: 100%;
 }
 
-/* MAPA */
 .map-container {
     flex: 1;
     background: #E2E8F0 url('https://tile.openstreetmap.org/12/366/1574.png');
@@ -292,7 +291,6 @@ h3 {
     font-weight: 400;
 }
 
-/* Ajuste nas células para remover a borda da última linha, como no print */
 .resources-table td {
     font-size: 13px;
     padding: 15px 12px;
@@ -303,7 +301,6 @@ h3 {
 
 .resources-table tr:last-child td {
     border-bottom: none;
-    /* Remove a borda da última linha para igualar à imagem */
 }
 
 .donut-wrapper,
@@ -314,7 +311,6 @@ h3 {
     justify-content: space-around;
 }
 
-/* Ajuste do Donut para ficar mais grosso (mudar o radial-gradient) */
 .donut-chart {
     width: 150px;
     height: 150px;
@@ -322,7 +318,6 @@ h3 {
     background: conic-gradient(#1d4ed8 0% 15%,
             #60a5fa 15% 75%,
             #93c5fd 75% 100%);
-    /* Diminuindo o centro transparente para engrossar a borda */
     mask-image: radial-gradient(transparent 40%, black 41%);
     -webkit-mask-image: radial-gradient(transparent 40%, black 41%);
 }
@@ -336,14 +331,12 @@ h3 {
 }
 
 /* BARRAS */
-/* Ajuste do Gráfico de Barras e Eixo Vertical */
 .bar-chart {
     flex: 1;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     padding: 20px 20px 40px 40px;
-    /* Espaço para os números da esquerda */
     border-left: 2px solid #cbd5e1;
     border-bottom: 2px solid #cbd5e1;
     position: relative;
@@ -499,7 +492,7 @@ h3 {
 
 /* Cartões de Ocorrência */
 .occurrence-card {
-    background: #F1F5F9; /* Fundo cinza claro conforme imagem */
+    background: #F1F5F9;
     border: 1px solid #E2E8F0;
     border-radius: 10px;
     padding: 15px;

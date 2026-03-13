@@ -7,6 +7,9 @@
  &emsp;Para rodar o front-end localmente, siga os passos abaixo:
 
 **1.1. 📋 Pré-requisitos**
+&emsp;O front-end foi desenvolvido utilizando apenas tecnologias web padrão (HTML, CSS e JavaScript), não exigindo frameworks ou ferramentas de build. Portanto, pode ser executado em qualquer navegador moderno.
+Para facilitar a execução local durante o desenvolvimento, recomendamos utilizar o Visual Studio Code com a extensão Live Server.
+
 * **Visual Studio Code** instalado no computador. Para instalar, acesse <https://code.visualstudio.com/download> e selecione o link referente ao seu sistema operacional.
 * **Extensão Live Server** instalada no Visual Studio Code.
 
@@ -19,7 +22,7 @@
 2. **Abrir no VS Code:**
    Abra a pasta raiz do projeto no seu Visual Studio Code.
 
-3. **Localizar o Arquivo:** 
+3. **Localizar o Arquivo:**
    No navegador de arquivos (Explorer) do VS Code, navegue até:
 `apps/webapp/index.html`
 
@@ -42,7 +45,7 @@
 - MPA dinâmica - carrega HTMLs conforme a navegação, não SPA tradicional
 - CSS modular - separação em main.css, components.css, pages.css, etc.
 
- &emsp;É uma abordagem bem leve e sem dependências externas, focada em simplicidade de iteração e desempenho.
+&emsp;Essa arquitetura foi adotada para manter o projeto simples e facilmente iterável durante as sprints iniciais do desenvolvimento. O roteador customizado é responsável por interceptar eventos de navegação e carregar dinamicamente os fragmentos HTML correspondentes às páginas do sistema. Dessa forma, componentes reutilizáveis como `header` e `sidebar` são carregados apenas uma vez e reaproveitados nas diferentes telas da aplicação.
 
 
 ## 2. User Stories Priorizadas
@@ -56,7 +59,7 @@
 **Como** Operador da Central, **eu quero** ver a recomendação de alocação calculada pelo sistema apresentada em uma tela clara, **para** revisar a sugestão rapidamente.
 
 **Critérios de Aceitação:**
-1. Recomendação deve aparecer em tela única 
+1. Recomendação deve aparecer em tela única
 2. Deve exibir: rastreador(es) recomendado(s), recursos terrestres, recursos aéreos
 3. Fonte e tamanho ajustados para leitura rápida sob pressão
 
@@ -136,7 +139,7 @@ A implementação buscou fidelidade ao planejamento visual definido durante a et
 - **Justificativa das alterações realizadas:** adicionamos um botão que permite cadastrar múltiplas ocorrências em um único envio de formulário, pois identificamos que, quando mais de um foco de incêndio ocorre simultaneamente, a necessidade de registrar cada ocorrência separadamente torna o processo mais lento e menos eficiente para o operador. Além disso, os três cards adicionados na tela de histórico apresentam indicadores rápidos sobre a quantidade de ocorrências em combate, em supervisão e encerradas, facilitando a visualização de informações importantes para a tomada de decisão.
 
 
-## 4. Visualização de Dados e Canvas 
+## 4. Visualização de Dados e Canvas
 
 O elemento central desta entrega é a visualização para tomada de decisão:
 
@@ -186,4 +189,4 @@ A implementação do front-end da plataforma de prevenção de incêndios flores
 - Implementação de gráficos avançados (D3.js) para análises mais detalhadas no painel executivo
 - Testes de usabilidade (guerrilha) com usuários em cenários simulados
 
-A entrega atual fornece uma base sólida e funcional para iterações futuras e integração com o backend da plataforma, além do sistema de decisão em grafos. 
+A entrega atual fornece uma base sólida e funcional para iterações futuras e integração com o backend da plataforma, além do sistema de decisão em grafos.

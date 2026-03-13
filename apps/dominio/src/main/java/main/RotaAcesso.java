@@ -5,10 +5,9 @@ import java.time.LocalDateTime;
 /**
  * Classe que representa uma Rota de Acesso utilizada em operações.
  *
- * Uma rota de acesso contém informações sobre distância,
- * tempo estimado de deslocamento, tipo de acesso,
- * dificuldade do terreno, status atual da rota
- * e data da última atualização das informações.
+ * Uma rota de acesso contém informações sobre tempo estimado
+ * de deslocamento, tipo de acesso, dificuldade do terreno,
+ * status atual da rota e data da última atualização das informações.
  *
  * Essa classe é utilizada para apoiar o planejamento logístico
  * e a tomada de decisão em operações que envolvem deslocamento
@@ -20,7 +19,8 @@ import java.time.LocalDateTime;
 public class RotaAcesso {
 
     private Long id;
-    private Double distanciaKm;
+    private Long rastreadorId;
+    private Long upId;
     private int tempoEstimadoMinutos;
     private String tipoAcesso;
     private String dificuldadeTerreno;
@@ -33,17 +33,15 @@ public class RotaAcesso {
      * Inicializa a rota com suas características operacionais
      * e informações de atualização.
      *
-     * @param distanciaKm distância da rota em quilômetros
      * @param tempoEstimadoMinutos tempo estimado de deslocamento em minutos
      * @param tipoAcesso tipo de acesso (ex: terrestre, aéreo)
      * @param dificuldadeTerreno nível de dificuldade do terreno
      * @param statusRota status atual da rota (ex: Transitável, Bloqueada)
      * @param dataUltimaAtualizacao data e hora da última atualização
      */
-    public RotaAcesso(Double distanciaKm, int tempoEstimadoMinutos,
-                      String tipoAcesso, String dificuldadeTerreno,
-                      String statusRota, LocalDateTime dataUltimaAtualizacao) {
-        this.distanciaKm = distanciaKm;
+    public RotaAcesso(int tempoEstimadoMinutos, String tipoAcesso,
+                      String dificuldadeTerreno, String statusRota,
+                      LocalDateTime dataUltimaAtualizacao) {
         this.tempoEstimadoMinutos = tempoEstimadoMinutos;
         this.tipoAcesso = tipoAcesso;
         this.dificuldadeTerreno = dificuldadeTerreno;
@@ -61,12 +59,21 @@ public class RotaAcesso {
     }
 
     /**
-     * Retorna a distância da rota em quilômetros.
+     * Retorna o identificador do rastreador associado à rota.
      *
-     * @return distância em km
+     * @return id do rastreador
      */
-    public Double getDistanciaKm() {
-        return distanciaKm;
+    public Long getRastreadorId() {
+        return rastreadorId;
+    }
+
+    /**
+     * Retorna o identificador da unidade produtiva associada à rota.
+     *
+     * @return id da UP
+     */
+    public Long getUpId() {
+        return upId;
     }
 
     /**
@@ -115,12 +122,21 @@ public class RotaAcesso {
     }
 
     /**
-     * Atualiza a distância da rota.
+     * Atualiza o identificador do rastreador associado à rota.
      *
-     * @param distanciaKm nova distância em quilômetros
+     * @param rastreadorId id do rastreador
      */
-    public void setDistanciaKm(Double distanciaKm) {
-        this.distanciaKm = distanciaKm;
+    public void setRastreadorId(Long rastreadorId) {
+        this.rastreadorId = rastreadorId;
+    }
+
+    /**
+     * Atualiza o identificador da unidade produtiva associada à rota.
+     *
+     * @param upId id da UP
+     */
+    public void setUpId(Long upId) {
+        this.upId = upId;
     }
 
     /**

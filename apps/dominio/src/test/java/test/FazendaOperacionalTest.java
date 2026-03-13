@@ -3,14 +3,20 @@ package test;
 import main.FazendaOperacional;
 import org.junit.Test;
 import static org.junit.Assert.*;
+import main.NucleoOperacional;
+import main.BaseOperacional;
 
 public class FazendaOperacionalTest {
 
     @Test
     public void createFazendaOperacional_ValidInputs_CorrectValues() {
         // Criando entidade
+
+        BaseOperacional base= new BaseOperacional("Base sul", "Ativo");
+        NucleoOperacional nucleo = new NucleoOperacional("C1", "Núcleo Central", base);
+
         FazendaOperacional fazenda = new FazendaOperacional(
-                "Fazenda Leste", "Ativa"
+                "Fazenda Leste", "Ativa", nucleo
         );
 
         assertEquals("Fazenda Leste", fazenda.getNome());

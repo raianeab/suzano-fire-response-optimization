@@ -50,10 +50,8 @@
 ### Intruções para Uso
 
 
-- [dominio](apps/dominio/README.md) - Módulo de domínio com código, 
-testes e documentação.
-
-- [frontend](artefatos/frontend.md) - Módulo com o frontend da aplicação
+- [dominio](apps/dominio/README.md) - Módulo de domínio com código, testes e documentação.
+- [grafo_alg1](apps/grafo_alg1/README.md) - Módulo do algorítmo 1 com código, testes e documentação.
 
 
 #### Status e entregas por sprint

@@ -19,15 +19,16 @@
 <br>
 
 &emsp; Como é possível ver na imagem acima, foram descritas algumas necessidades das personas, baseadas nas user stories, no canto superior da folha, como a página inicial e a tela de explicação sobre o sistema. Ao longo do processo, foram detectadas outras necessidades que adicionamos como novas user stories durante a sprint 02.
-&emsp; A primeira tela desenhada consiste na página de login, para que apenas funcionários autorizados e que façam parte da Suzano possam acessar o sistema. O tipo de acesso, dependente do tipo de cargo do usuário e é definido no cadastro(operador e gestor). A partir do cadastro, a página de login sabe para qual acesso direcionar o usuário.
 
-&emsp; A próxima tela é a Página inicial,  que tem como objetivo acompanhar status das bases, recursos e localização de focos de incêndio e a uma página chamada “Alinhamento” que explicaria para o gestor como o sistema funciona. Já no fluxo do operador, a ideia é que ele também tenha acesso ao dashboard, acesso a uma página “Sugestão Base” que seria a exibição do algoritmo de fato, e também outra chamada “Modelagem Matemática” onde seria explicado a modelagem matemática por trás do algoritmo de grafos.
+&emsp; A primeira tela desenhada consiste na página de login, para que apenas funcionários autorizados e que façam parte da Suzano possam acessar o sistema. O tipo de acesso depende do cargo do usuário e é definido durante o cadastro. (operador e gestor). A partir do cadastro, o sistema identifica o tipo de usuário e redireciona para o ambiente correspondente.
+
+&emsp; A próxima tela é a Página inicial,  que tem como objetivo acompanhar o status das bases, recursos e localização de focos de incêndio e a uma página chamada “Alinhamento” que explicaria para o gestor como o sistema funciona. Já no fluxo do operador, a ideia é que ele também tenha acesso ao dashboard, acesso a uma página “Sugestão Base” que seria a exibição do algoritmo de fato, e também outra chamada “Modelagem Matemática” onde seria explicado a modelagem matemática por trás do algoritmo de grafos.
 
 ## 3. Wireframe
 
 &emsp;Após a definição do rascunho inicial em papel e da estrutura de navegação da solução, foi desenvolvido o wireframe digital com o objetivo de estruturar visualmente os elementos da interface antes da aplicação de identidade visual, cores e refinamentos estéticos. Essa etapa teve como foco principal a organização da informação, a hierarquia dos componentes e a validação do fluxo de interação entre as telas.
 
-&emsp;O wireframe permitiu transformar as ideias inicialmente esboçadas em uma representação mais estruturada, possibilitando a visualização clara da disposição de elementos da interface. Além disso, essa etapa foi importante para validar a distinção entre os acessos de operador e gestor, garantindo que cada perfil tivesse acesso  apenas às funcionalidades adequadas às suas responsabilidades.
+&emsp;O wireframe permitiu transformar as ideias inicialmente esboçadas em uma representação mais estruturada, possibilitando a visualização clara da disposição de elementos da interface. Além disso, essa etapa foi importante para validar a distinção entre os acessos de operador e gestor, garantindo que cada perfil tenha acesso  apenas às funcionalidades adequadas às suas responsabilidades.
 
 &emsp;Durante o desenvolvimento do wireframe, o objetivo foi reduzir a complexidade das ações necessárias para executar tarefas essenciais, como adicionar ocorrências, visualizar focos de incêndio e acessar relatórios.
 
@@ -47,9 +48,9 @@
 
 &emsp;[Versão Final do Protótipo de Alta FIdelidade](https://www.figma.com/design/Xw6kUIfqkxXlJqC3bieaGa/Interface-Apagrafo?node-id=0-1&t=cl42XpXDAPLhvNpK-1)
 
-&emsp;Essa versão possuí correções para atingir uma versão coerente, que cumpra com as necessidades das personas e suas dores, como é possível ver no fluxo de usabilidade da solução.
+&emsp;Essa versão possui correções para atingir uma versão coerente, que cumpra com as necessidades das personas e suas dores, como é possível ver no fluxo de usabilidade da solução.
 
-&emsp; Durante o processo de refinamento do protótipo de alta fidelidade, foram consideradas as Heurísticas de Usabilidade de Nielsen como referência para aprimorar a experiência do usuário. A heurística de Prevenção de Erros foi aplicada ao substituir a inserção manual de latitude e longitude por mecanismos mais intuitivos, reduzindo a probabilidade de erros operacionais. A heurística de Consistência e Padrões foi implementada na padronização de cores, botões e estruturas de navegação ao longo das telas. Já a heurística de Visibilidade do Status do Sistema foi aplicada nos indicadores de intensidade das ocorrências e nos status exibidos nas listagens, permitindo que o usuário compreenda rapidamente a situação atual. Além disso, a organização das informações na "Página Incial" e na "Histórico de Ocorrências" atende à heurística de Reconhecimento em vez de Memorização, uma vez que os dados são apresentados de forma visual e estruturada, facilitando o reconhecimento e a interpretação do usuário.
+&emsp; Durante o processo de refinamento do protótipo de alta fidelidade, foram consideradas as Heurísticas de Usabilidade de Nielsen como referência para aprimorar a experiência do usuário. A heurística de Prevenção de Erros foi aplicada ao substituir a inserção manual de latitude e longitude por mecanismos mais intuitivos, reduzindo a probabilidade de erros operacionais. A heurística de Consistência e Padrões foi implementada na padronização de cores, botões e estruturas de navegação ao longo das telas. Já a heurística de Visibilidade do Status do Sistema foi aplicada nos indicadores de intensidade das ocorrências e nos status exibidos nas listagens, permitindo que o usuário compreenda rapidamente a situação atual. Além disso, a organização das informações na "Página Inicial" e na "Histórico de Ocorrências" atende à heurística de Reconhecimento em vez de Memorização, uma vez que os dados são apresentados de forma visual e estruturada, facilitando o reconhecimento e a interpretação do usuário.
 
 
 ## 5. Fluxos
@@ -65,7 +66,7 @@
 </div>
 <br>
 
-&emsp;Ele consegue acessar a página de “Adicionar Ocorrências” e, nessa página, segue o seguinte fluxo para gerar a sugestão: primeiro, filtra por uma base; em seguida, filtra por uma das fazendas dessa base; depois, escolhe uma ocorrência, o tipo dessa ocorrência e o nível do incêndio. Após essa filtragem e a escolha do tipo de recursos necessários para a ocorrência, o operador clica em “Adicionar” e recebe uma resposta otimizada pelo algoritmo, indicando qual é o melhor rastreador para trazer esses recursos, cumprindo esse critério da User Story.
+&emsp;Ele consegue acessar a página de “Adicionar Ocorrências” e, nessa página, segue o seguinte fluxo para gerar a sugestão: primeiro, filtra por uma base; em seguida, filtra por uma das fazendas dessa base; depois, escolhe uma ocorrência, o tipo dessa ocorrência e o nível do incêndio. Após essa filtragem e a escolha dos recursos necessários para a ocorrência, o operador clica em “Adicionar” e recebe uma resposta otimizada pelo algoritmo, indicando qual é o melhor rastreador para trazer esses recursos, cumprindo esse critério da User Story.
 
 ### Fluxo US003
 
@@ -78,7 +79,7 @@
 </div>
 <br>
 
-&emsp;O mapa está disponível na página inicial, logo após o log in permitindo que o operador visualize de forma clara e intuitiva os focos de incêndio (o fluxo foi iniciado da página de log in para representar que logo após entrar na plataforma o operador já vizualizará o mapa). A intensidade de cada ocorrência é representada por indicadores com diferentes cores e tamanhos, variando conforme a gravidade do evento.
+&emsp;O mapa está disponível na página inicial, logo após o log in permitindo que o operador visualize de forma clara e intuitiva os focos de incêndio (o fluxo foi iniciado da página de log in para representar que logo após entrar na plataforma o operador já visualizará o mapa). A intensidade de cada ocorrência é representada por indicadores com diferentes cores e tamanhos, variando conforme a gravidade do evento.
 Nessa mesma página, o operador também pode visualizar um gráfico de barras com as ocorrências ao longo do tempo. As barras apresentam tonalidades mais avermelhadas à medida que o tempo decorrido desde a ocorrência é maior, facilitando a identificação de eventos que demandam maior atenção.
 Além disso, há uma tabela que exibe os recursos utilizados. Por padrão, são apresentados todos os recursos disponíveis; entretanto, ao selecionar uma ocorrência específica no mapa, a tabela é automaticamente filtrada para exibir apenas os recursos alocados àquela ocorrência.
 Por fim, a interface disponibiliza um gráfico do tipo Donut, que apresenta a distribuição dos recursos disponíveis, categorizados por tipo, proporcionando uma visão consolidada da capacidade operacional, assim, se alinhando a à heurística de Visibilidade do Status do Sistema, permitindo identificação rápida do grau das ocorrências.
@@ -133,7 +134,9 @@ Por fim, a interface disponibiliza um gráfico do tipo Donut, que apresenta a di
 
  &emsp;Na página de “Editar rastreadores”, o operador do sistema pode visualizar todos os rastreadores cadastrados em formato de tabela, contendo informações como nome, localização, capacidades disponíveis (aeronaves, caminhões e brigadistas), base associada e datas de criação e atualização. A interface permite realizar ações de edição ou exclusão diretamente na listagem, garantindo maior agilidade na manutenção dos dados. Além disso, é possível adicionar novos rastreadores por meio de um formulário específico, no qual são definidas suas configurações operacionais e status de atividade, cumprindo assim com à heurística de Prevenção de Erros, garantindo maior confiabilidade das informações inseridas.
 
- ## 6. Conclusão
+&emsp;Na página de “Editar rastreadores”, o operador do sistema pode visualizar todos os rastreadores cadastrados em formato de tabela, contendo informações como nome, localização, capacidades disponíveis (aeronaves, caminhões e brigadistas), base associada e datas de criação e atualização. A interface permite realizar ações de edição ou exclusão diretamente na listagem, garantindo maior agilidade na manutenção dos dados. Além disso, é possível adicionar novos rastreadores por meio de um formulário específico, no qual são definidas suas configurações operacionais e status de atividade, cumprindo assim com à heurística de Prevenção de Erros, garantindo maior confiabilidade das informações inseridas.
+
+### 6. Conclusão
 
 &emsp;O desenvolvimento do protótipo frontend permitiu estruturar de forma clara e organizada a interface da solução, garantindo alinhamento entre as necessidades das personas, as user stories definidas e os fluxos operacionais do sistema. Com base em feedbacks e ajustes, buscamos reduzir a complexidade das interações e tornar a navegação mais intuitiva. Princípios de usabilidade foram ultilizados para atingir uma interface intuitiva e orientada à tomada de decisão, tanto para operadores quanto para gestores.
 

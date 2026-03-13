@@ -1,0 +1,74 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="./assets/css/cadastro.css">
+
+<div class="container">
+
+    <div class="logo">
+        <img src="./assets/images/logo-apagrafo.png" alt="Apagrafo Logo" class="main-logo">
+    </div>
+
+    <hr class="divider">
+
+    <p class="access-text">Acessar como:</p>
+
+    <div class="role-buttons">
+        <button type="button" class="btn-role selected-role" data-role="gestor">Gestor</button>
+        <span class="ou">ou</span>
+        <button type="button" class="btn-role" data-role="operador">Operador</button>
+    </div>
+
+    <hr class="divider">
+
+    <form class="form" onsubmit="cadastrar(event)">
+        <input type="hidden" id="tipoUsuario" value="gestor">
+
+        <div class="input-group">
+            <i class="fa-regular fa-user"></i>
+            <input id="nome" type="text" placeholder="Nome completo" required>
+        </div>
+
+        <div class="input-group">
+            <i class="fa-regular fa-envelope"></i>
+            <input id="email" type="email" placeholder="Email" required>
+        </div>
+
+        <div class="input-group">
+            <i class="fa-solid fa-lock"></i>
+            <input id="senha" type="password" placeholder="Senha" required>
+        </div>
+
+        <div class="input-group">
+            <i class="fa-solid fa-lock"></i>
+            <input id="confirmarSenha" type="password" placeholder="Confirmar senha" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Criar conta</button>
+
+        <p class="login-text">
+            ou <a href="#" data-route-link="login">faça login</a>
+        </p>
+
+    </form>
+
+</div>
+
+<script>
+
+const botoes = document.querySelectorAll(".btn-role");
+const inputTipo = document.getElementById("tipoUsuario");
+
+botoes.forEach(botao => {
+
+    botao.addEventListener("click", () => {
+
+        botoes.forEach(b => b.classList.remove("selected-role"));
+
+        botao.classList.add("selected-role");
+
+        inputTipo.value = botao.dataset.role;
+
+    });
+
+});
+
+</script>

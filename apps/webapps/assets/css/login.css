@@ -1,0 +1,126 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+html, body {
+    height: 100%;
+}
+
+body {
+    background-color: #ffffff;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#main-content {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-container {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 30px;
+    gap: 8px;
+}
+
+.logo h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: #1b4f8a;
+}
+
+.leaf {
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    border-radius: 50% 0 50% 50%;
+    transform: rotate(-45deg);
+}
+
+.login-form {
+    width: 320px;
+    
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.input-group i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #555;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px 12px 10px 38px;
+    border-radius: 6px;
+    border: 1px solid #999;
+    background-color: #ffffff;
+    outline: none;
+    transition: 0.3s;
+}
+
+.input-group input:focus {
+    border-color: #1b4f8a;
+    background-color: #ffffff;
+}
+
+.btn-login {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: none;
+    background-color: #1b4f8a;
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-login:hover {
+    background-color: #163d6b;
+}
+
+.register-text {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+}
+
+.register-text a {
+    color: #333;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.register-text a:hover {
+    text-decoration: underline;
+}
+
+.cadeado {
+    width: 20px;
+    height: 20px;
+    background: url('../images/cadeado.svg') no-repeat center center;
+    background-size: contain;
+}

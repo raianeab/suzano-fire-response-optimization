@@ -1,0 +1,283 @@
+/* ========================================
+   SIDEBAR COMPONENT
+   ======================================== */
+
+.sidebar {
+    width: 250px;
+    background: white;
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.logo-area {
+    padding: 30px 20px;
+    text-align: left;
+}
+
+.main-logo {
+    height: 40px;
+}
+
+.side-nav {
+    flex: 1;
+}
+
+.nav-label {
+    display: block;
+    padding: 10px 25px;
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-item {
+    padding: 12px 25px;
+    font-size: 14px;
+    color: var(--text-dark);
+    cursor: pointer;
+    border-bottom: 1px solid #f8f9fa;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+}
+
+.nav-item:hover {
+    background: #F4F7FE;
+}
+
+.nav-item.active {
+    background: var(--apagrafo-blue);
+    color: white;
+    margin: 0 10px;
+    border-radius: 6px;
+    border-bottom: none;
+    font-weight: 500;
+}
+
+.logout-footer {
+    border-top: 1px solid var(--border-color);
+    padding: 15px;
+    text-align: center;
+    margin-top: auto;
+    padding-bottom: 20px;
+}
+
+/* Container que limita a altura e permite scroll */
+.content-wrapper {
+    height: 180px; 
+    overflow-y: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Coloca o gráfico e a legenda lado a lado */
+.chart-view {
+    flex-direction: row; /* Muda de coluna para linha */
+    align-items: center;
+    justify-content: flex-start; /* Evita esticar o bloco */
+    padding: 10px 0;
+    gap: 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    min-width: 0; /* Permite respeitar a largura do card */
+}
+
+/* Tabela com cabeçalho que não some no scroll */
+.resources-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.resources-table th {
+    position: sticky;
+    top: 0;
+    background: white;
+    padding: 8px;
+    font-size: 11px;
+    color: #64748B;
+    border-bottom: 1px solid #E2E8F0;
+    text-align: left;
+}
+
+.resources-table td {
+    padding: 10px 8px;
+    font-size: 13px;
+    border-bottom: 1px solid #F8F9FA;
+}
+
+/* Scrollbar fina para parecer um app moderno */
+.content-wrapper::-webkit-scrollbar {
+    width: 4px;
+}
+.content-wrapper::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 10px;
+}
+
+.logout-btn {
+    cursor: pointer;
+    color: var(--text-dark);
+    font-size: 15px;
+    background: none;
+    border: none;
+    font-family: inherit;
+    transition: color 0.3s ease;
+    margin-top: auto;
+}
+
+.logout-btn:hover {
+    color: var(--apagrafo-blue);
+}
+
+/* ========================================
+   HEADER COMPONENT
+   ======================================== */
+
+.top-header {
+    background: var(--apagrafo-blue);
+    color: white;
+    height: 65px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.header-welcome {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.header-datetime {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* Diminuímos levemente para caber com folga nos 180px de altura */
+.donut-chart {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    /* Mantém o centro transparente */
+    mask-image: radial-gradient(transparent 50%, black 51%);
+    -webkit-mask-image: radial-gradient(transparent 50%, black 51%);
+    flex-shrink: 0; /* Impede que o gráfico seja esmagado */
+}
+
+/* Ajusta a legenda para rolar sozinha se tiver muitos recursos */
+.donut-legend {
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 140px; /* Fica do tamanho do gráfico */
+    overflow-y: auto; /* O scroll acontece só na legenda, não no bloco todo */
+    padding-right: 10px;
+    width: 50%; /* Garante que a legenda não invada o gráfico */
+}
+
+/* Estiliza o scrollzinho interno da legenda */
+.donut-legend::-webkit-scrollbar {
+    width: 4px;
+}
+.donut-legend::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 10px;
+}
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+
+.btn-pdf {
+    background: var(--apagrafo-blue);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.btn-pdf:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 74, 173, 0.2);
+}
+
+.btn-csv {
+    background: var(--apagrafo-blue);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.btn-csv:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 74, 173, 0.2);
+}
+
+/* Novas regras para alinhar os botões e jogar a data para a direita */
+.action-bar {
+    display: flex;
+    align-items: center;
+    gap: 15px; /* Define o espaço entre o botão PDF e o CSV */
+}
+
+.last-sync {
+    margin-left: auto; /* Empurra o texto da data para o canto direito */
+}
+
+.toggle-btn {
+    background: #f1f5f9;
+    border: 1px solid var(--border-color);
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 4px;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toggle-btn:hover {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+}
+
+.toggle-btn img {
+    width: 16px;
+    height: 16px;
+}
+
+.map-btn {
+    width: 32px;
+    height: 32px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.map-btn:hover {
+    background: #f1f5f9;
+    border-color: #999;
+}

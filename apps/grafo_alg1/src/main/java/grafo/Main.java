@@ -12,9 +12,20 @@ import java.util.*;
  *
  * Fluxo: Excel → Objetos de Domínio → Construção do Grafo → SSP → Relatório
  *
+ * As ocorrências utilizadas na validação são fixas e reprodutíveis —
+ * qualquer execução com os mesmos arquivos de entrada produz o mesmo resultado.
+ *
  * @author G02
  */
 public class Main {
+
+    /**
+     * Códigos das UPs utilizadas na validação documentada.
+     * Fixados para garantir reprodutibilidade do experimento.
+     */
+    private static final String[] CODIGOS_UPS_VALIDACAO = {
+            "C1CH", "T1CE", "T2AC", "T3BB", "T3BH", "T6A1", "T6CN", "T6CV", "T8BC", "T8BI"
+    };
 
     public static void main(String[] args) {
         try {
@@ -35,8 +46,8 @@ public class Main {
             for (UnidadeProdutiva up : unidades)
                 mapaNomesUPs.put(up.getId(), "UP: " + up.getCodigo());
 
-            // 3. Geração de 10 ocorrências simultâneas em UPs aleatórias
-            List<OcorrenciaIncendio> ocorrencias = gerarOcorrenciasAleatorias(unidades, 10);
+            // 3. Ocorrências fixas para validação reprodutível
+            List<OcorrenciaIncendio> ocorrencias = gerarOcorrenciasFixas(unidades);
 
             String[] tiposParaProcessar = {"Avião", "Veículo 4x4", "Veículo 4x2"};
             ConstrutorGrafo construtor = new ConstrutorGrafo();
@@ -48,10 +59,10 @@ public class Main {
                 // Avião zerado não deve afetar Veículo 4x4 — cada tipo tem seu próprio ciclo
                 List<Rastreadores> rastreadores = leitor.lerRastreadores("data/rastreadores.xlsx");
 
-                // 4. Demanda alta para forçar complementação entre rastreadores:
-                // Avião: demanda 5, maior estoque individual é 3 → precisa de 2 rastreadores
-                // Veículo 4x4: demanda 10, maior estoque individual é 8 → precisa de 2 rastreadores
-                // Veículo 4x2: demanda 8, maior estoque individual é 7 → precisa de 2 rastreadores
+                // 4. Demanda configurada para forçar complementação entre rastreadores:
+                // Avião: demanda 5, estoque total disponível = 19 para 10 ocorrências (total necessário: 50)
+                // Veículo 4x4: demanda 10, maior estoque individual é 8 → requer complementação
+                // Veículo 4x2: demanda 8, maior estoque individual é 7 → requer complementação
                 int qtdNecessaria;
                 if (tipo.equals("Avião")) {
                     qtdNecessaria = 5;
@@ -95,32 +106,33 @@ public class Main {
     }
 
     /**
-     * Gera uma lista de ocorrências de incêndio em UPs aleatórias.
-     * As UPs são embaralhadas para evitar duplicatas.
+     * Gera ocorrências fixas a partir de códigos de UP pré-definidos.
+     * Garante reprodutibilidade — o mesmo conjunto de ocorrências é usado
+     * em toda execução, permitindo validação e comparação de resultados.
      *
      * @param unidades lista de unidades produtivas disponíveis
-     * @param quantidade número de ocorrências a gerar
-     * @return lista de ocorrências criadas
+     * @return lista de ocorrências fixas para validação
      */
-    private static List<OcorrenciaIncendio> gerarOcorrenciasAleatorias(
-            List<UnidadeProdutiva> unidades, int quantidade) {
+    private static List<OcorrenciaIncendio> gerarOcorrenciasFixas(List<UnidadeProdutiva> unidades) {
 
-        String[] severidades = {"Alta", "Média", "Baixa"};
-        String[] tipos = {"Subterrâneo", "Florestal", "Superficial"};
-        Random random = new Random();
-
-        List<UnidadeProdutiva> embaralhadas = new ArrayList<>(unidades);
-        Collections.shuffle(embaralhadas, random);
+        // Índice de UPs por código para busca eficiente
+        Map<String, UnidadeProdutiva> upPorCodigo = new HashMap<>();
+        for (UnidadeProdutiva up : unidades)
+            upPorCodigo.put(up.getCodigo(), up);
 
         List<OcorrenciaIncendio> ocorrencias = new ArrayList<>();
-        for (int i = 0; i < Math.min(quantidade, embaralhadas.size()); i++) {
-            UnidadeProdutiva up = embaralhadas.get(i);
+        for (String codigo : CODIGOS_UPS_VALIDACAO) {
+            UnidadeProdutiva up = upPorCodigo.get(codigo);
+            if (up == null) {
+                System.err.println("Aviso: UP com código '" + codigo + "' não encontrada no Excel.");
+                continue;
+            }
             ocorrencias.add(new OcorrenciaIncendio(
                     up.getId(),
-                    severidades[random.nextInt(severidades.length)],
-                    tipos[random.nextInt(tipos.length)],
+                    "Alta",
+                    "Florestal",
                     "Ativo",
-                    LocalDateTime.now(),
+                    LocalDateTime.of(2026, 3, 12, 10, 0),
                     up.getLatitude(),
                     up.getLongitude(),
                     up

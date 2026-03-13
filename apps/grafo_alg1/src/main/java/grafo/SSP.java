@@ -19,7 +19,7 @@ import java.util.HashMap;
  * A estratégia do SSP consiste em:
  *
  * 1. Enquanto existir demanda não atendida
- * 2. Encontrar o caminho de menor custo até um destino
+ * 2. Para cada destino com demanda pendente, encontrar o caminho de menor custo
  * 3. Enviar o máximo fluxo possível por esse caminho
  * 4. Atualizar capacidades e demandas
  *
@@ -64,7 +64,7 @@ public class SSP {
                 if (destino.getDemanda() <= 0)
                     continue;
 
-                // Busca a aresta de menor custo até o destino
+                // Busca a aresta de menor custo até o destino com capacidade residual positiva
                 Aresta aresta = dijkstra.menorCaminho(g, destino.getId());
                 if (aresta == null)
                     continue;
@@ -117,8 +117,7 @@ public class SSP {
         if (noOrigem == null) return;
 
         for (Aresta a : noOrigem.getArestas()) {
-            // A capacidade máxima desta aresta passa a ser o estoque atual
-            // O fluxo já enviado é mantido — apenas o teto é ajustado
+            // A nova capacidade é o fluxo já enviado mais o estoque restante
             int novaCapacidade = a.getFluxo() + estoqueAtual;
             a.setCapacidade(novaCapacidade);
         }

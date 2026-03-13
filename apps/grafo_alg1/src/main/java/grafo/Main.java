@@ -38,7 +38,6 @@ public class Main {
             Map<Long, String> mapaNomesRastreadores = new HashMap<>();
             Map<Long, String> mapaNomesUPs = new HashMap<>();
 
-            // Lê rastreadores uma vez só para montar o mapa de nomes
             List<Rastreadores> rastreatoresRef = leitor.lerRastreadores("data/rastreadores.xlsx");
             for (Rastreadores r : rastreatoresRef)
                 mapaNomesRastreadores.put(r.getId(), r.getNome());
@@ -56,13 +55,8 @@ public class Main {
             for (String tipo : tiposParaProcessar) {
 
                 // Relê os rastreadores a cada tipo para garantir estoque independente por recurso
-                // Avião zerado não deve afetar Veículo 4x4 — cada tipo tem seu próprio ciclo
                 List<Rastreadores> rastreadores = leitor.lerRastreadores("data/rastreadores.xlsx");
 
-                // 4. Demanda configurada para forçar complementação entre rastreadores:
-                // Avião: demanda 5, estoque total disponível = 19 para 10 ocorrências (total necessário: 50)
-                // Veículo 4x4: demanda 10, maior estoque individual é 8 → requer complementação
-                // Veículo 4x2: demanda 8, maior estoque individual é 7 → requer complementação
                 int qtdNecessaria;
                 if (tipo.equals("Avião")) {
                     qtdNecessaria = 5;
@@ -72,25 +66,24 @@ public class Main {
                     qtdNecessaria = 8;
                 }
 
+                // Define a demanda do tipo atual nas ocorrências
                 for (OcorrenciaIncendio oc : ocorrencias)
                     oc.adicionarRecurso(tipo, qtdNecessaria);
 
                 System.out.println("\n--- Iniciando Alocação: " + tipo + " (demanda por UP: " + qtdNecessaria + ") ---");
                 long inicioCiclo = System.currentTimeMillis();
 
-                // 5. Construção do grafo — um por tipo de recurso
-                List<Grafo> grafos = construtor.construirGrafos(rastreadores, ocorrencias);
+                // 4. Constrói o grafo diretamente para o tipo atual —
+                // evita o problema de grafos.get(0) retornar o grafo de outro tipo
+                // quando as ocorrências acumulam múltiplos tipos de recurso
+                Grafo grafo = construtor.construirGrafoIndividual(rastreadores, ocorrencias, tipo);
 
-                if (grafos != null && !grafos.isEmpty()) {
-                    // 6. Execução do SSP — minimiza custo logístico total
-                    SSP ssp = new SSP();
-                    ResultadoAlocacao resultado = ssp.executar(grafos.get(0), rastreadores, tipo);
+                // 5. Execução do SSP — minimiza custo logístico total
+                SSP ssp = new SSP();
+                ResultadoAlocacao resultado = ssp.executar(grafo, rastreadores, tipo);
 
-                    // 7. Relatório com nomes legíveis
-                    resultado.imprimirComNomes(tipo, mapaNomesRastreadores, mapaNomesUPs);
-                } else {
-                    System.out.println("Aviso: Nenhum grafo gerado para " + tipo + ". Verifique o estoque no Excel.");
-                }
+                // 6. Relatório com nomes legíveis
+                resultado.imprimirComNomes(tipo, mapaNomesRastreadores, mapaNomesUPs);
 
                 long fimCiclo = System.currentTimeMillis();
                 System.out.println("Tempo de execução (" + tipo + "): " + (fimCiclo - inicioCiclo) + " ms");
@@ -115,7 +108,6 @@ public class Main {
      */
     private static List<OcorrenciaIncendio> gerarOcorrenciasFixas(List<UnidadeProdutiva> unidades) {
 
-        // Índice de UPs por código para busca eficiente
         Map<String, UnidadeProdutiva> upPorCodigo = new HashMap<>();
         for (UnidadeProdutiva up : unidades)
             upPorCodigo.put(up.getCodigo(), up);

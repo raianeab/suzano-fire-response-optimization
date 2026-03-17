@@ -1,5 +1,6 @@
 package grafo;
 
+import main.UnidadeProdutiva;
 import java.util.*;
 
 /**
@@ -7,128 +8,331 @@ import java.util.*;
  * alocação de recursos realizada pelo algoritmo logístico.
  *
  * O resultado mantém registros de:
+ * - Alocações de recursos entre rastreadores e unidades produtivas
+ * - Distâncias logísticas calculadas entre origem e destino
+ * - Demanda original de cada ocorrência para classificação do atendimento
  *
- * - Alocações de recursos entre rastreadores e unidades produtivas.
- * - Distâncias logísticas calculadas entre origem e destino.
+ * Classifica cada ocorrência em três categorias:
+ * - ATENDIDA: demanda totalmente satisfeita
+ * - PARCIALMENTE ATENDIDA: recebeu recursos mas não o suficiente
+ * - NAO ATENDIDA: não recebeu nenhum recurso
  *
- * Esses dados são utilizados posteriormente para gerar
- * relatórios legíveis para o usuário.
+ * Fornece métodos de agregação para consulta pelo front-end:
+ * - Por UP, fazenda, núcleo e estado
  */
 public class ResultadoAlocacao {
 
     /**
      * Mapa de alocações.
-     *
-     * Estrutura:
-     *
-     * ID_Rastreador -> (ID_UP -> Quantidade Alocada)
+     * Estrutura: ID_Rastreador -> (ID_UP -> Quantidade Alocada)
      */
     private Map<Long, Map<Long, Integer>> alocacoes = new HashMap<>();
 
     /**
      * Mapa de distâncias logísticas.
-     *
-     * Estrutura da chave:
-     *
-     * "ID_Rastreador-ID_UP"
+     * Estrutura da chave: "ID_Rastreador-ID_UP"
      */
     private Map<String, Double> distancias = new HashMap<>();
 
+    /**
+     * Demanda original registrada por UP antes da execução do SSP.
+     * Usado para classificar o nível de atendimento após a alocação.
+     * Estrutura: ID_UP -> demanda original
+     */
+    private Map<Long, Integer> demandasOriginais = new HashMap<>();
 
     /**
-     * Registra uma nova alocação de recurso entre um rastreador
-     * e uma unidade produtiva.
+     * Demanda restante não atendida por UP após a execução do SSP.
+     * Estrutura: ID_UP -> quantidade que faltou
+     */
+    private Map<Long, Integer> demandasNaoAtendidas = new HashMap<>();
+
+    // -------------------------------------------------------------------------
+    // Registro de dados
+    // -------------------------------------------------------------------------
+
+    /**
+     * Registra a demanda original de uma ocorrência antes da execução do SSP.
+     * Deve ser chamado pelo SSP antes de iniciar a alocação.
      *
-     * Caso já exista uma alocação entre os dois, o valor é somado.
+     * @param upId identificador da unidade produtiva
+     * @param demandaOriginal demanda total solicitada
+     */
+    public void registrarDemandaOriginal(Long upId, int demandaOriginal) {
+        demandasOriginais.put(upId, demandaOriginal);
+    }
+
+    /**
+     * Registra demanda não atendida para uma UP após a execução do SSP.
      *
-     * @param rastreadorId identificador do rastreador (origem)
-     * @param upId identificador da unidade produtiva (destino)
+     * @param upId identificador da unidade produtiva
+     * @param quantidadeFaltante quantidade que não pôde ser alocada
+     */
+    public void registrarDemandaNaoAtendida(Long upId, int quantidadeFaltante) {
+        if (quantidadeFaltante > 0)
+            demandasNaoAtendidas.put(upId, quantidadeFaltante);
+    }
+
+    /**
+     * Registra uma nova alocação de recurso entre um rastreador e uma UP.
+     *
+     * @param rastreadorId identificador do rastreador
+     * @param upId identificador da unidade produtiva
      * @param quantidade quantidade de recursos alocados
      */
     public void adicionarAlocacao(Long rastreadorId, Long upId, int quantidade) {
-
         if (quantidade > 0) {
-
             alocacoes
-                .computeIfAbsent(rastreadorId, k -> new HashMap<>())
-                .merge(upId, quantidade, Integer::sum);
+                    .computeIfAbsent(rastreadorId, k -> new HashMap<>())
+                    .merge(upId, quantidade, Integer::sum);
         }
     }
 
-
     /**
-     * Registra a distância logística entre um rastreador
-     * e uma unidade produtiva.
+     * Registra a distância logística entre um rastreador e uma UP.
      *
      * @param rId identificador do rastreador
      * @param upId identificador da unidade produtiva
      * @param dist distância em quilômetros
      */
     public void registrarDistancia(Long rId, Long upId, double dist) {
-
         distancias.put(rId + "-" + upId, dist);
     }
 
+    // -------------------------------------------------------------------------
+    // Classificação de atendimento
+    // -------------------------------------------------------------------------
 
     /**
-     * Imprime no console um relatório detalhado das alocações
-     * realizadas para um determinado tipo de recurso.
+     * Retorna as UPs com demanda totalmente atendida.
      *
-     * O relatório inclui:
+     * @return lista de IDs das UPs atendidas completamente
+     */
+    public List<Long> getUPsAtendidas() {
+        List<Long> result = new ArrayList<>();
+        for (Long upId : demandasOriginais.keySet())
+            if (!demandasNaoAtendidas.containsKey(upId) && totalAlocadoPorUP(upId) > 0)
+                result.add(upId);
+        return result;
+    }
+
+    /**
+     * Retorna as UPs com demanda parcialmente atendida —
+     * receberam recursos mas não o suficiente.
      *
-     * - Nome do rastreador
-     * - Código da unidade produtiva
-     * - Quantidade alocada
-     * - Distância logística
+     * @return lista de IDs das UPs parcialmente atendidas
+     */
+    public List<Long> getUPsParcialmenteAtendidas() {
+        List<Long> result = new ArrayList<>();
+        for (Long upId : demandasNaoAtendidas.keySet())
+            if (totalAlocadoPorUP(upId) > 0)
+                result.add(upId);
+        return result;
+    }
+
+    /**
+     * Retorna as UPs que não receberam nenhum recurso.
+     *
+     * @return lista de IDs das UPs não atendidas
+     */
+    public List<Long> getUPsNaoAtendidas() {
+        List<Long> result = new ArrayList<>();
+        for (Long upId : demandasOriginais.keySet())
+            if (totalAlocadoPorUP(upId) == 0)
+                result.add(upId);
+        return result;
+    }
+
+    /**
+     * Retorna o total alocado para uma UP específica somando
+     * todos os rastreadores que enviaram recursos para ela.
+     *
+     * @param upId identificador da unidade produtiva
+     * @return total alocado para a UP
+     */
+    private int totalAlocadoPorUP(Long upId) {
+        int total = 0;
+        for (Map<Long, Integer> porUP : alocacoes.values())
+            total += porUP.getOrDefault(upId, 0);
+        return total;
+    }
+
+    // -------------------------------------------------------------------------
+    // Métodos de agregação para o front-end
+    // -------------------------------------------------------------------------
+
+    /**
+     * Retorna o total de recursos alocados por UP.
+     *
+     * @return mapa ID_UP -> total alocado
+     */
+    public Map<Long, Integer> agregarPorUP() {
+        Map<Long, Integer> resultado = new HashMap<>();
+        for (Map<Long, Integer> porUP : alocacoes.values())
+            for (Map.Entry<Long, Integer> entrada : porUP.entrySet())
+                resultado.merge(entrada.getKey(), entrada.getValue(), Integer::sum);
+        return resultado;
+    }
+
+    /**
+     * Retorna o total de recursos alocados por fazenda.
+     *
+     * @param upPorId mapa ID_UP -> UnidadeProdutiva
+     * @return mapa nome_fazenda -> total alocado
+     */
+    public Map<String, Integer> agregarPorFazenda(Map<Long, UnidadeProdutiva> upPorId) {
+        Map<String, Integer> resultado = new HashMap<>();
+        for (Map<Long, Integer> porUP : alocacoes.values()) {
+            for (Map.Entry<Long, Integer> entrada : porUP.entrySet()) {
+                UnidadeProdutiva up = upPorId.get(entrada.getKey());
+                if (up == null || up.getFazenda() == null) continue;
+                resultado.merge(up.getFazenda().getNome(), entrada.getValue(), Integer::sum);
+            }
+        }
+        return resultado;
+    }
+
+    /**
+     * Retorna o total de recursos alocados por núcleo operacional.
+     *
+     * @param upPorId mapa ID_UP -> UnidadeProdutiva
+     * @return mapa nome_nucleo -> total alocado
+     */
+    public Map<String, Integer> agregarPorNucleo(Map<Long, UnidadeProdutiva> upPorId) {
+        Map<String, Integer> resultado = new HashMap<>();
+        for (Map<Long, Integer> porUP : alocacoes.values()) {
+            for (Map.Entry<Long, Integer> entrada : porUP.entrySet()) {
+                UnidadeProdutiva up = upPorId.get(entrada.getKey());
+                if (up == null || up.getFazenda() == null
+                        || up.getFazenda().getNucleo() == null) continue;
+                resultado.merge(up.getFazenda().getNucleo().getCodigo(),
+                        entrada.getValue(), Integer::sum);
+            }
+        }
+        return resultado;
+    }
+
+    /**
+     * Retorna o total de recursos alocados por estado (base operacional).
+     *
+     * @param upPorId mapa ID_UP -> UnidadeProdutiva
+     * @return mapa nome_estado -> total alocado
+     */
+    public Map<String, Integer> agregarPorEstado(Map<Long, UnidadeProdutiva> upPorId) {
+        Map<String, Integer> resultado = new HashMap<>();
+        for (Map<Long, Integer> porUP : alocacoes.values()) {
+            for (Map.Entry<Long, Integer> entrada : porUP.entrySet()) {
+                UnidadeProdutiva up = upPorId.get(entrada.getKey());
+                if (up == null || up.getFazenda() == null
+                        || up.getFazenda().getNucleo() == null
+                        || up.getFazenda().getNucleo().getBase() == null) continue;
+                resultado.merge(up.getFazenda().getNucleo().getBase().getNome(),
+                        entrada.getValue(), Integer::sum);
+            }
+        }
+        return resultado;
+    }
+
+    /**
+     * Retorna as demandas não atendidas por UP.
+     *
+     * @return mapa ID_UP -> quantidade não atendida
+     */
+    public Map<Long, Integer> getDemandasNaoAtendidas() {
+        return Collections.unmodifiableMap(demandasNaoAtendidas);
+    }
+
+    // -------------------------------------------------------------------------
+    // Impressão do relatório
+    // -------------------------------------------------------------------------
+
+    /**
+     * Imprime o relatório completo de alocações com classificação
+     * de atendimento por ocorrência.
      *
      * @param recurso nome do recurso analisado
-     * @param nomesRastreadores mapa de tradução de IDs de rastreadores para nomes
-     * @param tradutorCodigosUP mapa de tradução de IDs de UPs para seus códigos
+     * @param nomesRastreadores mapa ID -> nome do rastreador
+     * @param tradutorCodigosUP mapa ID -> código da UP
      */
-
     public void imprimirComNomes(
             String recurso,
             Map<Long, String> nomesRastreadores,
             Map<Long, String> tradutorCodigosUP) {
 
+        System.out.println("\n----------------------------------------------------------------------------------");
+        System.out.println("   RELATORIO DE LOGISTICA - RECURSO: " + recurso.toUpperCase());
+        System.out.println("----------------------------------------------------------------------------------");
+
         if (alocacoes.isEmpty()) {
-            System.out.println("Nenhuma alocação para: " + recurso);
-            return;
+            System.out.println("  Nenhuma alocacao realizada.");
+        } else {
+            List<String[]> linhas = new ArrayList<>();
+            for (var entradaR : alocacoes.entrySet()) {
+                Long rId = entradaR.getKey();
+                String nomeRastreador = nomesRastreadores.getOrDefault(rId, "Rastreador #" + rId);
+                for (var entradaUP : entradaR.getValue().entrySet()) {
+                    Long upId = entradaUP.getKey();
+                    String codigoUP = tradutorCodigosUP.getOrDefault(upId, "ID: " + upId);
+                    double dist = distancias.getOrDefault(rId + "-" + upId, 0.0);
+                    int qtd = entradaUP.getValue();
+                    linhas.add(new String[]{
+                            codigoUP,
+                            String.valueOf(dist),
+                            String.format(" %-18s  ->  CODIGO UP: %-10s | Qtd: %d | Dist: %.2f km",
+                                    nomeRastreador, codigoUP, qtd, dist)
+                    });
+                }
+            }
+            linhas.sort(Comparator
+                    .comparing((String[] l) -> l[0])
+                    .thenComparingDouble(l -> Double.parseDouble(l[1])));
+            for (String[] linha : linhas)
+                System.out.println(linha[2]);
         }
 
-        // Monta lista de linhas para ordenar
-        List<String[]> linhas = new ArrayList<>();
-        for (var entradaR : alocacoes.entrySet()) {
-            Long rId = entradaR.getKey();
-            String nomeRastreador = nomesRastreadores.getOrDefault(rId, "Rastreador #" + rId);
-            for (var entradaUP : entradaR.getValue().entrySet()) {
-                Long upId = entradaUP.getKey();
-                String codigoUP = tradutorCodigosUP.getOrDefault(upId, "ID: " + upId);
-                double dist = distancias.getOrDefault(rId + "-" + upId, 0.0);
-                int qtd = entradaUP.getValue();
-                // [0]=codigoUP, [1]=dist, [2]=linha formatada
-                linhas.add(new String[]{
-                        codigoUP,
-                        String.valueOf(dist),
-                        String.format(" %-18s  ➔  CÓDIGO UP: %-10s | Qtd: %d | Dist: %.2f km",
-                                nomeRastreador, codigoUP, qtd, dist)
-                });
+        System.out.println("----------------------------------------------------------------------------------");
+
+        // Classificação de atendimento
+        List<Long> atendidas = getUPsAtendidas();
+        List<Long> parciais  = getUPsParcialmenteAtendidas();
+        List<Long> naoAtend  = getUPsNaoAtendidas();
+
+        System.out.println("\n  STATUS DE ATENDIMENTO:");
+
+        if (!atendidas.isEmpty()) {
+            System.out.println("\n  [OK] Ocorrencias totalmente atendidas (" + atendidas.size() + "):");
+            for (Long upId : atendidas) {
+                String codigo = tradutorCodigosUP.getOrDefault(upId, "ID: " + upId);
+                int total = totalAlocadoPorUP(upId);
+                System.out.println("    " + codigo
+                        + " — demanda: " + demandasOriginais.getOrDefault(upId, 0)
+                        + " | alocado: " + total);
             }
         }
 
-        // Ordena por UP e depois por distância
-        linhas.sort(Comparator
-                .comparing((String[] l) -> l[0])
-                .thenComparingDouble(l -> Double.parseDouble(l[1])));
+        if (!parciais.isEmpty()) {
+            System.out.println("\n  [PARCIAL] Ocorrencias parcialmente atendidas (" + parciais.size() + "):");
+            for (Long upId : parciais) {
+                String codigo = tradutorCodigosUP.getOrDefault(upId, "ID: " + upId);
+                int total = totalAlocadoPorUP(upId);
+                int faltou = demandasNaoAtendidas.getOrDefault(upId, 0);
+                System.out.println("    " + codigo
+                        + " — demanda: " + demandasOriginais.getOrDefault(upId, 0)
+                        + " | alocado: " + total
+                        + " | faltaram: " + faltou);
+            }
+        }
 
-        System.out.println("\n----------------------------------------------------------------------------------");
-        System.out.println("   RELATÓRIO DE LOGÍSTICA - RECURSO: " + recurso.toUpperCase());
-        System.out.println("----------------------------------------------------------------------------------");
-        for (String[] linha : linhas)
-            System.out.println(linha[2]);
-        System.out.println("----------------------------------------------------------------------------------\n");
+        if (!naoAtend.isEmpty()) {
+            System.out.println("\n  [ALERTA] Ocorrencias sem recursos (" + naoAtend.size() + "):");
+            for (Long upId : naoAtend) {
+                String codigo = tradutorCodigosUP.getOrDefault(upId, "ID: " + upId);
+                System.out.println("    " + codigo
+                        + " — demanda: " + demandasOriginais.getOrDefault(upId, 0)
+                        + " | nenhum recurso alocado");
+            }
+        }
     }
-
 
     public int getQuantidadeAlocada(Long rastreadorId, Long upId) {
         return alocacoes
@@ -136,14 +340,7 @@ public class ResultadoAlocacao {
                 .getOrDefault(upId, 0);
     }
 
-    /**
-     * Retorna o mapa completo de alocações.
-     * Usado pelo SSP para devolver recursos ao encerrar uma ocorrência.
-     *
-     * @return mapa rastreadorId -> (upId -> quantidade)
-     */
     public Map<Long, Map<Long, Integer>> getAlocacoes() {
         return alocacoes;
     }
-
 }

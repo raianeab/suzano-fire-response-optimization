@@ -112,6 +112,7 @@ public class Main {
                 demandasPorTipo.put(tipo, demandas);
             }
 
+
             ConstrutorGrafo construtor = new ConstrutorGrafo();
             long inicioTotal = System.currentTimeMillis();
 

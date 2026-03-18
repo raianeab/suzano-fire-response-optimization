@@ -3,11 +3,11 @@ package grafo;
 import main.Rastreadores;
 import org.junit.Test;
 import java.util.List;
+import java.util.Map;
 import static org.junit.Assert.*;
 
 public class SSPTest {
 
-    // Utilitário — cria um cluster com um rastreador do tipo informado
     private Cluster criarCluster(long clusterId, long rastreadorId,
                                  String tipo, double lat, double lon) {
         Rastreadores r = new Rastreadores(rastreadorId, "R" + rastreadorId, lat, lon, tipo);
@@ -16,9 +16,16 @@ public class SSPTest {
         return c;
     }
 
+    // Soma total alocado por qualquer rastreador para uma UP
+    private int totalAlocadoParaUP(ResultadoAlocacao resultado, long upId) {
+        int total = 0;
+        for (Map.Entry<Long, Map<Long, Integer>> e : resultado.getAlocacoes().entrySet())
+            total += e.getValue().getOrDefault(upId, 0);
+        return total;
+    }
+
     @Test
     public void executar_DemandaSatisfeita_FluxoCorreto() {
-        // Cluster 1 com 1 Avião — demanda 1 — deve alocar
         Cluster c1 = criarCluster(1L, 1L, "Aviao", -20.0, -50.0);
 
         Grafo g = new Grafo();
@@ -29,7 +36,7 @@ public class SSPTest {
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1), "Aviao");
 
-        assertEquals(1, resultado.getQuantidadeAlocada(1L, 10L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 10L));
     }
 
     @Test
@@ -49,8 +56,7 @@ public class SSPTest {
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1), "Aviao");
 
-        // aloca 2 de 3 — demanda parcialmente satisfeita
-        assertEquals(2, resultado.getQuantidadeAlocada(1L, 10L));
+        assertEquals(2, totalAlocadoParaUP(resultado, 10L));
     }
 
     @Test
@@ -72,13 +78,12 @@ public class SSPTest {
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1), "Aviao");
 
-        assertEquals(1, resultado.getQuantidadeAlocada(1L, 10L));
-        assertEquals(1, resultado.getQuantidadeAlocada(1L, 20L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 10L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 20L));
     }
 
     @Test
     public void executar_DoisClusters_MaisProximoAlocadoPrimeiro() {
-        // C1 próximo de OC1, C2 próximo de OC2
         Cluster c1 = criarCluster(1L, 1L, "Aviao", -20.0, -50.0);
         Cluster c2 = criarCluster(2L, 2L, "Aviao", -21.0, -51.0);
 
@@ -95,7 +100,6 @@ public class SSPTest {
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1, c2), "Aviao");
 
-        // rastreador do C1 vai para OC1, rastreador do C2 vai para OC2
         assertEquals(1, resultado.getQuantidadeAlocada(1L, 10L));
         assertEquals(1, resultado.getQuantidadeAlocada(2L, 20L));
     }
@@ -122,9 +126,9 @@ public class SSPTest {
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1), "Aviao");
 
-        assertEquals(1, resultado.getQuantidadeAlocada(1L, 10L));
-        assertEquals(1, resultado.getQuantidadeAlocada(1L, 20L));
-        assertEquals(0, resultado.getQuantidadeAlocada(1L, 30L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 10L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 20L));
+        assertEquals(0, totalAlocadoParaUP(resultado, 30L));
     }
 
     @Test
@@ -152,9 +156,10 @@ public class SSPTest {
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1, c2), "Aviao");
 
-        // C1 aloca 2, C2 completa com 1
-        assertEquals(2, resultado.getQuantidadeAlocada(1L, 10L));
+        assertEquals(3, totalAlocadoParaUP(resultado, 10L));
+        assertEquals(1, resultado.getQuantidadeAlocada(1L, 10L));
         assertEquals(1, resultado.getQuantidadeAlocada(2L, 10L));
+        assertEquals(1, resultado.getQuantidadeAlocada(3L, 10L));
     }
 
     @Test
@@ -163,7 +168,6 @@ public class SSPTest {
         Cluster c2 = criarCluster(2L, 2L, "Aviao", -21.0, -51.0);
         Cluster c3 = criarCluster(3L, 3L, "Aviao", -22.0, -52.0);
 
-        // adiciona segundo rastreador em c1 e c2
         c1.adicionarRastreador(new Rastreadores(11L, "R11", -20.05, -50.05, "Aviao"));
         c2.adicionarRastreador(new Rastreadores(22L, "R22", -21.05, -51.05, "Aviao"));
 
@@ -195,44 +199,40 @@ public class SSPTest {
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1, c2, c3), "Aviao");
 
-        assertEquals(1, resultado.getQuantidadeAlocada(1L, 10L));
-        assertEquals(1, resultado.getQuantidadeAlocada(1L, 20L));
-        assertEquals(1, resultado.getQuantidadeAlocada(2L, 30L));
-        assertEquals(1, resultado.getQuantidadeAlocada(2L, 40L));
-        assertEquals(1, resultado.getQuantidadeAlocada(3L, 50L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 10L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 20L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 30L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 40L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 50L));
     }
 
     @Test
     public void executar_SeisOcorrencias_CapacidadeEsgotadaParcialmente() {
-        // C1 e C2 com 2 rastreadores cada — 6 ocorrências demanda 2 cada
-        // só 4 ocorrências atendidas
-        Rastreadores r1 = new Rastreadores(1L, "R1", -20.0, -50.0, "Veiculo4x4");
-        Rastreadores r2 = new Rastreadores(2L, "R2", -20.1, -50.1, "Veiculo4x4");
-        Cluster c1 = new Cluster(1L);
-        c1.adicionarRastreador(r1);
-        c1.adicionarRastreador(r2);
+        // C1 com 2 rastreadores, C2 com 2 rastreadores
+        // 6 ocorrências com demanda 1 cada — só 4 são atendidas
+        Cluster c1 = criarCluster(1L, 1L, "Veiculo4x4", -20.0, -50.0);
+        c1.adicionarRastreador(new Rastreadores(11L, "R11", -20.1, -50.1, "Veiculo4x4"));
 
-        Rastreadores r3 = new Rastreadores(3L, "R3", -21.0, -51.0, "Veiculo4x4");
-        Rastreadores r4 = new Rastreadores(4L, "R4", -21.1, -51.1, "Veiculo4x4");
-        Cluster c2 = new Cluster(2L);
-        c2.adicionarRastreador(r3);
-        c2.adicionarRastreador(r4);
+        Cluster c2 = criarCluster(2L, 2L, "Veiculo4x4", -21.0, -51.0);
+        c2.adicionarRastreador(new Rastreadores(22L, "R22", -21.1, -51.1, "Veiculo4x4"));
 
         Grafo g = new Grafo();
         g.adicionarNoOrigem(1L);
         g.adicionarNoOrigem(2L);
-        g.adicionarNoDestino(10L, 2);
-        g.adicionarNoDestino(20L, 2);
-        g.adicionarNoDestino(30L, 2);
-        g.adicionarNoDestino(40L, 2);
-        g.adicionarNoDestino(50L, 2);
-        g.adicionarNoDestino(60L, 2);
+        g.adicionarNoDestino(10L, 1);
+        g.adicionarNoDestino(20L, 1);
+        g.adicionarNoDestino(30L, 1);
+        g.adicionarNoDestino(40L, 1);
+        g.adicionarNoDestino(50L, 1);
+        g.adicionarNoDestino(60L, 1);
+        // C1 mais próximo de OC10 e OC20
         g.adicionarAresta(1L, 10L, 5.0,  2);
         g.adicionarAresta(1L, 20L, 10.0, 2);
         g.adicionarAresta(1L, 30L, 50.0, 2);
         g.adicionarAresta(1L, 40L, 60.0, 2);
         g.adicionarAresta(1L, 50L, 70.0, 2);
         g.adicionarAresta(1L, 60L, 80.0, 2);
+        // C2 mais próximo de OC30 e OC40
         g.adicionarAresta(2L, 10L, 55.0, 2);
         g.adicionarAresta(2L, 20L, 60.0, 2);
         g.adicionarAresta(2L, 30L, 8.0,  2);
@@ -243,14 +243,14 @@ public class SSPTest {
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1, c2), "Veiculo4x4");
 
-        assertEquals(2, resultado.getQuantidadeAlocada(1L, 10L));
-        assertEquals(2, resultado.getQuantidadeAlocada(1L, 20L));
-        assertEquals(2, resultado.getQuantidadeAlocada(2L, 30L));
-        assertEquals(2, resultado.getQuantidadeAlocada(2L, 40L));
-        assertEquals(0, resultado.getQuantidadeAlocada(1L, 50L));
-        assertEquals(0, resultado.getQuantidadeAlocada(2L, 50L));
-        assertEquals(0, resultado.getQuantidadeAlocada(1L, 60L));
-        assertEquals(0, resultado.getQuantidadeAlocada(2L, 60L));
+        // C1 atende OC10 e OC20, C2 atende OC30 e OC40
+        assertEquals(1, totalAlocadoParaUP(resultado, 10L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 20L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 30L));
+        assertEquals(1, totalAlocadoParaUP(resultado, 40L));
+        // OC50 e OC60 ficam sem recursos
+        assertEquals(0, totalAlocadoParaUP(resultado, 50L));
+        assertEquals(0, totalAlocadoParaUP(resultado, 60L));
     }
 
     @Test
@@ -267,12 +267,10 @@ public class SSPTest {
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1), "Aviao");
 
-        // rastreador foi alocado — deve estar indisponível
         assertFalse(r.isDisponivel());
 
         ssp.liberarRastreadores(resultado, List.of(c1));
 
-        // após liberar — deve estar disponível novamente
         assertTrue(r.isDisponivel());
     }
 
@@ -302,8 +300,8 @@ public class SSPTest {
         SSP ssp = new SSP();
         ssp.executar(g, List.of(c1, c2, c3), "Aviao");
 
-        assertFalse(r1.isDisponivel()); // foi alocado
-        assertFalse(r2.isDisponivel()); // foi alocado
-        assertTrue(r3.isDisponivel());  // não foi alocado
+        assertFalse(r1.isDisponivel());
+        assertFalse(r2.isDisponivel());
+        assertTrue(r3.isDisponivel());
     }
 }

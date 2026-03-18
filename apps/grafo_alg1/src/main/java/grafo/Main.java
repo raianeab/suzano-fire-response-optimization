@@ -113,6 +113,16 @@ public class Main {
             }
 
 
+            // Distância máxima por grupo de recurso — valores recebidos do front-end
+            // Para validação: aereo=600km, terrestre=400km
+            Map<String, Double> distanciaMaxima = new LinkedHashMap<>();
+            distanciaMaxima.put("aereo",     600.0);
+            distanciaMaxima.put("terrestre", 400.0);
+
+            System.out.println("\nFiltro de distancia maxima:");
+            System.out.println("  Aereo: " + distanciaMaxima.get("aereo") + " km");
+            System.out.println("  Terrestre: " + distanciaMaxima.get("terrestre") + " km");
+
             ConstrutorGrafo construtor = new ConstrutorGrafo();
             long inicioTotal = System.currentTimeMillis();
 
@@ -129,7 +139,7 @@ public class Main {
                 long inicioCiclo = System.currentTimeMillis();
 
                 // 7. Construção do grafo e execução do SSP
-                Grafo grafo = construtor.construirGrafoIndividual(clusters, ocorrencias, tipo);
+                Grafo grafo = construtor.construirGrafoIndividual(clusters, ocorrencias, tipo, distanciaMaxima);
                 SSP ssp = new SSP();
                 ResultadoAlocacao resultado = ssp.executar(grafo, clusters, tipo);
 

@@ -1,6 +1,5 @@
 <div class="dashboard-viewport">
     <div class="action-bar">
-        <button class="btn-pdf">Baixar Relatório PDF</button>
         <button class="btn-csv">Exportar CSV</button>
         <span class="last-sync" id="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
     </div>
@@ -384,7 +383,9 @@
         });
     });
 
-    document.querySelector('.btn-pdf').addEventListener('click', function() {
+    const btnPdf = document.querySelector('.btn-pdf');
+    if (btnPdf) {
+        btnPdf.addEventListener('click', function() {
         const elementoRelatorio = document.getElementById('relatorio-conteudo');
         
         const mapWidget = elementoRelatorio.querySelector('.map-widget');
@@ -459,7 +460,8 @@
             script.onerror = () => alert("Erro ao carregar a biblioteca de PDF.");
             document.head.appendChild(script);
         }
-    });
+        });
+    }
 
     function hydrateSeverityTooltips() {
         const levelMap = { r: 'Alto', o: 'Médio', y: 'Baixo' };

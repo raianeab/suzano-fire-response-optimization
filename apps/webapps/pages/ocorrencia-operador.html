@@ -220,10 +220,12 @@
                 const data = formDataIfComplete(formEl);
                 if (!data) return;
                 const resSummary = data.resources.map(r => `${r.qty} ${r.item.toLowerCase()}`).join(' e ');
+                const now = new Date();
+                const dataHora = `${now.toLocaleDateString('pt-BR')} | ${now.toLocaleTimeString('pt-BR')}`;
                 const newCard = document.createElement('div');
                 newCard.innerHTML = `
                     <div style="background:#f0f0f0; padding:20px; border-radius:12px; border:1px solid #ddd; width: 100%;">
-                        <p style="margin:0; font-weight:600; color:#444;">Ocorrência ${count++} | ${new Date().toLocaleDateString('pt-BR')} | Aberta por Eduardo Jesus</p>
+                        <p style="margin:0; font-weight:600; color:#444;">Ocorrência ${count++} | ${dataHora}</p>
                         <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
                             <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Base ${data.base}</span>
                             <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Fazenda ${data.fazenda}</span>

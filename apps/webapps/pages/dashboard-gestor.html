@@ -6,8 +6,9 @@
 
     <div class="widgets-container" id="relatorio-conteudo" style="background: white; padding: 10px;">
         <style>
-            .resource-widget { max-height: 340px; min-height: 280px; overflow: hidden; }
-            .resource-widget .content-wrapper { height: 230px; max-height: 230px; overflow-y: auto; }
+            .resource-widget { max-height: 470px; min-height: 470px; overflow: hidden; flex: 1; }
+            .map-widget { flex: 1.5; }
+            .resource-widget .content-wrapper { height: 380px; max-height: 380px; overflow-y: auto; }
             .resource-widget .content-wrapper.chart-view {
                 display: flex;
                 align-items: center;
@@ -69,13 +70,9 @@
             <div class="widget-card resource-widget" id="alocados">
                 <div class="card-title-row">
                     <h3>Recursos alocados</h3>
-                    <div class="view-toggles">
-                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
-                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
-                    </div>
                 </div>
                 
-                <div class="content-wrapper table-view">
+                <div class="content-wrapper table-view" style="display: none;">
                     <table class="resources-table">
                         <thead>
                             <tr><th>Tipo</th><th>Quantidade</th></tr>
@@ -90,19 +87,15 @@
                     </table>
                 </div>
 
-                <div class="content-wrapper chart-view" style="display: none;">
+                <div class="content-wrapper chart-view">
                     <canvas class="donut-chart" width="110" height="110" style="flex-shrink: 0;"></canvas>
-                    <div class="donut-legend"></div> 
+                    <div class="donut-legend"></div>
                 </div>
             </div>
 
             <div class="widget-card resource-widget" id="disponiveis">
                 <div class="card-title-row">
                     <h3>Recursos disponíveis</h3>
-                    <div class="view-toggles">
-                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
-                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
-                    </div>
                 </div>
 
                 <div class="content-wrapper table-view" style="display: none;">
@@ -122,98 +115,87 @@
 
                 <div class="content-wrapper chart-view">
                     <canvas class="donut-chart" width="110" height="110" style="flex-shrink: 0;"></canvas>
-                    <div class="donut-legend"></div> 
+                    <div class="donut-legend"></div>
                 </div>
             </div>
         </div> 
         
         <div class="widget-row bottom" style="flex: none; min-height: 320px; margin-bottom: 20px;">
             <div class="widget-card full-width" style="height: 100%;">
-                <h3>Distribuição de severidade dos incêndios</h3>
+                <h3>Tempo de duração dos incêndios por ocorrência</h3>
                 
                 <style>
-                    .severity-chart-container {
+                    .duration-chart-container {
                         display: flex; height: 230px; margin-top: 20px; padding-bottom: 25px;
                     }
-                    .y-axis {
+                    .y-axis-duration {
                         display: flex; flex-direction: column; justify-content: space-between;
                         padding-right: 15px; padding-bottom: 0; font-size: 11px; color: #64748b; font-weight: 500;
                     }
-                    .bar-chart {
+                    .duration-bar-chart {
                         flex: 1; display: flex; align-items: flex-end; justify-content: space-between;
                         border-left: 2px solid #cbd5e1; border-bottom: 2px solid #cbd5e1;
                         position: relative; padding: 0 10px; margin: 0;
                     }
-                    .bar-chart::before { display: none !important; }
-                    .bar-col {
+                    .duration-bar-chart::before { display: none !important; }
+                    .duration-bar-col {
                         flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;
                         height: 100%; justify-content: flex-end;
                     }
-                    .bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; cursor: pointer; transition: box-shadow 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
-                    .bar.r { background: #ef4444; }
-                    .bar.o { background: #f97316; }
-                    .bar.y { background: #facc15; }
-                    .bar-col label {
+                    .duration-bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; cursor: pointer; transition: box-shadow 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
+                    .duration-bar.r { background: #ef4444; }
+                    .duration-bar.o { background: #f97316; }
+                    .duration-bar.y { background: #facc15; }
+                    .duration-bar-col label {
                         position: absolute; bottom: -25px; font-size: 10px; color: #64748b;
                         width: 100%; text-align: center; transform: none !important;
                     }
-                    .bar { position: relative; }
-                    .bar::after {
+                    .duration-bar { position: relative; }
+                    .duration-bar::after {
                         content: attr(data-value);
-                        position: absolute;
-                        bottom: 100%;
-                        left: 50%;
+                        position: absolute; bottom: 100%; left: 50%;
                         transform: translate(-50%, -6px);
-                        background: rgba(255,255,255,0.9);
-                        color: #0f172a;
-                        padding: 4px 8px;
-                        border-radius: 6px;
-                        border: 1px solid #cbd5e1;
+                        background: rgba(255,255,255,0.9); color: #0f172a;
+                        padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1;
                         box-shadow: 0 4px 12px rgba(15,23,42,0.08);
-                        font-size: 11px;
-                        font-weight: 600;
-                        opacity: 0;
-                        pointer-events: none;
-                        transition: opacity 0.12s ease, transform 0.12s ease;
+                        font-size: 11px; font-weight: 600; opacity: 0;
+                        pointer-events: none; transition: opacity 0.12s ease, transform 0.12s ease;
                         white-space: nowrap;
                     }
-                    .bar:hover::after {
-                        opacity: 1;
-                        transform: translate(-50%, -10px);
-                    }
-                    .bar.selected {
+                    .duration-bar:hover::after { opacity: 1; transform: translate(-50%, -10px); }
+                    .duration-bar.selected {
                         box-shadow: 0 0 0 3px rgba(14,165,233,0.9), 0 0 0 7px rgba(14,165,233,0.25);
-                        outline: 2px solid rgba(14,165,233,0.9);
-                        outline-offset: 2px;
-                        filter: brightness(1.05);
-                        background: #0ea5e9 !important;
+                        outline: 2px solid rgba(14,165,233,0.9); outline-offset: 2px;
+                        filter: brightness(1.05); background: #0ea5e9 !important;
                     }
                 </style>
 
-                <div class="severity-chart-container">
-                    <div class="y-axis">
-                        <span>Alto</span>
-                        <span>Médio</span>
-                        <span>Baixo</span>
+                <div class="duration-chart-container">
+                    <div class="y-axis-duration">
+                        <span>7d</span>
+                        <span>3.5d</span>
+                        <span>0d</span>
                     </div>
-                    <div class="bar-chart">
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 95%; background:#ef4444;"></div><label>UP1</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 20%; background:#facc15;"></div><label>UP2</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 35%; background:#facc15;"></div><label>UP3</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP4</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 55%; background:#f97316;"></div><label>UP5</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 65%; background:#f97316;"></div><label>UP6</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 50%; background:#f97316;"></div><label>UP10</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 100%; background:#ef4444;"></div><label>UP15</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 25%; background:#facc15;"></div><label>UP16</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 30%; background:#facc15;"></div><label>UP17</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 90%; background:#ef4444;"></div><label>UP20</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 80%; background:#ef4444;"></div><label>UP21</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP22</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 15%; background:#facc15;"></div><label>UP30</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 60%; background:#f97316;"></div><label>UP31</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 70%; background:#f97316;"></div><label>UP32</label></div>
+                    <div class="duration-bar-chart">
+                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="1" style="height: 15%; background:#ef4444;"></div><label>OC1</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="1.5" style="height: 25%; background:#ef4444;"></div><label>OC2</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="3" style="height: 50%; background:#f97316;"></div><label>OC3</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="6" style="height: 95%; background:#ef4444;"></div><label>OC4</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="4" style="height: 65%; background:#f97316;"></div><label>OC5</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar y" data-duration="0.5" style="height: 20%; background:#facc15;"></div><label>OC6</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="7" style="height: 100%; background:#ef4444;"></div><label>OC7</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="3.5" style="height: 55%; background:#f97316;"></div><label>OC8</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar y" data-duration="2" style="height: 30%; background:#facc15;"></div><label>OC9</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="5.5" style="height: 92%; background:#ef4444;"></div><label>OC10</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="2.5" style="height: 60%; background:#f97316;"></div><label>OC11</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar y" data-duration="0.3" style="height: 10%; background:#facc15;"></div><label>OC12</label></div>
                     </div>
+                </div>
+
+                <div style="margin-top: 20px; display: flex; gap: 20px; justify-content: center; font-size: 12px;">
+                    <div><span style="display:inline-block;width:14px;height:14px;background:#facc15;border-radius:3px;margin-right:6px;vertical-align:middle;"></span>Curta: 0-1d</div>
+                    <div><span style="display:inline-block;width:14px;height:14px;background:#f97316;border-radius:3px;margin-right:6px;vertical-align:middle;"></span>Média: 1-4d</div>
+                    <div><span style="display:inline-block;width:14px;height:14px;background:#ef4444;border-radius:3px;margin-right:6px;vertical-align:middle;"></span>Longa: 4d+</div>
                 </div>
             </div>
         </div>
@@ -667,6 +649,10 @@
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
                 let anguloInicial = -0.5 * Math.PI;
+                
+                // Armazenar informações de cada fatia para detecção de hover
+                canvas.slices = [];
+
                 data.forEach((item, index) => {
                     const anguloFatia = (item.value / total) * 2 * Math.PI;
                     const cor = colors[index % colors.length];
@@ -676,6 +662,15 @@
                     ctx.moveTo(x, y);
                     ctx.arc(x, y, raio, anguloInicial, anguloInicial + anguloFatia);
                     ctx.fill();
+                    
+                    // Guardar informações para hover
+                    canvas.slices.push({
+                        label: item.label,
+                        value: item.value,
+                        startAngle: anguloInicial,
+                        endAngle: anguloInicial + anguloFatia,
+                        color: cor
+                    });
 
                     anguloInicial += anguloFatia;
 
@@ -692,23 +687,132 @@
         });
     }
 
-    document.querySelectorAll('.view-toggles .toggle-btn').forEach(button => {
-        button.addEventListener('click', function() {
-            const view = this.dataset.view;
-            const widget = this.closest('.resource-widget');
-            
-            if (widget) {
-                const tableView = widget.querySelector('.table-view');
-                const chartView = widget.querySelector('.chart-view');
-                
-                if (view === 'table') {
-                    if (tableView) tableView.style.display = 'flex';
-                    if (chartView) chartView.style.display = 'none';
-                } else if (view === 'chart') {
-                    if (tableView) tableView.style.display = 'none';
-                    if (chartView) chartView.style.display = 'flex';
-                    updateCharts(); 
+    // Adicionar interatividade ao donut charts
+    document.querySelectorAll('.donut-chart').forEach(canvas => {
+        const tooltip = document.createElement('div');
+        tooltip.style.cssText = 'position:absolute;background:rgba(0,0,0,0.8);color:white;padding:8px 12px;border-radius:6px;font-size:12px;pointer-events:none;display:none;z-index:1000;white-space:nowrap;';
+        canvas.parentElement.style.position = 'relative';
+        canvas.parentElement.appendChild(tooltip);
+
+        let hoveredSliceIndex = -1;
+
+        function redrawChart(highlightIndex = -1) {
+            if (!canvas.slices || canvas.slices.length === 0) return;
+
+            const ctx = canvas.getContext('2d');
+            const x = canvas.width / 2, y = canvas.height / 2;
+            const raio = Math.min(x, y);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            canvas.slices.forEach((slice, index) => {
+                let cor = slice.color;
+                let lineWidth = 0;
+
+                // Destacar a seção em hover
+                if (index === highlightIndex) {
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+                    ctx.shadowBlur = 8;
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = 2;
+                    lineWidth = 2;
                 }
+
+                ctx.fillStyle = cor;
+                if (lineWidth > 0) {
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.lineWidth = lineWidth;
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.arc(x, y, raio, slice.startAngle, slice.endAngle);
+                ctx.fill();
+
+                if (lineWidth > 0) {
+                    ctx.stroke();
+                }
+            });
+
+            ctx.shadowColor = 'transparent';
+
+            // Desenhar o círculo interno branco
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x, y, raio * 0.55, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+
+        // Desenhar inicialmente
+        setTimeout(() => redrawChart(), 100);
+
+        canvas.addEventListener('mousemove', function(e) {
+            if (!canvas.slices || canvas.slices.length === 0) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            const dx = x - centerX;
+            const dy = y - centerY;
+            const distancia = Math.sqrt(dx * dx + dy * dy);
+            const raio = Math.min(centerX, centerY);
+            const raioInterno = raio * 0.55;
+
+            // Verificar se está dentro do donut
+            if (distancia < raio && distancia > raioInterno) {
+                let angle = Math.atan2(dy, dx) + 0.5 * Math.PI;
+                if (angle < 0) angle += 2 * Math.PI;
+
+                let hoveredSlice = null;
+                let sliceIndex = -1;
+                for (let i = 0; i < canvas.slices.length; i++) {
+                    const slice = canvas.slices[i];
+                    if (angle >= slice.startAngle && angle <= slice.endAngle) {
+                        hoveredSlice = slice;
+                        sliceIndex = i;
+                        break;
+                    }
+                }
+
+                if (hoveredSlice) {
+                    tooltip.innerHTML = `<strong>${hoveredSlice.label}</strong><br>${hoveredSlice.value} unidade${hoveredSlice.value > 1 ? 's' : ''}`;
+                    tooltip.style.display = 'block';
+                    tooltip.style.left = (e.clientX - rect.left + 10) + 'px';
+                    tooltip.style.top = (e.clientY - rect.top - 30) + 'px';
+                    canvas.style.cursor = 'pointer';
+
+                    // Redesenhar com destaque se mudou a seção
+                    if (hoveredSliceIndex !== sliceIndex) {
+                        hoveredSliceIndex = sliceIndex;
+                        redrawChart(sliceIndex);
+                    }
+                } else {
+                    tooltip.style.display = 'none';
+                    canvas.style.cursor = 'default';
+                    if (hoveredSliceIndex !== -1) {
+                        hoveredSliceIndex = -1;
+                        redrawChart();
+                    }
+                }
+            } else {
+                tooltip.style.display = 'none';
+                canvas.style.cursor = 'default';
+                if (hoveredSliceIndex !== -1) {
+                    hoveredSliceIndex = -1;
+                    redrawChart();
+                }
+            }
+        });
+
+        canvas.addEventListener('mouseleave', function() {
+            tooltip.style.display = 'none';
+            canvas.style.cursor = 'default';
+            if (hoveredSliceIndex !== -1) {
+                hoveredSliceIndex = -1;
+                redrawChart();
             }
         });
     });
@@ -793,44 +897,38 @@
         });
     }
 
-    function hydrateSeverityTooltips() {
-        const levelMap = { r: 'Alto', o: 'Médio', y: 'Baixo' };
-        document.querySelectorAll('.bar-chart .bar').forEach(bar => {
-            const h = bar.style.height || bar.getAttribute('data-height') || '';
-            const clean = h.trim();
-            const displayHeight = clean ? (clean.endsWith('%') ? clean : `${clean}%`) : '';
-            const levelKey = ['r','o','y'].find(k => bar.classList.contains(k));
-            const levelText = levelMap[levelKey] || '';
-            const label = levelText && displayHeight ? `${levelText} • ${displayHeight}` : (levelText || displayHeight || '');
-            if (label) bar.setAttribute('data-value', label);
+    function hydrateDurationTooltips() {
+        document.querySelectorAll('.duration-bar-chart .duration-bar').forEach(bar => {
+            const duration = bar.getAttribute('data-duration') || '0';
+            const durationNum = parseFloat(duration);
+            let durationLabel;
+            if (durationNum < 1) {
+                durationLabel = 'Curta: ' + duration + 'd';
+            } else if (durationNum < 4) {
+                durationLabel = 'Média: ' + duration + 'd';
+            } else {
+                durationLabel = 'Longa: ' + duration + 'd';
+            }
+            bar.setAttribute('data-value', durationLabel);
         });
     }
 
-    function attachBarSelection() {
-        const bars = Array.from(document.querySelectorAll('.bar-chart .bar'));
-        bars.forEach(bar => {
+    function attachDurationBarSelection() {
+        document.querySelectorAll('.duration-bar-chart .duration-bar').forEach(bar => {
             bar.setAttribute('role', 'button');
             bar.setAttribute('tabindex', '0');
-
             const cs = window.getComputedStyle(bar);
-            const baseColor = bar.dataset.color || bar.dataset.origBg || cs.backgroundColor || '';
+            const baseColor = bar.dataset.color || cs.backgroundColor || '';
             bar.dataset.origBg = baseColor;
-            if (baseColor) {
-                bar.style.setProperty('background-color', baseColor, 'important');
-            }
+            if (baseColor) bar.style.setProperty('background-color', baseColor, 'important');
 
             function toggleBar() {
                 const isSelected = bar.classList.toggle('selected');
-                const targetColor = isSelected ? '#0ea5e9' : (bar.dataset.origBg || cs.backgroundColor);
-                bar.style.setProperty('background-color', targetColor, 'important');
+                bar.style.setProperty('background-color', isSelected ? '#0ea5e9' : (bar.dataset.origBg || cs.backgroundColor), 'important');
             }
-
             bar.addEventListener('click', toggleBar);
             bar.addEventListener('keydown', e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    toggleBar();
-                }
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleBar(); }
             });
         });
     }
@@ -838,8 +936,8 @@
     // A página é injetada via innerHTML após o DOMContentLoaded do documento principal,
     // então o evento nunca dispara. Executamos diretamente.
     updateCharts();
-    hydrateSeverityTooltips();
-    attachBarSelection();
+    hydrateDurationTooltips();
+    attachDurationBarSelection();
     ensureLeaflet(function() {
         initLiveMap();
         carregarAlocacao();

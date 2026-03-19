@@ -6,8 +6,9 @@
 
     <div class="widgets-container" id="relatorio-conteudo" style="background: white; padding: 10px;">
         <style>
-            .resource-widget { max-height: 340px; min-height: 280px; overflow: hidden; }
-            .resource-widget .content-wrapper { height: 230px; max-height: 230px; overflow-y: auto; }
+            .resource-widget { max-height: 470px; min-height: 470px; overflow: hidden; flex: 1; }
+            .map-widget { flex: 1.5; }
+            .resource-widget .content-wrapper { height: 380px; max-height: 380px; overflow-y: auto; }
             .resource-widget .content-wrapper.chart-view {
                 display: flex;
                 align-items: center;
@@ -68,13 +69,9 @@
             <div class="widget-card resource-widget" id="alocados">
                 <div class="card-title-row">
                     <h3>Recursos alocados</h3>
-                    <div class="view-toggles">
-                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
-                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
-                    </div>
                 </div>
 
-                <div class="content-wrapper table-view">
+                <div class="content-wrapper table-view" style="display: none;">
                     <table class="resources-table">
                         <thead>
                             <tr><th>Tipo</th><th>Quantidade</th></tr>
@@ -89,7 +86,7 @@
                     </table>
                 </div>
 
-                <div class="content-wrapper chart-view" style="display: none;">
+                <div class="content-wrapper chart-view">
                     <canvas class="donut-chart" width="110" height="110" style="flex-shrink: 0;"></canvas>
                     <div class="donut-legend"></div>
                 </div>
@@ -98,10 +95,6 @@
             <div class="widget-card resource-widget" id="disponiveis">
                 <div class="card-title-row">
                     <h3>Recursos disponíveis</h3>
-                    <div class="view-toggles">
-                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
-                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
-                    </div>
                 </div>
 
                 <div class="content-wrapper table-view" style="display: none;">
@@ -613,6 +606,10 @@
                 const raio = Math.min(x, y);
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 let anguloInicial = -0.5 * Math.PI;
+                
+                // Armazenar informações de cada fatia para detecção de hover
+                canvas.slices = [];
+
                 data.forEach((item, index) => {
                     const anguloFatia = (item.value / total) * 2 * Math.PI;
                     const cor = colors[index % colors.length];
@@ -621,6 +618,16 @@
                     ctx.moveTo(x, y);
                     ctx.arc(x, y, raio, anguloInicial, anguloInicial + anguloFatia);
                     ctx.fill();
+                    
+                    // Guardar informações para hover
+                    canvas.slices.push({
+                        label: item.label,
+                        value: item.value,
+                        startAngle: anguloInicial,
+                        endAngle: anguloInicial + anguloFatia,
+                        color: cor
+                    });
+
                     anguloInicial += anguloFatia;
                     legendHtml += `<div><span class="sq" style="background:${cor};width:10px;height:10px;display:inline-block;margin-right:5px;border-radius:2px;"></span>${item.label} (${item.value})</div>`;
                 });
@@ -632,6 +639,137 @@
             legend.innerHTML = legendHtml;
         });
     }
+
+    // Adicionar interatividade ao donut charts
+    document.querySelectorAll('.donut-chart').forEach(canvas => {
+        const tooltip = document.createElement('div');
+        tooltip.style.cssText = 'position:absolute;background:rgba(0,0,0,0.8);color:white;padding:8px 12px;border-radius:6px;font-size:12px;pointer-events:none;display:none;z-index:1000;white-space:nowrap;';
+        canvas.parentElement.style.position = 'relative';
+        canvas.parentElement.appendChild(tooltip);
+
+        let hoveredSliceIndex = -1;
+
+        function redrawChart(highlightIndex = -1) {
+            if (!canvas.slices || canvas.slices.length === 0) return;
+
+            const ctx = canvas.getContext('2d');
+            const x = canvas.width / 2, y = canvas.height / 2;
+            const raio = Math.min(x, y);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            canvas.slices.forEach((slice, index) => {
+                let cor = slice.color;
+                let lineWidth = 0;
+
+                // Destacar a seção em hover
+                if (index === highlightIndex) {
+                    // Aumentar brilho/saturação
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+                    ctx.shadowBlur = 8;
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = 2;
+                    lineWidth = 2;
+                }
+
+                ctx.fillStyle = cor;
+                if (lineWidth > 0) {
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.lineWidth = lineWidth;
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.arc(x, y, raio, slice.startAngle, slice.endAngle);
+                ctx.fill();
+
+                if (lineWidth > 0) {
+                    ctx.stroke();
+                }
+            });
+
+            ctx.shadowColor = 'transparent';
+
+            // Desenhar o círculo interno branco
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x, y, raio * 0.55, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+
+        // Desenhar inicialmente
+        setTimeout(() => redrawChart(), 100);
+
+        canvas.addEventListener('mousemove', function(e) {
+            if (!canvas.slices || canvas.slices.length === 0) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            const dx = x - centerX;
+            const dy = y - centerY;
+            const distancia = Math.sqrt(dx * dx + dy * dy);
+            const raio = Math.min(centerX, centerY);
+            const raioInterno = raio * 0.55;
+
+            // Verificar se está dentro do donut
+            if (distancia < raio && distancia > raioInterno) {
+                let angle = Math.atan2(dy, dx) + 0.5 * Math.PI;
+                if (angle < 0) angle += 2 * Math.PI;
+
+                let hoveredSlice = null;
+                let sliceIndex = -1;
+                for (let i = 0; i < canvas.slices.length; i++) {
+                    const slice = canvas.slices[i];
+                    if (angle >= slice.startAngle && angle <= slice.endAngle) {
+                        hoveredSlice = slice;
+                        sliceIndex = i;
+                        break;
+                    }
+                }
+
+                if (hoveredSlice) {
+                    tooltip.innerHTML = `<strong>${hoveredSlice.label}</strong><br>${hoveredSlice.value} unidade${hoveredSlice.value > 1 ? 's' : ''}`;
+                    tooltip.style.display = 'block';
+                    tooltip.style.left = (e.clientX - rect.left + 10) + 'px';
+                    tooltip.style.top = (e.clientY - rect.top - 30) + 'px';
+                    canvas.style.cursor = 'pointer';
+
+                    // Redesenhar com destaque se mudou a seção
+                    if (hoveredSliceIndex !== sliceIndex) {
+                        hoveredSliceIndex = sliceIndex;
+                        redrawChart(sliceIndex);
+                    }
+                } else {
+                    tooltip.style.display = 'none';
+                    canvas.style.cursor = 'default';
+                    if (hoveredSliceIndex !== -1) {
+                        hoveredSliceIndex = -1;
+                        redrawChart();
+                    }
+                }
+            } else {
+                tooltip.style.display = 'none';
+                canvas.style.cursor = 'default';
+                if (hoveredSliceIndex !== -1) {
+                    hoveredSliceIndex = -1;
+                    redrawChart();
+                }
+            }
+        });
+
+        canvas.addEventListener('mouseleave', function() {
+            tooltip.style.display = 'none';
+            canvas.style.cursor = 'default';
+            if (hoveredSliceIndex !== -1) {
+                hoveredSliceIndex = -1;
+                redrawChart();
+            }
+        });
+    });
 
     document.querySelectorAll('.view-toggles .toggle-btn').forEach(button => {
         button.addEventListener('click', function() {

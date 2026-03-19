@@ -4,6 +4,9 @@ import main.UnidadeProdutiva;
 import main.Rastreadores;
 import main.OcorrenciaIncendio;
 import java.time.LocalDateTime;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 
 /**
@@ -32,13 +35,26 @@ public class Main {
             LeitorDados leitor = new LeitorDados();
 
             // 1. Leitura dos dados do Excel
-            List<UnidadeProdutiva> unidades = leitor.lerUnidadesProdutivas("data/Fazendas_MS_com_ID.xlsx");
+            String fazendasPath = resolverArquivoDados(
+                    "Fazendas_MS_com_ID.xlsx",
+                    "data/Fazendas_MS_com_ID.xlsx",
+                    "apps/grafo_alg1/data/Fazendas_MS_com_ID.xlsx",
+                    "apps/grafo_alg2/data/Fazendas_MS_com_ID.xlsx"
+            );
+            String rastreadoresPath = resolverArquivoDados(
+                    "rastreadores.xlsx",
+                    "data/rastreadores.xlsx",
+                    "apps/grafo_alg1/data/rastreadores.xlsx",
+                    "apps/grafo_alg2/data/rastreadores.xlsx"
+            );
+
+            List<UnidadeProdutiva> unidades = leitor.lerUnidadesProdutivas(fazendasPath);
 
             // 2. Mapas auxiliares para o relatório (ID → Nome legível)
             Map<Long, String> mapaNomesRastreadores = new HashMap<>();
             Map<Long, String> mapaNomesUPs = new HashMap<>();
 
-            List<Rastreadores> rastreatoresRef = leitor.lerRastreadores("data/rastreadores.xlsx");
+            List<Rastreadores> rastreatoresRef = leitor.lerRastreadores(rastreadoresPath);
             for (Rastreadores r : rastreatoresRef)
                 mapaNomesRastreadores.put(r.getId(), r.getNome());
 
@@ -55,7 +71,7 @@ public class Main {
             for (String tipo : tiposParaProcessar) {
 
                 // Relê os rastreadores a cada tipo para garantir estoque independente por recurso
-                List<Rastreadores> rastreadores = leitor.lerRastreadores("data/rastreadores.xlsx");
+                List<Rastreadores> rastreadores = leitor.lerRastreadores(rastreadoresPath);
 
                 int qtdNecessaria;
                 if (tipo.equals("Avião")) {
@@ -96,6 +112,21 @@ public class Main {
             System.err.println("Erro na execução: " + e.getMessage());
             e.printStackTrace();
         }
+    }
+
+    private static String resolverArquivoDados(String nomeAmigavel, String... candidatosRelativos) {
+        for (String rel : candidatosRelativos) {
+            Path p = Paths.get(rel).toAbsolutePath().normalize();
+            if (Files.exists(p)) return p.toString();
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Arquivo de dados não encontrado: ").append(nomeAmigavel).append(System.lineSeparator());
+        sb.append("Tentativas:").append(System.lineSeparator());
+        for (String rel : candidatosRelativos) {
+            sb.append("- ").append(Paths.get(rel).toAbsolutePath().normalize()).append(System.lineSeparator());
+        }
+        throw new IllegalStateException(sb.toString());
     }
 
     /**

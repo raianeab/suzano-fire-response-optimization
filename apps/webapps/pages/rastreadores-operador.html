@@ -28,9 +28,6 @@
                         <td>-20</td>
                         <td>50</td>
                         <td>Aeronaves</td>
-                        
-                        
-                    
                         <td>SP</td>
                         <td>Sagrada Família</td>
                         <td>25/02/2026 12:10</td>
@@ -42,8 +39,6 @@
                         <td>-20</td>
                         <td>70</td>
                         <td>Caminhões</td>
-                        
-                        
                         <td>MS</td>
                         <td>Ipuã</td>
                         <td>25/02/2026 12:10</td>
@@ -55,8 +50,6 @@
                         <td>80</td>
                         <td>100</td>
                        <td>Carro pipa</td>
-                        
-                       
                         <td>MS</td>
                         <td>Laluvi</td>
                         <td>25/02/2026 12:10</td>
@@ -68,8 +61,6 @@
                         <td>70</td>
                         <td>50</td>
                         <td>Caminhões</td>
-                        
-                      
                         <td>MG</td>
                         <td>Nativa</td>
                         <td>25/02/2026 12:10</td>
@@ -81,8 +72,6 @@
                         <td>-30</td>
                         <td>20</td>
                         <td>Carro pipa</td>
-                        
-                        
                         <td>MG</td>
                         <td>Montana</td>
                         <td>25/02/2026 12:10</td>
@@ -116,17 +105,14 @@
                     <label>Longitude
                         <input type="number" step="0.01" name="lng" required />
                     </label>
-                    <label>Aeronaves
-                        <input type="number" min="0" name="aeronaves" required />
-                    </label>
-                    <label>Caminhões
-                        <input type="number" min="0" name="caminhoes" required />
-                    </label>
-                    <label>Brigadistas
-                        <input type="number" min="0" name="brigadistas" required />
+                    <label>Tipo de Recurso
+                        <input type="text" name="tipoRecurso" required placeholder=""/>
                     </label>
                     <label>Base
                         <input type="text" name="base" required placeholder="UF" />
+                    </label>
+                    <label>Fazenda
+                        <input type="text" name="fazenda" required placeholder="" />
                     </label>
                 </div>
             </form>
@@ -161,12 +147,11 @@
                     name: cells[1].textContent.trim(),
                     lat: cells[2].textContent.trim(),
                     lng: cells[3].textContent.trim(),
-                    aeronaves: cells[4].textContent.trim(),
-                    caminhoes: cells[5].textContent.trim(),
-                    brigadistas: cells[6].textContent.trim(),
-                    base: cells[7].textContent.trim(),
-                    created_at: cells[8].textContent.trim(),
-                    updated_at: cells[9].textContent.trim()
+                    tipoRecurso: cells[4].textContent.trim(),
+                    base: cells[5].textContent.trim(),
+                    fazenda: cells[6].textContent.trim(),
+                    created_at: cells[7].textContent.trim(),
+                    updated_at: cells[8].textContent.trim()
                 };
             });
         }
@@ -175,10 +160,9 @@
             form.elements['name'].value = data.name || '';
             form.elements['lat'].value = data.lat || '';
             form.elements['lng'].value = data.lng || '';
-            form.elements['aeronaves'].value = data.aeronaves || '';
-            form.elements['caminhoes'].value = data.caminhoes || '';
-            form.elements['brigadistas'].value = data.brigadistas || '';
+            form.elements['tipoRecurso'].value = data.tipoRecurso || '';
             form.elements['base'].value = data.base || '';
+            form.elements['fazenda'].value = data.fazenda || '';
         }
 
         function openModal() {
@@ -223,10 +207,9 @@
                 name: formData.get('name'),
                 lat: formData.get('lat'),
                 lng: formData.get('lng'),
-                aeronaves: formData.get('aeronaves'),
-                caminhoes: formData.get('caminhoes'),
-                brigadistas: formData.get('brigadistas'),
-                base: formData.get('base')
+                tipoRecurso: formData.get('tipoRecurso'),
+                base: formData.get('base'),
+                fazenda: formData.get('fazenda')
             };
 
             const now = new Date();
@@ -240,11 +223,10 @@
                     cells[1].textContent = payload.name;
                     cells[2].textContent = payload.lat;
                     cells[3].textContent = payload.lng;
-                    cells[4].textContent = payload.aeronaves;
-                    cells[5].textContent = payload.caminhoes;
-                    cells[6].textContent = payload.brigadistas;
-                    cells[7].textContent = payload.base;
-                    cells[9].textContent = stamp;
+                    cells[4].textContent = payload.tipoRecurso;
+                    cells[5].textContent = payload.base;
+                    cells[6].textContent = payload.fazenda;
+                    cells[8].textContent = stamp;
                 }
             } else {
                 
@@ -256,10 +238,9 @@
                     <td>${payload.name}</td>
                     <td>${payload.lat}</td>
                     <td>${payload.lng}</td>
-                    <td>${payload.aeronaves}</td>
-                    <td>${payload.caminhoes}</td>
-                    <td>${payload.brigadistas}</td>
+                    <td>${payload.tipoRecurso}</td>
                     <td>${payload.base}</td>
+                    <td>${payload.fazenda}</td>
                     <td>${stamp}</td>
                     <td>${stamp}</td>`;
                     

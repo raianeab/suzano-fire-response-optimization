@@ -25,7 +25,22 @@
         <div class="widget-row top">
             
             <div class="widget-card map-widget">
-                <h3>Mapa de focos de incêndio</h3>
+                <div class="map-title-row">
+                    <h3>Mapa de alocação de recursos</h3>
+                    <div class="map-alocacao-controls">
+                        <select id="select-tipo-recurso" title="Tipo de recurso">
+                            <option value="Avião">Avião</option>
+                            <option value="Veículo 4x4">Veículo 4x4</option>
+                            <option value="Veículo 4x2">Veículo 4x2</option>
+                        </select>
+                        <select id="select-estrategia" title="Estratégia de custo">
+                            <option value="euclidean">Euclidiana</option>
+                            <option value="euclidean-corrected">Corrigida</option>
+                            <option value="hybrid">Híbrida (API)</option>
+                        </select>
+                        <button class="map-btn-executar" id="btn-executar-alocacao" onclick="carregarAlocacao()">Alocar</button>
+                    </div>
+                </div>
                 <div class="map-container">
                     <style>
                         .map-container { position: relative; min-height: 260px; }
@@ -33,6 +48,13 @@
                         .map-legend { pointer-events: none; }
                         .map-fallback { position: absolute; top: 8px; left: 0; right: 0; bottom: 0; border-radius: 10px; overflow: hidden; display: block; background: #eef1f7; }
                         .map-fallback iframe { width: 100%; height: 100%; border: 0; }
+                        .map-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 6px; }
+                        .map-alocacao-controls { display: flex; gap: 6px; align-items: center; }
+                        .map-alocacao-controls select { padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 11px; background: white; }
+                        .map-btn-executar { padding: 4px 10px; background: #004AAD; color: white; border: none; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+                        .map-btn-executar:hover { opacity: 0.85; }
+                        .map-btn-executar:disabled { opacity: 0.5; cursor: not-allowed; }
+                        .map-status-bar { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 1000; background: rgba(255,255,255,0.92); padding: 4px 12px; border-radius: 6px; font-size: 11px; color: #334155; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: none; }
                     </style>
                     <div class="map-controls top">
                         <button class="map-btn">⛶</button>
@@ -41,12 +63,17 @@
                         <button class="map-btn zoom-in">+</button>
                         <button class="map-btn zoom-out">−</button>
                     </div>
-                    <div id="live-map" class="map-live" aria-label="Mapa de incêndios"></div>
+                    <div id="map-status-bar" class="map-status-bar"></div>
+                    <div id="live-map" class="map-live" aria-label="Mapa de alocação"></div>
                     <div id="map-fallback" class="map-fallback"><iframe title="Mapa" src="https://www.openstreetmap.org/export/embed.html?bbox=-52.98%2C-28.08%2C-42.77%2C-9.97&layer=mapnik"></iframe></div>
                     <div class="map-legend">
-                        <div><span class="sq red"></span> Alto</div>
-                        <div><span class="sq orange"></span> Médio</div>
-                        <div><span class="sq yellow"></span> Baixo</div>
+                        <div><span class="sq" style="background:#3b82f6"></span> Cluster</div>
+                        <div><span class="sq red"></span> Alta</div>
+                        <div><span class="sq orange"></span> Média</div>
+                        <div><span class="sq yellow"></span> Baixa</div>
+                        <div style="border-top:1px solid #eee;margin:3px 0;"></div>
+                        <div><span style="display:inline-block;width:16px;height:2px;background:#004AAD;margin-right:4px;vertical-align:middle;"></span> Rota</div>
+                        <div><span style="display:inline-block;width:16px;height:2px;background:repeating-linear-gradient(90deg,#f97316 0,#f97316 3px,transparent 3px,transparent 6px);margin-right:4px;vertical-align:middle;"></span> Off-road</div>
                     </div>
                 </div>
             </div>
@@ -207,6 +234,14 @@
 
 <script>
     let leafletMap;
+    let layerClusters, layerOcorrencias, layerRotas;
+    const API_URL = 'http://localhost:8080/api/alocacao';
+
+    const CORES_SEVERIDADE = {
+        'Alta': '#ef4444',
+        'Média': '#f97316',
+        'Baixa': '#eab308'
+    };
 
     function ensureLeaflet(callback) {
         if (window.L) { callback(); return; }
@@ -255,11 +290,11 @@
             if (fallbackEl) fallbackEl.style.display = 'none';
         }
 
-        leafletMap = L.map(mapEl).setView([-15.78, -47.93], 4); // Brasil
+        leafletMap = L.map(mapEl).setView([-20.5, -54.5], 6);
         let tileUrl = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png';
         let tileOptions = {
             maxZoom: 19,
-            attribution: '© OpenStreetMap, © CARTO'
+            attribution: '&copy; OpenStreetMap, &copy; CARTO'
         };
 
         function addLayer(url, opts) {
@@ -273,22 +308,16 @@
             addLayer(tileUrl, tileOptions);
         } catch (e) {
             tileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-            tileOptions = { maxZoom: 19, attribution: '© Esri, HERE, Garmin' };
+            tileOptions = { maxZoom: 19, attribution: '&copy; Esri, HERE, Garmin' };
             addLayer(tileUrl, tileOptions);
         }
         L.control.scale().addTo(leafletMap);
 
-        const mockPoints = [
-            { lat: -15.78, lng: -47.93, label: 'Brasília' },
-            { lat: -23.55, lng: -46.63, label: 'SP' },
-            { lat: -19.92, lng: -43.94, label: 'BH' }
-        ];
-        try {
-            mockPoints.forEach(p => L.marker([p.lat, p.lng]).addTo(leafletMap).bindPopup(p.label));
-            showLeafletMap();
-        } catch (e) {
-            showFallbackMap();
-        }
+        layerClusters = L.layerGroup().addTo(leafletMap);
+        layerOcorrencias = L.layerGroup().addTo(leafletMap);
+        layerRotas = L.layerGroup().addTo(leafletMap);
+
+        showLeafletMap();
 
         const zoomInBtn = document.querySelector('.map-btn.zoom-in');
         const zoomOutBtn = document.querySelector('.map-btn.zoom-out');
@@ -296,7 +325,7 @@
 
         if (zoomInBtn) zoomInBtn.addEventListener('click', () => leafletMap && leafletMap.zoomIn());
         if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => leafletMap && leafletMap.zoomOut());
-        if (resetBtn) resetBtn.addEventListener('click', () => leafletMap && leafletMap.setView([-15.78, -47.93], 4));
+        if (resetBtn) resetBtn.addEventListener('click', () => leafletMap && leafletMap.fitBounds([[-24.5, -58], [-17, -50]]));
 
         setTimeout(() => {
             if (leafletMap && leafletMap.invalidateSize) {
@@ -307,6 +336,158 @@
         }, 200);
         window.addEventListener('resize', () => leafletMap && leafletMap.invalidateSize());
     }
+
+    function mostrarStatus(msg, tipo) {
+        const bar = document.getElementById('map-status-bar');
+        if (!bar) return;
+        bar.textContent = msg;
+        bar.style.display = msg ? 'block' : 'none';
+        bar.style.borderColor = tipo === 'erro' ? '#ef4444' : '#e2e8f0';
+        bar.style.color = tipo === 'erro' ? '#ef4444' : '#334155';
+    }
+
+    function limparCamadas() {
+        if (layerClusters) layerClusters.clearLayers();
+        if (layerOcorrencias) layerOcorrencias.clearLayers();
+        if (layerRotas) layerRotas.clearLayers();
+    }
+
+    function renderizarClusters(clusters) {
+        clusters.forEach(c => {
+            const circle = L.circleMarker([c.latitude, c.longitude], {
+                radius: 10,
+                fillColor: '#3b82f6',
+                color: '#1e40af',
+                weight: 2,
+                fillOpacity: 0.7
+            });
+            const rastList = c.rastreadores.map(r =>
+                '<li>' + r.nome + ' (' + r.tipo + ')</li>'
+            ).join('');
+            circle.bindPopup(
+                '<b>Cluster ' + c.id + '</b><br>' +
+                c.numRastreadores + ' rastreadores' +
+                '<ul style="margin:4px 0;padding-left:16px;font-size:11px;">' + rastList + '</ul>'
+            );
+            layerClusters.addLayer(circle);
+        });
+    }
+
+    function renderizarOcorrencias(ocorrencias) {
+        ocorrencias.forEach(oc => {
+            const cor = CORES_SEVERIDADE[oc.severidade] || '#6b7280';
+            const circle = L.circleMarker([oc.latitude, oc.longitude], {
+                radius: 8,
+                fillColor: cor,
+                color: '#fff',
+                weight: 2,
+                fillOpacity: 0.85
+            });
+            let demStr = '';
+            if (oc.demandas) {
+                demStr = Object.entries(oc.demandas).map(
+                    function(e) { return e[0] + ': ' + e[1]; }
+                ).join('<br>');
+            }
+            circle.bindPopup(
+                '<b>Ocorrência ' + oc.id + '</b><br>' +
+                'UP: ' + oc.codigoUP + '<br>' +
+                'Severidade: <b style="color:' + cor + '">' + oc.severidade + '</b><br>' +
+                (demStr ? '<hr style="margin:4px 0">' + demStr : '')
+            );
+            layerOcorrencias.addLayer(circle);
+        });
+    }
+
+    function renderizarRotas(alocacoesPorTipo) {
+        alocacoesPorTipo.forEach(tipo => {
+            tipo.rotas.forEach(rota => {
+                if (rota.segmentos && rota.segmentos.length > 0) {
+                    rota.segmentos.forEach(seg => {
+                        const latlngs = seg.coordenadas.map(function(c) { return [c[0], c[1]]; });
+                        const isOffRoad = seg.tipo === 'off-road';
+                        const polyline = L.polyline(latlngs, {
+                            color: isOffRoad ? '#f97316' : '#004AAD',
+                            weight: isOffRoad ? 2 : 3,
+                            dashArray: isOffRoad ? '6, 6' : null,
+                            opacity: 0.8
+                        });
+                        polyline.bindPopup(
+                            '<b>' + tipo.tipoRecurso + '</b><br>' +
+                            'Cluster ' + rota.clusterId + ' → UP ' + rota.codigoUP + '<br>' +
+                            'Quantidade: ' + rota.quantidade + '<br>' +
+                            'Severidade: ' + rota.severidade + '<br>' +
+                            'Trecho: ' + seg.tipo
+                        );
+                        layerRotas.addLayer(polyline);
+                    });
+                }
+            });
+        });
+    }
+
+    function renderizarStatus(alocacoesPorTipo) {
+        let totalAtendidas = 0, totalParciais = 0, totalNao = 0;
+        alocacoesPorTipo.forEach(tipo => {
+            if (tipo.status) {
+                totalAtendidas += (tipo.status.atendidas || []).length;
+                totalParciais += (tipo.status.parcialmenteAtendidas || []).length;
+                totalNao += (tipo.status.naoAtendidas || []).length;
+            }
+        });
+        const totalRotas = alocacoesPorTipo.reduce(function(sum, t) { return sum + t.rotas.length; }, 0);
+        mostrarStatus(
+            totalRotas + ' rotas | ' +
+            totalAtendidas + ' atendidas | ' +
+            totalParciais + ' parciais | ' +
+            totalNao + ' não atendidas',
+            'info'
+        );
+    }
+
+    window.carregarAlocacao = function() {
+        if (!leafletMap) return;
+
+        const tipoRecurso = document.getElementById('select-tipo-recurso').value;
+        const estrategia = document.getElementById('select-estrategia').value;
+        const btn = document.getElementById('btn-executar-alocacao');
+
+        if (btn) btn.disabled = true;
+        mostrarStatus('Calculando alocação...', 'info');
+        limparCamadas();
+
+        fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tipoRecurso: tipoRecurso, estrategia: estrategia })
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('Erro HTTP ' + res.status);
+            return res.json();
+        })
+        .then(function(data) {
+            if (data.erro) throw new Error(data.erro);
+
+            renderizarClusters(data.clusters || []);
+            renderizarOcorrencias(data.ocorrencias || []);
+            renderizarRotas(data.alocacoesPorTipo || []);
+            renderizarStatus(data.alocacoesPorTipo || []);
+
+            const allPoints = [];
+            (data.clusters || []).forEach(function(c) { allPoints.push([c.latitude, c.longitude]); });
+            (data.ocorrencias || []).forEach(function(o) { allPoints.push([o.latitude, o.longitude]); });
+            if (allPoints.length > 0) {
+                leafletMap.fitBounds(L.latLngBounds(allPoints).pad(0.1));
+            }
+
+            if (btn) btn.disabled = false;
+        })
+        .catch(function(err) {
+            console.error('Erro na alocação:', err);
+            mostrarStatus('Erro: ' + err.message, 'erro');
+            if (btn) btn.disabled = false;
+        });
+    };
 
     function updateCharts() {
         document.querySelectorAll('.resource-widget').forEach(widget => {

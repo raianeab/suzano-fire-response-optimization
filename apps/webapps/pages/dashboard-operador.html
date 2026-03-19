@@ -128,36 +128,36 @@
 
         <div class="widget-row bottom" style="flex: none; min-height: 320px; margin-bottom: 20px;">
             <div class="widget-card full-width" style="height: 100%;">
-                <h3>Distribuição de severidade dos incêndios</h3>
+                <h3>Tempo de duração dos incêndios por ocorrência</h3>
 
                 <style>
-                    .severity-chart-container {
+                    .duration-chart-container {
                         display: flex; height: 230px; margin-top: 20px; padding-bottom: 25px;
                     }
-                    .y-axis {
+                    .y-axis-duration {
                         display: flex; flex-direction: column; justify-content: space-between;
                         padding-right: 15px; padding-bottom: 0; font-size: 11px; color: #64748b; font-weight: 500;
                     }
-                    .bar-chart {
+                    .duration-bar-chart {
                         flex: 1; display: flex; align-items: flex-end; justify-content: space-between;
                         border-left: 2px solid #cbd5e1; border-bottom: 2px solid #cbd5e1;
                         position: relative; padding: 0 10px; margin: 0;
                     }
-                    .bar-chart::before { display: none !important; }
-                    .bar-col {
+                    .duration-bar-chart::before { display: none !important; }
+                    .duration-bar-col {
                         flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;
                         height: 100%; justify-content: flex-end;
                     }
-                    .bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; cursor: pointer; transition: box-shadow 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
-                    .bar.r { background: #ef4444; }
-                    .bar.o { background: #f97316; }
-                    .bar.y { background: #facc15; }
-                    .bar-col label {
+                    .duration-bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; cursor: pointer; transition: box-shadow 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
+                    .duration-bar.r { background: #ef4444; }
+                    .duration-bar.o { background: #f97316; }
+                    .duration-bar.y { background: #facc15; }
+                    .duration-bar-col label {
                         position: absolute; bottom: -25px; font-size: 10px; color: #64748b;
                         width: 100%; text-align: center; transform: none !important;
                     }
-                    .bar { position: relative; }
-                    .bar::after {
+                    .duration-bar { position: relative; }
+                    .duration-bar::after {
                         content: attr(data-value);
                         position: absolute; bottom: 100%; left: 50%;
                         transform: translate(-50%, -6px);
@@ -168,38 +168,40 @@
                         pointer-events: none; transition: opacity 0.12s ease, transform 0.12s ease;
                         white-space: nowrap;
                     }
-                    .bar:hover::after { opacity: 1; transform: translate(-50%, -10px); }
-                    .bar.selected {
+                    .duration-bar:hover::after { opacity: 1; transform: translate(-50%, -10px); }
+                    .duration-bar.selected {
                         box-shadow: 0 0 0 3px rgba(14,165,233,0.9), 0 0 0 7px rgba(14,165,233,0.25);
                         outline: 2px solid rgba(14,165,233,0.9); outline-offset: 2px;
                         filter: brightness(1.05); background: #0ea5e9 !important;
                     }
                 </style>
 
-                <div class="severity-chart-container">
-                    <div class="y-axis">
-                        <span>Alto</span>
-                        <span>Médio</span>
-                        <span>Baixo</span>
+                <div class="duration-chart-container">
+                    <div class="y-axis-duration">
+                        <span>7d</span>
+                        <span>3.5d</span>
+                        <span>0d</span>
                     </div>
-                    <div class="bar-chart">
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 95%; background:#ef4444;"></div><label>UP1</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 20%; background:#facc15;"></div><label>UP2</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 35%; background:#facc15;"></div><label>UP3</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP4</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 55%; background:#f97316;"></div><label>UP5</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 65%; background:#f97316;"></div><label>UP6</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 50%; background:#f97316;"></div><label>UP10</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 100%; background:#ef4444;"></div><label>UP15</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 25%; background:#facc15;"></div><label>UP16</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 30%; background:#facc15;"></div><label>UP17</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 90%; background:#ef4444;"></div><label>UP20</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 80%; background:#ef4444;"></div><label>UP21</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP22</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 15%; background:#facc15;"></div><label>UP30</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 60%; background:#f97316;"></div><label>UP31</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 70%; background:#f97316;"></div><label>UP32</label></div>
+                    <div class="duration-bar-chart">
+                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="1" style="height: 15%; background:#ef4444;"></div><label>OC1</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="1.5" style="height: 25%; background:#ef4444;"></div><label>OC2</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="3" style="height: 50%; background:#f97316;"></div><label>OC3</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="6" style="height: 95%; background:#ef4444;"></div><label>OC4</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="4" style="height: 65%; background:#f97316;"></div><label>OC5</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar y" data-duration="0.5" style="height: 20%; background:#facc15;"></div><label>OC6</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="7" style="height: 100%; background:#ef4444;"></div><label>OC7</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="3.5" style="height: 55%; background:#f97316;"></div><label>OC8</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar y" data-duration="2" style="height: 30%; background:#facc15;"></div><label>OC9</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="5.5" style="height: 92%; background:#ef4444;"></div><label>OC10</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="2.5" style="height: 60%; background:#f97316;"></div><label>OC11</label></div>
+                        <div class="duration-bar-col"><div class="duration-bar y" data-duration="0.3" style="height: 10%; background:#facc15;"></div><label>OC12</label></div>
                     </div>
+                </div>
+
+                <div style="margin-top: 20px; display: flex; gap: 20px; justify-content: center; font-size: 12px;">
+                    <div><span style="display:inline-block;width:14px;height:14px;background:#facc15;border-radius:3px;margin-right:6px;vertical-align:middle;"></span>Curta: 0-1d</div>
+                    <div><span style="display:inline-block;width:14px;height:14px;background:#f97316;border-radius:3px;margin-right:6px;vertical-align:middle;"></span>Média: 1-4d</div>
+                    <div><span style="display:inline-block;width:14px;height:14px;background:#ef4444;border-radius:3px;margin-right:6px;vertical-align:middle;"></span>Longa: 4d+</div>
                 </div>
             </div>
         </div>
@@ -716,21 +718,24 @@
         });
     }
 
-    function hydrateSeverityTooltips() {
-        const levelMap = { r: 'Alto', o: 'Médio', y: 'Baixo' };
-        document.querySelectorAll('.bar-chart .bar').forEach(bar => {
-            const h = bar.style.height || '';
-            const clean = h.trim();
-            const displayHeight = clean ? (clean.endsWith('%') ? clean : clean + '%') : '';
-            const levelKey = ['r', 'o', 'y'].find(k => bar.classList.contains(k));
-            const levelText = levelMap[levelKey] || '';
-            const label = levelText && displayHeight ? levelText + ' • ' + displayHeight : (levelText || displayHeight || '');
-            if (label) bar.setAttribute('data-value', label);
+    function hydrateDurationTooltips() {
+        document.querySelectorAll('.duration-bar-chart .duration-bar').forEach(bar => {
+            const duration = bar.getAttribute('data-duration') || '0';
+            const durationNum = parseFloat(duration);
+            let durationLabel;
+            if (durationNum < 1) {
+                durationLabel = 'Curta: ' + duration + 'd';
+            } else if (durationNum < 4) {
+                durationLabel = 'Média: ' + duration + 'd';
+            } else {
+                durationLabel = 'Longa: ' + duration + 'd';
+            }
+            bar.setAttribute('data-value', durationLabel);
         });
     }
 
-    function attachBarSelection() {
-        document.querySelectorAll('.bar-chart .bar').forEach(bar => {
+    function attachDurationBarSelection() {
+        document.querySelectorAll('.duration-bar-chart .duration-bar').forEach(bar => {
             bar.setAttribute('role', 'button');
             bar.setAttribute('tabindex', '0');
             const cs = window.getComputedStyle(bar);
@@ -752,8 +757,8 @@
     // A página é injetada via innerHTML após o DOMContentLoaded do documento principal,
     // então o evento nunca dispara. Executamos diretamente.
     updateCharts();
-    hydrateSeverityTooltips();
-    attachBarSelection();
+    hydrateDurationTooltips();
+    attachDurationBarSelection();
     ensureLeaflet(function() {
         initLiveMap();
         carregarAlocacao();

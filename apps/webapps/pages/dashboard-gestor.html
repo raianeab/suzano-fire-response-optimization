@@ -24,14 +24,26 @@
         <div class="widget-row top">
             
             <div class="widget-card map-widget">
-                <h3>Mapa de focos de incêndio</h3>
+                <div class="map-title-row">
+                    <h3>Mapa de alocação de recursos</h3>
+                    <div class="map-alocacao-controls">
+                        <select id="select-up" title="Unidade Produtiva" onchange="filtrarPorUP(this.value)" disabled>
+                            <option value="">Carregando...</option>
+                        </select>
+                    </div>
+                </div>
                 <div class="map-container">
                     <style>
-                        .map-container { position: relative; min-height: 260px; }
-                        .map-live { width: 100%; height: 260px; margin-top: 8px; border-radius: 10px; overflow: hidden; background: #eef1f7; display: none; }
-                        .map-legend { pointer-events: none; }
-                        .map-fallback { position: absolute; top: 8px; left: 0; right: 0; bottom: 0; border-radius: 10px; overflow: hidden; display: block; background: #eef1f7; }
+                        .map-container { position: relative; min-height: 400px; }
+                        .map-live { width: 100%; height: 400px; margin-top: 8px; border-radius: 10px; overflow: hidden; background: #eef1f7; display: none; }
+                        /* .map-legend estilos definidos em dashboard.css */
+                        .map-fallback { position: absolute; top: 8px; left: 0; right: 0; height: 400px; border-radius: 10px; overflow: hidden; display: block; background: #eef1f7; }
                         .map-fallback iframe { width: 100%; height: 100%; border: 0; }
+                        .map-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 6px; }
+                        .map-alocacao-controls { display: flex; gap: 6px; align-items: center; }
+                        .map-alocacao-controls select { padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 11px; background: white; }
+
+                        .map-status-bar { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 1000; background: rgba(255,255,255,0.92); padding: 4px 12px; border-radius: 6px; font-size: 11px; color: #334155; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: none; }
                     </style>
                     <div class="map-controls top">
                         <button class="map-btn">⛶</button>
@@ -40,12 +52,16 @@
                         <button class="map-btn zoom-in">+</button>
                         <button class="map-btn zoom-out">−</button>
                     </div>
-                    <div id="live-map" class="map-live" aria-label="Mapa de incêndios"></div>
+                    <div id="map-status-bar" class="map-status-bar"></div>
+                    <div id="live-map" class="map-live" aria-label="Mapa de alocação"></div>
                     <div id="map-fallback" class="map-fallback"><iframe title="Mapa" src="https://www.openstreetmap.org/export/embed.html?bbox=-52.98%2C-28.08%2C-42.77%2C-9.97&layer=mapnik"></iframe></div>
-                    <div class="map-legend">
-                        <div><span class="sq red"></span> Alto</div>
-                        <div><span class="sq orange"></span> Médio</div>
-                        <div><span class="sq yellow"></span> Baixo</div>
+                    <div class="map-legend" id="map-legend">
+                        <div><span class="sq" style="background:#3b82f6"></span>Cluster</div>
+                        <div><span class="sq red"></span>Severidade Alta</div>
+                        <div><span class="sq orange"></span>Severidade Média</div>
+                        <div><span class="sq yellow"></span>Severidade Baixa</div>
+                        <div id="legenda-tipos"></div>
+                        <div id="legenda-offroad" style="display:none;border-top:1px solid #eee;margin-top:4px;padding-top:4px"><span style="display:inline-block;width:18px;height:1.5px;background:repeating-linear-gradient(90deg,#94a3b8 0,#94a3b8 4px,transparent 4px,transparent 8px);margin-right:5px;vertical-align:middle;"></span><span style="font-size:10px;color:#64748b">Trecho off-road</span></div>
                     </div>
                 </div>
             </div>
@@ -206,6 +222,44 @@
 
 <script>
     let leafletMap;
+    let layerClusters, layerOcorrencias, layerRotas;
+    const API_URL = 'http://localhost:8080/api/alocacao';
+
+    const CORES_SEVERIDADE = {
+        'Alta': '#ef4444',
+        'Média': '#f97316',
+        'Baixa': '#eab308'
+    };
+
+    const CORES_TIPO = {
+        'Avião':             '#8b5cf6',
+        'Helicóptero':       '#a855f7',
+        'Veículo 4x4':       '#004AAD',
+        'Veículo 4x2':       '#0ea5e9',
+        'Veículo Pipa Fixo': '#06b6d4',
+        'Veículo Pipa Spot': '#22d3ee',
+        'Brigadista Fixo':   '#f59e0b',
+        'Brigadista Spot':   '#fbbf24'
+    };
+
+    let dadosAlocacao = null;
+
+    const OSRM_BASE = 'http://router.project-osrm.org/route/v1/driving';
+
+    function fetchOsrmGeometry(lat1, lon1, lat2, lon2) {
+        const url = OSRM_BASE + '/' +
+            lon1.toFixed(6) + ',' + lat1.toFixed(6) + ';' +
+            lon2.toFixed(6) + ',' + lat2.toFixed(6) +
+            '?overview=full&geometries=geojson';
+        return fetch(url)
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(data) {
+                if (!data || data.code !== 'Ok' || !data.routes || !data.routes.length) return null;
+                // GeoJSON coords are [lon, lat]; convert to [lat, lon] for Leaflet
+                return data.routes[0].geometry.coordinates.map(function(c) { return [c[1], c[0]]; });
+            })
+            .catch(function() { return null; });
+    }
 
     function ensureLeaflet(callback) {
         if (window.L) { callback(); return; }
@@ -215,7 +269,7 @@
             css.id = 'leaflet-css';
             css.rel = 'stylesheet';
             css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-            css.integrity = 'sha256-o9N1j7kR2Ym6W74M651S01C2+B0VIeod5pzEFbJi3u0=';
+            css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
             css.crossOrigin = '';
             document.head.appendChild(css);
         }
@@ -226,7 +280,7 @@
         const script = document.createElement('script');
         script.id = 'leaflet-js';
         script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-        script.integrity = 'sha256-oH+m3H7C5I6Jq0JEpJrWUEyM54f9I6H0gqf+AAZf0XQ=';
+        script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
         script.crossOrigin = '';
         script.onload = () => callback();
         script.onerror = () => {
@@ -254,11 +308,11 @@
             if (fallbackEl) fallbackEl.style.display = 'none';
         }
 
-        leafletMap = L.map(mapEl).setView([-15.78, -47.93], 4); // Brasil
+        leafletMap = L.map(mapEl).setView([-20.5, -54.5], 6);
         let tileUrl = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png';
         let tileOptions = {
             maxZoom: 19,
-            attribution: '© OpenStreetMap, © CARTO'
+            attribution: '&copy; OpenStreetMap, &copy; CARTO'
         };
 
         function addLayer(url, opts) {
@@ -272,22 +326,25 @@
             addLayer(tileUrl, tileOptions);
         } catch (e) {
             tileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-            tileOptions = { maxZoom: 19, attribution: '© Esri, HERE, Garmin' };
+            tileOptions = { maxZoom: 19, attribution: '&copy; Esri, HERE, Garmin' };
             addLayer(tileUrl, tileOptions);
         }
         L.control.scale().addTo(leafletMap);
 
-        const mockPoints = [
-            { lat: -15.78, lng: -47.93, label: 'Brasília' },
-            { lat: -23.55, lng: -46.63, label: 'SP' },
-            { lat: -19.92, lng: -43.94, label: 'BH' }
-        ];
-        try {
-            mockPoints.forEach(p => L.marker([p.lat, p.lng]).addTo(leafletMap).bindPopup(p.label));
-            showLeafletMap();
-        } catch (e) {
-            showFallbackMap();
-        }
+        layerClusters = L.layerGroup().addTo(leafletMap);
+        layerOcorrencias = L.layerGroup().addTo(leafletMap);
+        layerRotas = L.layerGroup().addTo(leafletMap);
+
+        // Registra a legenda como controle do Leaflet (garante z-index e posição corretos)
+        const legendControl = L.control({ position: 'bottomright' });
+        legendControl.onAdd = function() {
+            const el = document.getElementById('map-legend');
+            L.DomEvent.disableClickPropagation(el);
+            return el;
+        };
+        legendControl.addTo(leafletMap);
+
+        showLeafletMap();
 
         const zoomInBtn = document.querySelector('.map-btn.zoom-in');
         const zoomOutBtn = document.querySelector('.map-btn.zoom-out');
@@ -295,7 +352,7 @@
 
         if (zoomInBtn) zoomInBtn.addEventListener('click', () => leafletMap && leafletMap.zoomIn());
         if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => leafletMap && leafletMap.zoomOut());
-        if (resetBtn) resetBtn.addEventListener('click', () => leafletMap && leafletMap.setView([-15.78, -47.93], 4));
+        if (resetBtn) resetBtn.addEventListener('click', () => leafletMap && leafletMap.fitBounds([[-24.5, -58], [-17, -50]]));
 
         setTimeout(() => {
             if (leafletMap && leafletMap.invalidateSize) {
@@ -303,8 +360,281 @@
             } else {
                 showFallbackMap();
             }
-        }, 200);
+        }, 300);
         window.addEventListener('resize', () => leafletMap && leafletMap.invalidateSize());
+    }
+
+    function mostrarStatus(msg, tipo) {
+        const bar = document.getElementById('map-status-bar');
+        if (!bar) return;
+        bar.textContent = msg;
+        bar.style.display = msg ? 'block' : 'none';
+        bar.style.borderColor = tipo === 'erro' ? '#ef4444' : '#e2e8f0';
+        bar.style.color = tipo === 'erro' ? '#ef4444' : '#334155';
+    }
+
+    function limparCamadas() {
+        if (layerClusters) layerClusters.clearLayers();
+        if (layerOcorrencias) layerOcorrencias.clearLayers();
+        if (layerRotas) layerRotas.clearLayers();
+    }
+
+    function renderizarClusters(clusters) {
+        clusters.forEach(c => {
+            const circle = L.circleMarker([c.latitude, c.longitude], {
+                radius: 10,
+                fillColor: '#3b82f6',
+                color: '#1e40af',
+                weight: 2,
+                fillOpacity: 0.7
+            });
+            const rastList = c.rastreadores.map(r =>
+                '<li>' + r.nome + ' (' + r.tipo + ')</li>'
+            ).join('');
+            circle.bindPopup(
+                '<b>Cluster ' + c.id + '</b><br>' +
+                c.numRastreadores + ' rastreadores' +
+                '<ul style="margin:4px 0;padding-left:16px;font-size:11px;">' + rastList + '</ul>'
+            );
+            layerClusters.addLayer(circle);
+        });
+    }
+
+    function renderizarOcorrencias(ocorrencias) {
+        ocorrencias.forEach(oc => {
+            const cor = CORES_SEVERIDADE[oc.severidade] || '#6b7280';
+            const circle = L.circleMarker([oc.latitude, oc.longitude], {
+                radius: 8,
+                fillColor: cor,
+                color: '#fff',
+                weight: 2,
+                fillOpacity: 0.85
+            });
+            let demStr = '';
+            if (oc.demandas) {
+                demStr = Object.entries(oc.demandas).map(
+                    function(e) { return e[0] + ': ' + e[1]; }
+                ).join('<br>');
+            }
+            circle.bindPopup(
+                '<b>Ocorrência ' + oc.id + '</b><br>' +
+                'UP: ' + oc.codigoUP + '<br>' +
+                'Severidade: <b style="color:' + cor + '">' + oc.severidade + '</b><br>' +
+                (demStr ? '<hr style="margin:4px 0">' + demStr : '')
+            );
+            layerOcorrencias.addLayer(circle);
+        });
+    }
+
+    function popularSelectUP(ocorrencias) {
+        const sel = document.getElementById('select-up');
+        sel.innerHTML = '<option value="">Selecione uma UP...</option>';
+        ocorrencias.forEach(function(oc) {
+            const opt = document.createElement('option');
+            opt.value = oc.codigoUP;
+            opt.textContent = oc.codigoUP + ' (' + oc.severidade + ')';
+            sel.appendChild(opt);
+        });
+        sel.disabled = false;
+    }
+
+    // resumo: { tipoRecurso → { cor, alocado, demanda, clusters: Set } }
+    function atualizarLegenda(resumo) {
+        const el = document.getElementById('legenda-tipos');
+        const elOffroad = document.getElementById('legenda-offroad');
+        if (!el) return;
+
+        const temTerrestres = Object.keys(resumo).some(function(t) { return t !== 'Avião' && t !== 'Helicóptero'; });
+
+        const sep = Object.keys(resumo).length > 0
+            ? '<div style="border-top:1px solid #eee;margin:4px 0"></div>'
+            : '';
+
+        el.innerHTML = sep + Object.entries(resumo).map(function(entry) {
+            const tipo = entry[0], info = entry[1];
+            return '<div style="margin-bottom:3px">' +
+                '<span style="display:inline-block;width:18px;height:2.5px;background:' + info.cor +
+                ';border-radius:2px;margin-right:5px;vertical-align:middle;"></span>' +
+                '<span style="font-size:11px;color:#334155">' + tipo + '</span>' +
+                '</div>';
+        }).join('');
+
+        if (elOffroad) elOffroad.style.display = temTerrestres ? 'block' : 'none';
+    }
+
+    window.filtrarPorUP = async function(codigoUP) {
+        if (!dadosAlocacao) return;
+        if (!codigoUP) {
+            limparCamadas();
+            renderizarClusters(dadosAlocacao.clusters || []);
+            renderizarOcorrencias(dadosAlocacao.ocorrencias || []);
+            if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+            atualizarLegenda({});
+            mostrarStatus('Selecione uma UP para ver as rotas.', 'info');
+            return;
+        }
+        limparCamadas();
+        mostrarStatus('Carregando rotas para ' + codigoUP + '...', 'info');
+
+        const clustersIds = new Set();
+        // resumo por tipo: { cor, alocado, demanda, clusters: Set }
+        const resumo = {};
+
+        // Ocorrência desta UP — usada para demanda e popup
+        const oc = dadosAlocacao.ocorrencias.find(function(o) { return o.codigoUP === codigoUP; });
+
+        // 1ª passagem: coletar planos e disparar fetches OSRM em paralelo
+        const planos = [];
+
+        dadosAlocacao.alocacoesPorTipo.forEach(function(tipoData) {
+            const rotasUP = tipoData.rotas.filter(function(r) { return r.codigoUP === codigoUP; });
+            if (!rotasUP.length) return;
+
+            const tipo = tipoData.tipoRecurso;
+            const cor = CORES_TIPO[tipo] || '#004AAD';
+            const demanda = (oc && oc.demandas && oc.demandas[tipo]) ? oc.demandas[tipo] : 0;
+
+            if (!resumo[tipo]) resumo[tipo] = { cor, alocado: 0, demanda, clusters: new Set() };
+
+            rotasUP.forEach(function(rota) {
+                clustersIds.add(rota.clusterId);
+                resumo[tipo].alocado += rota.quantidade;
+                resumo[tipo].clusters.add(rota.clusterId);
+
+                const segInfo = (rota.segmentos || []).map(function(seg) {
+                    let osrmPromise = null;
+                    if (seg.tipo === 'on-road' && seg.coordenadas.length === 2) {
+                        const lat1 = seg.coordenadas[0][0], lon1 = seg.coordenadas[0][1];
+                        const lat2 = seg.coordenadas[1][0], lon2 = seg.coordenadas[1][1];
+                        osrmPromise = fetchOsrmGeometry(lat1, lon1, lat2, lon2);
+                    }
+                    return { seg, osrmPromise };
+                });
+                planos.push({ tipo, cor, rota, segInfo });
+            });
+        });
+
+        // Aguarda todas as fetches OSRM antes de desenhar
+        await Promise.all(planos.flatMap(function(p) {
+            return p.segInfo.map(function(s) { return s.osrmPromise || Promise.resolve(null); });
+        }));
+
+        // 2ª passagem: desenhar rotas com geometria final
+        for (const { tipo, cor, rota, segInfo } of planos) {
+            const popup =
+                '<b>' + tipo + '</b><br>' +
+                rota.quantidade + ' unidade' + (rota.quantidade !== 1 ? 's' : '') +
+                ' de Cluster ' + rota.clusterId + ' → UP ' + rota.codigoUP + '<br>' +
+                '<span style="color:' + (CORES_SEVERIDADE[rota.severidade] || '#555') + '">' +
+                'Severidade: ' + rota.severidade + '</span>';
+
+            for (const { seg, osrmPromise } of segInfo) {
+                let latlngs;
+                if (osrmPromise) {
+                    const osrmCoords = await osrmPromise;
+                    latlngs = (osrmCoords && osrmCoords.length > 2)
+                        ? osrmCoords
+                        : seg.coordenadas.map(function(c) { return [c[0], c[1]]; });
+                } else {
+                    latlngs = seg.coordenadas.map(function(c) { return [c[0], c[1]]; });
+                }
+                const isOffRoad = seg.tipo === 'off-road';
+                L.polyline(latlngs, {
+                    color: isOffRoad ? '#94a3b8' : cor,
+                    weight: isOffRoad ? 1.5 : 3,
+                    dashArray: isOffRoad ? '5,5' : null,
+                    opacity: isOffRoad ? 0.6 : 0.9
+                }).bindPopup(popup).addTo(layerRotas);
+            }
+        }
+
+        // Clusters com rotas para esta UP
+        dadosAlocacao.clusters
+            .filter(function(c) { return clustersIds.has(c.id); })
+            .forEach(function(c) {
+                const tiposNoCluster = Object.entries(resumo)
+                    .filter(function(e) { return e[1].clusters.has(c.id); })
+                    .map(function(e) {
+                        return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
+                            e[1].cor + ';margin-right:3px"></span>' + e[0];
+                    }).join('<br>');
+                const rastList = c.rastreadores.map(function(r) {
+                    return '<li>' + r.nome + ' (' + r.tipo + ')</li>';
+                }).join('');
+                const circle = L.circleMarker([c.latitude, c.longitude], {
+                    radius: 10, fillColor: '#3b82f6', color: '#1e40af', weight: 2, fillOpacity: 0.7
+                });
+                circle.bindPopup(
+                    '<b>Cluster ' + c.id + '</b> (' + c.numRastreadores + ' rastreadores)<br>' +
+                    '<hr style="margin:4px 0">' + tiposNoCluster +
+                    '<ul style="margin:4px 0;padding-left:16px;font-size:10px">' + rastList + '</ul>'
+                );
+                layerClusters.addLayer(circle);
+            });
+
+        // Ocorrência selecionada com resumo de atendimento
+        if (oc) {
+            const corSev = CORES_SEVERIDADE[oc.severidade] || '#6b7280';
+            const demandaStr = Object.entries(resumo).map(function(e) {
+                const pct = e[1].demanda > 0 ? Math.round(100 * e[1].alocado / e[1].demanda) : 100;
+                const corPct = pct >= 100 ? '#16a34a' : pct >= 50 ? '#d97706' : '#dc2626';
+                return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
+                    e[1].cor + ';margin-right:3px"></span>' +
+                    e[0] + ': ' + e[1].alocado + '/' + e[1].demanda +
+                    ' <span style="color:' + corPct + ';font-weight:600">(' + pct + '%)</span>';
+            }).join('<br>');
+            const circle = L.circleMarker([oc.latitude, oc.longitude], {
+                radius: 12, fillColor: corSev, color: '#fff', weight: 2, fillOpacity: 0.95
+            });
+            circle.bindPopup(
+                '<b>UP ' + oc.codigoUP + '</b> &nbsp;' +
+                '<span style="color:' + corSev + ';font-weight:600">' + oc.severidade + '</span><br>' +
+                '<hr style="margin:4px 0"><b style="font-size:10px">Atendimento:</b><br>' + demandaStr
+            );
+            layerOcorrencias.addLayer(circle);
+        }
+
+        // Zoom
+        const pts = dadosAlocacao.clusters
+            .filter(function(c) { return clustersIds.has(c.id); })
+            .map(function(c) { return [c.latitude, c.longitude]; });
+        if (oc) pts.push([oc.latitude, oc.longitude]);
+        if (pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.2));
+
+        atualizarLegenda(resumo);
+
+        // Status bar: resumo de atendimento por tipo
+        const statusParts = Object.entries(resumo).map(function(e) {
+            return e[0] + ': ' + e[1].alocado + '/' + e[1].demanda + ' un.';
+        });
+        mostrarStatus(codigoUP + ' (' + (oc ? oc.severidade : '') + ') — ' + statusParts.join(' · '), 'info');
+    };
+
+    function carregarAlocacao() {
+        if (!leafletMap) return;
+        const sel = document.getElementById('select-up');
+        if (sel) { sel.disabled = true; sel.innerHTML = '<option value="">Carregando alocação...</option>'; }
+        mostrarStatus('Calculando alocação...', 'info');
+
+        fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+        .then(function(res) {
+            if (!res.ok) throw new Error('Erro HTTP ' + res.status);
+            return res.json();
+        })
+        .then(function(data) {
+            if (data.erro) throw new Error(data.erro);
+            dadosAlocacao = data;
+            popularSelectUP(data.ocorrencias || []);
+            renderizarClusters(data.clusters || []);
+            renderizarOcorrencias(data.ocorrencias || []);
+            if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+            mostrarStatus('Selecione uma UP para ver as rotas.', 'info');
+        })
+        .catch(function(err) {
+            console.error('Erro na alocação:', err);
+            mostrarStatus('Erro ao carregar alocação: ' + err.message, 'erro');
+            if (sel) { sel.disabled = false; sel.innerHTML = '<option value="">Erro — recarregue</option>'; }
+        });
     }
 
     function updateCharts() {
@@ -505,10 +835,13 @@
         });
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        updateCharts();
-        hydrateSeverityTooltips();
-        attachBarSelection();
-        ensureLeaflet(initLiveMap);
+    // A página é injetada via innerHTML após o DOMContentLoaded do documento principal,
+    // então o evento nunca dispara. Executamos diretamente.
+    updateCharts();
+    hydrateSeverityTooltips();
+    attachBarSelection();
+    ensureLeaflet(function() {
+        initLiveMap();
+        carregarAlocacao();
     });
 </script>

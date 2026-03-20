@@ -112,4 +112,6 @@ public class No {
     public void adicionarAresta(Aresta aresta) {
         arestas.add(aresta);
     }
+
+
 }

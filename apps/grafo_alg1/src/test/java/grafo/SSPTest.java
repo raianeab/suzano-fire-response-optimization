@@ -156,10 +156,12 @@ public class SSPTest {
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1, c2), "Aviao");
 
+        // Com fluxo em bloco: C1 envia 2 de uma vez (sua capacidade),
+        // C2 complementa com 1. O representante de C1 é r1 (ID=1L),
+        // o representante de C2 é r3 (ID=3L).
         assertEquals(3, totalAlocadoParaUP(resultado, 10L));
-        assertEquals(1, resultado.getQuantidadeAlocada(1L, 10L));
-        assertEquals(1, resultado.getQuantidadeAlocada(2L, 10L));
-        assertEquals(1, resultado.getQuantidadeAlocada(3L, 10L));
+        assertEquals(2, resultado.getQuantidadeAlocada(1L, 10L)); // C1 enviou 2
+        assertEquals(1, resultado.getQuantidadeAlocada(3L, 10L)); // C2 complementou 1
     }
 
     @Test

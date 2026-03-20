@@ -199,7 +199,13 @@ O SSP é um algoritmo clássico para Fluxo de Custo Mínimo (Ahuja, Magnanti e O
 
 **Sem Bellman-Ford:** como o grafo é bipartido e arestas reversas nunca são criadas (o algoritmo nunca desfaz alocações), custos negativos nunca ocorrem.
 
-### 5.4 Implementação do SSP
+### 5.4 Característica gulosa e impacto na alocação
+
+O SSP é um algoritmo **guloso** — processa ocorrências em ordem de severidade e, em cada iteração, aloca o cluster mais próximo disponível. Isso garante que ocorrências de alta severidade sejam atendidas primeiro, mas pode resultar em menor volume total alocado em cenários de alta escassez: um cluster pode ser consumido por uma UP prioritária, deixando outras UPs sem recurso mesmo que uma distribuição global pudesse atender ambas.
+
+Essa característica é uma troca consciente: o SSP garante prioridade absoluta por severidade ao custo de menor utilização total do estoque disponível em cenários de escassez severa.
+
+### 5.5 Implementação do SSP
 
 ```java
 public ResultadoAlocacao executar(Grafo g, List<Cluster> clusters, String tipoRecurso) {
@@ -224,19 +230,16 @@ public ResultadoAlocacao executar(Grafo g, List<Cluster> clusters, String tipoRe
             Cluster cluster = clusterPorId.get(aresta.getRastreadorId());
             if (cluster == null) continue;
 
-            // Fluxo em bloco: envia o máximo possível de uma vez
             int fluxo = Math.min(aresta.getCapacidadeResidual(), destino.getDemanda());
 
-            // Rastreador representativo para o output
             Rastreadores representante = cluster.getRastreadores().stream()
-                    .filter(r -> r.isDisponivel() && r.atendeRecurso(tipoRecurso))
+                    .filter(r -> r.atendeRecurso(tipoRecurso))
                     .findFirst().orElse(null);
             if (representante == null) continue;
 
             aresta.setFluxo(aresta.getFluxo() + fluxo);
             destino.setDemanda(destino.getDemanda() - fluxo);
 
-            // Marca rastreadores individuais como alocados internamente
             int marcados = 0;
             for (Rastreadores r : cluster.getRastreadores()) {
                 if (marcados >= fluxo) break;
@@ -265,7 +268,7 @@ public ResultadoAlocacao executar(Grafo g, List<Cluster> clusters, String tipoRe
 }
 ```
 
-### 5.5 Estrutura de arquivos
+### 5.6 Estrutura de arquivos
 
 ```
 /apps/grafo_alg1/src/main/java/grafo/
@@ -349,7 +352,7 @@ OC1 (Alta) foi totalmente atendida por C1 em uma única iteração (fluxo em blo
 
 ### 6.3 Resultados com dados reais — 3 cenários de carga
 
-Execução com 541 rastreadores sintéticos, 12 clusters, filtro aereo=600 km e terrestre=400 km. Três cenários foram definidos para cobrir diferentes proporções de escassez e permitir comparação futura com o Network Simplex.
+Execução com 541 rastreadores sintéticos, 12 clusters, filtro aereo=600 km e terrestre=400 km. Três cenários foram definidos para cobrir diferentes proporções de escassez.
 
 **Estoque disponível dentro do raio configurado:**
 
@@ -364,41 +367,41 @@ Execução com 541 rastreadores sintéticos, 12 clusters, filtro aereo=600 km e 
 
 **Tabela 1 — Cenário 1: 10 ocorrências, demanda alta por UP**
 
-| Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Tempo |
-|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 91 | 1 | 9 | 0 | 35 ms |
-| Helicóptero | 50 | 45 | 70 | 4 | 6 | 0 | 0 ms |
-| Veículo 4x4 | 88 | 56 | 117 | 3 | 5 | 2 | 1 ms |
-| Veículo 4x2 | 101 | 73 | 140 | 2 | 5 | 3 | 1 ms |
-| Veículo Pipa | 137 | 96 | 178 | 2 | 5 | 3 | 0 ms |
-| Veículo Multi Uso | 99 | 62 | 126 | 2 | 5 | 3 | 0 ms |
-| **Total** | **541** | **386** | **722** | **14** | **35** | **11** | **99 ms** |
+| Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
+|---|---|---|---|---|---|---|---|---|
+| Avião | 66 | 54 | 91 | 1 | 9 | 0 | 18.413 | 22 ms |
+| Helicóptero | 50 | 45 | 70 | 4 | 6 | 0 | 16.521 | 1 ms |
+| Veículo 4x4 | 88 | 56 | 117 | 3 | 5 | 2 | 17.329 | 1 ms |
+| Veículo 4x2 | 101 | 73 | 140 | 2 | 5 | 3 | 23.234 | 1 ms |
+| Veículo Pipa | 137 | 96 | 178 | 2 | 5 | 3 | 29.526 | 0 ms |
+| Veículo Multi Uso | 99 | 62 | 126 | 2 | 5 | 3 | 19.196 | 1 ms |
+| **Total** | **541** | **386** | **722** | **14** | **35** | **11** | — | **27 ms** |
 
 ALERTAs no Cenário 1: T6CV, T6CN e T8BI para recursos terrestres — UPs sem nenhum cluster dentro de 400 km.
 
 **Tabela 2 — Cenário 2: 30 ocorrências, demanda média por UP**
 
-| Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Tempo |
-|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 74 | 20 | 6 | 4 | 1 ms |
-| Helicóptero | 50 | 45 | 73 | 16 | 6 | 8 | 1 ms |
-| Veículo 4x4 | 88 | 61 | 113 | 13 | 7 | 10 | 1 ms |
-| Veículo 4x2 | 101 | 75 | 126 | 16 | 7 | 7 | 1 ms |
-| Veículo Pipa | 137 | 96 | 151 | 16 | 6 | 8 | 2 ms |
-| Veículo Multi Uso | 99 | 70 | 121 | 13 | 7 | 10 | 1 ms |
-| **Total** | **541** | **401** | **658** | **94** | **39** | **47** | **53 ms** |
+| Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
+|---|---|---|---|---|---|---|---|---|
+| Avião | 66 | 54 | 74 | 20 | 6 | 4 | 18.172 | 1 ms |
+| Helicóptero | 50 | 45 | 73 | 16 | 6 | 8 | 15.892 | 1 ms |
+| Veículo 4x4 | 88 | 61 | 113 | 13 | 7 | 10 | 17.755 | 1 ms |
+| Veículo 4x2 | 101 | 75 | 126 | 16 | 7 | 7 | 23.234 | 1 ms |
+| Veículo Pipa | 137 | 96 | 151 | 16 | 6 | 8 | 29.291 | 0 ms |
+| Veículo Multi Uso | 99 | 70 | 121 | 13 | 7 | 10 | 21.922 | 1 ms |
+| **Total** | **541** | **401** | **658** | **94** | **39** | **47** | — | **48 ms** |
 
 **Tabela 3 — Cenário 3: 59 ocorrências, demanda baixa (stress)**
 
-| Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Tempo |
-|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 85 | 37 | 3 | 19 | 0 ms |
-| Helicóptero | 50 | 45 | 87 | 31 | 2 | 26 | 2 ms |
-| Veículo 4x4 | 88 | 51 | 90 | 33 | 5 | 21 | 2 ms |
-| Veículo 4x2 | 101 | 64 | 96 | 40 | 0 | 19 | 1 ms |
-| Veículo Pipa | 137 | 83 | 143 | 33 | 2 | 24 | 1 ms |
-| Veículo Multi Uso | 99 | 58 | 95 | 35 | 3 | 21 | 1 ms |
-| **Total** | **541** | **355** | **596** | **209** | **15** | **130** | **80 ms** |
+| Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
+|---|---|---|---|---|---|---|---|---|
+| Avião | 66 | 54 | 85 | 37 | 3 | 19 | 18.207 | 2 ms |
+| Helicóptero | 50 | 45 | 87 | 31 | 2 | 26 | 15.949 | 1 ms |
+| Veículo 4x4 | 88 | 51 | 90 | 33 | 5 | 21 | 14.612 | 1 ms |
+| Veículo 4x2 | 101 | 64 | 96 | 40 | 0 | 19 | 19.761 | 2 ms |
+| Veículo Pipa | 137 | 83 | 143 | 33 | 2 | 24 | 24.883 | 2 ms |
+| Veículo Multi Uso | 99 | 58 | 95 | 35 | 3 | 21 | 17.936 | 2 ms |
+| **Total** | **541** | **355** | **596** | **209** | **15** | **130** | — | **86 ms** |
 
 **Classificação de atendimento para o front-end:**
 
@@ -441,13 +444,9 @@ Cada linha representa um cluster (identificado pelo rastreador representativo) c
 |---|---|---|---|
 | Ocorrências (U) | 10 | 30 | 59 |
 | Clusters (C) | 12 | 12 | 12 |
-| Tempo total | 99 ms | 53 ms | 80 ms |
+| Tempo total | 27 ms | 48 ms | 86 ms |
 
-O Cenário 1 foi mais lento que os demais apesar de ter menos ocorrências, porque a demanda alta por UP exige mais iterações de complementação entre clusters antes de esgotar o estoque. Nos cenários 2 e 3, a demanda menor por UP é frequentemente coberta por um único cluster em uma iteração, reduzindo o número total de buscas pelo Dijkstra.
-
-### 6.5 Comparação com Network Simplex
-
-A comparação com o algoritmo 2 (Network Simplex) será realizada após sua implementação em `/apps/grafo_alg2`, usando os mesmos três cenários de carga.
+O Cenário 1 apresenta maior tempo por tipo (22 ms para Avião) apesar de ter menos ocorrências, porque a demanda alta por UP exige mais iterações de complementação entre clusters antes de esgotar o estoque. Nos cenários 2 e 3, a demanda menor por UP é frequentemente coberta por um único cluster em uma iteração, reduzindo o número total de buscas pelo Dijkstra.
 
 
 ## 7. Referências

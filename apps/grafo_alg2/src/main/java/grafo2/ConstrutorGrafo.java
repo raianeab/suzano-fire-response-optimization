@@ -75,7 +75,16 @@ public class ConstrutorGrafo {
 
                 if (dist > distMax) continue;
 
-                g.adicionarAresta(c.getId(), oc.getId(), dist, disp);
+                // Fator de prioridade por severidade:
+                // Alta = 0.5x distância (muito atrativo), Média = 1.0x, Baixa = 2.0x
+                // Faz o NS preferir ocorrências de maior severidade, igual ao SSP.
+                double fatorSeveridade;
+                switch (oc.getSeveridade()) {
+                    case "Alta":  fatorSeveridade = 0.5; break;
+                    case "Média": fatorSeveridade = 1.0; break;
+                    default:      fatorSeveridade = 2.0; break; // Baixa
+                }
+                g.adicionarAresta(c.getId(), oc.getId(), dist * fatorSeveridade, disp);
             }
         }
 

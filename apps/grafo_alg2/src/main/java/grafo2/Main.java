@@ -17,8 +17,9 @@ import java.util.*;
  *   simultaneamente, para que clusters compitam entre UPs e a
  *   prioridade por severidade seja respeitada
  *
- * O custo logístico total é impresso por tipo para permitir comparação
- * direta com o SSP — se ambos são ótimos, os custos devem ser iguais.
+ * Custo total: calculado como soma(distância_real × quantidade) via
+ * resultado.getCustoTotal() — distância Haversine sem fator de severidade,
+ * comparável diretamente com o SSP.
  *
  * @author G02
  */
@@ -58,7 +59,6 @@ public class Main {
             "Veículo Pipa", "Veículo Multi Uso"
     };
 
-    // FAIXAS_DEMANDA[cenario][tipo] = {min, max} — idêntico ao alg1
     private static final int[][][] FAIXAS_DEMANDA = {
             { {8, 10}, {6, 8}, {10, 14}, {12, 16}, {16, 20}, {11, 14} },
             { {2,  3}, {2, 3}, { 3,  5}, { 3,  5}, { 4,  6}, { 3,  5} },
@@ -84,11 +84,9 @@ public class Main {
                 upPorCodigo.put(up.getCodigo(), up);
             }
 
-            // DBSCAN — idêntico ao alg1 (raio=5 km, minPts=2)
             DBScan dbscan = new DBScan();
             List<Cluster> clusters = dbscan.executar(rastreadores);
 
-            // Mapa de nomes: clusterId → "Cluster N" para comparação com alg1
             for (Cluster c : clusters)
                 mapaNomes.put(c.getId(), "Cluster " + c.getId());
 
@@ -113,8 +111,8 @@ public class Main {
             System.out.println("\nEstoque por tipo:");
             estoquePorTipo.forEach((t, q) -> System.out.printf("  %-20s: %d%n", t, q));
 
-            String[][]  cenarioUPs    = {UPS_CENARIO_1, UPS_CENARIO_2, UPS_CENARIO_3};
-            String[]    nomesCenarios = {
+            String[][] cenarioUPs = {UPS_CENARIO_1, UPS_CENARIO_2, UPS_CENARIO_3};
+            String[] nomesCenarios = {
                     "CENARIO 1 — 10 ocorrencias, demanda alta",
                     "CENARIO 2 — 30 ocorrencias, demanda media",
                     "CENARIO 3 — 60 ocorrencias, demanda baixa (stress)"
@@ -136,7 +134,6 @@ public class Main {
                 }
                 System.out.println("  Ocorrencias: " + ocorrencias.size());
 
-                // Ordena por severidade — idêntico ao alg1
                 ocorrencias.sort(Comparator.comparingInt(oc -> {
                     switch (oc.getSeveridade()) {
                         case "Alta":  return 0;
@@ -145,7 +142,6 @@ public class Main {
                     }
                 }));
 
-                // Gera demandas com mesma seed do alg1
                 Map<String, Map<Long, Integer>> demandasPorTipo = new LinkedHashMap<>();
                 for (int t = 0; t < TIPOS.length; t++) {
                     int min = FAIXAS_DEMANDA[c][t][0], max = FAIXAS_DEMANDA[c][t][1];
@@ -166,42 +162,33 @@ public class Main {
                     String             tipo    = entrada.getKey();
                     Map<Long, Integer> demandas = entrada.getValue();
 
-                    // Define demandas nas ocorrências
                     for (OcorrenciaIncendio oc : ocorrencias) {
                         oc.getRecursosNecessarios().clear();
                         oc.adicionarRecurso(tipo, demandas.get(oc.getId()));
                     }
 
-                    // Reseta disponibilidade dos rastreadores
                     for (Cluster cl : clusters)
                         cl.getRastreadores().forEach(r -> { if (!r.isDisponivel()) r.liberar(); });
 
                     int  totalDemanda = demandas.values().stream().mapToInt(Integer::intValue).sum();
                     long inicio       = System.currentTimeMillis();
 
-                    // Constrói grafo unificado — todos os clusters e todas as UPs
                     Grafo grafo = construtor.construirGrafoIndividual(
                             clusters, ocorrencias, tipo, distanciaMaxima);
 
-                    // Executa Network Simplex
                     NetworkSimplex ns = new NetworkSimplex(grafo);
                     ResultadoNetworkSimplex resNS = ns.resolver();
 
                     long tempo = System.currentTimeMillis() - inicio;
 
-                    // Monta ResultadoAlocacao no mesmo formato do alg1
                     ResultadoAlocacao resultado = new ResultadoAlocacao();
 
-                    // Registra demandas originais
                     for (OcorrenciaIncendio oc : ocorrencias)
                         resultado.registrarDemandaOriginal(oc.getId(), demandas.get(oc.getId()));
 
-                    // Preenche alocações a partir do resultado do NS
-                    // O nó de origem tem ID do cluster — registra por clusterId
                     for (Map.Entry<Long, Map<Long, Integer>> eCluster : resNS.getAlocacao().entrySet()) {
                         long clusterId = eCluster.getKey();
 
-                        // Encontra o cluster pelo ID
                         Cluster cluster = clusters.stream()
                                 .filter(cl -> cl.getId() == clusterId)
                                 .findFirst().orElse(null);
@@ -212,23 +199,20 @@ public class Main {
                             int  qtd  = eUP.getValue();
                             if (qtd <= 0) continue;
 
-                            // Distância do centroide do cluster à UP
                             OcorrenciaIncendio ocUP = ocorrencias.stream()
                                     .filter(oc -> oc.getId() == upId)
                                     .findFirst().orElse(null);
                             if (ocUP == null) continue;
 
+                            // Distância REAL (sem fator de severidade) para custo comparável ao SSP
                             double dist = calcularHaversine(
                                     cluster.getCentroideLatitude(),
                                     cluster.getCentroideLongitude(),
-                                    ocUP.getLatitude(), ocUP.getLongitude()
-                            );
+                                    ocUP.getLatitude(), ocUP.getLongitude());
 
-                            // Registra por clusterId — mesmo padrão do alg1
                             resultado.adicionarAlocacao(clusterId, upId, qtd);
                             resultado.registrarDistancia(clusterId, upId, dist);
 
-                            // Marca rastreadores alocados internamente no cluster
                             int marcados = 0;
                             for (Rastreadores r : cluster.getRastreadores()) {
                                 if (marcados >= qtd) break;
@@ -239,15 +223,13 @@ public class Main {
                         }
                     }
 
-                    // Registra demandas não atendidas
-                    if (resNS.getDeficit() > 0 || resNS.getStatus() == ResultadoNetworkSimplex.Status.INFACTIVEL) {
-                        for (OcorrenciaIncendio oc : ocorrencias) {
-                            int alocado = resultado.getAlocacoes().values().stream()
-                                    .mapToInt(m -> m.getOrDefault(oc.getId(), 0)).sum();
-                            int demanda = demandas.get(oc.getId());
-                            if (alocado < demanda)
-                                resultado.registrarDemandaNaoAtendida(oc.getId(), demanda - alocado);
-                        }
+                    // Registra déficit
+                    for (OcorrenciaIncendio oc : ocorrencias) {
+                        int alocado = resultado.getAlocacoes().values().stream()
+                                .mapToInt(m -> m.getOrDefault(oc.getId(), 0)).sum();
+                        int demanda = demandas.get(oc.getId());
+                        if (alocado < demanda)
+                            resultado.registrarDemandaNaoAtendida(oc.getId(), demanda - alocado);
                     }
 
                     int ok      = resultado.getUPsAtendidas().size();
@@ -256,12 +238,13 @@ public class Main {
                     int alocado = resultado.getAlocacoes().values().stream()
                             .flatMap(m -> m.values().stream()).mapToInt(Integer::intValue).sum();
 
+                    // Custo real via resultado.getCustoTotal() — distância real × qtd,
+                    // sem fator de severidade, comparável diretamente com o SSP
                     System.out.printf("  %-20s | %-8d | %-8d | %-10d | %-4d | %-7d | %-6d | %-12.2f | %d ms%n",
                             tipo, estoquePorTipo.get(tipo), alocado,
                             totalDemanda, ok, parcial, alerta,
-                            resNS.getCustoTotal(), tempo);
+                            resultado.getCustoTotal(), tempo);
 
-                    // Detalhe de alocações apenas no cenário 1
                     if (c == 0)
                         imprimirAlocacoes(resultado, tipo, mapaNomes, mapaCodigos);
 

@@ -220,28 +220,115 @@
                 const resSummary = data.resources.map(r => `${r.qty} ${r.item.toLowerCase()}`).join(' e ');
                 const now = new Date();
                 const dataHora = `${now.toLocaleDateString('pt-BR')} | ${now.toLocaleTimeString('pt-BR')}`;
+                const occId = `occ-${count}`;
                 const newCard = document.createElement('div');
                 newCard.innerHTML = `
                     <div style="background:#f0f0f0; padding:20px; border-radius:12px; border:1px solid #ddd; width: 100%;">
-                        <p style="margin:0; font-weight:600; color:#444;">Ocorrência ${count++} | ${dataHora}</p>
-                        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-                            <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Base ${data.base}</span>
-                            <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Fazenda ${data.fazenda}</span>
-                            <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">UP ${data.up}</span>
-                            <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Tipo ${data.tipo}</span>
-                            <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Nível ${data.nivel}</span>
-                            <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Recursos: ${resSummary}</span>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div style="flex:1;">
+                                <p style="margin:0; font-weight:600; color:#444;">Ocorrência ${count} | ${dataHora}</p>
+                                <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                                    <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Base ${data.base}</span>
+                                    <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Fazenda ${data.fazenda}</span>
+                                    <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">UP ${data.up}</span>
+                                    <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Tipo ${data.tipo}</span>
+                                    <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Nível ${data.nivel}</span>
+                                    <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Recursos: ${resSummary}</span>
+                                </div>
+                            </div>
+                            <button class="view-more-btn" data-occ-id="${occId}" style="background:#004691; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; margin-left:10px; white-space:nowrap;">Ver mais</button>
                         </div>
-                        <div style="background:#009a60; color:white; padding:10px; border-radius:6px; margin-top:15px; font-size:14px;">Recursos alocados: Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas).</div>
+                        <div id="${occId}-details" class="occ-details-hidden" style="display:none; margin-top:20px;">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; width:100%;">
+                                <div>
+                                    <h4 style="margin:0 0 12px 0; color:#333; font-size:14px; font-weight:600;">Algoritmo 1 - Sucessivos Caminhos Mais Curtos</h4>
+                                    <div style="overflow-x:auto; border:1px solid #ddd; border-radius:8px;">
+                                        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                                            <thead style="background:#e8e8e8;">
+                                                <tr>
+                                                    <th style="padding:10px; text-align:left; border-bottom:1px solid #ddd;">Rastreador</th>
+                                                    <th style="padding:10px; text-align:left; border-bottom:1px solid #ddd;">Recurso</th>
+                                                    <th style="padding:10px; text-align:center; border-bottom:1px solid #ddd;">Qtd</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr style="background:#fff; border-bottom:1px solid #ddd;">
+                                                    <td style="padding:10px;">Rastreador23</td>
+                                                    <td style="padding:10px;">Aeronave Tanque</td>
+                                                    <td style="padding:10px; text-align:center;">1</td>
+                                                </tr>
+                                                <tr style="background:#fff; border-bottom:1px solid #ddd;">
+                                                    <td style="padding:10px;">Rastreador22</td>
+                                                    <td style="padding:10px;">Caminhão Tanque</td>
+                                                    <td style="padding:10px; text-align:center;">2</td>
+                                                </tr>
+                                                <tr style="background:#fff;">
+                                                    <td style="padding:10px;">Rastreador22</td>
+                                                    <td style="padding:10px;">Brigadistas</td>
+                                                    <td style="padding:10px; text-align:center;">3</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 style="margin:0 0 12px 0; color:#333; font-size:14px; font-weight:600;">Algoritmo 2 - Otimização Alternativa</h4>
+                                    <div style="overflow-x:auto; border:1px solid #ddd; border-radius:8px;">
+                                        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                                            <thead style="background:#e8e8e8;">
+                                                <tr>
+                                                    <th style="padding:10px; text-align:left; border-bottom:1px solid #ddd;">Rastreador</th>
+                                                    <th style="padding:10px; text-align:left; border-bottom:1px solid #ddd;">Recurso</th>
+                                                    <th style="padding:10px; text-align:center; border-bottom:1px solid #ddd;">Qtd</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr style="background:#fff; border-bottom:1px solid #ddd;">
+                                                    <td style="padding:10px;">Rastreador15</td>
+                                                    <td style="padding:10px;">Helicóptero</td>
+                                                    <td style="padding:10px; text-align:center;">1</td>
+                                                </tr>
+                                                <tr style="background:#fff; border-bottom:1px solid #ddd;">
+                                                    <td style="padding:10px;">Rastreador18</td>
+                                                    <td style="padding:10px;">Caminhão Pipa</td>
+                                                    <td style="padding:10px; text-align:center;">3</td>
+                                                </tr>
+                                                <tr style="background:#fff;">
+                                                    <td style="padding:10px;">Rastreador05</td>
+                                                    <td style="padding:10px;">Brigadistas</td>
+                                                    <td style="padding:10px; text-align:center;">5</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 `;
                 successContainer.appendChild(newCard);
+
+                const viewBtn = newCard.querySelector('.view-more-btn');
+                const detailsDiv = newCard.querySelector('.occ-details-hidden');
+                viewBtn.addEventListener('click', () => {
+                    if (detailsDiv.style.display === 'none') {
+                        detailsDiv.style.display = 'block';
+                        detailsDiv.classList.remove('occ-details-hidden');
+                        viewBtn.textContent = 'Ver menos';
+                    } else {
+                        detailsDiv.style.display = 'none';
+                        detailsDiv.classList.add('occ-details-hidden');
+                        viewBtn.textContent = 'Ver mais';
+                    }
+                });
+
                 if (formEl._state.toast) {
                     formEl._state.toast.style.display = 'block';
                     setTimeout(() => { formEl._state.toast.style.display = 'none'; }, 2000);
                 }
                 resetForm(formEl);
                 anyAdded = true;
+                count++;
             });
             if (!anyAdded) alert('Preencha ao menos uma ocorrência completa para adicionar.');
         }

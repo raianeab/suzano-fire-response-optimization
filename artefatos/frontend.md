@@ -63,13 +63,13 @@ Para facilitar a execução local durante o desenvolvimento, recomendamos utiliz
 2. Deve exibir: rastreador(es) recomendado(s), recursos terrestres, recursos aéreos
 3. Fonte e tamanho ajustados para leitura rápida sob pressão
 
-<br>
 <div align="center">
-<sub>Figura 1 - GIF da Tela de Cadastro de Ocorrências e Sugestão de Rastreadores </sub>
-<img src="..\artefatos\assets\castradoOcorrencia.gif" width="100%">
-<sub>Fonte: Elaborado pelos autores (2026)</sub>
+  <img src="artefatos/assets/castradoOcorrencia.gif" width="100%">
+  <br>
+  <sub>Figura 1 - GIF da Tela de Cadastro de Ocorrências e Sugestão de Rastreadores</sub>
+  <br>
+  <sub>Fonte: Elaborado pelos autores (2026)</sub>
 </div>
-<br>
 
 #### US003: Visualizar Focos de Incêndio no Mapa com Prioridade Visual
 

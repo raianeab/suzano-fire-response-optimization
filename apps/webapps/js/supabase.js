@@ -1,8 +1,9 @@
-const supabaseUrl = "https://wkugmypjrwsujjohtaay.supabase.co";
+// ─────────────────────────────────────────────────────────────────────────────
+// supabase.js — Configuração central do banco de dados Supabase
+// Todas as páginas do projeto usam window.supabaseClient para operações de BD
+// ─────────────────────────────────────────────────────────────────────────────
 
-const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndrdWdteXBqcndzdWpqb2h0YWF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwODM1ODYsImV4cCI6MjA4ODY1OTU4Nn0.EJpWwJeIUCLriQxSqJgtKDqGcu5SU450VSdArH91-r0";
+const SUPABASE_URL = "https://nnrqsxcbbfdfynfgoxxy.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ucnFzeGNiYmZkZnluZmdveHh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NjUxMjksImV4cCI6MjA4OTQ0MTEyOX0.-KoZ-Qdgz-agxmhKcCqAXrTPSoA71s3q81ocY5qnRHk";
 
-window.supabaseClient = window.supabase.createClient(
-  supabaseUrl,
-  supabaseKey
-);
+window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);

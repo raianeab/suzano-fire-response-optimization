@@ -4,18 +4,23 @@
         .action-buttons { display: flex; gap: 12px; align-items: center; }
         .btn-csv { background: #0a6cc4; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; }
         .btn-csv:hover { background: #095ea8; }
-        .status-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
-        .status-card { border-radius: 8px; text-align: center; padding: 16px 12px; color: #fff; font-weight: 700; }
-        .status-card .percent { font-size: 24px; display: block; line-height: 1.2; }
-        .status-card .status-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.95; }
-        .status-card.red { background: #bf1e1e; }
-        .status-card.amber { background: #a97000; }
-        .status-card.green { background: #0a9b61; }
+        .btn-csv-sm { background: #0a6cc4; color: #fff; border: none; border-radius: 6px; padding: 6px 14px; font-weight: 600; cursor: pointer; font-size: 12px; }
+        .btn-csv-sm:hover { background: #095ea8; }
+        .occ-details { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e5e5; }
+        .algo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 640px) { .algo-grid { grid-template-columns: 1fr; } }
+        .algo-block h4 { margin: 0 0 10px 0; font-size: 13px; font-weight: 600; color: #333; }
+        .algo-table { width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+        .algo-table thead { background: #e8e8e8; }
+        .algo-table th, .algo-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        .algo-table tbody tr:last-child td { border-bottom: none; }
+        .algo-block-footer { margin-top: 8px; display: flex; justify-content: flex-end; }
+        .btn-view-more { background: #004691; color: white; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; }
     </style>
 
     <div class="action-bar">
         <div class="action-buttons">
-            <button class="btn-csv">Exportar CSV</button>
+            <button class="btn-csv" id="btn-export-all">Exportar CSV</button>
         </div>
         <span class="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
     </div>
@@ -39,92 +44,217 @@
         </div>
     </div>
 
-    <div class="status-summary">
-        <div class="status-card red">
-            <span class="percent">25%</span>
-            <span class="status-label">Em combate</span>
-        </div>
-        <div class="status-card amber">
-            <span class="percent">25%</span>
-            <span class="status-label">Em supervisão</span>
-        </div>
-        <div class="status-card green">
-            <span class="percent">50%</span>
-            <span class="status-label">Encerrado</span>
-        </div>
-    </div>
-
-    <div class="occurrence-list">
-        <div class="occurrence-card">
-            <div class="occurrence-header">
-                <strong>Ocorrência 4</strong> | Fevereiro, 24 2026 | 17:23
-            </div>
-            <div class="tag-row">
-                <span class="tag gray">UP49</span>
-                <span class="tag gray">Núcleo RJ</span>
-                <span class="tag gray">Fazenda Ovelha</span>
-                <span class="tag gray">Tipo Rasteiro</span>
-                <span class="tag gray">Nível Alto</span>
-                <span class="tag gray">Recursos necessários: 1 aeronave, 2 caminhões e 3 brigadistas</span>
-            </div>
-            <div class="status-row">
-                <div class="tag green-info">Recursos alocados: Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas).</div>
-                <div class="status-badge red">Em Combate <span class="arrow-down"></span></div>
-            </div>
-        </div>
-
-        <div class="occurrence-card">
-            <div class="occurrence-header">
-                <strong>Ocorrência 3</strong> | Fevereiro, 24 2026 | 17:23
-            </div>
-            <div class="tag-row">
-                <span class="tag gray">UP50</span>
-                <span class="tag gray">Núcleo MS</span>
-                <span class="tag gray">Fazenda Abelha</span>
-                <span class="tag gray">Tipo Rasteiro</span>
-                <span class="tag gray">Nível Alto</span>
-                <span class="tag gray">Recursos necessários: 1 aeronave, 2 caminhões e 3 brigadistas</span>
-            </div>
-            <div class="status-row">
-                <div class="tag green-info">Recursos alocados: Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas).</div>
-                <div class="status-badge green">Encerrado <span class="arrow-down"></span></div>
-            </div>
-        </div>
-
-        <div class="occurrence-card">
-            <div class="occurrence-header">
-                <strong>Ocorrência 2</strong> | Fevereiro, 24 2026 | 17:23
-            </div>
-            <div class="tag-row">
-                <span class="tag gray">UP42</span>
-                <span class="tag gray">Núcleo SP</span>
-                <span class="tag gray">Fazenda Abelha</span>
-                <span class="tag gray">Tipo Rasteiro</span>
-                <span class="tag gray">Nível Alto</span>
-                <span class="tag gray">Recursos necessários: 1 aeronave, 2 caminhões e 3 brigadistas</span>
-            </div>
-            <div class="status-row">
-                <div class="tag green-info">Recursos alocados: Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas).</div>
-                <div class="status-badge orange">Em Supervisão <span class="arrow-down"></span></div>
-            </div>
-        </div>
-
-        <div class="occurrence-card">
-            <div class="occurrence-header">
-                <strong>Ocorrência 1</strong> | Fevereiro, 23 2026 | 15:45
-            </div>
-            <div class="tag-row">
-                <span class="tag gray">UP33</span>
-                <span class="tag gray">Núcleo MT</span>
-                <span class="tag gray">Fazenda Rio Azul</span>
-                <span class="tag gray">Tipo Aéreo</span>
-                <span class="tag gray">Nível Médio</span>
-                <span class="tag gray">Recursos necessários: 1 aeronave, 1 caminhão e 2 brigadistas</span>
-            </div>
-            <div class="status-row">
-                <div class="tag green-info">Recursos alocados: Rastreador12 (1 aeronave) e Rastreador05 (1 caminhão e 2 brigadistas).</div>
-                <div class="status-badge green">Encerrado <span class="arrow-down"></span></div>
-            </div>
-        </div>
-    </div>
+    <div class="occurrence-list" id="occurrence-list"></div>
 </div>
+
+<script>
+(function () {
+
+    // ── Dados de ocorrências com resultados dos algoritmos ────────────
+    var occurrences = [
+        {
+            id: 4,
+            label: 'Ocorrência 4',
+            date: 'Fevereiro, 24 2026 | 17:23',
+            tags: ['UP49', 'Núcleo RJ', 'Fazenda Ovelha', 'Tipo Rasteiro', 'Nível Alto'],
+            recursos: '1 aeronave, 2 caminhões e 3 brigadistas',
+            alocados: 'Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas)',
+            status: 'Em Combate',
+            algo1: [
+                { rastreador: 'Rastreador23', recurso: 'Aeronave Tanque', qtd: 1 },
+                { rastreador: 'Rastreador22', recurso: 'Caminhão Tanque', qtd: 2 },
+                { rastreador: 'Rastreador22', recurso: 'Brigadistas', qtd: 3 }
+            ],
+            algo2: [
+                { rastreador: 'Rastreador15', recurso: 'Helicóptero', qtd: 1 },
+                { rastreador: 'Rastreador18', recurso: 'Caminhão Pipa', qtd: 2 },
+                { rastreador: 'Rastreador05', recurso: 'Brigadistas', qtd: 3 }
+            ]
+        },
+        {
+            id: 3,
+            label: 'Ocorrência 3',
+            date: 'Fevereiro, 24 2026 | 17:23',
+            tags: ['UP50', 'Núcleo MS', 'Fazenda Abelha', 'Tipo Rasteiro', 'Nível Alto'],
+            recursos: '1 aeronave, 2 caminhões e 3 brigadistas',
+            alocados: 'Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas)',
+            status: 'Encerrado',
+            algo1: [
+                { rastreador: 'Rastreador23', recurso: 'Aeronave Tanque', qtd: 1 },
+                { rastreador: 'Rastreador22', recurso: 'Caminhão Tanque', qtd: 2 },
+                { rastreador: 'Rastreador22', recurso: 'Brigadistas', qtd: 3 }
+            ],
+            algo2: [
+                { rastreador: 'Rastreador10', recurso: 'Helicóptero', qtd: 1 },
+                { rastreador: 'Rastreador07', recurso: 'Caminhão Pipa', qtd: 2 },
+                { rastreador: 'Rastreador03', recurso: 'Brigadistas', qtd: 3 }
+            ]
+        },
+        {
+            id: 2,
+            label: 'Ocorrência 2',
+            date: 'Fevereiro, 24 2026 | 17:23',
+            tags: ['UP42', 'Núcleo SP', 'Fazenda Abelha', 'Tipo Rasteiro', 'Nível Alto'],
+            recursos: '1 aeronave, 2 caminhões e 3 brigadistas',
+            alocados: 'Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas)',
+            status: 'Em Supervisão',
+            algo1: [
+                { rastreador: 'Rastreador20', recurso: 'Aeronave Tanque', qtd: 1 },
+                { rastreador: 'Rastreador14', recurso: 'Caminhão Tanque', qtd: 2 },
+                { rastreador: 'Rastreador09', recurso: 'Brigadistas', qtd: 3 }
+            ],
+            algo2: [
+                { rastreador: 'Rastreador11', recurso: 'Helicóptero', qtd: 1 },
+                { rastreador: 'Rastreador06', recurso: 'Caminhão Pipa', qtd: 2 },
+                { rastreador: 'Rastreador01', recurso: 'Brigadistas', qtd: 3 }
+            ]
+        },
+        {
+            id: 1,
+            label: 'Ocorrência 1',
+            date: 'Fevereiro, 23 2026 | 15:45',
+            tags: ['UP33', 'Núcleo MT', 'Fazenda Rio Azul', 'Tipo Aéreo', 'Nível Médio'],
+            recursos: '1 aeronave, 1 caminhão e 2 brigadistas',
+            alocados: 'Rastreador12 (1 aeronave) e Rastreador05 (1 caminhão e 2 brigadistas)',
+            status: 'Encerrado',
+            algo1: [
+                { rastreador: 'Rastreador12', recurso: 'Aeronave Tanque', qtd: 1 },
+                { rastreador: 'Rastreador05', recurso: 'Caminhão Tanque', qtd: 1 },
+                { rastreador: 'Rastreador05', recurso: 'Brigadistas', qtd: 2 }
+            ],
+            algo2: [
+                { rastreador: 'Rastreador08', recurso: 'Helicóptero', qtd: 1 },
+                { rastreador: 'Rastreador02', recurso: 'Caminhão Pipa', qtd: 1 },
+                { rastreador: 'Rastreador04', recurso: 'Brigadistas', qtd: 2 }
+            ]
+        }
+    ];
+
+    // ── CSV helpers ───────────────────────────────────────────────────
+    function escapeCSV(val) {
+        var s = String(val == null ? '' : val);
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+            return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+    }
+
+    function rowToCSV(cols) {
+        return cols.map(escapeCSV).join(',');
+    }
+
+    function downloadCSV(filename, rows) {
+        var content = rows.map(rowToCSV).join('\n');
+        var blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function algoToCSVRows(occ, algoKey, algoLabel) {
+        var rows = [['Ocorrência', 'Data/Hora', 'UP', 'Tipo', 'Nível', 'Status', 'Algoritmo', 'Rastreador', 'Recurso', 'Qtd']];
+        var upTag = occ.tags.find(function(t){ return t.startsWith('UP'); }) || '';
+        var tipoTag = occ.tags.find(function(t){ return t.startsWith('Tipo'); }) || '';
+        var nivelTag = occ.tags.find(function(t){ return t.startsWith('Nível'); }) || '';
+        occ[algoKey].forEach(function(r) {
+            rows.push([occ.label, occ.date, upTag, tipoTag, nivelTag, occ.status, algoLabel, r.rastreador, r.recurso, r.qtd]);
+        });
+        return rows;
+    }
+
+    // ── Status badge color ────────────────────────────────────────────
+    function statusBadgeClass(status) {
+        if (status === 'Em Combate') return 'red';
+        if (status === 'Em Supervisão') return 'orange';
+        return 'green';
+    }
+
+    // ── Build algo table HTML ─────────────────────────────────────────
+    function buildAlgoTable(rows) {
+        var trs = rows.map(function(r) {
+            return '<tr><td>' + r.rastreador + '</td><td>' + r.recurso + '</td><td style="text-align:center">' + r.qtd + '</td></tr>';
+        }).join('');
+        return '<table class="algo-table"><thead><tr><th>Rastreador</th><th>Recurso</th><th style="text-align:center">Qtd</th></tr></thead><tbody>' + trs + '</tbody></table>';
+    }
+
+    // ── Render cards ──────────────────────────────────────────────────
+    var list = document.getElementById('occurrence-list');
+
+    occurrences.forEach(function(occ) {
+        var tagsHTML = occ.tags.map(function(t){ return '<span class="tag gray">' + t + '</span>'; }).join('');
+        tagsHTML += '<span class="tag gray">Recursos necessários: ' + occ.recursos + '</span>';
+
+        var bc = statusBadgeClass(occ.status);
+        var card = document.createElement('div');
+        card.className = 'occurrence-card';
+        card.innerHTML =
+            '<div class="occurrence-header"><strong>' + occ.label + '</strong> | ' + occ.date + '</div>' +
+            '<div class="tag-row">' + tagsHTML + '</div>' +
+            '<div class="status-row">' +
+                '<div class="tag green-info">Recursos alocados: ' + occ.alocados + '</div>' +
+                '<div style="display:flex;gap:8px;align-items:center;">' +
+                    '<button class="btn-view-more">Ver mais</button>' +
+                    '<div class="status-badge ' + bc + '">' + occ.status + ' <span class="arrow-down"></span></div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="occ-details">' +
+                '<div class="algo-grid">' +
+                    '<div class="algo-block">' +
+                        '<h4>Algoritmo 1 — Sucessivos Caminhos Mais Curtos</h4>' +
+                        buildAlgoTable(occ.algo1) +
+                        '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo1">Baixar CSV</button></div>' +
+                    '</div>' +
+                    '<div class="algo-block">' +
+                        '<h4>Algoritmo 2 — Otimização Alternativa</h4>' +
+                        buildAlgoTable(occ.algo2) +
+                        '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo2">Baixar CSV</button></div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+
+        // Ver mais toggle
+        var viewBtn = card.querySelector('.btn-view-more');
+        var details = card.querySelector('.occ-details');
+        viewBtn.addEventListener('click', function() {
+            var open = details.style.display === 'block';
+            details.style.display = open ? 'none' : 'block';
+            viewBtn.textContent = open ? 'Ver mais' : 'Ver menos';
+        });
+
+        // CSV por algoritmo
+        card.querySelector('.btn-dl-algo1').addEventListener('click', function() {
+            downloadCSV('occ' + occ.id + '_algo1.csv', algoToCSVRows(occ, 'algo1', 'Algoritmo 1'));
+        });
+        card.querySelector('.btn-dl-algo2').addEventListener('click', function() {
+            downloadCSV('occ' + occ.id + '_algo2.csv', algoToCSVRows(occ, 'algo2', 'Algoritmo 2'));
+        });
+
+        list.appendChild(card);
+    });
+
+    // ── Exportar CSV geral (todas as ocorrências, ambos algoritmos) ───
+    document.getElementById('btn-export-all').addEventListener('click', function() {
+        var header = ['Ocorrência', 'Data/Hora', 'UP', 'Tipo', 'Nível', 'Status', 'Algoritmo', 'Rastreador', 'Recurso', 'Qtd'];
+        var rows = [header];
+
+        occurrences.forEach(function(occ) {
+            var upTag = occ.tags.find(function(t){ return t.startsWith('UP'); }) || '';
+            var tipoTag = occ.tags.find(function(t){ return t.startsWith('Tipo'); }) || '';
+            var nivelTag = occ.tags.find(function(t){ return t.startsWith('Nível'); }) || '';
+
+            occ.algo1.forEach(function(r) {
+                rows.push([occ.label, occ.date, upTag, tipoTag, nivelTag, occ.status, 'Algoritmo 1', r.rastreador, r.recurso, r.qtd]);
+            });
+            occ.algo2.forEach(function(r) {
+                rows.push([occ.label, occ.date, upTag, tipoTag, nivelTag, occ.status, 'Algoritmo 2', r.rastreador, r.recurso, r.qtd]);
+            });
+        });
+
+        downloadCSV('historico_ocorrencias.csv', rows);
+    });
+
+})();
+</script>

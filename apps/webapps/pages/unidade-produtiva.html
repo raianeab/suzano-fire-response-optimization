@@ -1,54 +1,252 @@
 <div class="add-up-container" style="padding: 20px; font-family: 'Inter', sans-serif; color: #333;">
-    
+
     <p style="font-weight: 500; margin-bottom: 10px;">Localização:</p>
     <div style="display: flex; align-items: flex-end; gap: 15px; margin-bottom: 30px;">
         <div style="display: flex; flex-direction: column; gap: 5px;">
             <label for="lat">Latitude</label>
-            <input id="lat" type="text" style="width: 150px; height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px;">
+            <input id="lat" type="number" step="any" placeholder="-23.5" style="width: 150px; height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px;">
         </div>
-        
+
         <div style="display: flex; flex-direction: column; gap: 5px;">
             <label for="lng">Longitude</label>
-            <input id="lng" type="text" style="width: 150px; height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px;">
+            <input id="lng" type="number" step="any" placeholder="-46.6" style="width: 150px; height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px;">
         </div>
-
-        <span style="margin-bottom: 10px; color: #666;">ou</span>
-
-        <button type="button" class="primary-btn" style="height: 42px; padding: 0 25px; background-color: #004691; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">
-            Coletar localização atual
-        </button>
     </div>
 
     <p style="font-weight: 500; margin-bottom: 10px;">Detalhes da UP:</p>
-    <div style="display: flex; align-items: flex-end; gap: 15px; margin-bottom: 30px;">
-        <div style="display: flex; flex-direction: column; gap: 5px; flex-grow: 1;">
-            <label for="name">Nome</label>
-            <input id="name" type="text" placeholder="Nome da Unidade" style="height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px;">
+    <div style="display: flex; align-items: flex-end; gap: 15px; margin-bottom: 30px; flex-wrap: wrap;">
+        <div style="display: flex; flex-direction: column; gap: 5px; flex-grow: 1; min-width: 160px;">
+            <label for="up-code">Código</label>
+            <input id="up-code" type="text" placeholder="Código da Unidade" style="height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px;">
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 5px;">
-            <label for="fazenda">Fazenda</label>
-            <select id="fazenda" style="width: 150px; height: 42px; border-radius: 8px; border: 1px solid #333; padding: 0 10px; background-color: white; cursor: pointer;">
-                <option value="" disabled selected>Urso</option>
-                <option value="fazenda1">Fazenda 1</option>
-                <option value="fazenda2">Fazenda 2</option>
+            <label for="area-ha">Área (ha)</label>
+            <input id="area-ha" type="number" step="any" min="0" placeholder="0.0" style="width: 120px; height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px;">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="select-base">Base</label>
+            <select id="select-base" style="width: 160px; height: 42px; border-radius: 8px; border: 1px solid #333; padding: 0 10px; background-color: white; cursor: pointer;">
+                <option value="">Carregando...</option>
             </select>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 5px;">
-            <label for="base">Base</label>
-            <select id="base" style="width: 150px; height: 42px; border-radius: 8px; border: 1px solid #333; padding: 0 10px; background-color: white; cursor: pointer;">
-                <option value="" disabled selected>SP</option>
-                <option value="base1">Base 1</option>
-                <option value="base2">Base 2</option>
+            <label for="select-nucleo">Núcleo</label>
+            <select id="select-nucleo" disabled style="width: 160px; height: 42px; border-radius: 8px; border: 1px solid #ccc; padding: 0 10px; background-color: #f5f5f5; cursor: not-allowed;">
+                <option value="">Selecione a Base</option>
+            </select>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label for="select-fazenda">Fazenda</label>
+            <select id="select-fazenda" disabled style="width: 160px; height: 42px; border-radius: 8px; border: 1px solid #ccc; padding: 0 10px; background-color: #f5f5f5; cursor: not-allowed;">
+                <option value="">Selecione o Núcleo</option>
             </select>
         </div>
     </div>
 
+    <div id="up-feedback" style="margin-bottom: 12px; font-size: 14px; color: #c0392b; display: none;"></div>
+
     <div style="margin-top: 10px;">
-        <button type="submit" style="width: 220px; height: 45px; background-color: #014999; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 500;">
+        <button id="btn-add-up" type="button" style="width: 220px; height: 45px; background-color: #014999; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 500;">
             Adicionar
         </button>
     </div>
 
 </div>
+
+<script>
+(function () {
+    const sb = window.supabaseClient;
+
+    const selectBase    = document.getElementById('select-base');
+    const selectNucleo  = document.getElementById('select-nucleo');
+    const selectFazenda = document.getElementById('select-fazenda');
+    const inputCode     = document.getElementById('up-code');
+    const inputLat      = document.getElementById('lat');
+    const inputLng      = document.getElementById('lng');
+    const inputArea     = document.getElementById('area-ha');
+    const btnAdd        = document.getElementById('btn-add-up');
+    const feedback      = document.getElementById('up-feedback');
+
+    function showFeedback(msg, color) {
+        feedback.textContent = msg;
+        feedback.style.color = color || '#c0392b';
+        feedback.style.display = 'block';
+    }
+
+    function hideFeedback() {
+        feedback.style.display = 'none';
+    }
+
+    function enableSelect(el, cursor) {
+        el.disabled = false;
+        el.style.backgroundColor = 'white';
+        el.style.borderColor = '#333';
+        el.style.cursor = cursor || 'pointer';
+    }
+
+    function disableSelect(el, placeholder) {
+        el.disabled = true;
+        el.style.backgroundColor = '#f5f5f5';
+        el.style.borderColor = '#ccc';
+        el.style.cursor = 'not-allowed';
+        el.innerHTML = `<option value="">${placeholder}</option>`;
+    }
+
+    function setLoading(el, msg) {
+        el.disabled = true;
+        el.style.backgroundColor = '#f5f5f5';
+        el.innerHTML = `<option value="">${msg || 'Carregando...'}</option>`;
+    }
+
+    // ── Load Bases ────────────────────────────────────────────────────
+    async function loadBases() {
+        setLoading(selectBase, 'Carregando...');
+        const { data, error } = await sb.from('base').select('id, nome').order('nome');
+        if (error) {
+            selectBase.innerHTML = '<option value="">Erro ao carregar</option>';
+            return;
+        }
+        selectBase.innerHTML = '<option value="">Selecione a Base</option>';
+        data.forEach(b => {
+            const opt = document.createElement('option');
+            opt.value = b.id;
+            opt.textContent = b.nome;
+            selectBase.appendChild(opt);
+        });
+        enableSelect(selectBase);
+    }
+
+    // ── Load Nucleos by Base ──────────────────────────────────────────
+    async function loadNucleos(baseId) {
+        setLoading(selectNucleo, 'Carregando...');
+        disableSelect(selectFazenda, 'Selecione o Núcleo');
+
+        const { data, error } = await sb.from('nucleo').select('id, nome').eq('base_id', baseId).order('nome');
+        if (error) {
+            const msg = error.message && error.message.includes('permission')
+                ? 'Sem permissão (verifique RLS)'
+                : 'Erro ao carregar núcleos';
+            disableSelect(selectNucleo, msg);
+            showFeedback('Erro ao carregar núcleos: ' + error.message + ' — adicione uma policy SELECT para anon no Supabase.', '#c0392b');
+            return;
+        }
+        if (!data.length) {
+            disableSelect(selectNucleo, 'Nenhum núcleo nesta base');
+            return;
+        }
+        selectNucleo.innerHTML = '<option value="">Selecione o Núcleo</option>';
+        data.forEach(n => {
+            const opt = document.createElement('option');
+            opt.value = n.id;
+            opt.textContent = n.nome;
+            selectNucleo.appendChild(opt);
+        });
+        enableSelect(selectNucleo);
+    }
+
+    // ── Load Fazendas by Nucleo ───────────────────────────────────────
+    async function loadFazendas(nucleoId) {
+        setLoading(selectFazenda, 'Carregando...');
+
+        const { data, error } = await sb.from('fazenda').select('id, nome').eq('nucleo_id', nucleoId).order('nome');
+        if (error) {
+            const msg = error.message && error.message.includes('permission')
+                ? 'Sem permissão (verifique RLS)'
+                : 'Erro ao carregar fazendas';
+            disableSelect(selectFazenda, msg);
+            showFeedback('Erro ao carregar fazendas: ' + error.message + ' — adicione uma policy SELECT para anon no Supabase.', '#c0392b');
+            return;
+        }
+        if (!data.length) {
+            disableSelect(selectFazenda, 'Nenhuma fazenda neste núcleo');
+            return;
+        }
+        selectFazenda.innerHTML = '<option value="">Selecione a Fazenda</option>';
+        data.forEach(f => {
+            const opt = document.createElement('option');
+            opt.value = f.id;
+            opt.textContent = f.nome;
+            selectFazenda.appendChild(opt);
+        });
+        enableSelect(selectFazenda);
+    }
+
+    // ── Events ────────────────────────────────────────────────────────
+    selectBase.addEventListener('change', function () {
+        hideFeedback();
+        disableSelect(selectNucleo, 'Selecione a Base');
+        disableSelect(selectFazenda, 'Selecione o Núcleo');
+        if (this.value) loadNucleos(this.value);
+    });
+
+    selectNucleo.addEventListener('change', function () {
+        hideFeedback();
+        disableSelect(selectFazenda, 'Selecione o Núcleo');
+        if (this.value) loadFazendas(this.value);
+    });
+
+    selectFazenda.addEventListener('change', function () {
+        hideFeedback();
+    });
+
+    // ── Submit ────────────────────────────────────────────────────────
+    btnAdd.addEventListener('click', async function () {
+        hideFeedback();
+
+        const upCode   = inputCode.value.trim();
+        const lat      = parseFloat(inputLat.value);
+        const lng      = parseFloat(inputLng.value);
+        const area     = parseFloat(inputArea.value);
+        const fazendaId = selectFazenda.value;
+
+        if (!upCode)          return showFeedback('Informe o código da UP.');
+        if (isNaN(lat))       return showFeedback('Informe uma latitude válida.');
+        if (isNaN(lng))       return showFeedback('Informe uma longitude válida.');
+        if (isNaN(area) || area <= 0) return showFeedback('Informe uma área válida (maior que 0).');
+        if (!selectBase.value)    return showFeedback('Selecione a Base.');
+        if (!selectNucleo.value)  return showFeedback('Selecione o Núcleo.');
+        if (!fazendaId)           return showFeedback('Selecione a Fazenda.');
+
+        btnAdd.disabled = true;
+        btnAdd.textContent = 'Salvando...';
+
+        const { error } = await sb.from('up').insert({
+            up: upCode,
+            latitude: lat,
+            longitude: lng,
+            area_ha: area,
+            fazenda_id: fazendaId
+        });
+
+        btnAdd.disabled = false;
+        btnAdd.textContent = 'Adicionar';
+
+        if (error) {
+            if (error.code === '23505') {
+                showFeedback('Já existe uma UP com esse código.');
+            } else {
+                showFeedback('Erro ao salvar: ' + error.message);
+            }
+            return;
+        }
+
+        // Reset form
+        inputCode.value = '';
+        inputLat.value  = '';
+        inputLng.value  = '';
+        inputArea.value = '';
+        selectBase.value = '';
+        disableSelect(selectNucleo, 'Selecione a Base');
+        disableSelect(selectFazenda, 'Selecione o Núcleo');
+
+        showFeedback('UP adicionada com sucesso!', '#14854a');
+    });
+
+    // ── Init ──────────────────────────────────────────────────────────
+    loadBases();
+})();
+</script>

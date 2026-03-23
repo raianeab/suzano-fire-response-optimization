@@ -29,6 +29,7 @@
             wrapper.style.cssText = 'flex:1; background:#fff; padding:25px; border-radius:12px; border:1px solid #ddd; position: relative;';
             wrapper.innerHTML = `
                 <div class="toast" data-role="toast" style="display:none; position:absolute; top:10px; right:25px; background:#00ff9d; color:white; padding:8px 15px; border-radius:6px; font-size:13px; font-weight:600; z-index:100;">Ocorrência Adicionada!</div>
+                <button data-role="delete-card" type="button" style="position:absolute; top:15px; right:15px; background:#999; color:white; border:none; width:28px; height:28px; border-radius:4px; cursor:pointer; font-size:16px; line-height:1; padding:0;">🗑️</button>
 
                 <p class="filter-label" style="font-weight:600; margin-bottom:12px; color:#333;">Detalhes da ocorrência:</p>
 
@@ -111,8 +112,13 @@
             const resTableBody = formEl.querySelector('[data-role="resource-body"]');
             const resInputRow = formEl.querySelector('[data-role="resource-input"]');
             const toast = formEl.querySelector('[data-role="toast"]');
+            const deleteBtn = formEl.querySelector('[data-role="delete-card"]');
 
             let resourceList = [];
+
+            deleteBtn.addEventListener('click', () => {
+                formEl.remove();
+            });
 
             resType.addEventListener('change', () => {
                 const categoria = resType.value;

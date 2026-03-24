@@ -2,10 +2,7 @@
     <style>
         .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
         .action-buttons { display: flex; gap: 12px; align-items: center; }
-        .btn-csv { background: #0a6cc4; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; }
-        .btn-csv:hover { background: #095ea8; }
-        .btn-csv-sm { background: #0a6cc4; color: #fff; border: none; border-radius: 6px; padding: 6px 14px; font-weight: 600; cursor: pointer; font-size: 12px; }
-        .btn-csv-sm:hover { background: #095ea8; }
+
         .status-select-wrapper { position: relative; display: inline-block; }
         .status-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; border: none; background: transparent; color: inherit; font: inherit; padding-right: 32px; cursor: pointer; }
         .status-select option { color: #000; }
@@ -23,9 +20,7 @@
     </style>
 
     <div class="action-bar">
-        <div class="action-buttons">
-            <button class="btn-csv" id="btn-export-all">Exportar CSV</button>
-        </div>
+        <button class="btn-csv">Exportar CSV - Ocorrências</button>
         <span class="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
     </div>
 
@@ -255,7 +250,7 @@
     });
 
     // ── Exportar CSV geral (todas as ocorrências, ambos algoritmos) ───
-    document.getElementById('btn-export-all').addEventListener('click', function() {
+    document.querySelector('.btn-csv').addEventListener('click', function() {
         var header = ['Ocorrência', 'Data/Hora', 'UP', 'Tipo', 'Nível', 'Status', 'Algoritmo', 'Rastreador', 'Recurso', 'Qtd'];
         var rows = [header];
 

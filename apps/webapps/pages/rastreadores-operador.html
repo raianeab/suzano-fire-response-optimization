@@ -1,6 +1,10 @@
 <div class="page-content trackers-page">
+    <div class="action-bar">
+        <button class="btn-csv">Exportar CSV - Rastreadores</button>
+        <span class="last-sync" id="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
+    </div>
     <div class="trackers-header">
-        <h1>Bem-vindo!</h1>
+
         <p class="trackers-lead">Para que o sistema funcione corretamente e forneça alocações de recursos otimizadas de acordo com a realidade atual, é importante que os dados sobre os rastreadores mantenham-se atualizados.</p>
         <p class="trackers-sublead">Abaixo, é possível visualizar as informações sobre os rastreadores que já estão cadastrados, editá-los e adicionar novos rastreadores.</p>
     </div>
@@ -53,6 +57,9 @@
                     </label>
                     <label>Longitude
                         <input type="number" step="0.000001" name="longitude" required placeholder="-48.0000" />
+                    </label>
+                    <label>Fazenda
+                        <input type="text" name="fazenda" required placeholder="" />
                     </label>
                 </div>
             </form>

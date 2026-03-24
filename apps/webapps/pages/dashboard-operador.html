@@ -5,9 +5,8 @@
 
     <div class="widgets-container" id="relatorio-conteudo" style="background: white; padding: 10px;">
         <style>
-            .resource-widget { max-height: 470px; min-height: 470px; overflow: hidden; flex: 1; }
-            .map-widget { flex: 1.5; }
-            .resource-widget .content-wrapper { height: 380px; max-height: 380px; overflow-y: auto; }
+            .resource-widget { max-height: 340px; min-height: 280px; overflow: hidden; }
+            .resource-widget .content-wrapper { height: 230px; max-height: 230px; overflow-y: auto; }
             .resource-widget .content-wrapper.chart-view {
                 display: flex;
                 align-items: center;
@@ -19,16 +18,6 @@
                 width: 100%;
                 max-width: 100%;
                 min-width: 0;
-            }
-            .donut-legend {
-                flex: 1;
-                display: flex;
-                flex-direction: column;
-                gap: 4px;
-                padding: 8px 12px;
-                font-size: 11px;
-                max-height: 110px;
-                overflow-y: auto;
             }
         </style>
         <div class="widget-row top">
@@ -47,6 +36,7 @@
                         <datalist id="dl-ups"></datalist>
                         <input id="filtro-ocorrencia" type="search" list="dl-ocorrencias" placeholder="Ocorrência" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:120px;">
                         <datalist id="dl-ocorrencias"></datalist>
+                        <button id="btn-algoritmo" style="padding:4px 10px;border:1px solid #3b82f6;border-radius:4px;font-size:11px;background:#eff6ff;color:#1e40af;cursor:pointer;font-weight:600;white-space:nowrap;">Algoritmo 1</button>
                         <span style="font-size:10px;color:#64748b;margin-left:4px;white-space:nowrap;">Raio:</span>
                         <input id="filtro-raio-slider" type="range" min="10" max="1000" value="1000" step="10" style="width:90px;cursor:pointer;">
                         <input id="filtro-raio-km" type="number" min="10" max="5000" value="1000" step="10" style="padding:4px 4px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:55px;text-align:center;">
@@ -88,91 +78,84 @@
                 </div>
             </div>
 
-            <div class="widget-card resource-widget" id="alocados">
-                <div class="card-title-row">
-                    <h3>Recursos alocados</h3>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="widget-card resource-widget" id="disponiveis">
+                    <div class="card-title-row">
+                        <h3>Recursos disponíveis</h3>
+                        <div class="view-toggles">
+                            <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
+                            <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
+                        </div>
+                    </div>
+
+                    <div class="content-wrapper table-view" style="display: none;">
+                        <table class="resources-table">
+                            <thead>
+                                <tr><th>Tipo</th><th>Quantidade</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div class="content-wrapper chart-view">
+                        <canvas class="donut-chart" width="110" height="110" style="flex-shrink: 0;"></canvas>
+                        <div class="donut-legend"></div>
+                    </div>
                 </div>
 
-                <div class="content-wrapper table-view" style="display: none;">
-                    <table class="resources-table">
-                        <thead>
-                            <tr><th>Tipo</th><th>Quantidade</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Avião</td><td>10</td></tr>
-                            <tr><td>Helicóptero</td><td>5</td></tr>
-                            <tr><td>Brigadista fixo</td><td>2</td></tr>
-                            <tr><td>Brigadista spot</td><td>7</td></tr>
-                            <tr><td>Veículo pipa fixo</td><td>4</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="content-wrapper chart-view">
-                    <canvas class="donut-chart" width="110" height="110" style="flex-shrink: 0;"></canvas>
-                    <div class="donut-legend"></div>
-                </div>
-            </div>
-
-            <div class="widget-card resource-widget" id="disponiveis">
-                <div class="card-title-row">
-                    <h3>Recursos disponíveis</h3>
-                </div>
-
-                <div class="content-wrapper table-view" style="display: none;">
-                    <table class="resources-table">
-                        <thead>
-                            <tr><th>Tipo</th><th>Quantidade</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Avião</td><td>2</td></tr>
-                            <tr><td>Helicóptero</td><td>1</td></tr>
-                            <tr><td>Brigadista fixo</td><td>8</td></tr>
-                            <tr><td>Brigadista spot</td><td>12</td></tr>
-                            <tr><td>Veículo pipa fixo</td><td>5</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="content-wrapper chart-view">
-                    <canvas class="donut-chart" width="110" height="110" style="flex-shrink: 0;"></canvas>
-                    <div class="donut-legend"></div>
+                <div class="widget-card" id="status-ocorrencias" style="min-height:100px;">
+                    <h3 style="margin-bottom:8px;font-size:13px;">Status das ocorrências</h3>
+                    <style>
+                        .status-mini { display: flex; gap: 8px; }
+                        .status-mini-card { flex:1; border-radius:6px; text-align:center; padding:10px 6px; color:#fff; font-weight:700; }
+                        .status-mini-card .sm-pct { font-size:20px; display:block; line-height:1.2; }
+                        .status-mini-card .sm-label { font-size:10px; text-transform:uppercase; letter-spacing:0.3px; opacity:0.95; }
+                        .status-mini-card .sm-count { font-size:10px; opacity:0.85; }
+                        .status-mini-card.sm-red { background:#bf1e1e; }
+                        .status-mini-card.sm-amber { background:#a97000; }
+                        .status-mini-card.sm-green { background:#0a9b61; }
+                    </style>
+                    <div class="status-mini" id="status-mini-cards">
+                        <div class="status-mini-card sm-red"><span class="sm-pct">--</span><span class="sm-label">Em combate</span></div>
+                        <div class="status-mini-card sm-amber"><span class="sm-pct">--</span><span class="sm-label">Em supervisão</span></div>
+                        <div class="status-mini-card sm-green"><span class="sm-pct">--</span><span class="sm-label">Encerrado</span></div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="widget-row bottom" style="flex: none; min-height: 320px; margin-bottom: 20px;">
             <div class="widget-card full-width" style="height: 100%;">
-                <h3>Tempo de duração dos incêndios por ocorrência</h3>
+                <h3>Distribuição de severidade dos incêndios</h3>
 
                 <style>
-                    .duration-chart-container {
+                    .severity-chart-container {
                         display: flex; height: 230px; margin-top: 20px; padding-bottom: 25px;
                     }
-                    .y-axis-duration {
+                    .y-axis {
                         display: flex; flex-direction: column; justify-content: space-between;
                         padding-right: 15px; padding-bottom: 0; font-size: 11px; color: #64748b; font-weight: 500;
                     }
-                    .duration-bar-chart {
+                    .bar-chart {
                         flex: 1; display: flex; align-items: flex-end; justify-content: space-between;
                         border-left: 2px solid #cbd5e1; border-bottom: 2px solid #cbd5e1;
                         position: relative; padding: 0 10px; margin: 0;
                     }
-                    .duration-bar-chart::before { display: none !important; }
-                    .duration-bar-col {
+                    .bar-chart::before { display: none !important; }
+                    .bar-col {
                         flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;
                         height: 100%; justify-content: flex-end;
                     }
-                    .duration-bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; cursor: pointer; transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1), filter 0.15s ease, transform 0.15s ease; }
-                    .duration-bar.r { background: #ef4444; }
-                    .duration-bar.o { background: #f97316; }
-                    .duration-bar.y { background: #facc15; }
-                    .duration-bar-col label {
+                    .bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; cursor: pointer; transition: box-shadow 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
+                    .bar.r { background: #ef4444; }
+                    .bar.o { background: #f97316; }
+                    .bar.y { background: #facc15; }
+                    .bar-col label {
                         position: absolute; bottom: -25px; font-size: 10px; color: #64748b;
                         width: 100%; text-align: center; transform: none !important;
                     }
-                    .duration-bar { position: relative; }
-                    .duration-bar::after {
+                    .bar { position: relative; }
+                    .bar::after {
                         content: attr(data-value);
                         position: absolute; bottom: 100%; left: 50%;
                         transform: translate(-50%, -6px);
@@ -183,39 +166,38 @@
                         pointer-events: none; transition: opacity 0.12s ease, transform 0.12s ease;
                         white-space: nowrap;
                     }
-                    .duration-bar:hover::after { opacity: 1; transform: translate(-50%, -10px); }
-                    .duration-bar.selected {
-                        box-shadow: 0 0 0 2px rgba(14,165,233,0.5), 0 0 0 4px rgba(14,165,233,0.15);
-                        background: #0ea5e9 !important;
+                    .bar:hover::after { opacity: 1; transform: translate(-50%, -10px); }
+                    .bar.selected {
+                        box-shadow: 0 0 0 3px rgba(14,165,233,0.9), 0 0 0 7px rgba(14,165,233,0.25);
+                        outline: 2px solid rgba(14,165,233,0.9); outline-offset: 2px;
+                        filter: brightness(1.05); background: #0ea5e9 !important;
                     }
                 </style>
 
-                <div class="duration-chart-container">
-                    <div class="y-axis-duration">
-                        <span>7d</span>
-                        <span>3.5d</span>
-                        <span>0d</span>
+                <div class="severity-chart-container">
+                    <div class="y-axis">
+                        <span>Alto</span>
+                        <span>Médio</span>
+                        <span>Baixo</span>
                     </div>
-                    <div class="duration-bar-chart">
-                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="1" style="height: 15%; background:#ef4444;"></div><label>OC1</label></div>
-                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="1.5" style="height: 25%; background:#ef4444;"></div><label>OC2</label></div>
-                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="3" style="height: 50%; background:#f97316;"></div><label>OC3</label></div>
-                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="6" style="height: 95%; background:#ef4444;"></div><label>OC4</label></div>
-                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="4" style="height: 65%; background:#f97316;"></div><label>OC5</label></div>
-                        <div class="duration-bar-col"><div class="duration-bar y" data-duration="0.5" style="height: 20%; background:#facc15;"></div><label>OC6</label></div>
-                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="7" style="height: 100%; background:#ef4444;"></div><label>OC7</label></div>
-                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="3.5" style="height: 55%; background:#f97316;"></div><label>OC8</label></div>
-                        <div class="duration-bar-col"><div class="duration-bar y" data-duration="2" style="height: 30%; background:#facc15;"></div><label>OC9</label></div>
-                        <div class="duration-bar-col"><div class="duration-bar r" data-duration="5.5" style="height: 92%; background:#ef4444;"></div><label>OC10</label></div>
-                        <div class="duration-bar-col"><div class="duration-bar o" data-duration="2.5" style="height: 60%; background:#f97316;"></div><label>OC11</label></div>
-                        <div class="duration-bar-col"><div class="duration-bar y" data-duration="0.3" style="height: 10%; background:#facc15;"></div><label>OC12</label></div>
+                    <div class="bar-chart">
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 95%; background:#ef4444;"></div><label>UP1</label></div>
+                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 20%; background:#facc15;"></div><label>UP2</label></div>
+                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 35%; background:#facc15;"></div><label>UP3</label></div>
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP4</label></div>
+                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 55%; background:#f97316;"></div><label>UP5</label></div>
+                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 65%; background:#f97316;"></div><label>UP6</label></div>
+                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 50%; background:#f97316;"></div><label>UP10</label></div>
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 100%; background:#ef4444;"></div><label>UP15</label></div>
+                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 25%; background:#facc15;"></div><label>UP16</label></div>
+                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 30%; background:#facc15;"></div><label>UP17</label></div>
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 90%; background:#ef4444;"></div><label>UP20</label></div>
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 80%; background:#ef4444;"></div><label>UP21</label></div>
+                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP22</label></div>
+                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 15%; background:#facc15;"></div><label>UP30</label></div>
+                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 60%; background:#f97316;"></div><label>UP31</label></div>
+                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 70%; background:#f97316;"></div><label>UP32</label></div>
                     </div>
-                </div>
-
-                <div style="margin-top: 20px; display: flex; gap: 20px; justify-content: center; font-size: 12px;">
-                    <div><span style="display:inline-block;width:14px;height:14px;background:#facc15;border-radius:3px;margin-right:6px;vertical-align:middle;"></span>Curta: 0-1d</div>
-                    <div><span style="display:inline-block;width:14px;height:14px;background:#f97316;border-radius:3px;margin-right:6px;vertical-align:middle;"></span>Média: 1-4d</div>
-                    <div><span style="display:inline-block;width:14px;height:14px;background:#ef4444;border-radius:3px;margin-right:6px;vertical-align:middle;"></span>Longa: 4d+</div>
                 </div>
             </div>
         </div>
@@ -227,7 +209,20 @@
     let layerClusters, layerOcorrencias, layerRotas, layerRaio;
     let _upAtual = null;
     let _filtroGen = 0;
+    let _algoritmoAtual = 'ssp';
     const API_URL = 'http://localhost:8080/api/alocacao';
+
+    function trocarAlgoritmo() {
+        _algoritmoAtual = _algoritmoAtual === 'ssp' ? 'ns' : 'ssp';
+        var btn = document.getElementById('btn-algoritmo');
+        if (btn) {
+            btn.textContent = _algoritmoAtual === 'ssp' ? 'Algoritmo 1' : 'Algoritmo 2';
+            btn.style.background = _algoritmoAtual === 'ssp' ? '#eff6ff' : '#f0fdf4';
+            btn.style.borderColor = _algoritmoAtual === 'ssp' ? '#3b82f6' : '#22c55e';
+            btn.style.color = _algoritmoAtual === 'ssp' ? '#1e40af' : '#166534';
+        }
+        carregarAlocacao();
+    }
 
     function haversineKm(lat1, lon1, lat2, lon2) {
         var R = 6371;
@@ -246,17 +241,50 @@
     };
 
     const CORES_TIPO = {
-        'Avião':             '#8b5cf6',
-        'Helicóptero':       '#a855f7',
-        'Veículo 4x4':       '#004AAD',
-        'Veículo 4x2':       '#0ea5e9',
-        'Veículo Pipa Fixo': '#06b6d4',
-        'Veículo Pipa Spot': '#22d3ee',
-        'Brigadista Fixo':   '#f59e0b',
-        'Brigadista Spot':   '#fbbf24'
+        'Avião':             '#7c3aed',
+        'Helicóptero':       '#2563eb',
+        'Veículo 4x4':       '#059669',
+        'Veículo 4x2':       '#d97706',
+        'Veículo Pipa':      '#dc2626',
+        'Veículo Pipa Fixo': '#dc2626',
+        'Veículo Pipa Spot': '#be185d',
+        'Brigadista Fixo':   '#0891b2',
+        'Brigadista Spot':   '#4f46e5',
+        'Caminhão':          '#78716c',
+        'Carro':             '#65a30d'
     };
 
     let dadosAlocacao = null;
+
+    const SUPABASE_URL = 'https://nnrqsxcbbfdfynfgoxxy.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ucnFzeGNiYmZkZnluZmdveHh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NjUxMjksImV4cCI6MjA4OTQ0MTEyOX0.-KoZ-Qdgz-agxmhKcCqAXrTPSoA71s3q81ocY5qnRHk';
+
+    function atualizarStatusOcorrencias() {
+        fetch(SUPABASE_URL + '/rest/v1/ocorrencias?select=status', {
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            var contagem = { 'Em Combate': 0, 'Em Supervisão': 0, 'Encerrado': 0 };
+            data.forEach(function(r) { contagem[r.status] = (contagem[r.status] || 0) + 1; });
+            var total = data.length || 1;
+            var cards = document.getElementById('status-mini-cards');
+            if (!cards) return;
+            var items = [
+                { cls: 'sm-red', label: 'Em combate', count: contagem['Em Combate'] },
+                { cls: 'sm-amber', label: 'Em supervisão', count: contagem['Em Supervisão'] },
+                { cls: 'sm-green', label: 'Encerrado', count: contagem['Encerrado'] }
+            ];
+            cards.innerHTML = items.map(function(it) {
+                var pct = Math.round(100 * it.count / total);
+                return '<div class="status-mini-card ' + it.cls + '">' +
+                    '<span class="sm-pct">' + pct + '%</span>' +
+                    '<span class="sm-count">(' + it.count + '/' + total + ')</span>' +
+                    '<span class="sm-label">' + it.label + '</span></div>';
+            }).join('');
+        })
+        .catch(function() {});
+    }
 
     const OSRM_BASE = 'http://router.project-osrm.org/route/v1/driving';
 
@@ -388,6 +416,7 @@
     }
 
     function renderizarClusters(clusters) {
+        layerClusters.clearLayers();
         clusters.forEach(function(c) {
             const circle = L.circleMarker([c.latitude, c.longitude], {
                 radius: 10, fillColor: '#3b82f6', color: '#1e40af', weight: 2, fillOpacity: 0.7
@@ -404,19 +433,35 @@
     }
 
     function renderizarOcorrencias(ocorrencias) {
+        layerOcorrencias.clearLayers();
+        var ocsPorUP = {};
         ocorrencias.forEach(function(oc) {
-            const cor = CORES_SEVERIDADE[oc.severidade] || '#6b7280';
-            const circle = L.circleMarker([oc.latitude, oc.longitude], {
-                radius: 8, fillColor: cor, color: '#fff', weight: 2, fillOpacity: 0.85
+            if (!ocsPorUP[oc.codigoUP]) ocsPorUP[oc.codigoUP] = [];
+            ocsPorUP[oc.codigoUP].push(oc);
+        });
+        var ordem = { 'Alta': 0, 'Média': 1, 'Baixa': 2 };
+        Object.values(ocsPorUP).forEach(function(ocsGrupo) {
+            ocsGrupo.sort(function(a, b) { return (ordem[a.severidade] || 3) - (ordem[b.severidade] || 3); });
+            var corPrincipal = CORES_SEVERIDADE[ocsGrupo[0].severidade] || '#6b7280';
+            var ref = ocsGrupo[0];
+
+            var popupHtml = '<b>UP ' + ref.codigoUP + '</b> — ' + ocsGrupo.length + ' ocorrência(s)<hr style="margin:4px 0">';
+            ocsGrupo.forEach(function(oc) {
+                var cor = CORES_SEVERIDADE[oc.severidade] || '#6b7280';
+                var demStr = oc.demandas ? Object.entries(oc.demandas).map(function(e) {
+                    return e[0] + ': ' + e[1];
+                }).join(', ') : '';
+                popupHtml += '<div style="margin-bottom:6px">' +
+                    '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + cor + ';margin-right:4px"></span>' +
+                    '<b style="color:' + cor + '">' + oc.severidade + '</b>' +
+                    (demStr ? '<br><span style="font-size:10px;color:#64748b;margin-left:12px">' + demStr + '</span>' : '') +
+                    '</div>';
             });
-            const demStr = oc.demandas
-                ? Object.entries(oc.demandas).map(function(e) { return e[0] + ': ' + e[1]; }).join('<br>')
-                : '';
-            circle.bindPopup(
-                '<b>Ocorrência ' + oc.id + '</b><br>UP: ' + oc.codigoUP + '<br>' +
-                'Severidade: <b style="color:' + cor + '">' + oc.severidade + '</b>' +
-                (demStr ? '<hr style="margin:4px 0">' + demStr : '')
-            );
+
+            var circle = L.circleMarker([ref.latitude, ref.longitude], {
+                radius: 8 + (ocsGrupo.length > 1 ? 3 : 0), fillColor: corPrincipal, color: '#fff', weight: 2, fillOpacity: 0.85
+            });
+            circle.bindPopup(popupHtml);
             layerOcorrencias.addLayer(circle);
         });
     }
@@ -437,9 +482,11 @@
 
         unidadesProdutivas.forEach(function(up) {
             const sev = sevMap[up.codigo];
-            const cor = sev ? (CORES_SEVERIDADE[sev] || '#6b7280') : '#94a3b8';
-            const radius = sev ? 7 : 4;
-            const opacity = sev ? 0.85 : 0.5;
+            // Pular UPs com ocorrências — renderizarOcorrencias cuida delas
+            if (sev) return;
+            const cor = '#94a3b8';
+            const radius = 4;
+            const opacity = 0.5;
 
             const circle = L.circleMarker([up.latitude, up.longitude], {
                 radius: radius, fillColor: cor, color: '#fff', weight: 1, fillOpacity: opacity
@@ -449,8 +496,6 @@
             if (up.fazenda) popupContent += '<br>Fazenda: ' + up.fazenda;
             if (up.nucleo) popupContent += '<br>Núcleo: ' + up.nucleo;
             if (up.base) popupContent += '<br>Base: ' + up.base;
-            if (sev) popupContent += '<br>Severidade: <b style="color:' + cor + '">' + sev + '</b>';
-
             circle.bindPopup(popupContent);
             layerUPs.addLayer(circle);
         });
@@ -524,11 +569,18 @@
                     atualizarDatalists();
                     aplicarFiltros();
                 });
+                el.addEventListener('input', function() {
+                    if (!el.value.trim()) { atualizarDatalists(); aplicarFiltros(); }
+                });
                 el.addEventListener('keydown', function(e) {
                     if (e.key === 'Enter') { e.preventDefault(); atualizarDatalists(); aplicarFiltros(); }
                     if (e.key === 'Escape') { el.value = ''; atualizarDatalists(); aplicarFiltros(); }
                 });
             });
+
+            // Botão de trocar algoritmo
+            var btnAlg = document.getElementById('btn-algoritmo');
+            if (btnAlg) btnAlg.addEventListener('click', trocarAlgoritmo);
 
             var slider = document.getElementById('filtro-raio-slider');
             var kmInput = document.getElementById('filtro-raio-km');
@@ -553,6 +605,66 @@
         return valor.toUpperCase() === filtro.toUpperCase();
     }
 
+    function zerarRecursosDisponiveis() {
+        var widget = document.getElementById('disponiveis');
+        if (!widget) return;
+        var tbody = widget.querySelector('.resources-table tbody');
+        if (tbody) tbody.innerHTML = '';
+        var canvas = widget.querySelector('.donut-chart');
+        if (canvas && canvas.getContext) {
+            var ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) / 2, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) / 2 * 0.55, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+        var legend = widget.querySelector('.donut-legend');
+        if (legend) legend.innerHTML = '<span style="color:#94a3b8;font-size:11px">Calculando...</span>';
+    }
+
+    // codigosUP: null → todos, objeto com UPs → filtrar por rotas
+    function atualizarRecursosDisponiveis(codigosUP) {
+        var widget = document.getElementById('disponiveis');
+        if (!widget || !dadosAlocacao) return;
+        var tbody = widget.querySelector('.resources-table tbody');
+        if (!tbody) return;
+
+        var contagem = {};
+
+        if (codigosUP) {
+            var clusterIds = new Set();
+            (dadosAlocacao.alocacoesPorTipo || []).forEach(function(tipoData) {
+                (tipoData.rotas || []).forEach(function(rota) {
+                    if (codigosUP[rota.codigoUP]) clusterIds.add(rota.clusterId);
+                });
+            });
+            (dadosAlocacao.clusters || []).forEach(function(c) {
+                if (!clusterIds.has(c.id)) return;
+                (c.rastreadores || []).forEach(function(r) {
+                    contagem[r.tipo] = (contagem[r.tipo] || 0) + 1;
+                });
+            });
+        } else {
+            (dadosAlocacao.clusters || []).forEach(function(c) {
+                (c.rastreadores || []).forEach(function(r) {
+                    contagem[r.tipo] = (contagem[r.tipo] || 0) + 1;
+                });
+            });
+        }
+
+        var html = '';
+        Object.entries(contagem).sort(function(a, b) { return b[1] - a[1]; }).forEach(function(e) {
+            html += '<tr><td>' + e[0] + '</td><td>' + e[1] + '</td></tr>';
+        });
+        tbody.innerHTML = html;
+        updateCharts();
+    }
+
     function aplicarFiltros() {
         if (!dadosAlocacao) return;
         var fBase = (document.getElementById('filtro-base').value || '').trim();
@@ -574,6 +686,7 @@
                 if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
             }
             atualizarLegenda({});
+            atualizarRecursosDisponiveis(null);
             mostrarStatus('Use os filtros para refinar a visualização.', 'info');
             return;
         }
@@ -607,7 +720,8 @@
         ocsFiltradas.forEach(function(oc) { codigosFinais[oc.codigoUP] = true; });
         var listaCodigosFinais = Object.keys(codigosFinais);
 
-        if (listaCodigosFinais.length === 1) {
+        // Só mostrar rotas quando uma ocorrência específica é selecionada
+        if (fOc && listaCodigosFinais.length === 1) {
             filtrarPorUP(listaCodigosFinais[0]);
             return;
         }
@@ -619,21 +733,7 @@
             renderizarUPs(upsFiltradas, ocsFiltradas);
         }
 
-        ocsFiltradas.forEach(function(oc) {
-            var cor = CORES_SEVERIDADE[oc.severidade] || '#6b7280';
-            var circle = L.circleMarker([oc.latitude, oc.longitude], {
-                radius: 10, fillColor: cor, color: '#fff', weight: 2, fillOpacity: 0.9
-            });
-            var demStr = oc.demandas ? Object.entries(oc.demandas).map(function(e) {
-                return e[0] + ': ' + e[1];
-            }).join('<br>') : '';
-            circle.bindPopup(
-                'UP: ' + oc.codigoUP + '<br>' +
-                'Severidade: <b style="color:' + cor + '">' + oc.severidade + '</b><br>' +
-                (demStr ? '<hr style="margin:4px 0">' + demStr : '')
-            );
-            layerOcorrencias.addLayer(circle);
-        });
+        renderizarOcorrencias(ocsFiltradas);
 
         var pts = ocsFiltradas.map(function(oc) { return [oc.latitude, oc.longitude]; });
         upsFiltradas.forEach(function(up) { if (up.latitude && up.longitude) pts.push([up.latitude, up.longitude]); });
@@ -641,6 +741,7 @@
         else if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
 
         atualizarLegenda({});
+        atualizarRecursosDisponiveis(temFiltroHierarquia ? codigosUPFiltradas : codigosFinais);
         mostrarStatus(ocsFiltradas.length + ' ocorrência(s) encontrada(s).', 'info');
     }
 
@@ -693,6 +794,15 @@
         const clustersIds = new Set();
         const resumo = {};
         const oc = dadosAlocacao.ocorrencias.find(function(o) { return o.codigoUP === codigoUP; });
+        // Somar demandas de TODAS as ocorrências nesta UP (pode haver Alta + Média etc.)
+        const ocsNaUP = dadosAlocacao.ocorrencias.filter(function(o) { return o.codigoUP === codigoUP; });
+        const demandasTotais = {};
+        ocsNaUP.forEach(function(o) {
+            if (!o.demandas) return;
+            Object.entries(o.demandas).forEach(function(e) {
+                demandasTotais[e[0]] = (demandasTotais[e[0]] || 0) + e[1];
+            });
+        });
 
         // Desenhar círculo de raio no mapa
         if (oc && layerRaio) {
@@ -712,7 +822,7 @@
 
             const tipo = tipoData.tipoRecurso;
             const cor = CORES_TIPO[tipo] || '#004AAD';
-            const demanda = (oc && oc.demandas && oc.demandas[tipo]) ? oc.demandas[tipo] : 0;
+            const demanda = demandasTotais[tipo] || 0;
             const categoria = TIPOS_AEREOS.has(tipo) ? 'aereo' : 'terrestre';
             if (!resumo[tipo]) resumo[tipo] = { cor, alocado: 0, demanda, clusters: new Set() };
 
@@ -840,6 +950,11 @@
 
         atualizarLegenda(resumo);
 
+        // Atualizar recursos disponíveis para esta UP
+        var upMap = {};
+        upMap[codigoUP] = true;
+        atualizarRecursosDisponiveis(upMap);
+
         const statusParts = Object.entries(resumo).map(function(e) {
             return e[0] + ': ' + e[1].alocado + '/' + e[1].demanda + ' un.';
         });
@@ -848,14 +963,10 @@
 
     function carregarAlocacao() {
         if (!leafletMap) return;
-        // Limpar filtros durante carregamento
-        ['filtro-base', 'filtro-nucleo', 'filtro-fazenda', 'filtro-up', 'filtro-ocorrencia'].forEach(function(id) {
-            var el = document.getElementById(id);
-            if (el) { el.value = ''; }
-        });
         mostrarStatus('Calculando alocação...', 'info');
+        zerarRecursosDisponiveis();
 
-        fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+        fetch(API_URL + '?algoritmo=' + _algoritmoAtual, { method: 'POST', headers: { 'Content-Type': 'application/json' } })
         .then(function(res) {
             if (!res.ok) throw new Error('Erro HTTP ' + res.status);
             return res.json();
@@ -864,17 +975,28 @@
             if (data.erro) throw new Error(data.erro);
             dadosAlocacao = data;
             popularFiltros(data.unidadesProdutivas || [], data.ocorrencias || []);
-            renderizarClusters(data.clusters || []);
-            renderizarOcorrencias(data.ocorrencias || []);
-            if (data.unidadesProdutivas && data.unidadesProdutivas.length > 0) {
-                renderizarUPs(data.unidadesProdutivas, data.ocorrencias || []);
-                // Ajustar bounds para cobrir todas as UPs
-                const pts = data.unidadesProdutivas.map(function(up) { return [up.latitude, up.longitude]; });
-                if (leafletMap && pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.1));
+
+            // Se há filtros ativos, reaplicá-los em vez de mostrar tudo
+            var ids = ['filtro-base', 'filtro-nucleo', 'filtro-fazenda', 'filtro-up', 'filtro-ocorrencia'];
+            var temFiltro = ids.some(function(id) {
+                var el = document.getElementById(id);
+                return el && el.value.trim();
+            });
+            if (temFiltro) {
+                aplicarFiltros();
             } else {
-                if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+                renderizarClusters(data.clusters || []);
+                renderizarOcorrencias(data.ocorrencias || []);
+                if (data.unidadesProdutivas && data.unidadesProdutivas.length > 0) {
+                    renderizarUPs(data.unidadesProdutivas, data.ocorrencias || []);
+                    const pts = data.unidadesProdutivas.map(function(up) { return [up.latitude, up.longitude]; });
+                    if (leafletMap && pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.1));
+                } else {
+                    if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+                }
+                atualizarRecursosDisponiveis(null);
+                mostrarStatus('Use os filtros para refinar a visualização.', 'info');
             }
-            mostrarStatus('Use os filtros para refinar a visualização.', 'info');
         })
         .catch(function(err) {
             console.error('Erro na alocação:', err);
@@ -897,7 +1019,7 @@
                 total += value;
             });
 
-            const colors = ['#10b981', '#3b82f6', '#8b5cf6', '#f97316', '#ef4444', '#eab308', '#06b6d4', '#ec4899'];
+            const colors = ['#7c3aed', '#2563eb', '#059669', '#d97706', '#dc2626', '#be185d', '#0891b2', '#4f46e5', '#78716c', '#65a30d'];
             let legendHtml = '';
 
             if (total > 0 && canvas.getContext) {
@@ -905,11 +1027,7 @@
                 const x = canvas.width / 2, y = canvas.height / 2;
                 const raio = Math.min(x, y);
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                let anguloInicial = 0;
-                
-                // Armazenar informações de cada fatia para detecção de hover
-                canvas.slices = [];
-
+                let anguloInicial = -0.5 * Math.PI;
                 data.forEach((item, index) => {
                     const anguloFatia = (item.value / total) * 2 * Math.PI;
                     const cor = colors[index % colors.length];
@@ -918,18 +1036,8 @@
                     ctx.moveTo(x, y);
                     ctx.arc(x, y, raio, anguloInicial, anguloInicial + anguloFatia);
                     ctx.fill();
-                    
-                    // Guardar informações para hover
-                    canvas.slices.push({
-                        label: item.label,
-                        value: item.value,
-                        startAngle: anguloInicial,
-                        endAngle: anguloInicial + anguloFatia,
-                        color: cor
-                    });
-
                     anguloInicial += anguloFatia;
-                    legendHtml += `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;color:#475569;"><span style="width:12px;height:12px;background:${cor};border-radius:3px;flex-shrink:0;"></span><span>${item.label}</span><span style="color:#94a3b8;font-weight:600;">${item.value}</span></div>`;
+                    legendHtml += `<div><span class="sq" style="background:${cor};width:10px;height:10px;display:inline-block;margin-right:5px;border-radius:2px;"></span>${item.label} (${item.value})</div>`;
                 });
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
@@ -939,157 +1047,6 @@
             legend.innerHTML = legendHtml;
         });
     }
-
-    // Adicionar interatividade ao donut charts
-    document.querySelectorAll('.donut-chart').forEach(canvas => {
-        const tooltip = document.createElement('div');
-        tooltip.style.cssText = 'position:absolute;background:rgba(15,23,42,0.96);color:white;padding:12px 16px;border-radius:10px;font-size:13px;pointer-events:none;display:none;z-index:1000;white-space:nowrap;backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.15);font-weight:500;transition:opacity 0.2s ease;';
-        canvas.parentElement.style.position = 'relative';
-        canvas.parentElement.appendChild(tooltip);
-
-        let hoveredSliceIndex = -1;
-        let lastMouseX = -999;
-        let lastMouseY = -999;
-        let tooltipTimeout;
-
-        function redrawChart(highlightIndex = -1) {
-            if (!canvas.slices || canvas.slices.length === 0) return;
-
-            const ctx = canvas.getContext('2d');
-            const x = canvas.width / 2, y = canvas.height / 2;
-            const raio = Math.min(x, y);
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.shadowColor = 'transparent';
-
-            // Desenhar todas as fatias
-            canvas.slices.forEach((slice, index) => {
-                const isHighlighted = index === highlightIndex;
-                ctx.fillStyle = slice.color;
-                
-                // Aplicar filtro visual para seção destacada
-                if (isHighlighted) {
-                    // Efeito de brilho com gradiente
-                    const gradient = ctx.createLinearGradient(x - raio, y, x + raio, y);
-                    gradient.addColorStop(0, slice.color);
-                    gradient.addColorStop(1, slice.color);
-                    ctx.fillStyle = gradient;
-                }
-
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-                ctx.arc(x, y, raio, slice.startAngle, slice.endAngle);
-                ctx.fill();
-            });
-
-            // Desenhar destacado por cima com efeito
-            if (highlightIndex >= 0 && highlightIndex < canvas.slices.length) {
-                const slice = canvas.slices[highlightIndex];
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
-                ctx.shadowBlur = 8;
-                ctx.shadowOffsetY = 2;
-                ctx.fillStyle = slice.color;
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-                ctx.arc(x, y, raio, slice.startAngle, slice.endAngle);
-                ctx.fill();
-                ctx.shadowColor = 'transparent';
-                
-                // Stroke para melhor definição
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-                ctx.arc(x, y, raio, slice.startAngle, slice.endAngle);
-                ctx.stroke();
-            }
-
-            // Desenhar o círculo interno branco
-            ctx.fillStyle = '#ffffff';
-            ctx.shadowColor = 'transparent';
-            ctx.beginPath();
-            ctx.arc(x, y, raio * 0.55, 0, 2 * Math.PI);
-            ctx.fill();
-        }
-
-        redrawChart();
-
-        canvas.addEventListener('mousemove', function(e) {
-            if (!canvas.slices || canvas.slices.length === 0) return;
-
-            const rect = canvas.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            const mouseY = e.clientY - rect.top;
-            
-            // Ignorar movimentos muito pequenos (debounce de movimento)
-            if (Math.abs(mouseX - lastMouseX) < 3 && Math.abs(mouseY - lastMouseY) < 3) return;
-            
-            lastMouseX = mouseX;
-            lastMouseY = mouseY;
-
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-            
-            const dx = mouseX - centerX;
-            const dy = mouseY - centerY;
-            const distancia = Math.sqrt(dx * dx + dy * dy);
-            const raio = Math.min(centerX, centerY);
-            const raioInterno = raio * 0.55;
-
-            let sliceIndex = -1;
-            let hoveredSlice = null;
-
-            // Verificar se está dentro do donut
-            if (distancia < raio && distancia > raioInterno) {
-                // Calcular ângulo com precisão
-                let angle = Math.atan2(dy, dx) + Math.PI / 2;
-                if (angle < 0) angle += 2 * Math.PI;
-
-                // Encontrar seção com tolerância
-                for (let i = 0; i < canvas.slices.length; i++) {
-                    const slice = canvas.slices[i];
-                    const tolerance = 0.01;
-                    if (angle >= slice.startAngle - tolerance && angle <= slice.endAngle + tolerance) {
-                        sliceIndex = i;
-                        hoveredSlice = slice;
-                        break;
-                    }
-                }
-            }
-
-            // Apenas redesenhar se mudou de seção
-            if (sliceIndex !== hoveredSliceIndex) {
-                hoveredSliceIndex = sliceIndex;
-                redrawChart(sliceIndex);
-                canvas.style.cursor = sliceIndex >= 0 ? 'pointer' : 'default';
-            }
-
-            // Gerenciar tooltip com timeout
-            clearTimeout(tooltipTimeout);
-            if (hoveredSlice) {
-                tooltipTimeout = setTimeout(() => {
-                    tooltip.innerHTML = `<strong>${hoveredSlice.label}</strong><br>${hoveredSlice.value} unidade${hoveredSlice.value > 1 ? 's' : ''}`;
-                    tooltip.style.opacity = '1';
-                    tooltip.style.display = 'block';
-                }, 150);
-                tooltip.style.opacity = '0.8';
-                tooltip.style.left = (mouseX + 15) + 'px';
-                tooltip.style.top = (mouseY - 40) + 'px';
-            } else {
-                tooltip.style.display = 'none';
-            }
-        });
-
-        canvas.addEventListener('mouseleave', function() {
-            clearTimeout(tooltipTimeout);
-            tooltip.style.display = 'none';
-            canvas.style.cursor = 'default';
-            if (hoveredSliceIndex !== -1) {
-                hoveredSliceIndex = -1;
-                redrawChart();
-            }
-        });
-    });
 
     document.querySelectorAll('.view-toggles .toggle-btn').forEach(button => {
         button.addEventListener('click', function() {
@@ -1123,82 +1080,22 @@
         });
     }
 
-    function hydrateDurationTooltips() {
-        document.querySelectorAll('.duration-bar-chart .duration-bar').forEach(bar => {
-            const duration = bar.getAttribute('data-duration') || '0';
-            const durationNum = parseFloat(duration);
-            let durationLabel;
-            if (durationNum < 1) {
-                durationLabel = 'Curta: ' + duration + 'd';
-            } else if (durationNum < 4) {
-                durationLabel = 'Média: ' + duration + 'd';
-            } else {
-                durationLabel = 'Longa: ' + duration + 'd';
-            }
-            bar.setAttribute('data-value', durationLabel);
-        });
-    }
-
-    function attachDurationBarSelection() {
-        const barTooltip = document.createElement('div');
-        barTooltip.style.cssText = 'position:absolute;background:rgba(15,23,42,0.95);color:white;padding:10px 14px;border-radius:8px;font-size:11px;pointer-events:none;display:none;z-index:1001;white-space:nowrap;backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);transition:opacity 0.15s ease;';
-        document.querySelector('.duration-bar-chart').parentElement.style.position = 'relative';
-        document.querySelector('.duration-bar-chart').parentElement.appendChild(barTooltip);
-
-        document.querySelectorAll('.duration-bar-chart .duration-bar').forEach(bar => {
+    function attachBarSelection() {
+        document.querySelectorAll('.bar-chart .bar').forEach(bar => {
             bar.setAttribute('role', 'button');
             bar.setAttribute('tabindex', '0');
-            bar.style.transition = 'all 0.15s ease';
-            
             const cs = window.getComputedStyle(bar);
-            const baseColor = bar.getAttribute('style').match(/background[^;]*/)?.[0] || bar.classList[0];
-            const colorMap = { 'r': '#ef4444', 'o': '#f97316', 'y': '#facc15' };
-            const originalColor = colorMap[bar.classList[1]] || '#3b82f6';
-            bar.dataset.origBg = originalColor;
+            const baseColor = bar.dataset.color || cs.backgroundColor || '';
+            bar.dataset.origBg = baseColor;
+            if (baseColor) bar.style.setProperty('background-color', baseColor, 'important');
 
-            // Hover visual effects
-            bar.addEventListener('mouseenter', () => {
-                bar.style.filter = 'brightness(1.15) drop-shadow(0 4px 8px rgba(0,0,0,0.2))';
-                bar.style.transform = 'translateY(-2px)';
-                bar.style.cursor = 'pointer';
-            });
-
-            bar.addEventListener('mousemove', (e) => {
-                const durationText = bar.getAttribute('data-value') || '';
-                barTooltip.innerHTML = `<strong>${bar.closest('.duration-bar-col').querySelector('label').textContent}</strong><br>${durationText}`;
-                barTooltip.style.display = 'block';
-                barTooltip.style.opacity = '1';
-                barTooltip.style.left = (e.clientX - bar.parentElement.getBoundingClientRect().left - 40) + 'px';
-                barTooltip.style.top = (e.clientY - bar.parentElement.getBoundingClientRect().top - 50) + 'px';
-            });
-
-            bar.addEventListener('mouseleave', () => {
-                if (!bar.classList.contains('selected')) {
-                    bar.style.filter = 'none';
-                    bar.style.transform = 'translateY(0)';
-                }
-                barTooltip.style.opacity = '0';
-                setTimeout(() => { barTooltip.style.display = 'none'; }, 150);
-            });
-
-            bar.addEventListener('click', () => {
+            function toggleBar() {
                 const isSelected = bar.classList.toggle('selected');
-                bar.style.backgroundColor = isSelected ? '#0ea5e9' : bar.dataset.origBg;
-                if (isSelected) {
-                    bar.style.filter = 'brightness(1.1) drop-shadow(0 6px 12px rgba(14,165,233,0.4))';
-                    bar.style.transform = 'translateY(-2px)';
-                } else {
-                    bar.style.filter = 'none';
-                    bar.style.transform = 'translateY(0)';
-                }
-                bar.style.setProperty('background-color', bar.style.backgroundColor, 'important');
-            });
-
+                bar.style.setProperty('background-color', isSelected ? '#0ea5e9' : (bar.dataset.origBg || cs.backgroundColor), 'important');
+            }
+            bar.addEventListener('click', toggleBar);
             bar.addEventListener('keydown', e => {
-                if (e.key === 'Enter' || e.key === ' ') { 
-                    e.preventDefault(); 
-                    bar.click();
-                }
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleBar(); }
             });
         });
     }
@@ -1206,8 +1103,9 @@
     // A página é injetada via innerHTML após o DOMContentLoaded do documento principal,
     // então o evento nunca dispara. Executamos diretamente.
     updateCharts();
-    hydrateDurationTooltips();
-    attachDurationBarSelection();
+    hydrateSeverityTooltips();
+    attachBarSelection();
+    atualizarStatusOcorrencias();
     ensureLeaflet(function() {
         initLiveMap();
         carregarAlocacao();

@@ -21,7 +21,7 @@ trap cleanup SIGINT SIGTERM
 
 # --- 1. Compilar o projeto Maven ---
 echo "Compilando o projeto..."
-mvn -f "$SCRIPT_DIR/pom.xml" compile -q
+mvn -f "$SCRIPT_DIR/pom.xml" install -DskipTests -q
 if [ $? -ne 0 ]; then
     echo "Erro na compilação. Corrija os erros acima e tente novamente."
     exit 1

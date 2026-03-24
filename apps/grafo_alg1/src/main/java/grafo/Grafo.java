@@ -7,38 +7,31 @@ import java.util.Map;
 
 /**
  * Representa um grafo direcionado utilizado para modelar a distribuição
- * de recursos entre rastreadores (origem) e ocorrências ou unidades
- * produtivas (destino).
+ * de recursos entre clusters (origem) e ocorrências (destino).
  *
  * O grafo é composto por:
- * - Nós de origem: representam rastreadores que possuem recursos disponíveis.
- * - Nós de destino: representam ocorrências que demandam recursos.
- * - Arestas: representam possíveis rotas de envio de recursos, com custo
- *   logístico e capacidade máxima.
- *
- * Essa estrutura é utilizada por algoritmos de otimização para determinar
- * a melhor alocação de recursos.
+ * - Nós de origem: clusters com rastreadores disponíveis do tipo solicitado.
+ * - Nós de destino: ocorrências com demanda ativa por um tipo de recurso.
+ * - Arestas: rotas possíveis entre cluster e UP, com custo logístico
+ *   ponderado por severidade (usado pelo Dijkstra) e distância real em km
+ *   (usada no output e no custo total reportado).
  */
 public class Grafo {
 
-    private List<No> nosOrigem;
-    private List<No> nosDestino;
-    private Map<Long, No> nosporId;
+    private final List<No>      nosOrigem;
+    private final List<No>      nosDestino;
+    private final Map<Long, No> nosporId;
 
-    /**
-     * Constrói um grafo vazio.
-     */
     public Grafo() {
-        this.nosOrigem = new ArrayList<>();
+        this.nosOrigem  = new ArrayList<>();
         this.nosDestino = new ArrayList<>();
-        this.nosporId = new HashMap<>();
+        this.nosporId   = new HashMap<>();
     }
 
     /**
-     * Adiciona um novo nó de origem ao grafo.
-     * Esse nó representa um rastreador com recursos disponíveis.
+     * Adiciona um nó de origem (cluster).
      *
-     * @param id identificador único do rastreador
+     * @param id id do cluster
      */
     public void adicionarNoOrigem(long id) {
         No no = new No(id);
@@ -47,12 +40,10 @@ public class Grafo {
     }
 
     /**
-     * Adiciona um novo nó de destino ao grafo.
-     * Esse nó representa uma ocorrência que possui uma demanda
-     * específica de recursos.
+     * Adiciona um nó de destino (ocorrência).
      *
-     * @param id identificador da ocorrência
-     * @param demanda quantidade de recursos necessários
+     * @param id     id da ocorrência
+     * @param demanda quantidade de recursos necessária
      */
     public void adicionarNoDestino(long id, int demanda) {
         No no = new No(id, demanda);
@@ -61,61 +52,37 @@ public class Grafo {
     }
 
     /**
-     * Adiciona uma aresta entre um nó de origem e um nó de destino.
+     * Adiciona uma aresta entre cluster e UP com custo ponderado e
+     * distância real separados.
      *
-     * A aresta representa a possibilidade de envio de recursos entre
-     * os dois nós, com um custo logístico e uma capacidade máxima.
-     *
-     * @param rastreadorId identificador do nó de origem
-     * @param upId identificador do nó de destino
-     * @param custoLogistico custo associado ao transporte
-     * @param capacidade capacidade máxima de envio de recursos
+     * @param rastreadorId   id do cluster (origem)
+     * @param upId           id da UP (destino)
+     * @param custoLogistico dist × fatorSeveridade — usado pelo Dijkstra
+     * @param distanciaReal  distância Haversine pura em km — usada no output
+     * @param capacidade     capacidade máxima de fluxo
      */
     public void adicionarAresta(long rastreadorId, long upId,
-                                double custoLogistico, int capacidade) {
-
-        No origem = nosporId.get(rastreadorId);
+                                double custoLogistico, double distanciaReal,
+                                int capacidade) {
+        No origem  = nosporId.get(rastreadorId);
         No destino = nosporId.get(upId);
+        if (origem == null || destino == null) return;
 
-        if (origem != null && destino != null) {
-            Aresta aresta = new Aresta(rastreadorId, upId, custoLogistico, capacidade);
-            origem.adicionarAresta(aresta);
-        }
+        Aresta aresta = new Aresta(rastreadorId, upId,
+                custoLogistico, distanciaReal, capacidade);
+        origem.adicionarAresta(aresta);
     }
 
-    /**
-     * Retorna o nó associado a um identificador específico.
-     *
-     * @param id identificador do nó
-     * @return nó correspondente ou {@code null} caso não exista
-     */
-    public No getNoPorId(long id) {
-        return nosporId.get(id);
-    }
+    /** @return nó pelo id, ou null se não existir */
+    public No getNoPorId(long id) { return nosporId.get(id); }
 
-    /**
-     * Retorna a lista de nós de origem do grafo.
-     *
-     * @return lista de nós de origem
-     */
-    public List<No> getNosOrigem() {
-        return nosOrigem;
-    }
+    /** @return lista de nós de origem */
+    public List<No> getNosOrigem() { return nosOrigem; }
 
-    /**
-     * Retorna a lista de nós de destino do grafo.
-     *
-     * @return lista de nós de destino
-     */
-    public List<No> getNosDestino() {
-        return nosDestino;
-    }
+    /** @return lista de nós de destino */
+    public List<No> getNosDestino() { return nosDestino; }
 
-    /**
-     * Retorna todos os nós do grafo (origem e destino).
-     *
-     * @return lista contendo todos os nós do grafo
-     */
+    /** @return todos os nós (origem + destino) */
     public List<No> getTodosNos() {
         List<No> todos = new ArrayList<>();
         todos.addAll(nosOrigem);
@@ -123,25 +90,14 @@ public class Grafo {
         return todos;
     }
 
-    /**
-     * Verifica se ainda existem nós de destino com demanda não atendida.
-     *
-     * @return {@code true} se houver demanda pendente, {@code false} caso contrário
-     */
+    /** @return true se algum nó de destino ainda tem demanda > 0 */
     public boolean temDemandaInsatisfeita() {
         for (No no : nosDestino)
-            if (no.getDemanda() > 0)
-                return true;
-
+            if (no.getDemanda() > 0) return true;
         return false;
     }
 
-    /**
-     * Retorna todas as arestas que saem de um determinado nó.
-     *
-     * @param no nó de origem
-     * @return lista de arestas conectadas ao nó
-     */
+    /** @return arestas que saem do nó informado */
     public List<Aresta> getArestasSaindoDe(No no) {
         return no.getArestas();
     }

@@ -1,6 +1,5 @@
 <div class="dashboard-viewport">
     <div class="action-bar">
-        <button class="btn-csv">Exportar CSV</button>
         <span class="last-sync" id="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
     </div>
 
@@ -1089,83 +1088,16 @@
         });
     });
 
-    const btnPdf = document.querySelector('.btn-pdf');
-    if (btnPdf) {
-        btnPdf.addEventListener('click', function() {
-        const elementoRelatorio = document.getElementById('relatorio-conteudo');
-        
-        const mapWidget = elementoRelatorio.querySelector('.map-widget');
-        const bottomRow = elementoRelatorio.querySelector('.widget-row.bottom');
-        const topRow = elementoRelatorio.querySelector('.widget-row.top');
-        const resourceWidgets = elementoRelatorio.querySelectorAll('.resource-widget');
-        
-        const originais = {
-            container: elementoRelatorio.getAttribute('style') || '',
-            topRow: topRow ? topRow.getAttribute('style') || '' : '',
-            map: mapWidget ? mapWidget.getAttribute('style') || '' : '',
-            bottom: bottomRow ? bottomRow.getAttribute('style') || '' : ''
-        };
-
-        resourceWidgets.forEach(w => {
-            w.dataset.origStyle = w.getAttribute('style') || '';
-            const tv = w.querySelector('.table-view');
-            const cv = w.querySelector('.chart-view');
-            if(tv) tv.style.display = 'none';
-            if(cv) cv.style.display = 'flex';
-            
-            w.style.flex = '0 0 45%'; 
-            w.style.maxWidth = '45%';
-        });
-        updateCharts();
-
-        if (mapWidget) mapWidget.style.display = 'none';
-        if (bottomRow) bottomRow.style.display = 'none';
-        
-        if (topRow) {
-            topRow.style.justifyContent = 'center';
-            topRow.style.gap = '40px'; 
-        }
-
-        elementoRelatorio.style.width = '1000px';
-        elementoRelatorio.style.minWidth = '1000px';
-        elementoRelatorio.style.backgroundColor = '#ffffff';
-        elementoRelatorio.style.padding = '40px'; 
-        elementoRelatorio.style.display = 'flex';
-        elementoRelatorio.style.flexDirection = 'column';
-
-        const gerarRelatorio = function() {
-            const opcoes = {
-                margin:       10, 
-                filename:     'Relatorio_Recursos_Apagrafo.pdf',
-                image:        { type: 'jpeg', quality: 1 },
-                html2canvas:  { 
-                    scale: 2, 
-                    useCORS: true, 
-                    windowWidth: 1000 
-                }, 
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
-            };
-
-            html2pdf().set(opcoes).from(elementoRelatorio).save().then(() => {
-                elementoRelatorio.setAttribute('style', originais.container);
-                if (topRow) topRow.setAttribute('style', originais.topRow);
-                if (mapWidget) mapWidget.setAttribute('style', originais.map);
-                if (bottomRow) bottomRow.setAttribute('style', originais.bottom);
-                resourceWidgets.forEach(w => {
-                    w.setAttribute('style', w.dataset.origStyle);
-                });
-            });
-        };
-
-        if (typeof window.html2pdf !== 'undefined') {
-            gerarRelatorio();
-        } else {
-            const script = document.createElement('script');
-            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-            script.onload = gerarRelatorio;
-            script.onerror = () => alert("Erro ao carregar a biblioteca de PDF.");
-            document.head.appendChild(script);
-        }
+    function hydrateSeverityTooltips() {
+        const levelMap = { r: 'Alto', o: 'Médio', y: 'Baixo' };
+        document.querySelectorAll('.bar-chart .bar').forEach(bar => {
+            const h = bar.style.height || bar.getAttribute('data-height') || '';
+            const clean = h.trim();
+            const displayHeight = clean ? (clean.endsWith('%') ? clean : `${clean}%`) : '';
+            const levelKey = ['r','o','y'].find(k => bar.classList.contains(k));
+            const levelText = levelMap[levelKey] || '';
+            const label = levelText && displayHeight ? `${levelText} • ${displayHeight}` : (levelText || displayHeight || '');
+            if (label) bar.setAttribute('data-value', label);
         });
     }
 

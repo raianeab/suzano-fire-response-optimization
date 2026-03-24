@@ -7,6 +7,11 @@
         .status-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; border: none; background: transparent; color: inherit; font: inherit; padding-right: 32px; cursor: pointer; }
         .status-select option { color: #000; }
         .status-select-wrapper::after { content: "▼"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; pointer-events: none; opacity: 0.9; }
+        
+        .status-badge.red { background-color: #dc3545; color: white; }
+        .status-badge.amber { background-color: #ffc107; color: #000; }
+        .status-badge.green { background-color: #28a745; color: white; }
+        
         .occ-details { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e5e5; }
         .algo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         @media (max-width: 640px) { .algo-grid { grid-template-columns: 1fr; } }

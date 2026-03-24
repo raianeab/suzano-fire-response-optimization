@@ -10,55 +10,44 @@
 - Raiane Araujo Brandão
 - Vinícius de Castro Cadena
 
+---
+
 ## Resumo
 
-Este artigo apresenta um sistema computacional para apoio à decisão na alocação de recursos para combate a incêndios florestais em operações da empresa Suzano. O problema é modelado como um fluxo de custo mínimo em grafo bipartido direcionado, no qual clusters de rastreadores formados pelo algoritmo DBSCAN representam as origens e as Unidades Produtivas com ocorrência ativa representam os destinos. O algoritmo Successive Shortest Paths (SSP) é utilizado para determinar a alocação ótima de recursos, processando as ocorrências em ordem de severidade e respeitando restrições de disponibilidade e distância máxima configurável por grupo de recurso. O sistema foi implementado em Java e validado com dados reais de UPs do parceiro e rastreadores sintéticos de teste, processando 10 ocorrências simultâneas com 541 rastreadores distribuídos em 12 clusters em 129 ms. Os resultados demonstram que o modelo produz alocações ótimas, classifica o atendimento por ocorrência em três categorias e fornece agregações hierárquicas por UP, fazenda, núcleo e estado para integração com o front-end. A implementação do algoritmo Network Simplex para comparação de desempenho está prevista como etapa subsequente.
+Este artigo apresenta um sistema computacional para apoio à decisão na alocação de recursos de combate a incêndios florestais nas operações da Suzano, empresa com mais de 2,2 milhões de hectares de área florestal distribuídos em 11 estados brasileiros. O problema é modelado como Fluxo de Custo Mínimo em grafo bipartido direcionado, com clusters de rastreadores formados pelo DBSCAN como origens e Unidades Produtivas com ocorrência ativa como destinos. Dois algoritmos clássicos foram implementados e comparados: o Successive Shortest Paths (SSP), que processa ocorrências em ordem de severidade com fluxo em bloco por cluster, e o Network Simplex (NS), que resolve a alocação globalmente em uma única execução por tipo de recurso. O sistema cobre seis tipos de recurso — Avião, Helicóptero, Veículo 4x4, Veículo 4x2, Veículo Pipa e Veículo Multi Uso — e foi validado com 541 rastreadores sintéticos e dados reais de UPs do parceiro em três cenários de carga distintos. O SSP executa em 59–104 ms e o NS em 89–280 ms; o NS aloca entre 3,7% e 11,3% mais recursos e produz soluções de menor custo logístico total. Ambos os algoritmos classificam cada ocorrência em OK, PARCIAL ou ALERTA e são viáveis para uso em tempo real.
 
+---
 
 ## Introdução
 
-A Suzano é uma das maiores empresas globais do setor de celulose e papel, com operações amplamente distribuídas pelo território brasileiro e forte atuação no mercado internacional. Sua cadeia produtiva envolve desde o manejo de extensas áreas florestais até o transporte de madeira, processamento industrial e exportação por portos estratégicos, exigindo uma estrutura logística robusta e integrada. Essa operação envolve milhares de rotas de distribuição, grande volume de movimentação de madeira e uma rede de infraestrutura que inclui estradas internas, centros de distribuição e unidades industriais espalhadas pelo país, evidenciando a complexidade operacional associada às atividades florestais e logísticas.
+A Suzano é uma das maiores empresas globais do setor de celulose e papel, com operações amplamente distribuídas pelo território brasileiro e forte atuação no mercado internacional. Com mais de 2,2 milhões de hectares de área florestal gerenciados em 11 estados, sua cadeia produtiva envolve desde o manejo florestal até o transporte de madeira, processamento industrial e exportação por portos estratégicos, exigindo uma estrutura logística robusta e integrada. Essa operação envolve milhares de rotas de distribuição, grande volume de movimentação de madeira e uma rede de infraestrutura que inclui estradas internas, centros de distribuição e unidades industriais espalhadas pelo país.
 
 <br> <div align="center"> <strong>Figura 1 - Distribuição logística da empresa no Brasil</strong><br> <img src="assets/suzanoint.jpg" width="70%"><br> <sub>Fonte: Mundo Logística (2024)</sub> </div> <br>
 
-Nesse contexto, um dos desafios relevantes está relacionado ao gerenciamento de ocorrências de incêndios florestais, que podem comprometer áreas produtivas, gerar perdas econômicas significativas e impactar o funcionamento das operações. A resposta a esses eventos exige decisões rápidas sobre a mobilização de recursos para o combate aos incêndios de forma otimizada, visando à minimização de custos logísticos e das perdas de capital associadas ao avanço do fogo, especialmente quando múltiplos focos surgem simultaneamente em diferentes localidades. No entanto, a definição de quais bases operacionais devem atender cada ocorrência e em quais quantidades de recursos mobilizar costuma depender, em grande parte, da experiência operacional e da análise manual das equipes responsáveis. Essa situação pode dificultar a avaliação simultânea de diversos fatores relevantes, como a distância entre as bases e as áreas afetadas, o tempo de deslocamento, a disponibilidade de recursos e as características das áreas impactadas, incluindo a severidade do incêndio, o valor econômico da madeira e a idade do plantio.
+Nesse contexto, um dos desafios recorrentes está relacionado ao gerenciamento de ocorrências de incêndios florestais, que podem comprometer áreas produtivas, gerar perdas econômicas significativas e impactar o funcionamento das operações. A resposta a esses eventos exige decisões rápidas sobre a mobilização de recursos para o combate aos incêndios de forma otimizada, especialmente quando múltiplos focos surgem simultaneamente em diferentes localidades. No entanto, a definição de quais bases operacionais devem atender cada ocorrência e em quais quantidades de recursos mobilizar costuma depender, em grande parte, da experiência operacional e da análise manual das equipes responsáveis.
 
-Diante desse cenário, o combate a incêndios florestais em operações logísticas de grande escala exige a tomada de decisões em curto intervalo de tempo e considerando múltiplas variáveis simultaneamente. A necessidade de coordenar diferentes tipos de recursos, como equipes terrestres, caminhões e aeronaves, bem como as condições de acesso às áreas afetadas e a possibilidade de atuação conjunta entre esses meios, aumenta a complexidade do processo decisório. Na ausência de uma abordagem estruturada de apoio à decisão, torna-se mais difícil avaliar de forma integrada os impactos logísticos e operacionais envolvidos, o que pode resultar em utilização menos eficiente dos recursos disponíveis e maior risco de propagação do incêndio. Assim, o objetivo deste artigo é desenvolver uma modelagem capaz de apoiar a tomada de decisão na alocação de recursos para o combate a incêndios florestais, aplicando algoritmos de otimização em redes — especificamente o Network Simplex e o Successive Shortest Path — para determinar quais bases operacionais devem atender cada ocorrência e em quais quantidades de recursos devem ser mobilizadas, considerando simultaneamente aspectos logísticos, operacionais e de priorização das áreas afetadas, de modo a tornar o processo de decisão mais eficiente, consistente e orientado por dados.
+Diante desse cenário, o combate a incêndios florestais em operações de grande escala — envolvendo centenas de Unidades Produtivas distribuídas por milhares de quilômetros quadrados, com frotas que incluem aviões, helicópteros e múltiplos tipos de veículos terrestres — exige a tomada de decisões em curto intervalo de tempo considerando múltiplas variáveis simultaneamente. Na ausência de uma abordagem estruturada de apoio à decisão, torna-se mais difícil avaliar de forma integrada os impactos logísticos e operacionais envolvidos, o que pode resultar em utilização menos eficiente dos recursos disponíveis e maior risco de propagação do incêndio.
+
+Assim, o objetivo deste artigo é desenvolver uma modelagem capaz de apoiar a tomada de decisão na alocação de recursos para o combate a incêndios florestais, aplicando os algoritmos de otimização em redes **Successive Shortest Paths** e **Network Simplex** para determinar, de forma computacionalmente eficiente, quais bases operacionais devem atender cada ocorrência e em quais quantidades de recursos devem ser mobilizadas, considerando simultaneamente aspectos logísticos, operacionais e de priorização das áreas afetadas.
+
+---
 
 ## Materiais e Métodos
 
-Nesta seção, são descritos os materiais e métodos empregados na construção da solução proposta. A organização foi estruturada em duas partes principais:
-
-(i) infraestrutura e recursos técnicos utilizados no desenvolvimento, compreendendo as ferramentas computacionais, o ambiente de programação, o banco de dados e os instrumentos de apoio empregados na implementação do sistema;
-
-(ii) procedimentos metodológicos adotados, incluindo a formulação matemática do problema de alocação de recursos como um modelo de fluxo em rede de custo mínimo, sua implementação algorítmica, a integração ao sistema computacional e a estratégia de validação por meio de cenários simulados e análise de desempenho.
+A metodologia foi organizada em quatro etapas: (i) definição do problema e modelagem matemática, (ii) escolha dos algoritmos de otimização, (iii) desenvolvimento computacional e (iv) validação dos resultados.
 
 ### Materiais
 
-Os materiais utilizados concentram-se em ferramentas computacionais e bases de dados necessárias para o desenvolvimento e teste do modelo matemático e do sistema implementado. Entre os principais recursos empregados, destacam-se:
-
-- **Visual Studio Code:** IDE utilizada para o desenvolvimento e organização do sistema em linguagem Java, permitindo versionamento, testes e estruturação modular do código;
-- **Java (OpenJDK 11.0.28 – Temurin 11.0.28+6, 64-Bit Server VM):** linguagem escolhida para implementação da solução computacional, utilizada na modelagem dos algoritmos, estruturas de dados e regras de negócio do sistema;
-- **Neo4j:** banco de dados não relacional orientado a grafos utilizado para modelagem e armazenamento das relações entre bases, focos de incêndio e recursos operacionais, permitindo consultas estruturadas sobre conexões e caminhos na rede;
-- **Dados e informações:** disponibilizados pela empresa parceira (Suzano), incluindo coordenadas geográficas das Bases Florestais e Unidades de Produção, malha viária de acesso, recursos disponíveis (caminhões-pipa, brigadistas e aeronaves), Incremento Médio Anual de madeira (IMA), variáveis ambientais e registros de incêndios. Os dados de localização individual de cada rastreador não estavam disponíveis no momento da validação e foram gerados sinteticamente pelo grupo.
+- **Visual Studio Code:** IDE utilizada para o desenvolvimento em Java
+- **Java (OpenJDK 11.0.28 – Temurin 11.0.28+6):** linguagem de implementação
+- **Neo4j:** banco de dados orientado a grafos para armazenamento das relações entre bases, focos e recursos
+- **Dados do parceiro (Suzano):** coordenadas das Bases Florestais e Unidades de Produção, recursos disponíveis (veículos e aeronaves), IMA e registros de incêndios. Os dados de localização individual de cada rastreador não estavam disponíveis e foram gerados sinteticamente pelo grupo
 
 ### Métodos
 
-A metodologia adotada neste trabalho foi concebida com o objetivo de estruturar a solução de um problema real de tomada de decisão operacional enfrentado pela empresa parceira. O método foi organizado em quatro etapas principais: (i) definição do problema e modelagem matemática, (ii) escolha e fundamentação dos algoritmos de otimização, (iii) desenvolvimento computacional e (iv) validação dos resultados.
-
 #### Definição do Problema e Abordagem Matemática
 
-A empresa parceira enfrenta um desafio recorrente na tomada de decisão sobre qual base operacional deve responder a um foco de incêndio florestal. Cada ocorrência pode ser atendida por caminhões, aeronaves ou ambos, não havendo a obrigatoriedade de que uma única base seja responsável pelo combate.
-
-Esse cenário foi traduzido para uma formulação matemática por meio de um **modelo de Fluxo de Custo Mínimo em redes**, no qual a alocação de recursos é representada como um fluxo que parte de múltiplas origens (clusters de rastreadores) em direção a múltiplos destinos (UPs com ocorrência ativa). No modelo implementado, cada rastreador representa uma unidade indivisível de um tipo específico de recurso instalado em um veículo, e os rastreadores geograficamente próximos são agrupados em clusters pelo algoritmo DBSCAN antes da construção do grafo.
-
-A priorização das ocorrências foi incorporada ao modelo por meio da ordenação por severidade — Alta, Média e Baixa — antes da execução do SSP. Um filtro de distância máxima configurável pelo operador via front-end, separado por grupo de recurso (aéreo e terrestre), impede que clusters operacionalmente inviáveis sejam considerados na alocação.
-
-Do ponto de vista conceitual, a formulação atende a critérios importantes: trata-se de um **problema de custo mínimo**, modelado como **fluxo em rede**, sem o uso de variáveis binárias. Todas as decisões são representadas por variáveis de fluxo inteiras, cuja integralidade é garantida teoricamente pelo Teorema da Integralidade de Fluxo.
-
-**Representação em Grafo do Problema**
-
-O problema é modelado como um grafo bipartido direcionado, no qual os nós de um lado representam os clusters de rastreadores e os nós do outro representam as UPs com foco de incêndio ativo. As arestas conectam pares cluster–UP dentro do raio máximo configurado, carregando o custo logístico calculado pela distância Haversine entre o centroide do cluster e a UP.
+O problema foi traduzido para um **modelo de Fluxo de Custo Mínimo em redes**, no qual a alocação é representada como fluxo de múltiplas origens (clusters de rastreadores) para múltiplos destinos (UPs com ocorrência ativa). Cada rastreador representa uma unidade indivisível de um tipo específico de recurso. Os rastreadores geograficamente próximos são agrupados em clusters pelo DBSCAN antes da construção do grafo — o cluster atua como nó de origem com capacidade igual à soma dos rastreadores disponíveis do tipo. A priorização é incorporada pela ordenação por severidade (Alta, Média, Baixa) e por um fator multiplicativo no custo das arestas: Alta=0,5×, Média=1,0×, Baixa=2,0×. Um filtro de distância máxima configurável pelo operador, separado por grupo de recurso (aéreo: 600 km; terrestre: 400 km), impede alocações operacionalmente inviáveis.
 
 <br>
 <div align="center">
@@ -70,155 +59,162 @@ O problema é modelado como um grafo bipartido direcionado, no qual os nós de u
 
 #### Fundamentação e Escolha de Algoritmos Clássicos
 
-A resolução do modelo foi fundamentada exclusivamente em **algoritmos clássicos de grafos**, amplamente consolidados na literatura de Pesquisa Operacional. A opção por algoritmos clássicos, como o **Successive Shortest Paths** e o **Network Simplex**, foi uma decisão metodológica consciente e estratégica, que permite validar a correção do modelo antes de explorar abordagens mais complexas.
+**Successive Shortest Paths (SSP):** resolve o Fluxo de Custo Mínimo iterativamente, escolhendo o caminho de menor custo a cada passo. O cluster é a unidade de alocação — o fluxo é enviado em bloco (`min(capacidade, demanda)`) para minimizar iterações. Complexidade O(T × C² × U) onde T é o número de tipos, C o de clusters e U o de ocorrências.
 
-**Successive Shortest Paths**
-
-O algoritmo **Successive Shortest Paths (SSP)** resolve problemas de Fluxo de Custo Mínimo por meio da identificação iterativa de caminhos de menor custo no grafo residual. No contexto deste trabalho, como cada rastreador é uma unidade indivisível, o fluxo por aresta é sempre 0 ou 1 por iteração — o algoritmo aloca um rastreador por vez, em ordem de proximidade, respeitando a prioridade por severidade das ocorrências. Sua complexidade polinomial O(D × C × U) o torna adequado para aplicações operacionais em tempo real.
-
-**Network Simplex**
-
-O **Network Simplex** é uma especialização do método Simplex para problemas de fluxo em redes, operando sobre árvores geradoras que representam soluções básicas viáveis. Escolhido como abordagem complementar por sua robustez em problemas de grande escala, sua implementação está em andamento para comparação de desempenho com o SSP.
+**Network Simplex:** especialização do Simplex para redes, operando sobre árvores geradoras básicas. Resolve o problema globalmente em uma única execução por tipo de recurso, garantindo ótimo global pelo Teorema da Integralidade de Fluxo. Complexidade O(T × C² × U²) no pior caso.
 
 #### Desenvolvimento Computacional
 
-O sistema foi implementado em Java, estruturado em dois módulos Maven: `dominio`, com as classes de negócio, e `grafo_alg1`, com a implementação do SSP e toda a infraestrutura do grafo.
+O sistema foi implementado em Java com dois módulos Maven: `dominio` (classes de negócio) e `grafo_alg1` (SSP), com `grafo_alg2` contendo o Network Simplex. O DBSCAN (Ester et al., 1996) opera com raio de 5 km e mínimo de 2 pontos, executado uma vez ao iniciar. O `ResultadoAlocacao` classifica cada ocorrência em OK, PARCIAL ou ALERTA e fornece agregações hierárquicas por UP, fazenda, núcleo e estado.
 
-O pré-processamento dos rastreadores é realizado pelo algoritmo **DBSCAN** (Ester et al., 1996), com raio de 5 km e mínimo de 2 pontos. Rastreadores isolados são encapsulados em clusters individuais. O DBSCAN é executado uma única vez ao iniciar o sistema.
+#### Validação
 
-O grafo bipartido é construído pelo `ConstrutorGrafo`, que aceita um mapa de distância máxima por grupo de recurso configurado pelo operador. Arestas entre clusters e UPs só são criadas quando a distância está dentro do limite — se nenhum cluster está dentro do raio, a ocorrência é classificada como não atendida. As ocorrências são ordenadas por severidade antes da construção do grafo.
+Três cenários de carga foram executados com UPs fixas e demandas geradas com semente determinística (42). Os dados de UPs são reais; os rastreadores são sintéticos com coordenadas baseadas nas bases operacionais reais com variação de 1 a 8 km.
 
-O `ResultadoAlocacao` expõe métodos de classificação do atendimento (totalmente atendido, parcialmente atendido e não atendido) e de agregação hierárquica por UP, fazenda, núcleo e estado, para consumo pelo front-end.
-
-#### Validação e Análise dos Resultados
-
-A validação foi conduzida com ocorrências fixas e demandas geradas por semente determinística (42), garantindo reprodutibilidade. Os dados de Unidades Produtivas são reais (fornecidos pelo parceiro Suzano); os dados de rastreadores são sintéticos, gerados pelo grupo com coordenadas baseadas nas bases operacionais reais com variação aleatória de 1 a 8 km, pois os dados reais de localização individual de cada veículo não estavam disponíveis no momento da validação.
-
+---
 
 ## Trabalhos Relacionados
 
-Os incêndios florestais configuram-se como um dos principais desafios operacionais e ambientais da atualidade. De acordo com Santos et al. (2022), os incêndios são amplamente reconhecidos pelos impactos significativos à conservação da biodiversidade e da geodiversidade. Diante da necessidade de selecionar bases operacionais e distribuir recursos de forma eficiente, diversos estudos têm modelado problemas semelhantes utilizando algoritmos clássicos da teoria dos grafos (TEZCAN; EREN, 2025).
+Os incêndios florestais configuram-se como um dos principais desafios operacionais e ambientais da atualidade. De acordo com Santos et al. (2022), os incêndios são amplamente reconhecidos pelos impactos à conservação da biodiversidade. Tezcan e Eren (2025) destacam a necessidade de abordagens estruturadas para gestão e supressão de incêndios florestais.
 
-Os três trabalhos selecionados abordam, respectivamente, o algoritmo Network Simplex (Sahs, 2024), o algoritmo Successive Shortest Path (Wei et al., 2023) e a formulação de Minimum-Cost Circulation (Wang, Wang e Yu, 2019), todos inseridos na classe de algoritmos clássicos de otimização em redes.
+Os três trabalhos selecionados abordam o algoritmo Network Simplex (Sahs, 2024), o Successive Shortest Path (Wei et al., 2023) e a formulação de Minimum-Cost Circulation (Wang, Wang e Yu, 2019).
 
 ### Trabalho 1: The Double-Pivot Network Simplex Method (Sahs, 2024)
 
-O trabalho de Sahs (2024) investiga o desempenho computacional do algoritmo clássico Network Simplex aplicado ao problema de fluxo de custo mínimo em redes. O estudo parte do modelo tradicional de fluxo em rede, amplamente utilizado em contextos de transporte, logística e alocação de recursos, e concentra-se na estrutura algorítmica responsável pela atualização da base viável durante o processo de otimização.
+Sahs (2024) investiga o Network Simplex com estratégia *double-pivot*, modificando o pivoteamento na árvore geradora para reduzir iterações. A estrutura matemática — conservação de fluxo, variáveis contínuas, sem binariedade — é diretamente compatível com a modelagem do presente projeto. Do ponto de vista de aplicabilidade, o trabalho confirma que o Network Simplex é adequado para problemas de alocação com múltiplos nós de oferta e demanda, e que modificações na estratégia de pivoteamento podem produzir ganhos de desempenho sem alterar a natureza do algoritmo — informação relevante para avaliar o comportamento do NS em instâncias com 12 clusters e até 59 UPs simultâneas.
 
-Segundo Sahs (2024), a estratégia denominada *double-pivot*, modifica o processo de pivoteamento na árvore geradora básica do método. Enquanto o Network Simplex tradicional realiza atualizações locais na estrutura da solução, a abordagem proposta permite alterações mais amplas na base, com o objetivo de reduzir o número total de iterações necessárias até a convergência. O trabalho possui natureza predominantemente algorítmica e investiga propriedades estruturais do método, bem como seu comportamento computacional em instâncias de grande porte.
-
-O presente projeto também se fundamenta na modelagem de um sistema real como um problema de fluxo em rede de custo mínimo. Em ambos os casos, o sistema é representado por um grafo direcionado no qual nós representam entidades operacionais e arcos representam possibilidades de deslocamento ou transferência sujeitas a custos e limites de capacidade. A variável de decisão corresponde à quantidade de recurso alocada em cada arco, modelada como fluxo. A estrutura matemática preserva integralmente as leis de conservação de fluxo, não emprega variáveis binárias e mantém uma formulação linear explícita com estrutura de rede.
-
-A semelhança conceitual entre o artigo e o presente projeto é significativa. Ambos assumem que a decisão ótima emerge da redistribuição eficiente de fluxo em uma rede capacitada com custos associados ao transporte. A diferença fundamental reside no foco de cada estudo: o trabalho de Sahs (2024) O trabalho possui orientação teórica e computacional, focada em problemas sintéticos de fluxo de custo mínimo em redes, variando tamanho da rede, número de nós e arcos. Enquanto o presente projeto possui caráter aplicado, direcionado ao suporte à decisão em um sistema real.
-
-A principal contribuição dessa dissertação de mestreado está na demonstração de que modificações estruturais no mecanismo de pivoteamento podem produzir ganhos mensuráveis de eficiência sem alterar a natureza clássica do algoritmo. Como limitação em relação ao presente projeto, observa-se que o modelo analisado não incorpora características operacionais específicas de sistemas reais complexos, como múltiplas categorias de recursos com comportamentos distintos ou critérios operacionais adicionais na tomada de decisão.
-
-#### Modelagem Matemática do Trabalho 1
-
-$$\min \sum_{(i,j)\in A} c_{ij} x_{ij}$$
-
-$$\sum_{j:(i,j)\in A} x_{ij} - \sum_{j:(j,i)\in A} x_{ji} = b_i$$
-
-$$0 \le x_{ij} \le u_{ij}$$
+$$\min \sum_{(i,j)\in A} c_{ij} x_{ij} \quad \text{s.a.} \quad \sum_{j:(i,j)\in A} x_{ij} - \sum_{j:(j,i)\in A} x_{ji} = b_i, \quad 0 \le x_{ij} \le u_{ij}$$
 
 ### Trabalho 2: Online Multiple Object Tracking Using Min-Cost Flow (Wei et al., 2023)
 
-O trabalho de Wei et al. (2023) formula o problema de associação temporal de entidades como fluxo de custo mínimo, resolvido pelo Successive Shortest Path. A equivalência estrutural com o presente projeto é clara — ambos minimizam custo total global sob restrições de conservação de fluxo sem variáveis binárias. A diferença principal está no domínio: rastreamento visual versus alocação logística de recursos físicos.
-
-#### Modelagem Matemática do Trabalho 2
+Wei et al. (2023) formulam rastreamento temporal como fluxo de custo mínimo resolvido pelo SSP. A equivalência estrutural com o presente projeto é direta — ambos minimizam custo total global sob conservação de fluxo sem variáveis binárias. Do ponto de vista de aplicabilidade, o trabalho demonstra que o SSP é viável em cenários dinâmicos com múltiplas entidades competindo por recursos em tempo real, sustentando seu uso no contexto de alocação operacional onde ocorrências surgem de forma não programada.
 
 $$\min \sum_{(i,j)\in A} c_{ij} x_{ij} \quad \text{s.a.} \quad \sum_{j} x_{ij} - \sum_{j} x_{ji} = b_i, \quad 0 \le x_{ij} \le u_{ij}$$
 
-### Trabalho 3: Efficient Global Multi-object Tracking Under Minimum-cost Circulation Framework (Wang, Wang e Yu, 2019)
+### Trabalho 3: Efficient Global Multi-object Tracking Under Minimum-cost Circulation (Wang, Wang e Yu, 2019)
 
-O trabalho de Wang, Wang e Yu (2019) utiliza circulação de custo mínimo para rastreamento global. Embora estruturalmente elegante, não foi priorizado no presente projeto porque a estrutura de circulação pressupõe equilíbrio global fechado de fluxo, enquanto o problema operacional possui fontes reais (clusters) e demandas explícitas (focos de incêndio).
-
-#### Modelagem Matemática do Trabalho 3
+Wang, Wang e Yu (2019) utilizam circulação de custo mínimo para rastreamento global. Do ponto de vista de aplicabilidade, a formulação de circulação pressupõe equilíbrio global fechado de fluxo — todos os nós têm balanço zero. No problema de combate a incêndios, as bases operacionais possuem oferta positiva e as UPs possuem demanda positiva, o que não se encaixa naturalmente na estrutura de circulação. Isso justifica a não adoção dessa formulação e reforça a escolha do modelo clássico de fluxo de custo mínimo com nós de fonte e sumidouro explícitos.
 
 $$\min \sum_{(i,j)\in A} c_{ij} x_{ij} \quad \text{s.a.} \quad \sum_{j:(i,j)\in A} x_{ij} - \sum_{j:(j,i)\in A} x_{ji} = 0, \quad 0 \le x_{ij} \le u_{ij}$$
 
 ### Comparação Geral
 
-| Trabalho | Algoritmo | Pontos Positivos | Pontos Negativos |
+| Trabalho | Algoritmo | Aderência ao modelo do projeto | Aplicabilidade para o projeto |
 | :--- | :--- | :--- | :--- |
-| Sahs (2024) | Network Simplex (double-pivot) | Alta eficiência; Estrutura clássica; Fundamentação teórica sólida | Foco algorítmico; Sem múltiplas categorias de recursos |
-| Wei et al. (2023) | Successive Shortest Path | Ótimo global garantido; Aplicação em sistema dinâmico real | Entidades homogêneas; Sem restrições operacionais físicas |
-| Wang et al. (2019) | Minimum-Cost Circulation | Consistência global; Estrutura elegante | Menos interpretável para oferta/demanda explícitas |
-| **Projeto Suzano** | **SSP (implementado); Network Simplex (previsto)** | Alta aderência operacional; Múltiplos tipos de recursos; Prioridade por severidade; Filtro de distância por grupo | Dados de rastreadores ainda sintéticos |
-| Suzano Hoje | Decisão heurística | Flexibilidade; Rapidez decisória | Sem garantia de ótimo; Ausência de formalização |
+| Sahs (2024) | Network Simplex (double-pivot) | Alta — mesma formulação de fluxo de custo mínimo | Confirma viabilidade do NS; estratégias de pivoteamento podem melhorar desempenho com muitas UPs |
+| Wei et al. (2023) | Successive Shortest Path | Alta — mesma estrutura de minimização de custo global | Confirma viabilidade do SSP em cenários dinâmicos de alocação em tempo real |
+| Wang et al. (2019) | Minimum-Cost Circulation | Baixa — balanço zero em todos os nós incompatível com oferta/demanda explícitas | Não aplicável diretamente; reforça a escolha do modelo com fontes e sumidouros |
 
-### Considerações sobre a Escolha dos Algoritmos
-
-Entre os três trabalhos analisados, apenas **Network Simplex** e **Successive Shortest Path** foram considerados adequados. A formulação de Minimum-Cost Circulation não foi priorizada porque o problema operacional possui fontes e demandas explícitas, ajustando-se mais naturalmente ao modelo clássico de fluxo de custo mínimo.
-
+---
 
 ## Resultados
 
-### Clusterização dos Rastreadores via DBSCAN
+### Clusterização via DBSCAN
 
-A execução do DBSCAN sobre os 541 rastreadores sintéticos de teste, com raio de 5 km e mínimo de 2 pontos por cluster, produziu **12 clusters**, cada um correspondendo a uma base operacional do parceiro. Nenhum rastreador foi descartado. A clusterização reduziu o número de nós de origem no grafo de 541 para 12 — redução de 97%.
+O DBSCAN aplicado aos 541 rastreadores sintéticos (raio=5 km, minPts=2) produziu **12 clusters**, cada um correspondendo a uma base operacional do parceiro. Nenhum rastreador foi descartado. A clusterização reduziu os nós de origem de 541 para 12 — redução de 97,8%.
 
-### Priorização por Severidade e Filtro de Distância
+**Estoque por tipo de recurso:**
 
-As 10 ocorrências do cenário de validação receberam severidades geradas pela semente 42, resultando em 3 de Alta, 2 de Média e 5 de Baixa. O filtro de distância aplicado foi de 600 km para recursos aéreos e 400 km para terrestres, excluindo clusters operacionalmente inviáveis.
+| Tipo | Estoque |
+|---|---|
+| Avião | 66 |
+| Helicóptero | 50 |
+| Veículo 4x4 | 88 |
+| Veículo 4x2 | 101 |
+| Veículo Pipa | 137 |
+| Veículo Multi Uso | 99 |
+| **Total** | **541** |
 
-### Alocação pelo SSP
+### Resultados por Cenário — SSP e Network Simplex
 
-**Tabela 1 — Resumo do atendimento por tipo de recurso**
+Três cenários de carga foram executados com filtro aereo=600 km e terrestre=400 km e demandas geradas com semente 42, com input idêntico para os dois algoritmos. O custo total é calculado como soma(distância real × quantidade alocada) em km.
 
-| Recurso | Estoque total | Alocado (dentro do raio) | Demanda total | OK | PARCIAL | ALERTA | Tempo |
-|---|---|---|---|---|---|---|---|
-| Avião | 19 | 17 | 25 | 5 | 5 | 0 | 72 ms |
-| Veículo 4x4 | 44 | 35 | 64 | 1 | 9 | 0 | 25 ms |
-| Veículo 4x2 | 46 | 37 | 67 | 2 | 8 | 0 | 18 ms |
-| **Total** | **109** | **89** | **156** | **8** | **22** | **0** | **129 ms** |
+**Tabela 1 — Cenário 1: 10 ocorrências, demanda alta**
 
-O filtro excluiu 2 rastreadores de Avião além de 600 km e 9 rastreadores de cada tipo terrestre além de 400 km. Nenhuma ocorrência ficou completamente sem recursos (ALERTA = 0) porque todos os clusters tinham ao menos um rastreador de cada tipo dentro do raio configurado para as 10 UPs do cenário.
+| Recurso | Aloc SSP | Aloc NS | Custo SSP (km) | Custo NS (km) | OK SSP | OK NS | PARC SSP | PARC NS | ALERT SSP | ALERT NS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Avião | 54 | 54 | 24.054 | 18.200 | 1 | 5 | 9 | 1 | 0 | 4 |
+| Helicóptero | 45 | 45 | 19.268 | 15.267 | 4 | 6 | 6 | 1 | 0 | 3 |
+| Veículo 4x4 | 56 | 64 | 20.296 | 20.582 | 3 | 4 | 5 | 3 | 2 | 3 |
+| Veículo 4x2 | 73 | 82 | 28.952 | 27.117 | 2 | 4 | 5 | 3 | 3 | 3 |
+| Veículo Pipa | 96 | 96 | 32.226 | 29.988 | 2 | 3 | 5 | 4 | 3 | 3 |
+| Veículo Multi Uso | 62 | 75 | 23.013 | 24.964 | 2 | 4 | 5 | 3 | 3 | 3 |
+| **Total** | **386** | **416** | **147.809** | **136.118** | **14** | **26** | **35** | **15** | **11** | **19** |
+| **Tempo** | | | **104 ms** | **155 ms** | | | | | | |
 
-### Efeito do Filtro de Distância
+**Tabela 2 — Cenário 2: 30 ocorrências, demanda média**
 
-Sem o filtro, T6CN e T6CV receberiam 2 aviões cada; com o filtro de 600 km, receberam apenas 1 — os rastreadores 190 (693 km de T6CN) e 191 (685 km de T6CV) foram excluídos. Para recursos terrestres, a restrição de 400 km impediu alocações de clusters distantes que antes compensavam a escassez local, reduzindo o total alocado de 44 para 35 no Veículo 4x4 e de 46 para 37 no Veículo 4x2.
+| Recurso | Aloc SSP | Aloc NS | Custo SSP (km) | Custo NS (km) | OK SSP | OK NS | PARC SSP | PARC NS | ALERT SSP | ALERT NS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Avião | 54 | 54 | 22.551 | 16.941 | 20 | 21 | 6 | 1 | 4 | 8 |
+| Helicóptero | 45 | 45 | 18.209 | 14.391 | 16 | 19 | 6 | 0 | 8 | 11 |
+| Veículo 4x4 | 61 | 64 | 19.820 | 19.613 | 13 | 17 | 7 | 2 | 10 | 11 |
+| Veículo 4x2 | 75 | 82 | 27.538 | 26.195 | 16 | 20 | 7 | 1 | 7 | 9 |
+| Veículo Pipa | 96 | 96 | 30.600 | 27.950 | 16 | 18 | 6 | 1 | 8 | 11 |
+| Veículo Multi Uso | 70 | 75 | 22.524 | 24.160 | 13 | 18 | 7 | 2 | 10 | 10 |
+| **Total** | **401** | **416** | **141.242** | **129.250** | **94** | **113** | **39** | **7** | **47** | **60** |
+| **Tempo** | | | **59 ms** | **89 ms** | | | | | | |
 
-### Agregações Hierárquicas
+**Tabela 3 — Cenário 3: 59 ocorrências, demanda baixa (stress)**
 
-**Tabela 2 — Alocações por núcleo e estado (Avião)**
+| Recurso | Aloc SSP | Aloc NS | Custo SSP (km) | Custo NS (km) | OK SSP | OK NS | PARC SSP | PARC NS | ALERT SSP | ALERT NS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Avião | 54 | 54 | 18.561 | 17.070 | 37 | 37 | 3 | 0 | 19 | 22 |
+| Helicóptero | 45 | 45 | 13.008 | 14.708 | 31 | 32 | 2 | 0 | 26 | 27 |
+| Veículo 4x4 | 51 | 58 | 14.088 | 16.981 | 33 | 40 | 5 | 0 | 21 | 19 |
+| Veículo 4x2 | 64 | 75 | 19.683 | 23.797 | 40 | 45 | 0 | 1 | 19 | 13 |
+| Veículo Pipa | 83 | 94 | 21.185 | 27.924 | 33 | 39 | 2 | 1 | 24 | 19 |
+| Veículo Multi Uso | 58 | 69 | 17.354 | 21.608 | 35 | 43 | 3 | 0 | 21 | 16 |
+| **Total** | **355** | **395** | **103.879** | **122.088** | **209** | **236** | **15** | **2** | **130** | **116** |
+| **Tempo** | | | **86 ms** | **280 ms** | | | | | | |
 
-| Núcleo | Unidades | Estado | Unidades |
-|---|---|---|---|
-| CS1 | 2 | MS | 6 |
-| MS1 | 2 | SP | 11 |
-| MS2 | 2 | — | — |
-| MS3 | 4 | — | — |
-| MS6 | 4 | — | — |
-| MS8 | 3 | — | — |
+### Exemplo de Alocação — Avião, Cenário 1, SSP
 
+```
+Rastreador 001  ->  T2AC  | Qtd: 1
+Rastreador 002  ->  T6A1  | Qtd: 5
+Rastreador 003  ->  T6CV  | Qtd: 4
+Rastreador 005  ->  T6CN  | Qtd: 4
+Rastreador 007  ->  T3BH  | Qtd: 5
+Rastreador 008  ->  T8BC  | Qtd: 4
+Rastreador 009  ->  C1CH  | Qtd: 6
+Rastreador 010  ->  T1CE  | Qtd: 10
+Rastreador 010  ->  T3BH  | Qtd: 2
+Rastreador 011  ->  T3BB  | Qtd: 7
+Rastreador 012  ->  T8BI  | Qtd: 4
+```
+
+Cada linha representa um cluster identificado pelo rastreador representativo do tipo. T3BH foi atendida por dois clusters distintos (007 com 5 e 010 com 2), demonstrando a complementação automática quando nenhum cluster tem capacidade suficiente sozinho.
+
+---
 
 ## Análise e Discussão
 
-### Eficácia da Clusterização por DBSCAN
+### Eficácia da Clusterização
 
-A aplicação do DBSCAN produziu resultados coerentes com a distribuição geográfica real das bases operacionais do parceiro. Os 12 clusters formados correspondem às 12 bases identificadas no xlsx original, indicando que o raio de 5 km capturou adequadamente a concentração natural dos recursos no território. A redução de 541 para 12 nós de origem representa ganho expressivo de eficiência sem comprometer a qualidade da solução — rastreadores dentro do mesmo cluster estão a menos de 5 km entre si, diferença operacionalmente irrelevante comparada aos deslocamentos de centenas de quilômetros.
+Os 12 clusters formados pelo DBSCAN correspondem às 12 bases operacionais reais do parceiro, validando que o raio de 5 km capturou adequadamente a concentração geográfica dos recursos. A redução de 541 para 12 nós de origem representa ganho expressivo de eficiência — rastreadores dentro do mesmo cluster estão a menos de 5 km entre si, diferença operacionalmente irrelevante comparada aos deslocamentos de centenas de quilômetros envolvidos na alocação.
 
 ### Comportamento do Filtro de Distância
 
-O filtro de distância máxima introduz uma restrição operacional realista: recursos aéreos e terrestres têm alcances práticos diferentes, e alocar um veículo terrestre a 800 km de distância pode não ser viável operacionalmente. O filtro permite ao operador controlar esse trade-off via front-end — raios maiores aumentam o atendimento mas podem gerar alocações inviáveis; raios menores garantem viabilidade operacional mas aumentam o risco de ocorrências não atendidas.
+O filtro excluiu clusters além de 400 km para recursos terrestres, gerando ALERTAs para T6CV, T6CN e T8BI no Cenário 1. Para recursos aéreos (raio 600 km), os mesmos clusters são alcançados — explicando a ausência de ALERTAs para Avião e Helicóptero nesse cenário. No Cenário 3 com 59 UPs, muitas ficam fora do alcance de qualquer cluster, gerando ALERTAs em todos os tipos. Esse comportamento demonstra que o filtro cumpre seu papel operacional: impede alocações geograficamente inviáveis e sinaliza explicitamente as UPs sem cobertura.
 
-No cenário de validação, o filtro de 400 km para terrestres reduziu em 9 unidades o total alocado de Veículo 4x4 e 4x2 em relação ao cenário sem filtro. Esse resultado demonstra que o sistema consegue equilibrar cobertura e viabilidade operacional de forma configurável.
+### Comparação entre SSP e Network Simplex
 
-### Comportamento do SSP com Prioridade por Severidade
+Os resultados demonstram que ambos os algoritmos são viáveis em tempo real — SSP em 59–104 ms e NS em 89–280 ms — mas com características complementares.
 
-A ordenação por severidade garantiu que T1CE, T2AC e T3BH (Alta) foram processadas primeiro. No cenário de validação, T3BB (Baixa, demanda 6 de Veículo 4x4) foi a única totalmente atendida — isso ocorreu porque sua demanda era menor que a oferta do cluster mais próximo, independente da ordem de prioridade. As ocorrências de Alta prioridade com demandas maiores (T1CE demanda 8, T6CN demanda 8) consumiram clusters próximos antes das de Baixa, que precisaram complementar com clusters mais distantes — exatamente o comportamento operacionalmente desejado.
+O NS aloca consistentemente mais recursos (+7,8% no C1, +3,7% no C2, +11,3% no C3) e converte mais PARCIAIs em OKs (C1: 35 PARC SSP vs 15 PARC NS; C2: 39 vs 7). Isso ocorre porque o NS distribui toda a oferta disponível de forma globalmente ótima, enquanto o SSP é guloso e pode consumir um cluster inteiro em uma UP prioritária, deixando outras sem recurso. O custo logístico total do NS é menor nos cenários 1 e 2 para a maioria dos tipos, confirmando que o NS encontra soluções de menor custo — esperado, dado que garante o ótimo global.
 
-Esse resultado é consistente com o descrito por Wei et al. (2023): o SSP garante ótimo global dado o conjunto de prioridades definidas.
+O SSP, por outro lado, garante prioridade por severidade de forma explícita e absoluta — processa Alta antes de Média e Baixa, garantindo que ocorrências críticas sejam atendidas primeiro pelo cluster mais próximo. O NS implementa essa prioridade via fator multiplicativo no custo das arestas, o que constitui uma forte tendência mas não uma garantia absoluta quando distâncias muito diferentes estão envolvidas. Esse resultado é consistente com Wei et al. (2023), que demonstra que o SSP garante ótimo global dado o conjunto de prioridades definidas.
+
+O SSP é também mais previsível e mais rápido — 1,5× a 3× menor tempo de execução — tornando-o mais adequado para resposta imediata em situações de emergência. O NS é mais adequado para planejamento global onde o custo logístico total deve ser minimizado.
 
 ### Limitações e Trabalhos Futuros
 
-Os dados de rastreadores utilizados na validação são sintéticos. Quando os dados reais de localização de cada veículo estiverem disponíveis, espera-se que a clusterização produza resultados mais precisos, possivelmente com mais clusters ou configurações diferentes.
+Os dados de rastreadores são sintéticos. Com localização real de cada veículo, a clusterização pode produzir configurações diferentes, possivelmente com mais clusters ou raios diferentes para capturar a distribuição real.
 
-A comparação de desempenho entre SSP e Network Simplex está em andamento no módulo `grafo_alg2`. Essa comparação permitirá avaliar se as diferenças estruturais entre os algoritmos produzem diferenças mensuráveis de tempo ou qualidade de solução neste contexto específico.
+A validação com a equipe operacional da Suzano permitirá avaliar a coerência das alocações com o processo decisório real e identificar restrições não contempladas — como janelas de tempo de resposta e disponibilidade sazonal de recursos.
 
-A validação com a equipe operacional da Suzano, prevista como etapa subsequente, permitirá avaliar a coerência das alocações propostas com o processo decisório real e identificar restrições operacionais não contempladas na modelagem atual — como janelas de tempo de resposta, condições de acesso e disponibilidade sazonal de recursos.
-
+---
 
 ## Referências Bibliográficas
 
@@ -226,7 +222,7 @@ ESTER, M. et al. A density-based algorithm for discovering clusters in large spa
 
 MUNDO LOGÍSTICA. Gigantes da logística: operação Suzano. Mundo Logística, 2024. Disponível em: https://mundologistica.com.br/noticias/gigantes-da-logistica-operacao-suzano. Acesso em: 2 mar. 2026.
 
-SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. 110 f. Dissertação (Mestrado em Matemática) – Graduate College, University of Nebraska at Omaha, Omaha, 2024. Disponível em: https://doi.org/10.13140/RG.2.2.18687.62882. Acesso em: 26 fev. 2026.
+SAHS, J. M. The Double-Pivot Network Simplex Method. 2024. Dissertação (Mestrado) – University of Nebraska at Omaha. Disponível em: https://doi.org/10.13140/RG.2.2.18687.62882. Acesso em: 26 fev. 2026.
 
 SANTOS, S. M. B. et al. Avaliação da regeneração da vegetação pós-incêndio no Parque Nacional da Chapada Diamantina do Brasil através de sensoriamento remoto. Physis Terrae - Revista Ibero-Afro-Americana de Geografia Física e Ambiente, v. 4, n. 1-2, p. 1-19, dez. 2022. Disponível em: https://doi.org/10.21814/physisterrae.4482. Acesso em: 26 fev. 2026.
 

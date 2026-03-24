@@ -21,6 +21,16 @@
                 max-width: 100%;
                 min-width: 0;
             }
+            .donut-legend {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                padding: 8px 12px;
+                font-size: 11px;
+                max-height: 110px;
+                overflow-y: auto;
+            }
         </style>
         <div class="widget-row top">
             
@@ -142,7 +152,7 @@
                         flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;
                         height: 100%; justify-content: flex-end;
                     }
-                    .duration-bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; cursor: pointer; transition: box-shadow 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
+                    .duration-bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; cursor: pointer; transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1), filter 0.15s ease, transform 0.15s ease; }
                     .duration-bar.r { background: #ef4444; }
                     .duration-bar.o { background: #f97316; }
                     .duration-bar.y { background: #facc15; }
@@ -164,9 +174,8 @@
                     }
                     .duration-bar:hover::after { opacity: 1; transform: translate(-50%, -10px); }
                     .duration-bar.selected {
-                        box-shadow: 0 0 0 3px rgba(14,165,233,0.9), 0 0 0 7px rgba(14,165,233,0.25);
-                        outline: 2px solid rgba(14,165,233,0.9); outline-offset: 2px;
-                        filter: brightness(1.05); background: #0ea5e9 !important;
+                        box-shadow: 0 0 0 2px rgba(14,165,233,0.5), 0 0 0 4px rgba(14,165,233,0.15);
+                        background: #0ea5e9 !important;
                     }
                 </style>
 
@@ -637,7 +646,7 @@
                 total += value;
             });
 
-            const colors = ['#004AAD', '#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd'];
+            const colors = ['#10b981', '#3b82f6', '#8b5cf6', '#f97316', '#ef4444', '#eab308', '#06b6d4', '#ec4899'];
             let legendHtml = '';
 
             if (total > 0 && canvas.getContext) {
@@ -648,7 +657,7 @@
 
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                let anguloInicial = -0.5 * Math.PI;
+                let anguloInicial = 0;
                 
                 // Armazenar informações de cada fatia para detecção de hover
                 canvas.slices = [];
@@ -674,7 +683,7 @@
 
                     anguloInicial += anguloFatia;
 
-                    legendHtml += `<div><span class="sq" style="background: ${cor}; width: 10px; height: 10px; display: inline-block; margin-right: 5px; border-radius: 2px;"></span> ${item.label} (${item.value})</div>`;
+                    legendHtml += `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;color:#475569;"><span style="width:12px;height:12px;background:${cor};border-radius:3px;flex-shrink:0;"></span><span>${item.label}</span><span style="color:#94a3b8;font-weight:600;">${item.value}</span></div>`;
                 });
 
                 ctx.fillStyle = '#ffffff'; 
@@ -690,11 +699,14 @@
     // Adicionar interatividade ao donut charts
     document.querySelectorAll('.donut-chart').forEach(canvas => {
         const tooltip = document.createElement('div');
-        tooltip.style.cssText = 'position:absolute;background:rgba(0,0,0,0.8);color:white;padding:8px 12px;border-radius:6px;font-size:12px;pointer-events:none;display:none;z-index:1000;white-space:nowrap;';
+        tooltip.style.cssText = 'position:absolute;background:rgba(15,23,42,0.96);color:white;padding:12px 16px;border-radius:10px;font-size:13px;pointer-events:none;display:none;z-index:1000;white-space:nowrap;backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.15);font-weight:500;transition:opacity 0.2s ease;';
         canvas.parentElement.style.position = 'relative';
         canvas.parentElement.appendChild(tooltip);
 
         let hoveredSliceIndex = -1;
+        let lastMouseX = -999;
+        let lastMouseY = -999;
+        let tooltipTimeout;
 
         function redrawChart(highlightIndex = -1) {
             if (!canvas.slices || canvas.slices.length === 0) return;
@@ -704,112 +716,133 @@
             const raio = Math.min(x, y);
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.shadowColor = 'transparent';
 
+            // Desenhar todas as fatias
             canvas.slices.forEach((slice, index) => {
-                let cor = slice.color;
-                let lineWidth = 0;
-
-                // Destacar a seção em hover
-                if (index === highlightIndex) {
-                    ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
-                    ctx.shadowBlur = 8;
-                    ctx.shadowOffsetX = 0;
-                    ctx.shadowOffsetY = 2;
-                    lineWidth = 2;
-                }
-
-                ctx.fillStyle = cor;
-                if (lineWidth > 0) {
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-                    ctx.lineWidth = lineWidth;
+                const isHighlighted = index === highlightIndex;
+                ctx.fillStyle = slice.color;
+                
+                // Aplicar filtro visual para seção destacada
+                if (isHighlighted) {
+                    // Efeito de brilho com gradiente
+                    const gradient = ctx.createLinearGradient(x - raio, y, x + raio, y);
+                    gradient.addColorStop(0, slice.color);
+                    gradient.addColorStop(1, slice.color);
+                    ctx.fillStyle = gradient;
                 }
 
                 ctx.beginPath();
                 ctx.moveTo(x, y);
                 ctx.arc(x, y, raio, slice.startAngle, slice.endAngle);
                 ctx.fill();
-
-                if (lineWidth > 0) {
-                    ctx.stroke();
-                }
             });
 
-            ctx.shadowColor = 'transparent';
+            // Desenhar destacado por cima com efeito
+            if (highlightIndex >= 0 && highlightIndex < canvas.slices.length) {
+                const slice = canvas.slices[highlightIndex];
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetY = 2;
+                ctx.fillStyle = slice.color;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.arc(x, y, raio, slice.startAngle, slice.endAngle);
+                ctx.fill();
+                ctx.shadowColor = 'transparent';
+                
+                // Stroke para melhor definição
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.arc(x, y, raio, slice.startAngle, slice.endAngle);
+                ctx.stroke();
+            }
 
             // Desenhar o círculo interno branco
             ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'transparent';
             ctx.beginPath();
             ctx.arc(x, y, raio * 0.55, 0, 2 * Math.PI);
             ctx.fill();
         }
 
         // Desenhar inicialmente
-        setTimeout(() => redrawChart(), 100);
+        redrawChart();
 
         canvas.addEventListener('mousemove', function(e) {
             if (!canvas.slices || canvas.slices.length === 0) return;
 
             const rect = canvas.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            // Ignorar movimentos muito pequenos (debounce de movimento)
+            if (Math.abs(mouseX - lastMouseX) < 3 && Math.abs(mouseY - lastMouseY) < 3) return;
+            
+            lastMouseX = mouseX;
+            lastMouseY = mouseY;
+
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
             
-            const dx = x - centerX;
-            const dy = y - centerY;
+            const dx = mouseX - centerX;
+            const dy = mouseY - centerY;
             const distancia = Math.sqrt(dx * dx + dy * dy);
             const raio = Math.min(centerX, centerY);
             const raioInterno = raio * 0.55;
 
+            let sliceIndex = -1;
+            let hoveredSlice = null;
+
             // Verificar se está dentro do donut
             if (distancia < raio && distancia > raioInterno) {
-                let angle = Math.atan2(dy, dx) + 0.5 * Math.PI;
+                // Calcular ângulo com precisão
+                let angle = Math.atan2(dy, dx) + Math.PI / 2;
                 if (angle < 0) angle += 2 * Math.PI;
 
-                let hoveredSlice = null;
-                let sliceIndex = -1;
+                // Encontrar seção com tolerância
                 for (let i = 0; i < canvas.slices.length; i++) {
                     const slice = canvas.slices[i];
-                    if (angle >= slice.startAngle && angle <= slice.endAngle) {
-                        hoveredSlice = slice;
+                    const tolerance = 0.01;
+                    if (angle >= slice.startAngle - tolerance && angle <= slice.endAngle + tolerance) {
                         sliceIndex = i;
+                        hoveredSlice = slice;
                         break;
                     }
                 }
+            }
 
-                if (hoveredSlice) {
+            // Apenas redesenhar se mudou de seção
+            if (sliceIndex !== hoveredSliceIndex) {
+                hoveredSliceIndex = sliceIndex;
+                redrawChart(sliceIndex);
+                canvas.style.cursor = sliceIndex >= 0 ? 'pointer' : 'default';
+            }
+
+            // Gerenciar tooltip com timeout
+            clearTimeout(tooltipTimeout);
+            if (hoveredSlice) {
+                tooltipTimeout = setTimeout(() => {
                     tooltip.innerHTML = `<strong>${hoveredSlice.label}</strong><br>${hoveredSlice.value} unidade${hoveredSlice.value > 1 ? 's' : ''}`;
+                    tooltip.style.opacity = '1';
                     tooltip.style.display = 'block';
-                    tooltip.style.left = (e.clientX - rect.left + 10) + 'px';
-                    tooltip.style.top = (e.clientY - rect.top - 30) + 'px';
-                    canvas.style.cursor = 'pointer';
-
-                    // Redesenhar com destaque se mudou a seção
-                    if (hoveredSliceIndex !== sliceIndex) {
-                        hoveredSliceIndex = sliceIndex;
-                        redrawChart(sliceIndex);
-                    }
-                } else {
-                    tooltip.style.display = 'none';
-                    canvas.style.cursor = 'default';
-                    if (hoveredSliceIndex !== -1) {
-                        hoveredSliceIndex = -1;
-                        redrawChart();
-                    }
-                }
+                }, 150);
+                tooltip.style.opacity = '0.8';
+                tooltip.style.left = (mouseX + 15) + 'px';
+                tooltip.style.top = (mouseY - 40) + 'px';
             } else {
                 tooltip.style.display = 'none';
-                canvas.style.cursor = 'default';
-                if (hoveredSliceIndex !== -1) {
-                    hoveredSliceIndex = -1;
-                    redrawChart();
-                }
             }
         });
 
         canvas.addEventListener('mouseleave', function() {
+            clearTimeout(tooltipTimeout);
             tooltip.style.display = 'none';
             canvas.style.cursor = 'default';
+            lastMouseX = -999;
+            lastMouseY = -999;
             if (hoveredSliceIndex !== -1) {
                 hoveredSliceIndex = -1;
                 redrawChart();
@@ -914,21 +947,65 @@
     }
 
     function attachDurationBarSelection() {
+        const barTooltip = document.createElement('div');
+        barTooltip.style.cssText = 'position:absolute;background:rgba(15,23,42,0.95);color:white;padding:10px 14px;border-radius:8px;font-size:11px;pointer-events:none;display:none;z-index:1001;white-space:nowrap;backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);transition:opacity 0.15s ease;';
+        document.querySelector('.duration-bar-chart').parentElement.style.position = 'relative';
+        document.querySelector('.duration-bar-chart').parentElement.appendChild(barTooltip);
+
         document.querySelectorAll('.duration-bar-chart .duration-bar').forEach(bar => {
             bar.setAttribute('role', 'button');
             bar.setAttribute('tabindex', '0');
+            bar.style.transition = 'all 0.15s ease';
+            
             const cs = window.getComputedStyle(bar);
-            const baseColor = bar.dataset.color || cs.backgroundColor || '';
-            bar.dataset.origBg = baseColor;
-            if (baseColor) bar.style.setProperty('background-color', baseColor, 'important');
+            const baseColor = bar.getAttribute('style').match(/background[^;]*/)?.[0] || bar.classList[0];
+            const colorMap = { 'r': '#ef4444', 'o': '#f97316', 'y': '#facc15' };
+            const originalColor = colorMap[bar.classList[1]] || '#3b82f6';
+            bar.dataset.origBg = originalColor;
 
-            function toggleBar() {
+            // Hover visual effects
+            bar.addEventListener('mouseenter', () => {
+                bar.style.filter = 'brightness(1.15) drop-shadow(0 4px 8px rgba(0,0,0,0.2))';
+                bar.style.transform = 'translateY(-2px)';
+                bar.style.cursor = 'pointer';
+            });
+
+            bar.addEventListener('mousemove', (e) => {
+                const durationText = bar.getAttribute('data-value') || '';
+                barTooltip.innerHTML = `<strong>${bar.closest('.duration-bar-col').querySelector('label').textContent}</strong><br>${durationText}`;
+                barTooltip.style.display = 'block';
+                barTooltip.style.opacity = '1';
+                barTooltip.style.left = (e.clientX - bar.parentElement.getBoundingClientRect().left - 40) + 'px';
+                barTooltip.style.top = (e.clientY - bar.parentElement.getBoundingClientRect().top - 50) + 'px';
+            });
+
+            bar.addEventListener('mouseleave', () => {
+                if (!bar.classList.contains('selected')) {
+                    bar.style.filter = 'none';
+                    bar.style.transform = 'translateY(0)';
+                }
+                barTooltip.style.opacity = '0';
+                setTimeout(() => { barTooltip.style.display = 'none'; }, 150);
+            });
+
+            bar.addEventListener('click', () => {
                 const isSelected = bar.classList.toggle('selected');
-                bar.style.setProperty('background-color', isSelected ? '#0ea5e9' : (bar.dataset.origBg || cs.backgroundColor), 'important');
-            }
-            bar.addEventListener('click', toggleBar);
+                bar.style.backgroundColor = isSelected ? '#0ea5e9' : bar.dataset.origBg;
+                if (isSelected) {
+                    bar.style.filter = 'brightness(1.1) drop-shadow(0 6px 12px rgba(14,165,233,0.4))';
+                    bar.style.transform = 'translateY(-2px)';
+                } else {
+                    bar.style.filter = 'none';
+                    bar.style.transform = 'translateY(0)';
+                }
+                bar.style.setProperty('background-color', bar.style.backgroundColor, 'important');
+            });
+
             bar.addEventListener('keydown', e => {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleBar(); }
+                if (e.key === 'Enter' || e.key === ' ') { 
+                    e.preventDefault(); 
+                    bar.click();
+                }
             });
         });
     }

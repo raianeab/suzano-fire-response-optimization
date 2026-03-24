@@ -11,15 +11,11 @@ import main.Rastreadores;
 import main.UnidadeProdutiva;
 import routing.config.RoutingConfig;
 import routing.costmatrix.CostMatrixResult;
+import routing.data.SupabaseClient;
 import routing.integration.ConstrutorGrafoHibrido;
-import routing.util.Coordenada;
-
-import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -38,33 +34,7 @@ public class AlocacaoHandler implements HttpHandler {
 
     private static final Logger LOG = Logger.getLogger(AlocacaoHandler.class.getName());
     private static final Gson GSON = new Gson();
-    private static final long SEED = 42L;
-
-    private static final String[] CODIGOS_UPS = {
-            "C1CH", "T1CE", "T2AC", "T3BB", "T3BH", "T6A1", "T6CN", "T6CV", "T8BC", "T8BI"
-    };
-    private static final String[] SEVERIDADES = {"Alta", "Média", "Baixa"};
     private static final Set<String> TIPOS_AEREOS = Set.of("Avião", "Helicóptero");
-
-    private static String resolverCaminhoData(String arquivo) {
-        String[] candidatos = {
-                "data/" + arquivo,
-                "../grafo_alg1/data/" + arquivo,
-                "grafo_alg1/data/" + arquivo
-        };
-        for (String c : candidatos) {
-            if (new File(c).exists()) return c;
-        }
-        String userDir = System.getProperty("user.dir");
-        Path base = Path.of(userDir);
-        for (int i = 0; i < 3; i++) {
-            Path candidate = base.resolve("grafo_alg1/data/" + arquivo);
-            if (candidate.toFile().exists()) return candidate.toString();
-            base = base.getParent();
-            if (base == null) break;
-        }
-        return "data/" + arquivo;
-    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
@@ -98,38 +68,32 @@ public class AlocacaoHandler implements HttpHandler {
     }
 
     private JsonObject executarAlocacao() throws Exception {
-        // 1. Configuração base (usada para carregar API key, etc.)
+        // 1. Configuração base
         RoutingConfig baseConfig = RoutingConfig.fromEnv();
-
-        // 2. Carregar dados
-        String caminhoFazendas = resolverCaminhoData("Fazendas_MS_com_ID.xlsx");
-        String caminhoRastreadores = resolverCaminhoData("rastreadores.xlsx");
-        LeitorDados leitor = new LeitorDados();
-        List<UnidadeProdutiva> unidades = leitor.lerUnidadesProdutivas(caminhoFazendas);
-        List<Rastreadores> rastreadores = leitor.lerRastreadores(caminhoRastreadores);
         boolean temApiKey = baseConfig.getOrsApiKey() != null && !baseConfig.getOrsApiKey().isBlank();
+
+        // 2. Carregar dados do Supabase
+        SupabaseClient supabase = SupabaseClient.fromEnv();
+        List<UnidadeProdutiva> unidades = supabase.lerUnidadesProdutivas();
+        List<Rastreadores> rastreadores = supabase.lerRastreadores();
 
         // 3. Clusterização
         DBScan dbscan = new DBScan();
         List<Cluster> clusters = dbscan.executar(rastreadores);
 
-        // 4. Gerar ocorrências
-        Random random = new Random(SEED);
-        List<OcorrenciaIncendio> ocorrencias = gerarOcorrencias(unidades, random);
+        // 4. Carregar ocorrências do banco
+        List<OcorrenciaIncendio> ocorrencias = supabase.lerOcorrencias(unidades);
         ocorrencias.sort(Comparator.comparingInt(oc -> switch (oc.getSeveridade()) {
             case "Alta" -> 0; case "Média" -> 1; case "Baixa" -> 2; default -> 3;
         }));
 
-        // 5. Demandas
-        Map<String, int[]> faixas = new LinkedHashMap<>();
-        faixas.put("Avião", new int[]{2, 3});
-        faixas.put("Veículo 4x4", new int[]{5, 8});
-        faixas.put("Veículo 4x2", new int[]{5, 9});
-
-        for (var entrada : faixas.entrySet()) {
-            int min = entrada.getValue()[0], max = entrada.getValue()[1];
-            for (OcorrenciaIncendio oc : ocorrencias)
-                oc.adicionarRecurso(entrada.getKey(), min + random.nextInt(max - min + 1));
+        // 5. Coletar tipos de recurso das demandas existentes
+        Set<String> tiposRecurso = new LinkedHashSet<>();
+        for (OcorrenciaIncendio oc : ocorrencias) {
+            tiposRecurso.addAll(oc.getRecursosNecessarios().keySet());
+        }
+        if (tiposRecurso.isEmpty()) {
+            tiposRecurso.addAll(List.of("Avião", "Veículo 4x4", "Veículo 4x2"));
         }
 
         // 6. Montar resposta
@@ -174,10 +138,35 @@ public class AlocacaoHandler implements HttpHandler {
         }
         resposta.add("ocorrencias", ocsJson);
 
+        // UPs (todas, para o filtro e mapa)
+        Set<String> upsComOcorrencia = new HashSet<>();
+        for (OcorrenciaIncendio oc : ocorrencias) {
+            upsComOcorrencia.add(oc.getUnidadeProdutiva().getCodigo());
+        }
+        JsonArray upsJson = new JsonArray();
+        for (UnidadeProdutiva up : unidades) {
+            if (up.getLatitude() == 0 && up.getLongitude() == 0) continue;
+            JsonObject uj = new JsonObject();
+            uj.addProperty("id", up.getId());
+            uj.addProperty("codigo", up.getCodigo());
+            uj.addProperty("latitude", up.getLatitude());
+            uj.addProperty("longitude", up.getLongitude());
+            uj.addProperty("area", up.getArea());
+            uj.addProperty("fazenda", up.getFazenda() != null ? up.getFazenda().getNome() : null);
+            uj.addProperty("nucleo", up.getFazenda() != null && up.getFazenda().getNucleo() != null
+                    ? up.getFazenda().getNucleo().getCodigo() : null);
+            uj.addProperty("base", up.getFazenda() != null && up.getFazenda().getNucleo() != null
+                    && up.getFazenda().getNucleo().getBase() != null
+                    ? up.getFazenda().getNucleo().getBase().getNome() : null);
+            uj.addProperty("temOcorrencia", upsComOcorrencia.contains(up.getCodigo()));
+            upsJson.add(uj);
+        }
+        resposta.add("unidadesProdutivas", upsJson);
+
         // 7. Alocações por tipo de recurso (estratégia automática: aéreos=euclidean, terrestres=hybrid)
         JsonArray alocacoesPorTipo = new JsonArray();
 
-        for (String tipo : faixas.keySet()) {
+        for (String tipo : tiposRecurso) {
 
             // Estratégia por tipo de recurso
             RoutingConfig config = RoutingConfig.fromEnv();
@@ -189,19 +178,12 @@ public class AlocacaoHandler implements HttpHandler {
                         : RoutingConfig.CostStrategy.EUCLIDEAN_CORRECTED);
             }
 
-            // Recriar clusters e ocorrências limpos (rastreadores disponíveis)
-            List<Cluster> clustersLimpos = dbscan.executar(
-                    leitor.lerRastreadores(caminhoRastreadores));
-            Random rndDem = new Random(SEED);
-            List<OcorrenciaIncendio> ocsLimpas = gerarOcorrencias(unidades, rndDem);
+            // Recriar clusters e ocorrências limpos do Supabase
+            List<Cluster> clustersLimpos = dbscan.executar(supabase.lerRastreadores());
+            List<OcorrenciaIncendio> ocsLimpas = supabase.lerOcorrencias(unidades);
             ocsLimpas.sort(Comparator.comparingInt(oc -> switch (oc.getSeveridade()) {
                 case "Alta" -> 0; case "Média" -> 1; case "Baixa" -> 2; default -> 3;
             }));
-            for (var entrada : faixas.entrySet()) {
-                int min = entrada.getValue()[0], max = entrada.getValue()[1];
-                for (OcorrenciaIncendio oc : ocsLimpas)
-                    oc.adicionarRecurso(entrada.getKey(), min + rndDem.nextInt(max - min + 1));
-            }
 
             ConstrutorGrafoHibrido construtor = new ConstrutorGrafoHibrido(config);
             Grafo grafo = construtor.construirGrafoIndividual(clustersLimpos, ocsLimpas, tipo);
@@ -215,11 +197,15 @@ public class AlocacaoHandler implements HttpHandler {
             tipoResult.addProperty("estrategia",
                     config.getCostStrategy().name().toLowerCase().replace("_", "-"));
 
-            // Rotas alocadas
-            JsonArray rotasJson = new JsonArray();
+            // Agrupar alocações por (clusterId, codigoUP) somando quantidades
+            // Múltiplas ocorrências na mesma UP são fundidas numa só rota visual
+            Map<String, int[]> rotasAgrupadas = new LinkedHashMap<>();
+            Map<String, Long> rotaCluster = new HashMap<>();
+            Map<String, String> rotaCodigoUP = new HashMap<>();
+            Map<String, OcorrenciaIncendio> rotaOcRef = new HashMap<>();
+
             for (var entradaR : resultado.getAlocacoes().entrySet()) {
                 Long rastreadorId = entradaR.getKey();
-                // A chave do mapa é ID do rastreador, não do cluster — busca o cluster que o contém
                 Cluster cluster = clustersLimpos.stream()
                         .filter(c -> c.getRastreadores().stream()
                                 .anyMatch(r -> r.getId().equals(rastreadorId)))
@@ -227,37 +213,61 @@ public class AlocacaoHandler implements HttpHandler {
                 if (cluster == null) continue;
 
                 for (var entradaUP : entradaR.getValue().entrySet()) {
-                    Long upId = entradaUP.getKey();
+                    Long graphId = entradaUP.getKey();
+                    Long ocId = graphId >= ConstrutorGrafoHibrido.DEST_ID_OFFSET
+                            ? graphId - ConstrutorGrafoHibrido.DEST_ID_OFFSET : graphId;
                     int qtd = entradaUP.getValue();
                     if (qtd <= 0) continue;
 
                     OcorrenciaIncendio oc = ocsLimpas.stream()
-                            .filter(o -> o.getId().equals(upId)).findFirst().orElse(null);
+                            .filter(o -> o.getId().equals(ocId)).findFirst().orElse(null);
                     if (oc == null) continue;
 
-                    JsonObject rota = new JsonObject();
-                    rota.addProperty("clusterId", cluster.getId());
-                    rota.addProperty("upId", upId);
-                    rota.addProperty("codigoUP", oc.getUnidadeProdutiva().getCodigo());
-                    rota.addProperty("quantidade", qtd);
-                    rota.addProperty("severidade", oc.getSeveridade());
-
-                    JsonObject orig = new JsonObject();
-                    orig.addProperty("latitude", cluster.getCentroideLatitude());
-                    orig.addProperty("longitude", cluster.getCentroideLongitude());
-                    rota.add("origem", orig);
-
-                    JsonObject dest = new JsonObject();
-                    dest.addProperty("latitude", oc.getLatitude());
-                    dest.addProperty("longitude", oc.getLongitude());
-                    rota.add("destino", dest);
-
-                    // Segmentos da rota (geometria real via OSRM é buscada pelo frontend)
-                    JsonArray segmentos = montarSegmentos(cluster, oc, matrizCustos);
-                    rota.add("segmentos", segmentos);
-
-                    rotasJson.add(rota);
+                    String codigoUP = oc.getUnidadeProdutiva().getCodigo();
+                    String chave = cluster.getId() + ":" + codigoUP;
+                    rotasAgrupadas.computeIfAbsent(chave, k -> new int[]{0})[0] += qtd;
+                    rotaCluster.put(chave, cluster.getId());
+                    rotaCodigoUP.put(chave, codigoUP);
+                    // Manter a ocorrência de maior severidade como referência
+                    OcorrenciaIncendio anterior = rotaOcRef.get(chave);
+                    if (anterior == null || severidadeOrdem(oc.getSeveridade()) < severidadeOrdem(anterior.getSeveridade())) {
+                        rotaOcRef.put(chave, oc);
+                    }
                 }
+            }
+
+            // Montar JSON das rotas agrupadas
+            JsonArray rotasJson = new JsonArray();
+            for (var entry : rotasAgrupadas.entrySet()) {
+                String chave = entry.getKey();
+                int qtdTotal = entry.getValue()[0];
+                Long clusterId = rotaCluster.get(chave);
+                OcorrenciaIncendio oc = rotaOcRef.get(chave);
+
+                Cluster cluster = clustersLimpos.stream()
+                        .filter(c -> c.getId() == clusterId).findFirst().orElse(null);
+                if (cluster == null || oc == null) continue;
+
+                JsonObject rota = new JsonObject();
+                rota.addProperty("clusterId", clusterId);
+                rota.addProperty("codigoUP", rotaCodigoUP.get(chave));
+                rota.addProperty("quantidade", qtdTotal);
+                rota.addProperty("severidade", oc.getSeveridade());
+
+                JsonObject orig = new JsonObject();
+                orig.addProperty("latitude", cluster.getCentroideLatitude());
+                orig.addProperty("longitude", cluster.getCentroideLongitude());
+                rota.add("origem", orig);
+
+                JsonObject dest = new JsonObject();
+                dest.addProperty("latitude", oc.getLatitude());
+                dest.addProperty("longitude", oc.getLongitude());
+                rota.add("destino", dest);
+
+                JsonArray segmentos = montarSegmentos(cluster, oc, matrizCustos);
+                rota.add("segmentos", segmentos);
+
+                rotasJson.add(rota);
             }
             tipoResult.add("rotas", rotasJson);
 
@@ -333,20 +343,10 @@ public class AlocacaoHandler implements HttpHandler {
         return seg;
     }
 
-    private List<OcorrenciaIncendio> gerarOcorrencias(List<UnidadeProdutiva> unidades, Random random) {
-        Map<String, UnidadeProdutiva> upPorCodigo = new HashMap<>();
-        for (UnidadeProdutiva up : unidades) upPorCodigo.put(up.getCodigo(), up);
-
-        List<OcorrenciaIncendio> lista = new ArrayList<>();
-        for (String codigo : CODIGOS_UPS) {
-            UnidadeProdutiva up = upPorCodigo.get(codigo);
-            if (up == null) continue;
-            lista.add(new OcorrenciaIncendio(
-                    up.getId(), SEVERIDADES[random.nextInt(SEVERIDADES.length)],
-                    "Florestal", "Ativo", LocalDateTime.of(2026, 3, 12, 10, 0),
-                    up.getLatitude(), up.getLongitude(), up));
-        }
-        return lista;
+    private int severidadeOrdem(String sev) {
+        return switch (sev) {
+            case "Alta" -> 0; case "Média" -> 1; case "Baixa" -> 2; default -> 3;
+        };
     }
 
     private Map<String, String> parseQuery(String query) {

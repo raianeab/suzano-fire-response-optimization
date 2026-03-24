@@ -23,6 +23,13 @@ public class ConstrutorGrafoHibrido {
 
     private static final Logger LOG = Logger.getLogger(ConstrutorGrafoHibrido.class.getName());
 
+    /**
+     * Offset aplicado aos IDs de destino (ocorrências) no grafo para evitar
+     * colisão com IDs de origem (clusters) no mapa compartilhado de nós.
+     * O SSP retorna os IDs com offset; o handler deve subtrair este valor.
+     */
+    public static final long DEST_ID_OFFSET = 100_000_000L;
+
     private final CostMatrixBuilder costMatrixBuilder;
     private CostMatrixResult ultimoResultado;
 
@@ -55,7 +62,7 @@ public class ConstrutorGrafoHibrido {
         for (OcorrenciaIncendio oc : ocorrencias) {
             int demanda = oc.getDemanda(tipoRecurso);
             if (demanda > 0) {
-                g.adicionarNoDestino(oc.getId(), demanda);
+                g.adicionarNoDestino(oc.getId() + DEST_ID_OFFSET, demanda);
                 ocorrenciasValidas.add(oc);
             }
         }
@@ -86,7 +93,7 @@ public class ConstrutorGrafoHibrido {
             int disponibilidade = c.getDisponibilidade(tipoRecurso);
             for (int j = 0; j < ocorrenciasValidas.size(); j++) {
                 OcorrenciaIncendio oc = ocorrenciasValidas.get(j);
-                g.adicionarAresta(c.getId(), oc.getId(), resultado.getCusto(i, j), disponibilidade);
+                g.adicionarAresta(c.getId(), oc.getId() + DEST_ID_OFFSET, resultado.getCusto(i, j), disponibilidade);
             }
         }
 

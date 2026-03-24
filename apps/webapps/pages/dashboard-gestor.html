@@ -38,9 +38,20 @@
                 <div class="map-title-row">
                     <h3>Mapa de alocação de recursos</h3>
                     <div class="map-alocacao-controls">
-                        <select id="select-up" title="Unidade Produtiva" onchange="filtrarPorUP(this.value)" disabled>
-                            <option value="">Carregando...</option>
-                        </select>
+                        <input id="filtro-base" type="search" list="dl-bases" placeholder="Base" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:110px;">
+                        <datalist id="dl-bases"></datalist>
+                        <input id="filtro-nucleo" type="search" list="dl-nucleos" placeholder="Núcleo" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:110px;">
+                        <datalist id="dl-nucleos"></datalist>
+                        <input id="filtro-fazenda" type="search" list="dl-fazendas" placeholder="Fazenda" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:120px;">
+                        <datalist id="dl-fazendas"></datalist>
+                        <input id="filtro-up" type="search" list="dl-ups" placeholder="UP" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:110px;">
+                        <datalist id="dl-ups"></datalist>
+                        <input id="filtro-ocorrencia" type="search" list="dl-ocorrencias" placeholder="Ocorrência" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:120px;">
+                        <datalist id="dl-ocorrencias"></datalist>
+                        <span style="font-size:10px;color:#64748b;margin-left:4px;white-space:nowrap;">Raio:</span>
+                        <input id="filtro-raio-slider" type="range" min="10" max="1000" value="1000" step="10" style="width:90px;cursor:pointer;">
+                        <input id="filtro-raio-km" type="number" min="10" max="5000" value="1000" step="10" style="padding:4px 4px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:55px;text-align:center;">
+                        <span style="font-size:10px;color:#64748b;">km</span>
                     </div>
                 </div>
                 <div class="map-container">
@@ -213,8 +224,20 @@
 
 <script>
     let leafletMap;
-    let layerClusters, layerOcorrencias, layerRotas;
+    let layerClusters, layerOcorrencias, layerRotas, layerRaio;
+    let _upAtual = null; // código da UP sendo visualizada
+    let _filtroGen = 0;  // geração do filtro — cancela chamadas async antigas
     const API_URL = 'http://localhost:8080/api/alocacao';
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+        var R = 6371;
+        var dLat = (lat2 - lat1) * Math.PI / 180;
+        var dLon = (lon2 - lon1) * Math.PI / 180;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
 
     const CORES_SEVERIDADE = {
         'Alta': '#ef4444',
@@ -322,6 +345,7 @@
         }
         L.control.scale().addTo(leafletMap);
 
+        layerRaio = L.layerGroup().addTo(leafletMap);
         layerClusters = L.layerGroup().addTo(leafletMap);
         layerOcorrencias = L.layerGroup().addTo(leafletMap);
         layerRotas = L.layerGroup().addTo(leafletMap);
@@ -365,6 +389,7 @@
     }
 
     function limparCamadas() {
+        if (layerRaio) layerRaio.clearLayers();
         if (layerClusters) layerClusters.clearLayers();
         if (layerOcorrencias) layerOcorrencias.clearLayers();
         if (layerRotas) layerRotas.clearLayers();
@@ -417,16 +442,194 @@
         });
     }
 
-    function popularSelectUP(ocorrencias) {
-        const sel = document.getElementById('select-up');
-        sel.innerHTML = '<option value="">Selecione uma UP...</option>';
-        ocorrencias.forEach(function(oc) {
-            const opt = document.createElement('option');
-            opt.value = oc.codigoUP;
-            opt.textContent = oc.codigoUP + ' (' + oc.severidade + ')';
-            sel.appendChild(opt);
+    var _filtrosBound = false;
+
+    function preencherDatalist(id, valores) {
+        var dl = document.getElementById(id);
+        if (!dl) return;
+        dl.innerHTML = Object.keys(valores).sort().map(function(v) {
+            var label = typeof valores[v] === 'string' ? valores[v] : v;
+            return '<option value="' + v + '">' + label + '</option>';
+        }).join('');
+    }
+
+    // Atualiza os datalists dos filtros seguintes com base nos filtros anteriores
+    function atualizarDatalists() {
+        if (!dadosAlocacao) return;
+        var ups = dadosAlocacao.unidadesProdutivas || [];
+        var ocs = dadosAlocacao.ocorrencias || [];
+
+        var fBase = (document.getElementById('filtro-base').value || '').trim();
+        var fNucleo = (document.getElementById('filtro-nucleo').value || '').trim();
+        var fFazenda = (document.getElementById('filtro-fazenda').value || '').trim();
+        var fUp = (document.getElementById('filtro-up').value || '').trim();
+
+        // Filtro cumulativo: cada nível filtra as UPs para os próximos
+        var afterBase = fBase ? ups.filter(function(up) { return up.base && up.base.toUpperCase() === fBase.toUpperCase(); }) : ups;
+        var afterNucleo = fNucleo ? afterBase.filter(function(up) { return up.nucleo && up.nucleo.toUpperCase() === fNucleo.toUpperCase(); }) : afterBase;
+        var afterFazenda = fFazenda ? afterNucleo.filter(function(up) { return up.fazenda && up.fazenda.toUpperCase() === fFazenda.toUpperCase(); }) : afterNucleo;
+        var afterUp = fUp ? afterFazenda.filter(function(up) { return up.codigo && up.codigo.toUpperCase() === fUp.toUpperCase(); }) : afterFazenda;
+
+        // Nucleos: filtrado por base
+        var nucleos = {};
+        afterBase.forEach(function(up) { if (up.nucleo) nucleos[up.nucleo] = true; });
+        preencherDatalist('dl-nucleos', nucleos);
+
+        // Fazendas: filtrado por base + núcleo
+        var fazendas = {};
+        afterNucleo.forEach(function(up) { if (up.fazenda) fazendas[up.fazenda] = true; });
+        preencherDatalist('dl-fazendas', fazendas);
+
+        // UPs: filtrado por base + núcleo + fazenda
+        var upCodigos = {};
+        afterFazenda.forEach(function(up) { if (up.codigo) upCodigos[up.codigo] = true; });
+        preencherDatalist('dl-ups', upCodigos);
+
+        // Ocorrências: filtrado por base + núcleo + fazenda + UP
+        var codigosFiltrados = {};
+        afterUp.forEach(function(up) { codigosFiltrados[up.codigo] = true; });
+        var ocLabels = {};
+        ocs.forEach(function(oc) {
+            if (Object.keys(codigosFiltrados).length === 0 || codigosFiltrados[oc.codigoUP]) {
+                ocLabels[oc.codigoUP + ' (' + oc.severidade + ')'] = true;
+            }
         });
-        sel.disabled = false;
+        preencherDatalist('dl-ocorrencias', ocLabels);
+    }
+
+    function popularFiltros(unidadesProdutivas, ocorrencias) {
+        var ups = unidadesProdutivas || [];
+
+        // Bases: sempre todas
+        var bases = {};
+        ups.forEach(function(up) { if (up.base) bases[up.base] = true; });
+        preencherDatalist('dl-bases', bases);
+
+        // Preencher os demais com tudo inicialmente
+        atualizarDatalists();
+
+        if (!_filtrosBound) {
+            _filtrosBound = true;
+            var ids = ['filtro-base', 'filtro-nucleo', 'filtro-fazenda', 'filtro-up', 'filtro-ocorrencia'];
+            ids.forEach(function(id) {
+                var el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('change', function() {
+                    atualizarDatalists();
+                    aplicarFiltros();
+                });
+                el.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') { e.preventDefault(); atualizarDatalists(); aplicarFiltros(); }
+                    if (e.key === 'Escape') { el.value = ''; atualizarDatalists(); aplicarFiltros(); }
+                });
+            });
+
+            // Slider de raio: sincronizar slider ↔ input e atualizar mapa em tempo real
+            var slider = document.getElementById('filtro-raio-slider');
+            var kmInput = document.getElementById('filtro-raio-km');
+            if (slider && kmInput) {
+                slider.addEventListener('input', function() {
+                    kmInput.value = slider.value;
+                    if (_upAtual) filtrarPorUP(_upAtual);
+                });
+                kmInput.addEventListener('change', function() {
+                    var v = Math.max(10, Math.min(5000, parseInt(kmInput.value) || 1000));
+                    kmInput.value = v;
+                    slider.value = Math.min(v, parseInt(slider.max));
+                    if (_upAtual) filtrarPorUP(_upAtual);
+                });
+            }
+        }
+    }
+
+    function matchFiltro(valor, filtro) {
+        if (!filtro) return true;
+        if (!valor) return false;
+        return valor.toUpperCase() === filtro.toUpperCase();
+    }
+
+    function aplicarFiltros() {
+        if (!dadosAlocacao) return;
+        var fBase = (document.getElementById('filtro-base').value || '').trim();
+        var fNucleo = (document.getElementById('filtro-nucleo').value || '').trim();
+        var fFazenda = (document.getElementById('filtro-fazenda').value || '').trim();
+        var fUp = (document.getElementById('filtro-up').value || '').trim();
+        var fOc = (document.getElementById('filtro-ocorrencia').value || '').trim();
+
+        var temFiltro = fBase || fNucleo || fFazenda || fUp || fOc;
+        if (!temFiltro) {
+            limparCamadas();
+            renderizarClusters(dadosAlocacao.clusters || []);
+            renderizarOcorrencias(dadosAlocacao.ocorrencias || []);
+            if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+            atualizarLegenda({});
+            mostrarStatus('Use os filtros para refinar a visualização.', 'info');
+            return;
+        }
+
+        // 1. Filtrar UPs pela hierarquia (base, núcleo, fazenda, código)
+        var temFiltroHierarquia = fBase || fNucleo || fFazenda || fUp;
+        var ups = dadosAlocacao.unidadesProdutivas || [];
+        var codigosUPFiltradas = {};
+
+        if (temFiltroHierarquia) {
+            ups.forEach(function(up) {
+                if (!matchFiltro(up.base, fBase)) return;
+                if (!matchFiltro(up.nucleo, fNucleo)) return;
+                if (!matchFiltro(up.fazenda, fFazenda)) return;
+                if (!matchFiltro(up.codigo, fUp)) return;
+                codigosUPFiltradas[up.codigo] = true;
+            });
+        }
+
+        // 2. Filtrar ocorrências
+        var ocsFiltradas = (dadosAlocacao.ocorrencias || []).filter(function(oc) {
+            // Se tem filtro de hierarquia, a ocorrência deve pertencer a uma UP filtrada
+            if (temFiltroHierarquia && !codigosUPFiltradas[oc.codigoUP]) return false;
+            // Filtro de ocorrência: match pelo label "CODIGO (Severidade)"
+            if (fOc) {
+                var ocLabel = oc.codigoUP + ' (' + oc.severidade + ')';
+                if (ocLabel.toUpperCase() !== fOc.toUpperCase()) return false;
+            }
+            return true;
+        });
+
+        // Se só 1 UP com ocorrência, mostrar rotas detalhadas
+        var codigosFinais = {};
+        ocsFiltradas.forEach(function(oc) { codigosFinais[oc.codigoUP] = true; });
+        var listaCodigosFinais = Object.keys(codigosFinais);
+
+        if (listaCodigosFinais.length === 1) {
+            filtrarPorUP(listaCodigosFinais[0]);
+            return;
+        }
+
+        // Múltiplas UPs ou nenhuma: mostrar clusters + ocorrências filtradas
+        limparCamadas();
+        renderizarClusters(dadosAlocacao.clusters || []);
+
+        ocsFiltradas.forEach(function(oc) {
+            var cor = CORES_SEVERIDADE[oc.severidade] || '#6b7280';
+            var circle = L.circleMarker([oc.latitude, oc.longitude], {
+                radius: 10, fillColor: cor, color: '#fff', weight: 2, fillOpacity: 0.9
+            });
+            var demStr = oc.demandas ? Object.entries(oc.demandas).map(function(e) {
+                return e[0] + ': ' + e[1];
+            }).join('<br>') : '';
+            circle.bindPopup(
+                'UP: ' + oc.codigoUP + '<br>' +
+                'Severidade: <b style="color:' + cor + '">' + oc.severidade + '</b><br>' +
+                (demStr ? '<hr style="margin:4px 0">' + demStr : '')
+            );
+            layerOcorrencias.addLayer(circle);
+        });
+
+        var pts = ocsFiltradas.map(function(oc) { return [oc.latitude, oc.longitude]; });
+        if (pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.2));
+        else if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+
+        atualizarLegenda({});
+        mostrarStatus(ocsFiltradas.length + ' ocorrência(s) encontrada(s).', 'info');
     }
 
     // resumo: { tipoRecurso → { cor, alocado, demanda, clusters: Set } }
@@ -455,6 +658,8 @@
 
     window.filtrarPorUP = async function(codigoUP) {
         if (!dadosAlocacao) return;
+        _upAtual = codigoUP;
+        const gen = ++_filtroGen; // incrementa geração para cancelar chamadas anteriores
         if (!codigoUP) {
             limparCamadas();
             renderizarClusters(dadosAlocacao.clusters || []);
@@ -467,15 +672,24 @@
         limparCamadas();
         mostrarStatus('Carregando rotas para ' + codigoUP + '...', 'info');
 
+        const raioKm = parseFloat(document.getElementById('filtro-raio-km').value) || 1000;
+
         const clustersIds = new Set();
-        // resumo por tipo: { cor, alocado, demanda, clusters: Set }
         const resumo = {};
 
-        // Ocorrência desta UP — usada para demanda e popup
         const oc = dadosAlocacao.ocorrencias.find(function(o) { return o.codigoUP === codigoUP; });
 
-        // 1ª passagem: coletar planos e disparar fetches OSRM em paralelo
-        const planos = [];
+        // Desenhar círculo de raio no mapa
+        if (oc && layerRaio) {
+            L.circle([oc.latitude, oc.longitude], {
+                radius: raioKm * 1000,
+                color: '#64748b', weight: 1.5, dashArray: '6,4',
+                fillColor: '#94a3b8', fillOpacity: 0.06
+            }).addTo(layerRaio);
+        }
+
+        const TIPOS_AEREOS = new Set(['Avião', 'Helicóptero']);
+        const rotasAgrupadas = {};
 
         dadosAlocacao.alocacoesPorTipo.forEach(function(tipoData) {
             const rotasUP = tipoData.rotas.filter(function(r) { return r.codigoUP === codigoUP; });
@@ -484,42 +698,67 @@
             const tipo = tipoData.tipoRecurso;
             const cor = CORES_TIPO[tipo] || '#004AAD';
             const demanda = (oc && oc.demandas && oc.demandas[tipo]) ? oc.demandas[tipo] : 0;
+            const categoria = TIPOS_AEREOS.has(tipo) ? 'aereo' : 'terrestre';
 
             if (!resumo[tipo]) resumo[tipo] = { cor, alocado: 0, demanda, clusters: new Set() };
 
             rotasUP.forEach(function(rota) {
+                // Filtro de raio: verificar distância cluster→UP
+                var dist = haversineKm(rota.origem.latitude, rota.origem.longitude,
+                                       rota.destino.latitude, rota.destino.longitude);
+                console.log('[raio] Cluster ' + rota.clusterId + ' → ' + rota.codigoUP + ' | ' + tipo + ' | dist=' + Math.round(dist) + 'km | raio=' + raioKm + 'km | ' + (dist > raioKm ? 'FILTRADO' : 'OK'));
+                if (dist > raioKm) return;
+
                 clustersIds.add(rota.clusterId);
                 resumo[tipo].alocado += rota.quantidade;
                 resumo[tipo].clusters.add(rota.clusterId);
 
-                const segInfo = (rota.segmentos || []).map(function(seg) {
-                    let osrmPromise = null;
-                    if (seg.tipo === 'on-road' && seg.coordenadas.length === 2) {
-                        const lat1 = seg.coordenadas[0][0], lon1 = seg.coordenadas[0][1];
-                        const lat2 = seg.coordenadas[1][0], lon2 = seg.coordenadas[1][1];
-                        osrmPromise = fetchOsrmGeometry(lat1, lon1, lat2, lon2);
-                    }
-                    return { seg, osrmPromise };
-                });
-                planos.push({ tipo, cor, rota, segInfo });
+                const chave = rota.clusterId + ':' + categoria;
+                if (!rotasAgrupadas[chave]) {
+                    const segInfo = (rota.segmentos || []).map(function(seg) {
+                        let osrmPromise = null;
+                        if (seg.tipo === 'on-road' && seg.coordenadas.length === 2) {
+                            const lat1 = seg.coordenadas[0][0], lon1 = seg.coordenadas[0][1];
+                            const lat2 = seg.coordenadas[1][0], lon2 = seg.coordenadas[1][1];
+                            osrmPromise = fetchOsrmGeometry(lat1, lon1, lat2, lon2);
+                        }
+                        return { seg, osrmPromise };
+                    });
+                    rotasAgrupadas[chave] = { recursos: [], rota: rota, segInfo: segInfo, severidade: rota.severidade, clusterId: rota.clusterId, categoria: categoria, distKm: dist };
+                }
+                rotasAgrupadas[chave].recursos.push({ tipo: tipo, cor: cor, qty: rota.quantidade });
             });
         });
 
         // Aguarda todas as fetches OSRM antes de desenhar
-        await Promise.all(planos.flatMap(function(p) {
+        const todosPlanos = Object.values(rotasAgrupadas);
+        await Promise.all(todosPlanos.flatMap(function(p) {
             return p.segInfo.map(function(s) { return s.osrmPromise || Promise.resolve(null); });
         }));
 
-        // 2ª passagem: desenhar rotas com geometria final
-        for (const { tipo, cor, rota, segInfo } of planos) {
-            const popup =
-                '<b>' + tipo + '</b><br>' +
-                rota.quantidade + ' unidade' + (rota.quantidade !== 1 ? 's' : '') +
-                ' de Cluster ' + rota.clusterId + ' → UP ' + rota.codigoUP + '<br>' +
-                '<span style="color:' + (CORES_SEVERIDADE[rota.severidade] || '#555') + '">' +
-                'Severidade: ' + rota.severidade + '</span>';
+        // Se outra chamada mais recente já iniciou, aborta esta
+        if (gen !== _filtroGen) return;
 
-            for (const { seg, osrmPromise } of segInfo) {
+        // Desenhar UMA polyline por (cluster + categoria) com popup combinado
+        for (const chave of Object.keys(rotasAgrupadas)) {
+            const grupo = rotasAgrupadas[chave];
+            const labelCat = grupo.categoria === 'aereo' ? 'Aéreo' : 'Terrestre';
+            const recursosHtml = grupo.recursos.map(function(r) {
+                return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
+                    r.cor + ';margin-right:4px"></span><b>' + r.tipo + '</b>: ' + r.qty +
+                    ' unidade' + (r.qty !== 1 ? 's' : '');
+            }).join('<br>');
+            const distLabel = grupo.distKm !== undefined ? Math.round(grupo.distKm) + ' km' : '';
+            const popup =
+                '<b>Cluster ' + grupo.clusterId + ' → UP ' + codigoUP + '</b>' +
+                ' <span style="font-size:10px;color:#64748b">(' + labelCat + (distLabel ? ' · ' + distLabel : '') + ')</span><br>' +
+                '<span style="color:' + (CORES_SEVERIDADE[grupo.severidade] || '#555') + '">' +
+                'Severidade: ' + grupo.severidade + '</span>' +
+                '<hr style="margin:4px 0">' + recursosHtml;
+
+            const corPrincipal = grupo.recursos.sort(function(a, b) { return b.qty - a.qty; })[0].cor;
+
+            for (const { seg, osrmPromise } of grupo.segInfo) {
                 let latlngs;
                 if (osrmPromise) {
                     const osrmCoords = await osrmPromise;
@@ -531,7 +770,7 @@
                 }
                 const isOffRoad = seg.tipo === 'off-road';
                 L.polyline(latlngs, {
-                    color: isOffRoad ? '#94a3b8' : cor,
+                    color: isOffRoad ? '#94a3b8' : corPrincipal,
                     weight: isOffRoad ? 1.5 : 3,
                     dashArray: isOffRoad ? '5,5' : null,
                     opacity: isOffRoad ? 0.6 : 0.9
@@ -603,8 +842,8 @@
 
     function carregarAlocacao() {
         if (!leafletMap) return;
-        const sel = document.getElementById('select-up');
-        if (sel) { sel.disabled = true; sel.innerHTML = '<option value="">Carregando alocação...</option>'; }
+        var upInput = document.getElementById('select-up');
+        if (upInput) { upInput.value = ''; upInput.placeholder = 'Carregando...'; }
         mostrarStatus('Calculando alocação...', 'info');
 
         fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' } })
@@ -615,16 +854,16 @@
         .then(function(data) {
             if (data.erro) throw new Error(data.erro);
             dadosAlocacao = data;
-            popularSelectUP(data.ocorrencias || []);
+            popularFiltros(data.unidadesProdutivas || [], data.ocorrencias || []);
             renderizarClusters(data.clusters || []);
             renderizarOcorrencias(data.ocorrencias || []);
             if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
-            mostrarStatus('Selecione uma UP para ver as rotas.', 'info');
+            mostrarStatus('Use os filtros para refinar a visualização.', 'info');
         })
         .catch(function(err) {
             console.error('Erro na alocação:', err);
             mostrarStatus('Erro ao carregar alocação: ' + err.message, 'erro');
-            if (sel) { sel.disabled = false; sel.innerHTML = '<option value="">Erro — recarregue</option>'; }
+            mostrarStatus('Erro ao carregar: ' + err.message, 'erro');
         });
     }
 

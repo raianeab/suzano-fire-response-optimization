@@ -44,14 +44,14 @@ Cada aresta `(i, j)` com `i` sendo o cluster e `j` a UP carrega:
 
 ```java
 class Aresta {
-    long   id;
-    No     origem;               // cluster
-    No     destino;              // UP
-    double custoLogistico;       // dist × fatorSeveridade (usado pelo NS)
-    int    capacidadeInferior;   // lower bound (normalmente 0)
-    int    capacidadeSuperior;   // rastreadores disponíveis do tipo no cluster
-    int    fluxo;                // quantidade alocada
-    Estado estado;               // ARVORE | LOWER | UPPER
+    long    id;
+    No      origem;              // cluster
+    No      destino;             // UP
+    double  custoLogistico;      // dist × fatorSeveridade (usado pelo NS)
+    int     capacidadeInferior;  // lower bound (normalmente 0)
+    int     capacidadeSuperior;  // rastreadores disponíveis do tipo no cluster
+    int     fluxo;               // quantidade alocada
+    Estado  estado;              // ARVORE | LOWER | UPPER
     boolean reversa;             // true para arestas do grafo residual
 }
 ```
@@ -72,19 +72,7 @@ Idêntico ao grafo_alg1. Com os dados de validação (541 rastreadores sintétic
 
 ### 3.2 Ordenação por severidade
 
-As ocorrências são ordenadas por severidade antes da construção do grafo, idêntico ao grafo_alg1:
-
-```java
-ocorrencias.sort(Comparator.comparingInt(oc -> {
-    switch (oc.getSeveridade()) {
-        case "Alta":  return 0;
-        case "Média": return 1;
-        default:      return 2;
-    }
-}));
-```
-
-A ordenação por si só não garante prioridade no Network Simplex — ao contrário do SSP, que processa ocorrências em sequência, o NS resolve tudo simultaneamente. A prioridade é imposta via **fator de severidade** nas arestas (ver seção 4.2).
+As ocorrências são ordenadas por severidade antes da construção do grafo, idêntico ao grafo_alg1. A ordenação por si só não garante prioridade no Network Simplex — ao contrário do SSP, que processa ocorrências em sequência, o NS resolve tudo simultaneamente. A prioridade é imposta via **fator de severidade** nas arestas (ver seção 4.2).
 
 
 ## 4. Construção do Grafo
@@ -98,13 +86,7 @@ public Grafo construirGrafoIndividual(List<Cluster> clusters,
                                       Map<String, Double> distanciaMaximaPorGrupo) {
     Grafo g = new Grafo(tipoRecurso);
 
-    String grupo   = resolverGrupo(tipoRecurso);
-    double distMax = Double.MAX_VALUE;
-    if (distanciaMaximaPorGrupo != null && distanciaMaximaPorGrupo.containsKey(grupo))
-        distMax = distanciaMaximaPorGrupo.get(grupo);
-
-    // Nós de origem — clusters com disponibilidade > 0
-    // Demanda negativa: convenção do NS (oferta = -disponibilidade)
+    // Nós de origem com demanda negativa (oferta = -disponibilidade)
     for (Cluster c : clusters) {
         int disp = c.getDisponibilidade(tipoRecurso);
         if (disp <= 0) continue;
@@ -112,32 +94,24 @@ public Grafo construirGrafoIndividual(List<Cluster> clusters,
         g.getNoPorId(c.getId()).setDemanda(-disp);
     }
 
-    // Nós de destino — ocorrências com demanda pelo recurso
+    // Nós de destino com demanda positiva
     for (OcorrenciaIncendio oc : ocorrencias) {
         int demanda = oc.getDemanda(tipoRecurso);
         if (demanda > 0)
             g.adicionarNoDestino(oc.getId(), demanda);
     }
 
-    // Arestas com fator de severidade
+    // Arestas com custo ponderado por severidade
     for (Cluster c : clusters) {
-        int disp = c.getDisponibilidade(tipoRecurso);
-        if (disp <= 0) continue;
         for (OcorrenciaIncendio oc : ocorrencias) {
-            if (oc.getDemanda(tipoRecurso) <= 0) continue;
             double dist = calcularHaversine(...);
             if (dist > distMax) continue;
-            double fatorSeveridade;
-            switch (oc.getSeveridade()) {
-                case "Alta":  fatorSeveridade = 0.5; break;
-                case "Média": fatorSeveridade = 1.0; break;
-                default:      fatorSeveridade = 2.0; break;
-            }
-            g.adicionarAresta(c.getId(), oc.getId(), dist * fatorSeveridade, disp);
+            double fator = fatorSeveridade(oc.getSeveridade()); // 0.5 / 1.0 / 2.0
+            g.adicionarAresta(c.getId(), oc.getId(), dist * fator, disp);
         }
     }
 
-    // Balanceamento (ver seção 4.3)
+    // Balanceamento — ver seção 4.3
     ...
     return g;
 }
@@ -153,146 +127,54 @@ O Network Simplex minimiza custo total — sem intervenção, trataria todas as 
 | Média | 1,0× | Custo real — sem alteração |
 | Baixa | 2,0× | Custo dobrado — NS evita alocar aqui enquanto houver alternativas |
 
-O custo armazenado na aresta é `distância × fator`. O custo real em km é recalculado externamente para fins de comparação.
+O custo armazenado na aresta é `distância × fator`. O custo real em km é recalculado externamente para fins de comparação com o SSP.
 
 ### 4.3 Balanceamento do grafo
 
-O Network Simplex exige que a soma das ofertas seja igual à soma das demandas (`somaOferta == somaDemanda`). Como isso raramente ocorre naturalmente, o `ConstrutorGrafo` adiciona nós artificiais de balanceamento:
+O Network Simplex exige `somaOferta == somaDemanda`. Como isso raramente ocorre naturalmente, o `ConstrutorGrafo` adiciona nós artificiais:
 
-**Oferta > Demanda:** adiciona nó transbordo fictício com demanda = excesso e arestas de custo 0 de cada origem para ele. O excesso de oferta é absorvido sem distorcer o ótimo real.
+**Oferta > Demanda:** nó transbordo com demanda = excesso e arestas de custo 0 de cada origem.
 
-**Demanda > Oferta:** adiciona nó fonte fictício com oferta = déficit e arestas de custo 0 dele para cada destino. O NS aloca o máximo possível; o déficit residual é reportado como `[PARCIAL]` ou `[ALERTA]`.
+**Demanda > Oferta:** nó fonte com oferta = déficit e arestas de custo 0 para cada destino.
 
-```java
-if (desequilibrio < 0) {
-    // Oferta > Demanda
-    No transbordo = g.adicionarNoArtificial(idTransbordo);
-    transbordo.setDemanda(-desequilibrio);
-    for (No origem : g.getNosOrigem())
-        g.adicionarArestaArtificial(origem, transbordo, 0.0, Math.abs(origem.getDemanda()));
-
-} else if (desequilibrio > 0) {
-    // Demanda > Oferta
-    No fonte = g.adicionarNoArtificial(idFonte);
-    fonte.setDemanda(-desequilibrio);
-    for (No destino : g.getNosDestino())
-        g.adicionarArestaArtificial(fonte, destino, 0.0, desequilibrio);
-}
-```
-
-**Por que custo 0 e não Big-M:** usar Big-M nos nós de balanceamento criaria dois caminhos de custo idêntico com as arestas artificiais do `InicializadorRede`, causando ciclos degenerados no pivoteamento.
-
-**Por que `adicionarNoArtificial` e não `adicionarNoOrigem/Destino`:** nós de balanceamento não devem ser tratados pelo `InicializadorRede` como origens ou destinos reais. Se fossem adicionados às listas reais, o inicializador criaria arestas Big-M para eles, causando os mesmos ciclos degenerados.
+Custo 0 (não Big-M) para evitar ciclos degenerados com as arestas do `InicializadorRede`. Nós adicionados via `adicionarNoArtificial` para não serem tratados como origens/destinos reais pelo inicializador.
 
 
 ## 5. Algoritmo — Network Simplex
 
 ### 5.1 O que é o Network Simplex e como funciona
 
-O **Network Simplex** é uma especialização do algoritmo Simplex para problemas de Fluxo de Custo Mínimo em redes. Ao contrário do SSP (que é guloso e iterativo), o NS resolve o problema **globalmente** — considera todos os clusters e todas as UPs simultaneamente e encontra a alocação de custo mínimo que respeita todas as capacidades e demandas de uma vez.
+O **Network Simplex** é uma especialização do algoritmo Simplex para Fluxo de Custo Mínimo em redes. Resolve o problema **globalmente** — considera todos os clusters e todas as UPs simultaneamente. Mantém uma **árvore geradora básica** e pivota arestas até a otimalidade.
 
-O algoritmo mantém uma **árvore geradora básica** da rede e pivota arestas até que nenhuma melhoria seja possível (condição de otimalidade pelos custos reduzidos).
+A cada iteração:
+
+1. Calcula **potenciais** π via BFS na árvore
+2. Calcula **custo reduzido** `c̄ij = cij − πi + πj` de cada aresta não-básica
+3. Seleciona aresta entrante pela **regra de Dantzig** (maior violação)
+4. Determina o ciclo e a **aresta sainte** percorrendo até o LCA
+5. **Pivota** — envia delta de fluxo e atualiza a árvore
 
 ### 5.2 Por que Network Simplex
 
-O Network Simplex é o estado da arte para Fluxo de Custo Mínimo em redes esparsas (Ahuja, Magnanti e Orlin, 1993):
+- Solução **ótima global** — minimiza custo total considerando todas as alocações simultaneamente
+- Teorema da Integralidade de Fluxo — soluções inteiras quando capacidades e demandas são inteiras
+- Maximiza a utilização do estoque disponível em cenários de escassez
 
-- Solução **ótima global** — minimiza o custo total considerando todas as alocações simultaneamente
-- Pelo Teorema da Integralidade de Fluxo, produz soluções inteiras quando capacidades e demandas são inteiras
-- Na prática, complexidade quase-linear — muito eficiente para grafos esparsos como o bipartido construído
-- Maximiza a utilização do estoque disponível em cenários de escassez — ao contrário do SSP guloso, distribui recursos de forma global sem desperdiçar capacidade
+### 5.3 Condições de otimalidade
 
-### 5.3 Etapas do algoritmo
+- `c̄ij ≥ 0` para arestas **LOWER**
+- `c̄ij ≤ 0` para arestas **UPPER**
+- `c̄ij = 0` para arestas **ARVORE**
 
-```
-1. Inicialização (InicializadorRede)
-   └── Cria nó artificial raiz
-   └── Cria arestas Big-M para todas as origens e destinos reais
-   └── Conecta nós de balanceamento à árvore
-   └── Define fluxo inicial e calcula potenciais duais
+### 5.4 Output — rastreador representativo
 
-2. Iteração (NetworkSimplex)
-   └── Seleciona aresta entrante — regra de Dantzig (maior violação de custo reduzido)
-   └── Determina ciclo, delta e aresta sainte — percorre árvore até o LCA
-   └── Pivota — envia delta de fluxo e atualiza árvore
-   └── Repete até nenhuma violação (solução ótima) ou MAX_ITERACOES
+O output identifica cada cluster pelo **rastreador representativo** — o primeiro rastreador do tipo encontrado na lista interna do cluster, sem filtro de disponibilidade. Mesmo padrão do grafo_alg1:
 
-3. Verificação final
-   └── Arestas artificiais de origens/destinos reais com fluxo > 0 → déficit real
-   └── Arestas de balanceamento com fluxo > 0 → normal (excesso/déficit estrutural)
-```
+- Sempre o mesmo rastreador para aquele cluster e tipo, independente de quantas UPs atende
+- ID real do xlsx — não um índice sequencial
+- Usado só para identificação no output; controle de disponibilidade é rastreador a rastreador
 
-### 5.4 Condições de otimalidade
-
-Para cada aresta não-básica, o custo reduzido `c̄ij = cij − πi + πj` deve satisfazer:
-
-- `c̄ij ≥ 0` para arestas **LOWER** (no limite inferior)
-- `c̄ij ≤ 0` para arestas **UPPER** (no limite superior)
-- `c̄ij = 0` para arestas **ARVORE** (garantido pelo cálculo de potenciais)
-
-### 5.5 Inicialização Big-M
-
-```java
-public ArvoreBase inicializar() {
-    // 1. Cria nó artificial raiz
-    noArtificial = g.adicionarNoArtificial(idArtificial);
-
-    // 2. Origens → Artificial  (fluxo = oferta)
-    for (No no : g.getNosOrigem()) {
-        int oferta = Math.abs(no.getDemanda());
-        Aresta art = g.adicionarArestaArtificial(no, noArtificial, BIG_M, oferta + 1);
-        art.setFluxo(oferta);
-        art.setEstado(ARVORE);
-    }
-
-    // 3. Artificial → Destinos  (fluxo = demanda)
-    for (No no : g.getNosDestino()) {
-        Aresta art = g.adicionarArestaArtificial(noArtificial, no, BIG_M, demanda + 1);
-        art.setFluxo(demanda);
-        art.setEstado(ARVORE);
-    }
-
-    // 4. Conecta nós de balanceamento à árvore (evita potencial 0 distorcido)
-    for (No no : g.getTodosNos()) {
-        if (no.getPai() != null) continue; // já conectado
-        // cria aresta Big-M para/de noArtificial conforme sinal da demanda
-    }
-
-    // 5. Arestas reais → LOWER (não-básicas)
-    // 6. Calcula potenciais duais via BFS
-}
-```
-
-### 5.6 Envio de fluxo no ciclo (ArvoreBase)
-
-O ciclo orientado quando `aumentando=true` (aresta LOWER, u→v) é: **u →(entrante)→ v → lca → u**.
-
-A orientação de cada aresta no caminho determina se o fluxo aumenta ou diminui:
-
-**Lado u** (ciclo desce `lca→u` — percorremos subindo `u→lca`):
-- `aresta pai→atual`: ciclo DIRETO → `+delta`
-- `aresta atual→pai`: ciclo REVERSO → `-delta`
-
-**Lado v** (ciclo sobe `v→lca` — percorremos também subindo):
-- `aresta atual→pai`: ciclo DIRETO → `+delta`
-- `aresta pai→atual`: ciclo REVERSO → `-delta`
-
-Os dois lados usam comparações **opostas** (`pai` vs `atual`) porque o ciclo desce em u e sobe em v. O `determinarPivo` em `NetworkSimplex` espelha exatamente essa mesma lógica para calcular o delta correto antes de enviar fluxo.
-
-### 5.7 Detecção de infactibilidade
-
-Após a convergência, arestas artificiais de **origens e destinos reais** com fluxo > 0 indicam que aquela demanda não pôde ser satisfeita. Arestas de **nós de balanceamento** com fluxo > 0 são normais — representam excesso ou déficit estrutural do grafo.
-
-```java
-// Apenas arestas de origens/destinos reais indicam infactibilidade
-public boolean solucaoUsaArtificiais() {
-    for (Aresta a : arestasArtificiais)  // lista separada das de balanceamento
-        if (a.getFluxo() > 0 && a.isBasica()) return true;
-    return false;
-}
-```
-
-### 5.8 Estrutura de arquivos
+### 5.5 Estrutura de arquivos
 
 ```
 /apps/grafo_alg2/src/main/java/grafo2/
@@ -335,47 +217,47 @@ Mesmo caso controlado do grafo_alg1 — **2 clusters**, **2 ocorrências**, **Av
 | C1 | 48 × 0,5 = **24** | 310 × 2,0 = 620 |
 | C2 | 290 × 0,5 = 145 | 42 × 2,0 = **84** |
 
-O NS resolve globalmente: C1→OC1 com fluxo=2, C2→OC2 com fluxo=2, C1→OC2 com fluxo=1. Custo percebido total: (2×24) + (2×84) + (1×620) = 836. Custo real: (2×48) + (2×42) + (1×310) = 490 km — idêntico ao SSP neste caso, pois ambos chegam à mesma alocação ótima.
+O NS resolve globalmente: C1→OC1 com fluxo=2, C2→OC2 com fluxo=2, C1→OC2 com fluxo=1. Custo real: (2×48) + (2×42) + (1×310) = **490 km** — idêntico ao SSP neste caso.
 
 ### 6.2 Resultados com dados reais — 3 cenários de carga
 
-Execução com 541 rastreadores sintéticos, 12 clusters, filtro aereo=600 km e terrestre=400 km. Custo total em km calculado como `soma(distância_real × quantidade)` — sem fator de severidade, comparável diretamente com o SSP.
+Execução com 541 rastreadores sintéticos, 12 clusters, filtro aereo=600 km e terrestre=400 km. Custo total = `soma(distância_real × quantidade)` sem fator, comparável com o SSP.
 
 **Tabela 1 — Cenário 1: 10 ocorrências, demanda alta por UP**
 
 | Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
 |---|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 91 | 5 | 1 | 4 | 18.200 | 49 ms |
-| Helicóptero | 50 | 45 | 70 | 6 | 1 | 3 | 15.267 | 18 ms |
-| Veículo 4x4 | 88 | 64 | 117 | 4 | 3 | 3 | 20.582 | 6 ms |
-| Veículo 4x2 | 101 | 82 | 140 | 4 | 3 | 3 | 27.117 | 2 ms |
-| Veículo Pipa | 137 | 96 | 178 | 3 | 4 | 3 | 29.988 | 1 ms |
-| Veículo Multi Uso | 99 | 75 | 126 | 4 | 3 | 3 | 24.964 | 2 ms |
-| **Total** | **541** | **416** | **722** | **26** | **15** | **19** | — | **78 ms** |
+| Avião | 66 | 54 | 91 | 5 | 1 | 4 | 18.200 | 48 ms |
+| Helicóptero | 50 | 45 | 70 | 6 | 1 | 3 | 15.267 | 10 ms |
+| Veículo 4x4 | 88 | 64 | 117 | 4 | 3 | 3 | 20.582 | 4 ms |
+| Veículo 4x2 | 101 | 82 | 140 | 4 | 3 | 3 | 27.117 | 1 ms |
+| Veículo Pipa | 137 | 96 | 178 | 3 | 4 | 3 | 29.988 | 9 ms |
+| Veículo Multi Uso | 99 | 75 | 126 | 4 | 3 | 3 | 24.964 | 1 ms |
+| **Total** | **541** | **416** | **722** | **26** | **15** | **19** | — | **155 ms** |
 
 **Tabela 2 — Cenário 2: 30 ocorrências, demanda média por UP**
 
 | Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
 |---|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 74 | 21 | 1 | 8 | 16.941 | 6 ms |
-| Helicóptero | 50 | 45 | 73 | 19 | 0 | 11 | 14.391 | 9 ms |
-| Veículo 4x4 | 88 | 64 | 113 | 17 | 2 | 11 | 19.613 | 9 ms |
-| Veículo 4x2 | 101 | 82 | 126 | 20 | 1 | 9 | 26.195 | 13 ms |
-| Veículo Pipa | 137 | 96 | 151 | 18 | 1 | 11 | 27.950 | 5 ms |
-| Veículo Multi Uso | 99 | 75 | 121 | 18 | 2 | 10 | 24.160 | 6 ms |
-| **Total** | **541** | **416** | **658** | **113** | **7** | **60** | — | **48 ms** |
+| Avião | 66 | 54 | 74 | 21 | 1 | 8 | 16.941 | 9 ms |
+| Helicóptero | 50 | 45 | 73 | 19 | 0 | 11 | 14.391 | 11 ms |
+| Veículo 4x4 | 88 | 64 | 113 | 17 | 2 | 11 | 19.613 | 6 ms |
+| Veículo 4x2 | 101 | 82 | 126 | 20 | 1 | 9 | 26.195 | 5 ms |
+| Veículo Pipa | 137 | 96 | 151 | 18 | 1 | 11 | 27.950 | 6 ms |
+| Veículo Multi Uso | 99 | 75 | 121 | 18 | 2 | 10 | 24.160 | 5 ms |
+| **Total** | **541** | **416** | **658** | **113** | **7** | **60** | — | **89 ms** |
 
 **Tabela 3 — Cenário 3: 59 ocorrências, demanda baixa (stress)**
 
 | Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
 |---|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 85 | 37 | 0 | 22 | 17.070 | 25 ms |
-| Helicóptero | 50 | 45 | 87 | 32 | 0 | 27 | 14.708 | 19 ms |
-| Veículo 4x4 | 88 | 58 | 90 | 40 | 0 | 19 | 16.981 | 19 ms |
-| Veículo 4x2 | 101 | 75 | 96 | 45 | 1 | 13 | 23.797 | 35 ms |
-| Veículo Pipa | 137 | 94 | 143 | 39 | 1 | 19 | 27.924 | 35 ms |
-| Veículo Multi Uso | 99 | 69 | 95 | 43 | 0 | 16 | 21.608 | 29 ms |
-| **Total** | **541** | **395** | **596** | **236** | **2** | **116** | — | **162 ms** |
+| Avião | 66 | 54 | 85 | 37 | 0 | 22 | 17.070 | 28 ms |
+| Helicóptero | 50 | 45 | 87 | 32 | 0 | 27 | 14.708 | 33 ms |
+| Veículo 4x4 | 88 | 58 | 90 | 40 | 0 | 19 | 16.981 | 30 ms |
+| Veículo 4x2 | 101 | 75 | 96 | 45 | 1 | 13 | 23.797 | 52 ms |
+| Veículo Pipa | 137 | 94 | 143 | 39 | 1 | 19 | 27.924 | 47 ms |
+| Veículo Multi Uso | 99 | 69 | 95 | 43 | 0 | 16 | 21.608 | 25 ms |
+| **Total** | **541** | **395** | **596** | **236** | **2** | **116** | — | **280 ms** |
 
 **Classificação de atendimento para o front-end:**
 
@@ -388,25 +270,25 @@ Execução com 541 rastreadores sintéticos, 12 clusters, filtro aereo=600 km e 
 **Exemplo de output de alocações — Avião, Cenário 1:**
 
 ```
-Cluster 1            -> T2AC     | Qtd: 1
-Cluster 2            -> C1CH     | Qtd: 5
-Cluster 3            -> T1CE     | Qtd: 4
-Cluster 4            -> T2AC     | Qtd: 1
-Cluster 4            -> T8BC     | Qtd: 1
-Cluster 5            -> T1CE     | Qtd: 1
-Cluster 5            -> T3BH     | Qtd: 3
-Cluster 7            -> T1CE     | Qtd: 5
-Cluster 8            -> T2AC     | Qtd: 2
-Cluster 8            -> T6A1     | Qtd: 2
-Cluster 9            -> T2AC     | Qtd: 6
-Cluster 10           -> C1CH     | Qtd: 3
-Cluster 10           -> T8BC     | Qtd: 9
-Cluster 11           -> T3BH     | Qtd: 1
-Cluster 11           -> T6A1     | Qtd: 6
-Cluster 12           -> T3BH     | Qtd: 4
+Rastreador 001       -> T2AC     | Qtd: 1
+Rastreador 029       -> C1CH     | Qtd: 5
+Rastreador 079       -> T1CE     | Qtd: 4
+Rastreador 117       -> T2AC     | Qtd: 1
+Rastreador 117       -> T8BC     | Qtd: 1
+Rastreador 153       -> T1CE     | Qtd: 1
+Rastreador 153       -> T3BH     | Qtd: 3
+Rastreador 250       -> T1CE     | Qtd: 5
+Rastreador 301       -> T2AC     | Qtd: 2
+Rastreador 301       -> T6A1     | Qtd: 2
+Rastreador 333       -> T2AC     | Qtd: 6
+Rastreador 389       -> C1CH     | Qtd: 3
+Rastreador 389       -> T8BC     | Qtd: 9
+Rastreador 448       -> T3BH     | Qtd: 1
+Rastreador 448       -> T6A1     | Qtd: 6
+Rastreador 522       -> T3BH     | Qtd: 4
 ```
 
-Cada linha representa um cluster com a quantidade total enviada para aquela UP. Um cluster pode aparecer em múltiplas linhas quando atende mais de uma UP — o NS distribui globalmente.
+Cada linha identifica o cluster pelo rastreador representativo — mesmo padrão do grafo_alg1. O mesmo representante pode aparecer em múltiplas linhas quando o cluster atende mais de uma UP, pois o NS distribui recursos globalmente entre todas as UPs simultaneamente.
 
 ### 6.3 Complexidade do algoritmo
 
@@ -414,15 +296,25 @@ Cada linha representa um cluster com a quantidade total enviada para aquela UP. 
 
 **Construção do grafo — O(C × U):** C clusters × U ocorrências. O filtro de distância reduz o número real de arestas.
 
-**Network Simplex — O(V × E × log V × log(V × C))** no pior caso teórico, onde V = nós, E = arestas e C = custo máximo. Na prática, com grafos esparsos bipartidos, a convergência é muito mais rápida.
+**Network Simplex — O(K × C × U)** por iteração de pivô, onde K é o número de pivôs até a convergência.
 
 | Parâmetro | C1 | C2 | C3 |
 |---|---|---|---|
 | Ocorrências (U) | 10 | 30 | 59 |
 | Clusters (C) | 12 | 12 | 12 |
-| Tempo total | 78 ms | 48 ms | 162 ms |
+| Tempo total | 155 ms | 89 ms | 280 ms |
 
-O Cenário 3 foi o mais lento porque o maior número de ocorrências aumenta o tamanho do grafo e o número de pivôs necessários para convergência. O Cenário 1 tem menor contagem de nós mas demanda alta por UP, exigindo mais pivôs por par cluster–UP.
+O Cenário 3 foi o mais lento porque o maior número de ocorrências aumenta o tamanho do grafo e o número de pivôs necessários. O Cenário 1, apesar de ter menos ocorrências, tem demanda alta por UP exigindo mais pivôs por par cluster–UP.
+
+### 6.4 Fator de severidade no custo logístico
+
+| Severidade | Fator |
+|---|---|
+| Alta | 0,5 |
+| Média | 1,0 |
+| Baixa | 2,0 |
+
+Usado exclusivamente pelo NS para guiar a alocação. O custo total reportado usa sempre a distância Haversine real sem fator, para ser comparável com o SSP.
 
 
 ## 7. Referências

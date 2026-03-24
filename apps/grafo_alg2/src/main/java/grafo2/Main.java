@@ -12,14 +12,12 @@ import java.util.*;
  * Estrutura idêntica ao Main do grafo_alg1 para garantir comparação justa:
  * - Mesmos 3 cenários de carga (10, 30 e 59 ocorrências)
  * - Mesma seed (42), mesmos tipos de recurso, mesmo filtro de distância
- * - Mesmo DBSCAN (raio=5 km, minPts=2) via classes do domínio
- * - 1 grafo unificado por tipo — todos os clusters e todas as UPs
- *   simultaneamente, para que clusters compitam entre UPs e a
- *   prioridade por severidade seja respeitada
- *
- * Custo total: calculado como soma(distância_real × quantidade) via
- * resultado.getCustoTotal() — distância Haversine sem fator de severidade,
- * comparável diretamente com o SSP.
+ * - Mesmo DBSCAN (raio=5 km, minPts=2)
+ * - 1 grafo unificado por tipo — todos os clusters e todas as UPs simultaneamente
+ * - Fator de severidade no custo (Alta=0.5, Média=1.0, Baixa=2.0) — igual ao alg1
+ * - Custo total = distância real × quantidade — sem fator, comparável ao SSP
+ * - Output de alocações: rastreador representativo do cluster (primeiro do tipo)
+ *   — mesmo padrão do alg1
  *
  * @author G02
  */
@@ -72,13 +70,16 @@ public class Main {
         try {
             LeitorDados leitor = new LeitorDados();
 
-            List<UnidadeProdutiva> unidades    = leitor.lerUnidadesProdutivas("data/Fazendas_MS_com_ID.xlsx");
-            List<Rastreadores>     rastreadores = leitor.lerRastreadores("data/rastreadores.xlsx");
+            List<UnidadeProdutiva> unidades     = leitor.lerUnidadesProdutivas("data/Fazendas_MS_com_ID.xlsx");
+            List<Rastreadores>     rastreadores  = leitor.lerRastreadores("data/rastreadores.xlsx");
 
-            Map<Long, String>       mapaNomes   = new HashMap<>();
-            Map<Long, String>       mapaCodigos = new HashMap<>();
+            // mapaNomes: rastreadorId → nome — mesmo padrão do alg1
+            Map<Long, String>             mapaNomes   = new HashMap<>();
+            Map<Long, String>             mapaCodigos = new HashMap<>();
             Map<String, UnidadeProdutiva> upPorCodigo = new HashMap<>();
 
+            for (Rastreadores r : rastreadores)
+                mapaNomes.put(r.getId(), r.getNome());
             for (UnidadeProdutiva up : unidades) {
                 mapaCodigos.put(up.getId(), up.getCodigo());
                 upPorCodigo.put(up.getCodigo(), up);
@@ -86,9 +87,6 @@ public class Main {
 
             DBScan dbscan = new DBScan();
             List<Cluster> clusters = dbscan.executar(rastreadores);
-
-            for (Cluster c : clusters)
-                mapaNomes.put(c.getId(), "Cluster " + c.getId());
 
             System.out.println("Clusters formados: " + clusters.size());
             for (Cluster c : clusters)
@@ -111,8 +109,8 @@ public class Main {
             System.out.println("\nEstoque por tipo:");
             estoquePorTipo.forEach((t, q) -> System.out.printf("  %-20s: %d%n", t, q));
 
-            String[][] cenarioUPs = {UPS_CENARIO_1, UPS_CENARIO_2, UPS_CENARIO_3};
-            String[] nomesCenarios = {
+            String[][] cenarioUPs    = {UPS_CENARIO_1, UPS_CENARIO_2, UPS_CENARIO_3};
+            String[]   nomesCenarios = {
                     "CENARIO 1 — 10 ocorrencias, demanda alta",
                     "CENARIO 2 — 30 ocorrencias, demanda media",
                     "CENARIO 3 — 60 ocorrencias, demanda baixa (stress)"
@@ -176,7 +174,7 @@ public class Main {
                     Grafo grafo = construtor.construirGrafoIndividual(
                             clusters, ocorrencias, tipo, distanciaMaxima);
 
-                    NetworkSimplex ns = new NetworkSimplex(grafo);
+                    NetworkSimplex        ns    = new NetworkSimplex(grafo);
                     ResultadoNetworkSimplex resNS = ns.resolver();
 
                     long tempo = System.currentTimeMillis() - inicio;
@@ -194,6 +192,13 @@ public class Main {
                                 .findFirst().orElse(null);
                         if (cluster == null) continue;
 
+                        // Rastreador representativo — primeiro do tipo no cluster,
+                        // sem filtro de disponibilidade — mesmo padrão do alg1
+                        Rastreadores representante = cluster.getRastreadores().stream()
+                                .filter(r -> r.atendeRecurso(tipo))
+                                .findFirst().orElse(null);
+                        if (representante == null) continue;
+
                         for (Map.Entry<Long, Integer> eUP : eCluster.getValue().entrySet()) {
                             long upId = eUP.getKey();
                             int  qtd  = eUP.getValue();
@@ -204,15 +209,19 @@ public class Main {
                                     .findFirst().orElse(null);
                             if (ocUP == null) continue;
 
-                            // Distância REAL (sem fator de severidade) para custo comparável ao SSP
+                            // Distância real — sem fator de severidade,
+                            // comparável com o SSP
                             double dist = calcularHaversine(
                                     cluster.getCentroideLatitude(),
                                     cluster.getCentroideLongitude(),
                                     ocUP.getLatitude(), ocUP.getLongitude());
 
-                            resultado.adicionarAlocacao(clusterId, upId, qtd);
-                            resultado.registrarDistancia(clusterId, upId, dist);
+                            // Registra pelo ID do rastreador representativo
+                            // — mesmo padrão do alg1
+                            resultado.adicionarAlocacao(representante.getId(), upId, qtd);
+                            resultado.registrarDistancia(representante.getId(), upId, dist);
 
+                            // Marca rastreadores alocados internamente
                             int marcados = 0;
                             for (Rastreadores r : cluster.getRastreadores()) {
                                 if (marcados >= qtd) break;
@@ -223,7 +232,7 @@ public class Main {
                         }
                     }
 
-                    // Registra déficit
+                    // Registra déficit por UP
                     for (OcorrenciaIncendio oc : ocorrencias) {
                         int alocado = resultado.getAlocacoes().values().stream()
                                 .mapToInt(m -> m.getOrDefault(oc.getId(), 0)).sum();
@@ -238,8 +247,6 @@ public class Main {
                     int alocado = resultado.getAlocacoes().values().stream()
                             .flatMap(m -> m.values().stream()).mapToInt(Integer::intValue).sum();
 
-                    // Custo real via resultado.getCustoTotal() — distância real × qtd,
-                    // sem fator de severidade, comparável diretamente com o SSP
                     System.out.printf("  %-20s | %-8d | %-8d | %-10d | %-4d | %-7d | %-6d | %-12.2f | %d ms%n",
                             tipo, estoquePorTipo.get(tipo), alocado,
                             totalDemanda, ok, parcial, alerta,

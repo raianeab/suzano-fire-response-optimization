@@ -2,14 +2,16 @@
     <style>
         .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
         .action-buttons { display: flex; gap: 12px; align-items: center; }
-        .btn-csv { background: #0a6cc4; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; }
-        .btn-csv:hover { background: #095ea8; }
-        .btn-csv-sm { background: #0a6cc4; color: #fff; border: none; border-radius: 6px; padding: 6px 14px; font-weight: 600; cursor: pointer; font-size: 12px; }
-        .btn-csv-sm:hover { background: #095ea8; }
+
         .status-select-wrapper { position: relative; display: inline-block; }
         .status-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; border: none; background: transparent; font: inherit; font-weight: 600; padding-right: 32px; cursor: pointer; }
         .status-select option { color: #000; }
         .status-select-wrapper::after { content: "▼"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; pointer-events: none; opacity: 0.9; }
+        
+        .status-badge.red { background-color: #dc3545; color: white; }
+        .status-badge.amber { background-color: #ffc107; color: #000; }
+        .status-badge.green { background-color: #28a745; color: white; }
+        
         .occ-details { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e5e5; }
         .algo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         @media (max-width: 640px) { .algo-grid { grid-template-columns: 1fr; } }
@@ -23,10 +25,8 @@
     </style>
 
     <div class="action-bar">
-        <div class="action-buttons">
-            <button class="btn-csv" id="btn-export-all">Exportar CSV</button>
-        </div>
-        <span class="last-sync" id="last-sync">—</span>
+        <button class="btn-csv">Exportar CSV - Ocorrências</button>
+        <span class="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
     </div>
 
     <div class="search-container">
@@ -202,8 +202,10 @@
         return card;
     }
 
-    var allNucleos = [];
-    var allFazendas = [];
+    // ── Exportar CSV geral (todas as ocorrências, ambos algoritmos) ───
+    document.querySelector('.btn-csv').addEventListener('click', function() {
+        var header = ['Ocorrência', 'Data/Hora', 'UP', 'Tipo', 'Nível', 'Status', 'Algoritmo', 'Rastreador', 'Recurso', 'Qtd'];
+        var rows = [header];
 
     function populateFazendaSelect(nucleoNome) {
         var fazendaSel = document.getElementById('filter-fazenda');

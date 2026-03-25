@@ -622,9 +622,15 @@
             mostrarStatus('Selecione uma UP para ver as rotas.', 'info');
         })
         .catch(function(err) {
-            console.error('Erro na alocação:', err);
-            mostrarStatus('Erro ao carregar alocação: ' + err.message, 'erro');
-            if (sel) { sel.disabled = false; sel.innerHTML = '<option value="">Erro — recarregue</option>'; }
+            var semServidor = err instanceof TypeError && err.message === 'Failed to fetch';
+            if (semServidor) {
+                console.warn('Servidor de alocação indisponível (localhost:8080). Inicie o servidor Java para carregar o mapa.');
+                mostrarStatus('Servidor de alocação offline. Inicie o servidor Java para carregar o mapa.', 'erro');
+            } else {
+                console.warn('Erro na alocação:', err.message);
+                mostrarStatus('Erro ao carregar alocação: ' + err.message, 'erro');
+            }
+            if (sel) { sel.disabled = false; sel.innerHTML = '<option value="">Servidor offline</option>'; }
         });
     }
 

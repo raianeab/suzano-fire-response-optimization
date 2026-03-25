@@ -116,7 +116,7 @@
                     </style>
                     <div class="status-mini" id="status-mini-cards">
                         <div class="status-mini-card sm-red"><span class="sm-pct">--</span><span class="sm-label">Em combate</span></div>
-                        <div class="status-mini-card sm-amber"><span class="sm-pct">--</span><span class="sm-label">Em supervisão</span></div>
+                        <div class="status-mini-card sm-amber"><span class="sm-pct">--</span><span class="sm-label">Em rescaldo</span></div>
                         <div class="status-mini-card sm-green"><span class="sm-pct">--</span><span class="sm-label">Encerrado</span></div>
                     </div>
                 </div>
@@ -125,92 +125,8 @@
 
         <div class="widget-row bottom" style="flex: none; min-height: 320px; margin-bottom: 20px;">
             <div class="widget-card full-width" style="height: 100%;">
-                <h3>Distribuição de severidade dos incêndios</h3>
-                
-                <style>
-                    .severity-chart-container {
-                        display: flex; height: 230px; margin-top: 20px; padding-bottom: 25px;
-                    }
-                    .y-axis {
-                        display: flex; flex-direction: column; justify-content: space-between;
-                        padding-right: 15px; padding-bottom: 0; font-size: 11px; color: #64748b; font-weight: 500;
-                    }
-                    .bar-chart {
-                        flex: 1; display: flex; align-items: flex-end; justify-content: space-between;
-                        border-left: 2px solid #cbd5e1; border-bottom: 2px solid #cbd5e1;
-                        position: relative; padding: 0 10px; margin: 0;
-                    }
-                    .bar-chart::before { display: none !important; }
-                    .bar-col {
-                        flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;
-                        height: 100%; justify-content: flex-end;
-                    }
-                    .bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; cursor: pointer; transition: box-shadow 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
-                    .bar.r { background: #ef4444; }
-                    .bar.o { background: #f97316; }
-                    .bar.y { background: #facc15; }
-                    .bar-col label {
-                        position: absolute; bottom: -25px; font-size: 10px; color: #64748b;
-                        width: 100%; text-align: center; transform: none !important;
-                    }
-                    .bar { position: relative; }
-                    .bar::after {
-                        content: attr(data-value);
-                        position: absolute;
-                        bottom: 100%;
-                        left: 50%;
-                        transform: translate(-50%, -6px);
-                        background: rgba(255,255,255,0.9);
-                        color: #0f172a;
-                        padding: 4px 8px;
-                        border-radius: 6px;
-                        border: 1px solid #cbd5e1;
-                        box-shadow: 0 4px 12px rgba(15,23,42,0.08);
-                        font-size: 11px;
-                        font-weight: 600;
-                        opacity: 0;
-                        pointer-events: none;
-                        transition: opacity 0.12s ease, transform 0.12s ease;
-                        white-space: nowrap;
-                    }
-                    .bar:hover::after {
-                        opacity: 1;
-                        transform: translate(-50%, -10px);
-                    }
-                    .bar.selected {
-                        box-shadow: 0 0 0 3px rgba(14,165,233,0.9), 0 0 0 7px rgba(14,165,233,0.25);
-                        outline: 2px solid rgba(14,165,233,0.9);
-                        outline-offset: 2px;
-                        filter: brightness(1.05);
-                        background: #0ea5e9 !important;
-                    }
-                </style>
-
-                <div class="severity-chart-container">
-                    <div class="y-axis">
-                        <span>Alto</span>
-                        <span>Médio</span>
-                        <span>Baixo</span>
-                    </div>
-                    <div class="bar-chart">
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 95%; background:#ef4444;"></div><label>UP1</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 20%; background:#facc15;"></div><label>UP2</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 35%; background:#facc15;"></div><label>UP3</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP4</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 55%; background:#f97316;"></div><label>UP5</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 65%; background:#f97316;"></div><label>UP6</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 50%; background:#f97316;"></div><label>UP10</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 100%; background:#ef4444;"></div><label>UP15</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 25%; background:#facc15;"></div><label>UP16</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 30%; background:#facc15;"></div><label>UP17</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 90%; background:#ef4444;"></div><label>UP20</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 80%; background:#ef4444;"></div><label>UP21</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP22</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 15%; background:#facc15;"></div><label>UP30</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 60%; background:#f97316;"></div><label>UP31</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 70%; background:#f97316;"></div><label>UP32</label></div>
-                    </div>
-                </div>
+                <h3>Severidade das ocorrências por UP</h3>
+                <canvas id="severity-line-chart" width="700" height="230" style="width:100%;height:230px;margin-top:12px;"></canvas>
             </div>
         </div>
     </div> 
@@ -277,14 +193,17 @@
         })
         .then(function(res) { return res.json(); })
         .then(function(data) {
-            var contagem = { 'Em Combate': 0, 'Em Supervisão': 0, 'Encerrado': 0 };
-            data.forEach(function(r) { contagem[r.status] = (contagem[r.status] || 0) + 1; });
+            var contagem = { 'Em Combate': 0, 'Em Rescaldo': 0, 'Encerrado': 0 };
+            data.forEach(function(r) {
+                var s = r.status === 'Em Supervisão' ? 'Em Rescaldo' : r.status;
+                contagem[s] = (contagem[s] || 0) + 1;
+            });
             var total = data.length || 1;
             var cards = document.getElementById('status-mini-cards');
             if (!cards) return;
             var items = [
                 { cls: 'sm-red', label: 'Em combate', count: contagem['Em Combate'] },
-                { cls: 'sm-amber', label: 'Em supervisão', count: contagem['Em Supervisão'] },
+                { cls: 'sm-amber', label: 'Em rescaldo', count: contagem['Em Rescaldo'] },
                 { cls: 'sm-green', label: 'Encerrado', count: contagem['Encerrado'] }
             ];
             cards.innerHTML = items.map(function(it) {
@@ -299,8 +218,11 @@
     }
 
     const OSRM_BASE = 'http://router.project-osrm.org/route/v1/driving';
+    const _osrmCache = {};
 
     function fetchOsrmGeometry(lat1, lon1, lat2, lon2) {
+        var key = lat1.toFixed(4) + ',' + lon1.toFixed(4) + '>' + lat2.toFixed(4) + ',' + lon2.toFixed(4);
+        if (_osrmCache[key]) return Promise.resolve(_osrmCache[key]);
         const url = OSRM_BASE + '/' +
             lon1.toFixed(6) + ',' + lat1.toFixed(6) + ';' +
             lon2.toFixed(6) + ',' + lat2.toFixed(6) +
@@ -309,8 +231,9 @@
             .then(function(r) { return r.ok ? r.json() : null; })
             .then(function(data) {
                 if (!data || data.code !== 'Ok' || !data.routes || !data.routes.length) return null;
-                // GeoJSON coords are [lon, lat]; convert to [lat, lon] for Leaflet
-                return data.routes[0].geometry.coordinates.map(function(c) { return [c[1], c[0]]; });
+                var coords = data.routes[0].geometry.coordinates.map(function(c) { return [c[1], c[0]]; });
+                _osrmCache[key] = coords;
+                return coords;
             })
             .catch(function() { return null; });
     }
@@ -820,7 +743,6 @@
                 // Filtro de raio: verificar distância cluster→UP
                 var dist = haversineKm(rota.origem.latitude, rota.origem.longitude,
                                        rota.destino.latitude, rota.destino.longitude);
-                console.log('[raio] Cluster ' + rota.clusterId + ' → ' + rota.codigoUP + ' | ' + tipo + ' | dist=' + Math.round(dist) + 'km | raio=' + raioKm + 'km | ' + (dist > raioKm ? 'FILTRADO' : 'OK'));
                 if (dist > raioKm) return;
 
                 clustersIds.add(rota.clusterId);
@@ -1017,7 +939,7 @@
                 total += value;
             });
 
-            const colors = ['#7c3aed', '#2563eb', '#059669', '#d97706', '#dc2626', '#be185d', '#0891b2', '#4f46e5', '#78716c', '#65a30d'];
+            const fallbackColors = ['#7c3aed', '#2563eb', '#059669', '#d97706', '#dc2626', '#be185d', '#0891b2', '#4f46e5', '#78716c', '#65a30d'];
             let legendHtml = '';
 
             if (total > 0 && canvas.getContext) {
@@ -1031,7 +953,7 @@
                 let anguloInicial = -0.5 * Math.PI;
                 data.forEach((item, index) => {
                     const anguloFatia = (item.value / total) * 2 * Math.PI;
-                    const cor = colors[index % colors.length];
+                    const cor = CORES_TIPO[item.label] || fallbackColors[index % fallbackColors.length];
 
                     ctx.fillStyle = cor;
                     ctx.beginPath();
@@ -1075,44 +997,128 @@
         });
     });
 
-    function hydrateSeverityTooltips() {
-        const levelMap = { r: 'Alto', o: 'Médio', y: 'Baixo' };
-        document.querySelectorAll('.bar-chart .bar').forEach(bar => {
-            const h = bar.style.height || bar.getAttribute('data-height') || '';
-            const clean = h.trim();
-            const displayHeight = clean ? (clean.endsWith('%') ? clean : `${clean}%`) : '';
-            const levelKey = ['r','o','y'].find(k => bar.classList.contains(k));
-            const levelText = levelMap[levelKey] || '';
-            const label = levelText && displayHeight ? `${levelText} • ${displayHeight}` : (levelText || displayHeight || '');
-            if (label) bar.setAttribute('data-value', label);
-        });
-    }
+    function desenharGraficoSeveridade() {
+        var canvas = document.getElementById('severity-line-chart');
+        if (!canvas || !canvas.getContext) return;
 
-    function attachBarSelection() {
-        const bars = Array.from(document.querySelectorAll('.bar-chart .bar'));
-        bars.forEach(bar => {
-            bar.setAttribute('role', 'button');
-            bar.setAttribute('tabindex', '0');
+        fetch(SUPABASE_URL + '/rest/v1/ocorrencias?select=id,nivel,created_at,up:up_id(up)&order=created_at.asc', {
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            var sevValor = { 'Alto': 3, 'Medio': 2, 'Médio': 2, 'Baixo': 1, 'Alta': 3, 'Média': 2, 'Baixa': 1 };
+            var sevLabel = { 3: 'Alta', 2: 'Média', 1: 'Baixa' };
+            var pontos = [];
+            data.forEach(function(r) {
+                var v = sevValor[r.nivel] || 0;
+                if (v === 0) return;
+                var upCode = r.up && r.up.up ? r.up.up : ('ID' + r.id);
+                var dt = r.created_at ? new Date(r.created_at) : null;
+                var dtLabel = dt ? (dt.getDate() + '/' + (dt.getMonth() + 1)) : '';
+                pontos.push({ codigo: upCode, valor: v, severidade: sevLabel[v], data: dtLabel });
+            });
+            if (pontos.length === 0) return;
 
-            const cs = window.getComputedStyle(bar);
-            const baseColor = bar.dataset.color || bar.dataset.origBg || cs.backgroundColor || '';
-            bar.dataset.origBg = baseColor;
-            if (baseColor) {
-                bar.style.setProperty('background-color', baseColor, 'important');
-            }
+            var ctx = canvas.getContext('2d');
+            var dpr = window.devicePixelRatio || 1;
+            var w = canvas.clientWidth;
+            var h = canvas.clientHeight;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.scale(dpr, dpr);
 
-            function toggleBar() {
-                const isSelected = bar.classList.toggle('selected');
-                const targetColor = isSelected ? '#0ea5e9' : (bar.dataset.origBg || cs.backgroundColor);
-                bar.style.setProperty('background-color', targetColor, 'important');
-            }
+            var padL = 60, padR = 20, padT = 20, padB = 50;
+            var chartW = w - padL - padR;
+            var chartH = h - padT - padB;
 
-            bar.addEventListener('click', toggleBar);
-            bar.addEventListener('keydown', e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    toggleBar();
-                }
+            ctx.clearRect(0, 0, w, h);
+
+            // Gridlines e labels do eixo Y
+            var niveis = [
+                { v: 1, label: 'Baixa', cor: '#facc15' },
+                { v: 2, label: 'Média', cor: '#f97316' },
+                { v: 3, label: 'Alta', cor: '#ef4444' }
+            ];
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            niveis.forEach(function(n) {
+                var y = padT + chartH - ((n.v - 0.5) / 3) * chartH;
+                ctx.fillStyle = n.cor;
+                ctx.fillText(n.label, padL - 10, y);
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(padL + chartW, y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            });
+
+            // Eixos
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, padT + chartH);
+            ctx.lineTo(padL + chartW, padT + chartH);
+            ctx.stroke();
+
+            // Posições dos pontos
+            var step = pontos.length > 1 ? chartW / (pontos.length - 1) : chartW / 2;
+            var coords = pontos.map(function(p, i) {
+                var x = padL + (pontos.length > 1 ? i * step : chartW / 2);
+                var y = padT + chartH - ((p.valor - 0.5) / 3) * chartH;
+                return { x: x, y: y, ponto: p };
+            });
+
+            // Área preenchida com gradiente
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, padT + chartH);
+            coords.forEach(function(c) { ctx.lineTo(c.x, c.y); });
+            ctx.lineTo(coords[coords.length - 1].x, padT + chartH);
+            ctx.closePath();
+            var grad = ctx.createLinearGradient(0, padT, 0, padT + chartH);
+            grad.addColorStop(0, 'rgba(239,68,68,0.15)');
+            grad.addColorStop(0.5, 'rgba(249,115,22,0.08)');
+            grad.addColorStop(1, 'rgba(250,204,21,0.03)');
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Linha
+            ctx.beginPath();
+            coords.forEach(function(c, i) {
+                if (i === 0) ctx.moveTo(c.x, c.y);
+                else ctx.lineTo(c.x, c.y);
+            });
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Pontos e labels do eixo X
+            var coresSev = { 'Alta': '#ef4444', 'Média': '#f97316', 'Baixa': '#facc15' };
+            coords.forEach(function(c) {
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, 5, 0, 2 * Math.PI);
+                ctx.fillStyle = coresSev[c.ponto.severidade] || '#6b7280';
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Label: UP (data)
+                ctx.save();
+                ctx.translate(c.x, padT + chartH + 8);
+                ctx.rotate(-Math.PI / 4);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '9px sans-serif';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'top';
+                ctx.fillText(c.ponto.codigo + (c.ponto.data ? ' ' + c.ponto.data : ''), 0, 0);
+                ctx.restore();
             });
         });
     }
@@ -1120,9 +1126,8 @@
     // A página é injetada via innerHTML após o DOMContentLoaded do documento principal,
     // então o evento nunca dispara. Executamos diretamente.
     updateCharts();
-    hydrateSeverityTooltips();
-    attachBarSelection();
     atualizarStatusOcorrencias();
+    desenharGraficoSeveridade();
     ensureLeaflet(function() {
         initLiveMap();
         carregarAlocacao();

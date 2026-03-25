@@ -154,10 +154,10 @@ public class ConstrutorGrafoTest {
     @Test
     public void construirGrafo_QuandoOfertaMaiorQueDemanda_CriaNoArtificial() {
 
-        // Este teste verifica o balanceamento automatico do grafo
-        // Quando a oferta total for maior que a demanda, o construtor
-        // deve criar um no artificial para absorver o excedente
+        // Dois clusters com o mesmo tipo de recurso e apenas uma ocorrencia com demanda 1
+        // Assim, a oferta total fica maior que a demanda total
         Cluster c1 = criarCluster(1L, 1L, "Helicóptero", -21.79, -48.17);
+        Cluster c2 = criarCluster(2L, 2L, "Helicóptero", -21.80, -48.18);
 
         UnidadeProdutiva up = criarUP(10L, "UP01", -21.79, -48.17);
 
@@ -171,7 +171,7 @@ public class ConstrutorGrafoTest {
         ConstrutorGrafo construtor = new ConstrutorGrafo();
 
         Grafo g = construtor.construirGrafoIndividual(
-                List.of(c1),
+                List.of(c1, c2),
                 List.of(oc),
                 "Helicóptero"
         );

@@ -71,6 +71,7 @@
                         <div><span class="sq red"></span>Severidade Alta</div>
                         <div><span class="sq orange"></span>Severidade Média</div>
                         <div><span class="sq yellow"></span>Severidade Baixa</div>
+                        <div><span class="sq" style="background:#94a3b8"></span>UP sem ocorrência</div>
                         <div id="legenda-tipos"></div>
                         <div id="legenda-offroad" style="display:none;border-top:1px solid #eee;margin-top:4px;padding-top:4px"><span style="display:inline-block;width:18px;height:1.5px;background:repeating-linear-gradient(90deg,#94a3b8 0,#94a3b8 4px,transparent 4px,transparent 8px);margin-right:5px;vertical-align:middle;"></span><span style="font-size:10px;color:#64748b">Trecho off-road</span></div>
                     </div>
@@ -134,7 +135,7 @@
 
 <script>
     let leafletMap;
-    let layerClusters, layerOcorrencias, layerRotas, layerRaio;
+    let layerClusters, layerOcorrencias, layerRotas, layerRaio, layerUPs;
     let _upAtual = null; // código da UP sendo visualizada
     let _filtroGen = 0;  // geração do filtro — cancela chamadas async antigas
     let _algoritmoAtual = 'ssp';
@@ -356,6 +357,7 @@
         if (layerClusters) layerClusters.clearLayers();
         if (layerOcorrencias) layerOcorrencias.clearLayers();
         if (layerRotas) layerRotas.clearLayers();
+        if (layerUPs) layerUPs.clearLayers();
     }
 
     function renderizarClusters(clusters) {
@@ -411,6 +413,39 @@
             });
             circle.bindPopup(popupHtml);
             layerOcorrencias.addLayer(circle);
+        });
+    }
+
+    function renderizarUPs(unidadesProdutivas, ocorrencias) {
+        if (!layerUPs) {
+            layerUPs = L.layerGroup().addTo(leafletMap);
+        }
+        layerUPs.clearLayers();
+
+        // Mapa de severidade por código UP
+        const sevMap = {};
+        ocorrencias.forEach(function(oc) {
+            sevMap[oc.codigoUP] = oc.severidade;
+        });
+
+        unidadesProdutivas.forEach(function(up) {
+            const sev = sevMap[up.codigo];
+            // Pular UPs com ocorrências — renderizarOcorrencias cuida delas
+            if (sev) return;
+            const cor = '#94a3b8';
+            const radius = 4;
+            const opacity = 0.5;
+
+            const circle = L.circleMarker([up.latitude, up.longitude], {
+                radius: radius, fillColor: cor, color: '#fff', weight: 1, fillOpacity: opacity
+            });
+
+            let popupContent = '<b>UP ' + up.codigo + '</b>';
+            if (up.fazenda) popupContent += '<br>Fazenda: ' + up.fazenda;
+            if (up.nucleo) popupContent += '<br>Núcleo: ' + up.nucleo;
+            if (up.base) popupContent += '<br>Base: ' + up.base;
+            circle.bindPopup(popupContent);
+            layerUPs.addLayer(circle);
         });
     }
 
@@ -602,7 +637,13 @@
             limparCamadas();
             renderizarClusters(dadosAlocacao.clusters || []);
             renderizarOcorrencias(dadosAlocacao.ocorrencias || []);
-            if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+            if (dadosAlocacao.unidadesProdutivas) {
+                renderizarUPs(dadosAlocacao.unidadesProdutivas, dadosAlocacao.ocorrencias || []);
+                var pts = dadosAlocacao.unidadesProdutivas.map(function(up) { return [up.latitude, up.longitude]; });
+                if (leafletMap && pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.1));
+            } else {
+                if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+            }
             atualizarLegenda({});
             atualizarRecursosDisponiveis(null);
             mostrarStatus('Use os filtros para refinar a visualização.', 'info');
@@ -613,6 +654,7 @@
         var temFiltroHierarquia = fBase || fNucleo || fFazenda || fUp;
         var ups = dadosAlocacao.unidadesProdutivas || [];
         var codigosUPFiltradas = {};
+        var upsFiltradas = [];
 
         if (temFiltroHierarquia) {
             ups.forEach(function(up) {
@@ -621,6 +663,7 @@
                 if (!matchFiltro(up.fazenda, fFazenda)) return;
                 if (!matchFiltro(up.codigo, fUp)) return;
                 codigosUPFiltradas[up.codigo] = true;
+                upsFiltradas.push(up);
             });
         }
 
@@ -649,9 +692,15 @@
         // Mostrar ocorrências da(s) UP(s) filtrada(s), sem rotas
         limparCamadas();
         renderizarClusters(dadosAlocacao.clusters || []);
+
+        if (upsFiltradas.length > 0) {
+            renderizarUPs(upsFiltradas, ocsFiltradas);
+        }
+
         renderizarOcorrencias(ocsFiltradas);
 
         var pts = ocsFiltradas.map(function(oc) { return [oc.latitude, oc.longitude]; });
+        upsFiltradas.forEach(function(up) { if (up.latitude && up.longitude) pts.push([up.latitude, up.longitude]); });
         if (pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.2));
         else if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
 
@@ -692,7 +741,13 @@
             limparCamadas();
             renderizarClusters(dadosAlocacao.clusters || []);
             renderizarOcorrencias(dadosAlocacao.ocorrencias || []);
-            if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+            if (dadosAlocacao.unidadesProdutivas) {
+                renderizarUPs(dadosAlocacao.unidadesProdutivas, dadosAlocacao.ocorrencias || []);
+                const pts = dadosAlocacao.unidadesProdutivas.map(function(up) { return [up.latitude, up.longitude]; });
+                if (leafletMap && pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.1));
+            } else {
+                if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+            }
             atualizarLegenda({});
             mostrarStatus('Selecione uma UP para ver as rotas.', 'info');
             return;
@@ -883,8 +938,6 @@
 
     function carregarAlocacao() {
         if (!leafletMap) return;
-        var upInput = document.getElementById('select-up');
-        if (upInput) { upInput.value = ''; upInput.placeholder = 'Carregando...'; }
         mostrarStatus('Calculando alocação...', 'info');
         zerarRecursosDisponiveis();
 
@@ -909,14 +962,19 @@
             } else {
                 renderizarClusters(data.clusters || []);
                 renderizarOcorrencias(data.ocorrencias || []);
-                if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+                if (data.unidadesProdutivas && data.unidadesProdutivas.length > 0) {
+                    renderizarUPs(data.unidadesProdutivas, data.ocorrencias || []);
+                    const pts = data.unidadesProdutivas.map(function(up) { return [up.latitude, up.longitude]; });
+                    if (leafletMap && pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.1));
+                } else {
+                    if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+                }
                 atualizarRecursosDisponiveis(null);
                 mostrarStatus('Use os filtros para refinar a visualização.', 'info');
             }
         })
         .catch(function(err) {
             console.error('Erro na alocação:', err);
-            mostrarStatus('Erro ao carregar alocação: ' + err.message, 'erro');
             mostrarStatus('Erro ao carregar: ' + err.message, 'erro');
         });
     }

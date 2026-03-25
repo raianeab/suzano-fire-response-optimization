@@ -194,10 +194,23 @@
         });
 
         var sel = card.querySelector('.status-select');
-        sel.addEventListener('change', function() {
+        sel.addEventListener('change', async function() {
+            var novoStatus = sel.value;
+            var anterior   = sel.dataset.prev || occ.status || 'Em Combate';
+            sel.disabled   = true;
+
+            var res = await sb.from('ocorrencias').update({ status: novoStatus }).eq('id', occ.id);
+
+            sel.disabled = false;
+            if (res.error) {
+                alert('Erro ao atualizar status: ' + (res.error.message || JSON.stringify(res.error)));
+                sel.value = anterior;
+            } else {
+                sel.dataset.prev = novoStatus;
+            }
             applySelectColor(sel);
-            sb.from('ocorrencias').update({ status: sel.value }).eq('id', occ.id);
         });
+        sel.dataset.prev = occ.status || 'Em Combate';
 
         return card;
     }

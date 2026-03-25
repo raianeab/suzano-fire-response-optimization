@@ -21,8 +21,15 @@
         const sb = window.supabaseClient;
 
         const recursos = {
-            terrestre: ["Caminhão Pipa", "Caminhão Tanque", "Trator de Esteira"],
-            aereo: ["Helicóptero", "Aeronave Tanque"]
+            terrestre: [
+                { label: "Veículo Pipa Fixo", col: "veículo pipa fixo" },
+                { label: "Veículo 4x2",       col: "veículo 4x2" },
+                { label: "Veículo 4x4",       col: "veículo 4x4" }
+            ],
+            aereo: [
+                { label: "Avião",       col: "aviões" },
+                { label: "Helicóptero", col: "helicópteros" }
+            ]
         };
 
         const formsArea = document.getElementById('forms-area');
@@ -192,31 +199,32 @@
                 resItem.disabled = false;
                 resItem.style.background = 'white';
                 resItem.innerHTML = '<option value="" selected disabled>Recurso</option>';
-                recursos[categoria].forEach(nome => {
+                recursos[categoria].forEach(r => {
                     const opt = document.createElement('option');
-                    opt.value = nome;
-                    opt.textContent = nome;
+                    opt.value = r.col;
+                    opt.textContent = r.label;
                     resItem.appendChild(opt);
                 });
             });
 
             formEl.querySelector('[data-role="add-resource"]').addEventListener('click', () => {
                 const typeText = resType.options[resType.selectedIndex]?.text || '';
-                const item = resItem.value;
+                const itemCol  = resItem.value;
+                const itemText = resItem.options[resItem.selectedIndex]?.text || itemCol;
                 const qty = resQty.value;
 
-                if (item && qty && Number(qty) > 0) {
+                if (itemCol && qty && Number(qty) > 0) {
                     const row = document.createElement('tr');
                     row.style.borderTop = '1px solid #eee';
-                    row.innerHTML = `<td style="padding:12px">${typeText}</td><td style="padding:12px">${item}</td><td style="padding:12px">${qty}</td><td style="padding:12px"><button class="remove-btn" style="background:none; border:none; cursor:pointer;">🗑️</button></td>`;
+                    row.innerHTML = `<td style="padding:12px">${typeText}</td><td style="padding:12px">${itemText}</td><td style="padding:12px">${qty}</td><td style="padding:12px"><button class="remove-btn" style="background:none; border:none; cursor:pointer;">🗑️</button></td>`;
 
                     row.querySelector('.remove-btn').addEventListener('click', () => {
                         row.remove();
-                        resourceList = resourceList.filter(r => !(r.item === item && r.qty === qty));
+                        resourceList = resourceList.filter(r => !(r.col === itemCol && r.qty === Number(qty)));
                     });
 
                     resTableBody.insertBefore(row, resInputRow);
-                    resourceList.push({ item, qty: Number(qty), type: typeText });
+                    resourceList.push({ col: itemCol, label: itemText, qty: Number(qty), type: typeText });
                     resItem.value = '';
                     resQty.value = '';
                 } else {
@@ -273,11 +281,16 @@
                 btn.disabled = true;
                 btn.textContent = 'Salvando...';
 
+                const resourceCols = {};
+                for (const r of data.resources) {
+                    resourceCols[r.col] = (resourceCols[r.col] || 0) + r.qty;
+                }
+
                 const { error } = await sb.from('ocorrencias').insert({
                     up_id: data.upId,
                     tipo: data.tipo,
                     nivel: data.nivel,
-                    quantidade_selecionada: data.quantidadeSelecionada
+                    ...resourceCols
                 });
 
                 btn.disabled = false;
@@ -288,7 +301,7 @@
                     continue;
                 }
 
-                const resSummary = data.resources.map(r => `${r.qty} ${r.item.toLowerCase()}`).join(' e ');
+                const resSummary = data.resources.map(r => `${r.qty} ${r.label.toLowerCase()}`).join(' e ');
                 const now = new Date();
                 const dataHora = `${now.toLocaleDateString('pt-BR')} | ${now.toLocaleTimeString('pt-BR')}`;
                 const occId = `occ-${count}`;

@@ -7,7 +7,7 @@
         .btn-csv-sm { background: #0a6cc4; color: #fff; border: none; border-radius: 6px; padding: 6px 14px; font-weight: 600; cursor: pointer; font-size: 12px; }
         .btn-csv-sm:hover { background: #095ea8; }
         .status-select-wrapper { position: relative; display: inline-block; }
-        .status-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; border: none; background: transparent; color: inherit; font: inherit; padding-right: 32px; cursor: pointer; }
+        .status-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; border: none; background: transparent; font: inherit; font-weight: 600; padding-right: 32px; cursor: pointer; }
         .status-select option { color: #000; }
         .status-select-wrapper::after { content: "▼"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; pointer-events: none; opacity: 0.9; }
         .occ-details { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e5e5; }
@@ -26,24 +26,24 @@
         <div class="action-buttons">
             <button class="btn-csv" id="btn-export-all">Exportar CSV</button>
         </div>
-        <span class="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
+        <span class="last-sync" id="last-sync">—</span>
     </div>
 
     <div class="search-container">
-        <input type="text" placeholder="Digite aqui para pesquisar" class="search-input">
+        <input type="text" id="search-input" placeholder="Digite aqui para pesquisar" class="search-input">
         <span class="search-icon">🔍</span>
     </div>
 
     <div class="filters-card">
         <p class="filter-label">Filtrar ocorrências por:</p>
         <div class="filter-row">
-            <select class="filter-select"><option>Núcleo</option></select>
-            <select class="filter-select"><option>Fazenda</option></select>
+            <select class="filter-select" id="filter-nucleo"><option value="">Núcleo</option></select>
+            <select class="filter-select" id="filter-fazenda"><option value="">Fazenda</option></select>
             <div class="period-container">
                 <label>Período:</label>
-                <input type="date" class="filter-select date-input">
+                <input type="date" class="filter-select date-input" id="filter-date-start">
                 <span>a</span>
-                <input type="date" class="filter-select date-input">
+                <input type="date" class="filter-select date-input" id="filter-date-end">
             </div>
         </div>
     </div>
@@ -53,164 +53,108 @@
 
 <script>
 (function () {
+    var sb = window.supabaseClient;
+    var allOccs = [];
+    var alocMap  = {};
+    var cardMap  = {};
 
-    // ── Dados de ocorrências com resultados dos algoritmos ────────────
-    var occurrences = [
-        {
-            id: 4,
-            label: 'Ocorrência 4',
-            date: 'Fevereiro, 24 2026 | 17:23',
-            tags: ['UP49', 'Núcleo RJ', 'Fazenda Ovelha', 'Tipo Rasteiro', 'Nível Alto'],
-            recursos: '1 aeronave, 2 caminhões e 3 brigadistas',
-            alocados: 'Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas)',
-            status: 'Em Combate',
-            algo1: [
-                { rastreador: 'Rastreador23', recurso: 'Aeronave Tanque', qtd: 1 },
-                { rastreador: 'Rastreador22', recurso: 'Caminhão Tanque', qtd: 2 },
-                { rastreador: 'Rastreador22', recurso: 'Brigadistas', qtd: 3 }
-            ],
-            algo2: [
-                { rastreador: 'Rastreador15', recurso: 'Helicóptero', qtd: 1 },
-                { rastreador: 'Rastreador18', recurso: 'Caminhão Pipa', qtd: 2 },
-                { rastreador: 'Rastreador05', recurso: 'Brigadistas', qtd: 3 }
-            ]
-        },
-        {
-            id: 3,
-            label: 'Ocorrência 3',
-            date: 'Fevereiro, 24 2026 | 17:23',
-            tags: ['UP50', 'Núcleo MS', 'Fazenda Abelha', 'Tipo Rasteiro', 'Nível Alto'],
-            recursos: '1 aeronave, 2 caminhões e 3 brigadistas',
-            alocados: 'Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas)',
-            status: 'Encerrado',
-            algo1: [
-                { rastreador: 'Rastreador23', recurso: 'Aeronave Tanque', qtd: 1 },
-                { rastreador: 'Rastreador22', recurso: 'Caminhão Tanque', qtd: 2 },
-                { rastreador: 'Rastreador22', recurso: 'Brigadistas', qtd: 3 }
-            ],
-            algo2: [
-                { rastreador: 'Rastreador10', recurso: 'Helicóptero', qtd: 1 },
-                { rastreador: 'Rastreador07', recurso: 'Caminhão Pipa', qtd: 2 },
-                { rastreador: 'Rastreador03', recurso: 'Brigadistas', qtd: 3 }
-            ]
-        },
-        {
-            id: 2,
-            label: 'Ocorrência 2',
-            date: 'Fevereiro, 24 2026 | 17:23',
-            tags: ['UP42', 'Núcleo SP', 'Fazenda Abelha', 'Tipo Rasteiro', 'Nível Alto'],
-            recursos: '1 aeronave, 2 caminhões e 3 brigadistas',
-            alocados: 'Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas)',
-            status: 'Em Supervisão',
-            algo1: [
-                { rastreador: 'Rastreador20', recurso: 'Aeronave Tanque', qtd: 1 },
-                { rastreador: 'Rastreador14', recurso: 'Caminhão Tanque', qtd: 2 },
-                { rastreador: 'Rastreador09', recurso: 'Brigadistas', qtd: 3 }
-            ],
-            algo2: [
-                { rastreador: 'Rastreador11', recurso: 'Helicóptero', qtd: 1 },
-                { rastreador: 'Rastreador06', recurso: 'Caminhão Pipa', qtd: 2 },
-                { rastreador: 'Rastreador01', recurso: 'Brigadistas', qtd: 3 }
-            ]
-        },
-        {
-            id: 1,
-            label: 'Ocorrência 1',
-            date: 'Fevereiro, 23 2026 | 15:45',
-            tags: ['UP33', 'Núcleo MT', 'Fazenda Rio Azul', 'Tipo Aéreo', 'Nível Médio'],
-            recursos: '1 aeronave, 1 caminhão e 2 brigadistas',
-            alocados: 'Rastreador12 (1 aeronave) e Rastreador05 (1 caminhão e 2 brigadistas)',
-            status: 'Encerrado',
-            algo1: [
-                { rastreador: 'Rastreador12', recurso: 'Aeronave Tanque', qtd: 1 },
-                { rastreador: 'Rastreador05', recurso: 'Caminhão Tanque', qtd: 1 },
-                { rastreador: 'Rastreador05', recurso: 'Brigadistas', qtd: 2 }
-            ],
-            algo2: [
-                { rastreador: 'Rastreador08', recurso: 'Helicóptero', qtd: 1 },
-                { rastreador: 'Rastreador02', recurso: 'Caminhão Pipa', qtd: 1 },
-                { rastreador: 'Rastreador04', recurso: 'Brigadistas', qtd: 2 }
-            ]
-        }
+    var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+    function formatDate(iso) {
+        if (!iso) return '—';
+        var d = new Date(iso);
+        return MESES[d.getMonth()] + ', ' + d.getDate() + ' ' + d.getFullYear() +
+               ' | ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    }
+
+    var RECURSOS_COLS = [
+        { col: 'avioes',            label: 'Aviões' },
+        { col: 'helicopteros',      label: 'Helicópteros' },
+        { col: 'veiculo_pipa_fixo', label: 'Veículo Pipa Fixo' },
+        { col: 'veiculo_4x2',       label: 'Veículo 4x2' },
+        { col: 'veiculo_4x4',       label: 'Veículo 4x4' }
     ];
 
-    // ── CSV helpers ───────────────────────────────────────────────────
+    function rowToItems(row) {
+        if (!row) return [];
+        return RECURSOS_COLS.filter(function(c){ return row[c.col] != null && row[c.col] > 0; })
+                            .map(function(c){ return { recurso: c.label, quantidade: row[c.col] }; });
+    }
+
     function escapeCSV(val) {
         var s = String(val == null ? '' : val);
-        if (s.includes(',') || s.includes('"') || s.includes('\n')) {
-            return '"' + s.replace(/"/g, '""') + '"';
-        }
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) return '"' + s.replace(/"/g,'""') + '"';
         return s;
     }
 
-    function rowToCSV(cols) {
-        return cols.map(escapeCSV).join(',');
-    }
-
     function downloadCSV(filename, rows) {
-        var content = rows.map(rowToCSV).join('\n');
+        var content = rows.map(function(r){ return r.map(escapeCSV).join(','); }).join('\n');
         var blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
         var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
+        var a = document.createElement('a'); a.href = url; a.download = filename; a.click();
         URL.revokeObjectURL(url);
     }
 
-    function algoToCSVRows(occ, algoKey, algoLabel) {
-        var rows = [['Ocorrência', 'Data/Hora', 'UP', 'Tipo', 'Nível', 'Status', 'Algoritmo', 'Rastreador', 'Recurso', 'Qtd']];
-        var upTag = occ.tags.find(function(t){ return t.startsWith('UP'); }) || '';
-        var tipoTag = occ.tags.find(function(t){ return t.startsWith('Tipo'); }) || '';
-        var nivelTag = occ.tags.find(function(t){ return t.startsWith('Nível'); }) || '';
-        occ[algoKey].forEach(function(r) {
-            rows.push([occ.label, occ.date, upTag, tipoTag, nivelTag, occ.status, algoLabel, r.rastreador, r.recurso, r.qtd]);
-        });
-        return rows;
-    }
-
-    // ── Status color ──────────────────────────────────────────────────
-    function statusClass(status) {
-        if (status === 'Em Combate') return 'red';
-        if (status === 'Em Supervisão') return 'amber';
+    function statusClass(s) {
+        if (s === 'Em Combate')    return 'red';
+        if (s === 'Em Supervisão') return 'amber';
         return 'green';
     }
 
     function applySelectColor(sel) {
-        sel.classList.remove('red', 'amber', 'green');
+        sel.classList.remove('red','amber','green');
         sel.classList.add(statusClass(sel.value));
     }
 
-    // ── Build algo table HTML ─────────────────────────────────────────
-    function buildAlgoTable(rows) {
-        var trs = rows.map(function(r) {
-            return '<tr><td>' + r.rastreador + '</td><td>' + r.recurso + '</td><td style="text-align:center">' + r.qtd + '</td></tr>';
+    function buildAlgoTable(row) {
+        var items = rowToItems(row);
+        if (!items.length)
+            return '<p style="font-size:12px;color:#888;padding:8px 0;">Sem dados de alocação.</p>';
+        var trs = items.map(function(r){
+            return '<tr><td>' + r.recurso + '</td><td style="text-align:center">' + r.quantidade + '</td></tr>';
         }).join('');
-        return '<table class="algo-table"><thead><tr><th>Rastreador</th><th>Recurso</th><th style="text-align:center">Qtd</th></tr></thead><tbody>' + trs + '</tbody></table>';
+        return '<table class="algo-table"><thead><tr><th>Recurso</th><th style="text-align:center">Qtd</th></tr></thead><tbody>' + trs + '</tbody></table>';
     }
 
-    // ── Render cards ──────────────────────────────────────────────────
-    var list = document.getElementById('occurrence-list');
+    function buildCard(occ) {
+        var upCodigo   = occ.up ? occ.up.up : '—';
+        var fazendaNome = (occ.up && occ.up.fazenda) ? occ.up.fazenda.nome : '—';
+        var nucleoNome  = (occ.up && occ.up.fazenda && occ.up.fazenda.nucleo) ? occ.up.fazenda.nucleo.nome : '—';
+        var dateStr    = formatDate(occ.created_at);
+        var status     = occ.status || 'Em Combate';
 
-    occurrences.forEach(function(occ) {
-        var tagsHTML = occ.tags.map(function(t){ return '<span class="tag gray">' + t + '</span>'; }).join('');
-        tagsHTML += '<span class="tag gray">Recursos necessários: ' + occ.recursos + '</span>';
+        var tagItems = [
+            upCodigo !== '—' ? upCodigo : null,
+            nucleoNome !== '—' ? 'Núcleo ' + nucleoNome : null,
+            fazendaNome !== '—' ? 'Fazenda ' + fazendaNome : null,
+            occ.tipo  ? 'Tipo ' + occ.tipo  : null,
+            occ.nivel ? 'Nível ' + occ.nivel : null
+        ].filter(Boolean);
+        var tagsHTML = tagItems.map(function(t){ return '<span class="tag gray">'+t+'</span>'; }).join('');
 
-        var sc = statusClass(occ.status);
+        var algo1Row = (alocMap[occ.id] && alocMap[occ.id][1]) ? alocMap[occ.id][1] : null;
+        var algo2Row = (alocMap[occ.id] && alocMap[occ.id][2]) ? alocMap[occ.id][2] : null;
+        var allocRapido = rowToItems(algo1Row);
+        var alocadosStr = allocRapido.length
+            ? 'Recursos alocados: ' + allocRapido.map(function(a){ return a.quantidade+' '+a.recurso; }).join(', ')
+            : 'Sem alocação registrada';
+
+        var sc   = statusClass(status);
         var card = document.createElement('div');
         card.className = 'occurrence-card';
+
         card.innerHTML =
-            '<div class="occurrence-header"><strong>' + occ.label + '</strong> | ' + occ.date + '</div>' +
-            '<div class="tag-row">' + tagsHTML + '</div>' +
+            '<div class="occurrence-header"><strong>Ocorrência #'+occ.id+'</strong> | '+dateStr+'</div>' +
+            '<div class="tag-row">'+tagsHTML+'</div>' +
             '<div class="status-row">' +
-                '<div class="tag green-info">Recursos alocados: ' + occ.alocados + '</div>' +
+                '<div class="tag green-info">'+alocadosStr+'</div>' +
                 '<div style="display:flex;gap:8px;align-items:center;">' +
                     '<button class="btn-view-more">Ver mais</button>' +
                     '<div class="status-select-wrapper">' +
-                        '<select class="status-badge ' + sc + ' status-select">' +
-                            '<option value="Em Combate"' + (occ.status==='Em Combate'?' selected':'') + '>Em Combate</option>' +
-                            '<option value="Em Supervisão"' + (occ.status==='Em Supervisão'?' selected':'') + '>Em Supervisão</option>' +
-                            '<option value="Encerrado"' + (occ.status==='Encerrado'?' selected':'') + '>Encerrado</option>' +
+                        '<select class="status-badge '+sc+' status-select">' +
+                            '<option value="Em Combate"'+(status==='Em Combate'?' selected':'')+'>Em Combate</option>' +
+                            '<option value="Em Supervisão"'+(status==='Em Supervisão'?' selected':'')+'>Em Supervisão</option>' +
+                            '<option value="Encerrado"'+(status==='Encerrado'?' selected':'')+'>Encerrado</option>' +
                         '</select>' +
                     '</div>' +
                 '</div>' +
@@ -219,18 +163,17 @@
                 '<div class="algo-grid">' +
                     '<div class="algo-block">' +
                         '<h4>Algoritmo 1 — Sucessivos Caminhos Mais Curtos</h4>' +
-                        buildAlgoTable(occ.algo1) +
+                        buildAlgoTable(algo1Row) +
                         '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo1">Baixar CSV</button></div>' +
                     '</div>' +
                     '<div class="algo-block">' +
                         '<h4>Algoritmo 2 — Otimização Alternativa</h4>' +
-                        buildAlgoTable(occ.algo2) +
+                        buildAlgoTable(algo2Row) +
                         '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo2">Baixar CSV</button></div>' +
                     '</div>' +
                 '</div>' +
             '</div>';
 
-        // Ver mais toggle
         var viewBtn = card.querySelector('.btn-view-more');
         var details = card.querySelector('.occ-details');
         viewBtn.addEventListener('click', function() {
@@ -239,42 +182,216 @@
             viewBtn.textContent = open ? 'Ver mais' : 'Ver menos';
         });
 
-        // CSV por algoritmo
         card.querySelector('.btn-dl-algo1').addEventListener('click', function() {
-            downloadCSV('occ' + occ.id + '_algo1.csv', algoToCSVRows(occ, 'algo1', 'Algoritmo 1'));
+            var items = rowToItems(algo1Row);
+            downloadCSV('occ'+occ.id+'_algo1.csv',
+                [['Recurso','Qtd']].concat(items.map(function(a){ return [a.recurso, a.quantidade]; })));
         });
         card.querySelector('.btn-dl-algo2').addEventListener('click', function() {
-            downloadCSV('occ' + occ.id + '_algo2.csv', algoToCSVRows(occ, 'algo2', 'Algoritmo 2'));
+            var items = rowToItems(algo2Row);
+            downloadCSV('occ'+occ.id+'_algo2.csv',
+                [['Recurso','Qtd']].concat(items.map(function(a){ return [a.recurso, a.quantidade]; })));
         });
 
-        // Status select color
         var sel = card.querySelector('.status-select');
-        sel.addEventListener('change', function() { applySelectColor(sel); });
+        sel.addEventListener('change', function() {
+            applySelectColor(sel);
+            sb.from('ocorrencias').update({ status: sel.value }).eq('id', occ.id);
+        });
 
-        list.appendChild(card);
-    });
+        return card;
+    }
 
-    // ── Exportar CSV geral (todas as ocorrências, ambos algoritmos) ───
-    document.getElementById('btn-export-all').addEventListener('click', function() {
-        var header = ['Ocorrência', 'Data/Hora', 'UP', 'Tipo', 'Nível', 'Status', 'Algoritmo', 'Rastreador', 'Recurso', 'Qtd'];
-        var rows = [header];
+    var allNucleos = [];
+    var allFazendas = [];
 
-        occurrences.forEach(function(occ) {
-            var upTag = occ.tags.find(function(t){ return t.startsWith('UP'); }) || '';
-            var tipoTag = occ.tags.find(function(t){ return t.startsWith('Tipo'); }) || '';
-            var nivelTag = occ.tags.find(function(t){ return t.startsWith('Nível'); }) || '';
+    function populateFazendaSelect(nucleoNome) {
+        var fazendaSel = document.getElementById('filter-fazenda');
+        var filtered = nucleoNome
+            ? allFazendas.filter(function(f) { return f._nucleoNome === nucleoNome; })
+            : allFazendas;
+        var prev = fazendaSel.value;
+        fazendaSel.innerHTML = '<option value="">Fazenda</option>';
+        filtered.forEach(function(f) {
+            var o = document.createElement('option'); o.value = f.nome; o.textContent = f.nome;
+            fazendaSel.appendChild(o);
+        });
+        // keep previous selection if still valid
+        if (prev && filtered.some(function(f){ return f.nome === prev; })) fazendaSel.value = prev;
+    }
 
-            // Linha separadora visual por ocorrência
-            occ.algo1.forEach(function(r) {
-                rows.push([occ.label, occ.date, upTag, tipoTag, nivelTag, occ.status, 'Algoritmo 1', r.rastreador, r.recurso, r.qtd]);
-            });
-            occ.algo2.forEach(function(r) {
-                rows.push([occ.label, occ.date, upTag, tipoTag, nivelTag, occ.status, 'Algoritmo 2', r.rastreador, r.recurso, r.qtd]);
+    async function loadFilterOptions() {
+        var nucleoSel = document.getElementById('filter-nucleo');
+
+        var nucleoRes = await sb.from('nucleo').select('id, nome').order('nome');
+        allNucleos = nucleoRes.data || [];
+        var nucleoById = {};
+        allNucleos.forEach(function(n){ nucleoById[n.id] = n.nome; });
+
+        nucleoSel.innerHTML = '<option value="">Núcleo</option>';
+        allNucleos.forEach(function(n) {
+            var o = document.createElement('option'); o.value = n.nome; o.textContent = n.nome;
+            nucleoSel.appendChild(o);
+        });
+
+        var fazendaRes = await sb.from('fazenda').select('id, nome, nucleo_id').order('nome');
+        allFazendas = (fazendaRes.data || []).map(function(f) {
+            return { nome: f.nome, _nucleoNome: nucleoById[f.nucleo_id] || '' };
+        });
+
+        populateFazendaSelect('');
+
+        nucleoSel.addEventListener('change', function() {
+            populateFazendaSelect(nucleoSel.value);
+            applyFilters();
+        });
+    }
+
+    function applyFilters() {
+        var search    = document.getElementById('search-input').value.trim().toLowerCase();
+        var nucleo    = document.getElementById('filter-nucleo').value;
+        var fazenda   = document.getElementById('filter-fazenda').value;
+        var dateStart = document.getElementById('filter-date-start').value;
+        var dateEnd   = document.getElementById('filter-date-end').value;
+
+        allOccs.forEach(function(occ) {
+            var card = cardMap[occ.id]; if (!card) return;
+            var up  = occ.up ? occ.up.up : '';
+            var faz = (occ.up && occ.up.fazenda) ? occ.up.fazenda.nome : '';
+            var nuc = (occ.up && occ.up.fazenda && occ.up.fazenda.nucleo) ? occ.up.fazenda.nucleo.nome : '';
+            var iso = occ.created_at ? occ.created_at.split('T')[0] : '';
+            var show = true;
+            if (search) {
+                var text = (occ.id+' '+up+' '+nuc+' '+faz+' '+(occ.tipo||'')+' '+(occ.nivel||'')+' '+(occ.status||'')).toLowerCase();
+                if (text.indexOf(search) === -1) show = false;
+            }
+            if (nucleo  && nuc !== nucleo)   show = false;
+            if (fazenda && faz !== fazenda)  show = false;
+            if (dateStart && iso < dateStart) show = false;
+            if (dateEnd   && iso > dateEnd)   show = false;
+            card.style.display = show ? '' : 'none';
+        });
+    }
+
+    async function loadData() {
+        var list = document.getElementById('occurrence-list');
+        list.innerHTML = '<p style="color:#888;padding:12px;">Carregando ocorrências...</p>';
+
+        var occRes = await sb.from('ocorrencias')
+            .select('id, tipo, nivel, status, created_at, up_id')
+            .order('created_at', { ascending: false });
+
+        if (occRes.error || !occRes.data) {
+            list.innerHTML = '<p style="color:#c00;padding:12px;">Erro ao carregar ocorrências.</p>';
+            return;
+        }
+
+        // Load UP, fazenda and nucleo separately to avoid PostgREST nested join 400 error
+        var rawOccs = occRes.data;
+        var upIds  = rawOccs.map(function(o){ return o.up_id; }).filter(Boolean);
+        upIds = upIds.filter(function(v,i,a){ return a.indexOf(v) === i; });
+
+        var upMap = {}, fazMap = {}, nucMap = {};
+
+        if (upIds.length) {
+            var upRes = await sb.from('up').select('id, up, fazenda_id').in('id', upIds);
+            (upRes.data || []).forEach(function(u){ upMap[u.id] = u; });
+
+            var fazIds = (upRes.data || []).map(function(u){ return u.fazenda_id; }).filter(Boolean);
+            fazIds = fazIds.filter(function(v,i,a){ return a.indexOf(v) === i; });
+
+            if (fazIds.length) {
+                var fazRes = await sb.from('fazenda').select('id, nome, nucleo_id').in('id', fazIds);
+                (fazRes.data || []).forEach(function(f){ fazMap[f.id] = f; });
+
+                var nucIds = (fazRes.data || []).map(function(f){ return f.nucleo_id; }).filter(Boolean);
+                nucIds = nucIds.filter(function(v,i,a){ return a.indexOf(v) === i; });
+
+                if (nucIds.length) {
+                    var nucRes = await sb.from('nucleo').select('id, nome').in('id', nucIds);
+                    (nucRes.data || []).forEach(function(n){ nucMap[n.id] = n; });
+                }
+            }
+        }
+
+        // Enrich each occurrence with nested up/fazenda/nucleo objects
+        allOccs = rawOccs.map(function(o) {
+            var upRow  = upMap[o.up_id]  || null;
+            var fazRow = upRow ? (fazMap[upRow.fazenda_id] || null) : null;
+            var nucRow = fazRow ? (nucMap[fazRow.nucleo_id] || null) : null;
+            return Object.assign({}, o, {
+                up: upRow ? {
+                    up: upRow.up,
+                    fazenda: fazRow ? {
+                        nome: fazRow.nome,
+                        nucleo: nucRow ? { nome: nucRow.nome } : null
+                    } : null
+                } : null
             });
         });
 
+        if (allOccs.length) {
+            var ids = allOccs.map(function(o){ return o.id; });
+            var cols = 'ocorrencia_id, avioes, helicopteros, veiculo_pipa_fixo, veiculo_4x2, veiculo_4x4';
+
+            var alloc1Res = await sb.from('alocacao').select(cols).in('ocorrencia_id', ids);
+            (alloc1Res.data || []).forEach(function(a) {
+                if (!alocMap[a.ocorrencia_id]) alocMap[a.ocorrencia_id] = {};
+                alocMap[a.ocorrencia_id][1] = a;
+            });
+
+            var alloc2Res = await sb.from('alocacao2').select(cols).in('ocorrencia_id', ids);
+            (alloc2Res.data || []).forEach(function(a) {
+                if (!alocMap[a.ocorrencia_id]) alocMap[a.ocorrencia_id] = {};
+                alocMap[a.ocorrencia_id][2] = a;
+            });
+        }
+
+        list.innerHTML = '';
+        allOccs.forEach(function(occ) {
+            var card = buildCard(occ);
+            cardMap[occ.id] = card;
+            list.appendChild(card);
+        });
+
+        if (allOccs.length) {
+            var last = allOccs[0].created_at ? formatDate(allOccs[0].created_at) : '—';
+            document.getElementById('last-sync').textContent = 'Última atualização: ' + last;
+        }
+
+        applyFilters();
+    }
+
+    document.getElementById('search-input').addEventListener('input', applyFilters);
+    document.getElementById('filter-nucleo').addEventListener('change', applyFilters);
+    document.getElementById('filter-fazenda').addEventListener('change', applyFilters);
+    document.getElementById('filter-date-start').addEventListener('change', applyFilters);
+    document.getElementById('filter-date-end').addEventListener('change', applyFilters);
+
+    document.getElementById('btn-export-all').addEventListener('click', function() {
+        var header = ['ID','Data/Hora','UP','Núcleo','Fazenda','Tipo','Nível','Status','Qtd Solicitada','Algoritmo','Recurso','Qtd Alocada'];
+        var rows = [header];
+        allOccs.forEach(function(occ) {
+            if (cardMap[occ.id] && cardMap[occ.id].style.display === 'none') return;
+            var up  = occ.up ? occ.up.up : '';
+            var faz = (occ.up && occ.up.fazenda) ? occ.up.fazenda.nome : '';
+            var nuc = (occ.up && occ.up.fazenda && occ.up.fazenda.nucleo) ? occ.up.fazenda.nucleo.nome : '';
+            var dt  = formatDate(occ.created_at);
+            var base = [occ.id, dt, up, nuc, faz, occ.tipo, occ.nivel, occ.status||'', occ.quantidade_selecionada||0];
+            var items1 = rowToItems(alocMap[occ.id] && alocMap[occ.id][1]);
+            var items2 = rowToItems(alocMap[occ.id] && alocMap[occ.id][2]);
+            var allItems = items1.map(function(a){ return base.concat([1, a.recurso, a.quantidade]); })
+                          .concat(items2.map(function(a){ return base.concat([2, a.recurso, a.quantidade]); }));
+            if (allItems.length) {
+                allItems.forEach(function(r){ rows.push(r); });
+            } else {
+                rows.push(base.concat(['', '', '']));
+            }
+        });
         downloadCSV('historico_ocorrencias.csv', rows);
     });
 
+    loadFilterOptions();
+    loadData();
 })();
 </script>

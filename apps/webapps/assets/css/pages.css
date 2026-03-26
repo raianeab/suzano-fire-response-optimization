@@ -749,14 +749,14 @@
 
 .occurrence-card {
     background: #F1F5F9;
-    border: 1px solid #E2E8F0;
+    border: 2px solid #CBD5E1;
     border-radius: 10px;
     padding: 15px;
     margin-bottom: 15px;
 }
 
 .occurrence-header {
-    font-size: 14px;
+    font-size: 16px;
     color: #475569;
     margin-bottom: 10px;
 }
@@ -771,7 +771,7 @@
 .tag {
     padding: 6px 12px;
     border-radius: 4px;
-    font-size: 12px;
+    font-size: 14px;
     color: white;
 }
 
@@ -795,26 +795,27 @@
 .status-badge {
     padding: 8px 15px;
     border-radius: 6px;
-    color: white;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     min-width: 150px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     cursor: pointer;
+    background: white;
+    border: 2px solid currentColor;
 }
 
 .status-badge.red {
-    background: #B91C1C;
+    color: #B91C1C;
 }
 
 .status-badge.orange {
-    background: #B45309;
+    color: #B45309;
 }
 
 .status-badge.green {
-    background: #059669;
+    color: #059669;
 }
 
 .arrow-down {

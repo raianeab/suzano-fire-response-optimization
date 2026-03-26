@@ -5,447 +5,455 @@ A fundamentação matemática completa — variáveis, parâmetros, função obj
 
 ## 1. Estrutura de Dados do Grafo
 
-O problema é modelado como um **grafo bipartido direcionado** `G = (V, E)`, onde os nós à esquerda são rastreadores (oferta) e os nós à direita são UPs (Unidades Produtivas) com ocorrência ativa (demanda). Cada aresta representa a conexão direta entre um rastreador e uma UP, com custo calculado pela distância geográfica entre eles.
+O problema é modelado como um **grafo bipartido direcionado** `G = (V, E)`, onde os nós à esquerda são clusters de rastreadores (oferta) e os nós à direita são UPs (Unidades Produtivas) com ocorrência ativa (demanda). Cada aresta representa a conexão entre um cluster e uma UP, com custo calculado pela distância entre o centroide do cluster e a UP.
 
-Essa estrutura foi escolhida porque a decisão central do problema é sempre "de qual rastreador sai qual recurso, em qual quantidade, para qual UP", o que mapeia diretamente para um problema de fluxo em rede bipartida.
+### 1.1 Modelo de rastreador e cluster
 
-### 1.1 Classes utilizadas
+Cada rastreador representa **uma unidade de um tipo específico de recurso** — um dispositivo GPS instalado em um veículo ou equipamento. O estado de cada rastreador é controlado individualmente (disponível ou alocado), mas a **unidade de alocação no grafo é o cluster**, não o rastreador individual.
 
-As classes do domínio (`/apps/dominio`) são usadas diretamente na construção do grafo:
+O cluster age como nó de origem equivalente ao rastreador do modelo de fluxo clássico: sua capacidade para um tipo de recurso é a soma dos rastreadores disponíveis daquele tipo dentro do cluster, e o fluxo enviado por uma aresta representa a quantidade total alocada daquele cluster para aquela UP em uma única iteração do SSP.
 
-| Classe do domínio | Papel no grafo |
+O arquivo `rastreadores.xlsx` segue o formato:
+
+| Nome | ID | X | Y | Tipo |
+|---|---|---|---|---|
+| Rastreador 001 | 1 | -48.595146 | -24.799225 | Avião |
+| Rastreador 002 | 2 | -48.661185 | -24.726807 | Veículo 4x2 |
+| Rastreador 003 | 3 | -54.702028 | -22.813620 | Veículo 4x4 |
+
+Os tipos de recurso disponíveis são: **Avião**, **Helicóptero**, **Veículo 4x4**, **Veículo 4x2**, **Veículo Pipa** e **Veículo Multi Uso**. Os dados de rastreadores utilizados na validação foram gerados sinteticamente pelo grupo com coordenadas baseadas nas bases operacionais reais do parceiro com variação de 1 a 8 km — os dados reais de localização individual de cada veículo não estavam disponíveis.
+
+### 1.2 Clusterização via DBSCAN
+
+Antes de construir o grafo, os rastreadores são agrupados geograficamente pelo algoritmo **DBSCAN** (Ester et al., 1996). O DBSCAN agrupa rastreadores dentro de um raio de **5 km** entre si, formando clusters que representam concentrações naturais de recursos no território.
+
+Parâmetros utilizados:
+
+- **Raio:** 5 km — distância máxima entre dois rastreadores para serem considerados vizinhos
+- **minPts:** 2 — número mínimo de rastreadores para formar um cluster
+- Rastreadores isolados (ruído) são encapsulados em **clusters individuais de tamanho 1** — nenhum recurso é descartado
+
+O DBSCAN é executado **uma única vez ao iniciar o sistema**. Os clusters permanecem fixos durante toda a sessão.
+
+### 1.3 Filtro de distância máxima por grupo
+
+O `ConstrutorGrafo` aceita um mapa de distância máxima por grupo de recurso, configurado pelo operador via front-end. Clusters cujo centroide ultrapassa o limite não geram aresta — são ignorados na alocação. Se nenhum cluster estiver dentro do limite, a ocorrência fica sem recursos e é classificada como não atendida (`[ALERTA]`).
+
+Grupos de recurso:
+- **"aereo":** Avião, Helicóptero
+- **"terrestre":** Veículo 4x4, Veículo 4x2, Veículo Pipa, Veículo Multi Uso
+
+### 1.4 Classes utilizadas
+
+| Classe | Papel no grafo |
 |---|---|
-| `Rastreadores` | Nó de origem — carrega disponibilidade de recursos por subtipo e coordenadas geográficas |
-| `UnidadeProdutiva` | Nó de destino — carrega coordenadas geográficas e hierarquia territorial |
-| `OcorrenciaIncendio` | Associa uma UP a um foco ativo; fornece demanda por recurso e coordenadas |
+| `Rastreadores` | Unidade individual — tipo, coordenadas e estado (disponível/alocado) |
+| `Cluster` | Nó de origem — agrupa rastreadores próximos, calcula centroide, gerencia disponibilidade |
+| `DBSCAN` | Agrupa rastreadores em clusters por proximidade geográfica |
+| `UnidadeProdutiva` | Nó de destino — coordenadas e hierarquia territorial |
+| `OcorrenciaIncendio` | Associa UP a um foco ativo; fornece demanda por recurso, coordenadas e severidade |
 
-O algoritmo é executado uma vez para cada subtipo de recurso presente nas ocorrências ativas (`Avião`, `Helicóptero`, `Veículo 4x4`, etc.), pois cada tipo possui oferta e demanda independentes e não é substituível pelos demais.
+### 1.5 Arestas
 
-A classe `RotaAcesso` foi removida do fluxo do algoritmo. A distância entre rastreador e UP é calculada diretamente pela fórmula de Haversine a partir das coordenadas geográficas de cada entidade, eliminando a necessidade de rotas pré-cadastradas.
-
-### 1.2 Arestas
-
-Cada aresta `(i, j)` com `i` sendo o rastreador e `j` a UP carrega, por tipo de recurso `R`:
+Cada aresta `(i, j)` com `i` sendo o cluster e `j` a UP carrega:
 
 ```java
-class Aresta (Rastreadores i, UnidadeProdutiva j) {
-    long   rastreadorId;
-    long   upId;
-    double custoLogistico;   // distância em km calculada pelo Haversine
-    int    capacidade;       // disponibilidade do rastreador para o tipo de recurso
-    int    fluxo;            // f_ij^R, preenchido pelo algoritmo
+class Aresta (Cluster i, UnidadeProdutiva j) {
+    long   rastreadorId;     // ID do cluster (nó de origem)
+    long   upId;             // ID da UP (nó de destino)
+    double custoLogistico;   // distância em km entre centroide do cluster e a UP
+    int    capacidade;       // rastreadores disponíveis do tipo no cluster
+    int    fluxo;            // quantidade já alocada deste cluster para esta UP
 }
 ```
 
 
 ## 2. Leitura dos Dados de Entrada
 
-Os dados de entrada são lidos via `LeitorDados.java` a partir de arquivos `.xlsx` fornecidos pelo parceiro Suzano:
-
 | Arquivo | Conteúdo | Colunas |
 |---|---|---|
 | `Fazendas_MS_com_ID.xlsx` | Unidades Produtivas | UP, Fazenda, Área (ha), Núcleo, X, Y |
-| `rastreadores.xlsx` | Rastreadores e recursos disponíveis | Nome, ID, X, Y, Avião, Helicóptero, Brigadista Fixo, Brigadista Spot, Veículo Pipa Fixo, Veículo Pipa Spot, Veículo 4x2, Veículo Multi Uso, Veículo 4x4 |
+| `rastreadores.xlsx` | Rastreadores individuais | Nome, ID, X, Y, Tipo |
 
-As ocorrências de incêndio são criadas em tempo de execução pelo operador via interface, não sendo lidas de arquivo.
+As ocorrências são criadas em tempo de execução pelo operador via interface.
 
 
-## 3. Construção do Grafo
+## 3. Pré-processamento — DBSCAN e Prioridade por Severidade
 
-Um grafo é construído para cada tipo de recurso presente nas ocorrências ativas. O `ConstrutorGrafo` percorre todos os pares rastreador–ocorrência e cria uma aresta direta para cada par válido:
+### 3.1 Clusterização
 
 ```java
-public Grafo construirGrafoIndividual(List rastreadores,
-                                      List ocorrencias,
-                                      String tipoRecurso) {
+DBSCAN dbscan = new DBSCAN(); // raio=5km, minPts=2
+List<Cluster> clusters = dbscan.executar(rastreadores);
+```
+
+Com os dados de validação (541 rastreadores sintéticos), o DBSCAN formou **12 clusters**:
+
+| Cluster | Rastreadores | Centroide (lat, lon) |
+|---|---|---|
+| 1 | 28 | (-48,6033, -24,7677) |
+| 2 | 50 | (-54,7148, -22,8184) |
+| 3 | 38 | (-49,1037, -16,8970) |
+| 4 | 36 | (-54,0660, -24,0222) |
+| 5 | 37 | (-49,4754, -16,7093) |
+| 6 | 57 | (-46,4462, -16,3315) |
+| 7 | 54 | (-48,2948, -17,9843) |
+| 8 | 32 | (-52,3096, -15,7320) |
+| 9 | 56 | (-54,3408, -15,8606) |
+| 10 | 59 | (-53,6000, -17,5439) |
+| 11 | 51 | (-50,0704, -17,4501) |
+| 12 | 43 | (-49,7044, -15,2890) |
+
+**Estoque por tipo (total no xlsx):**
+
+| Tipo | Quantidade |
+|---|---|
+| Avião | 66 |
+| Helicóptero | 50 |
+| Veículo 4x4 | 88 |
+| Veículo 4x2 | 101 |
+| Veículo Pipa | 137 |
+| Veículo Multi Uso | 99 |
+
+### 3.2 Ordenação por severidade
+
+As ocorrências são ordenadas por severidade antes da construção do grafo, garantindo que o SSP processe as mais críticas primeiro:
+
+```java
+ocorrencias.sort(Comparator.comparingInt(oc -> {
+    switch (oc.getSeveridade()) {
+        case "Alta":  return 0;
+        case "Média": return 1;
+        case "Baixa": return 2;
+        default:      return 3;
+    }
+}));
+```
+
+
+## 4. Construção do Grafo
+
+```java
+public Grafo construirGrafoIndividual(List<Cluster> clusters,
+                                      List<OcorrenciaIncendio> ocorrencias,
+                                      String tipoRecurso,
+                                      Map<String, Double> distanciaMaximaPorGrupo) {
     Grafo g = new Grafo();
 
-    // Nós de origem — rastreadores ativos com o recurso disponível
-    for (Rastreadores r : rastreadores) {
-        if ("Ativo".equals(r.getStatus()) && r.getDisponibilidade(tipoRecurso) > 0)
-            g.adicionarNoOrigem(r.getId());
-    }
+    String grupo = resolverGrupo(tipoRecurso); // "aereo" ou "terrestre"
+    double distMax = Double.MAX_VALUE;
+    if (distanciaMaximaPorGrupo != null && distanciaMaximaPorGrupo.containsKey(grupo))
+        distMax = distanciaMaximaPorGrupo.get(grupo);
 
-    // Nós de destino — ocorrências com demanda do tipo de recurso
-    for (OcorrenciaIncendio oc : ocorrencias) {
-        int demanda = oc.getDemanda(tipoRecurso);
-        if (demanda > 0)
-            g.adicionarNoDestino(oc.getId(), demanda);
-    }
+    for (Cluster c : clusters)
+        if (c.getDisponibilidade(tipoRecurso) > 0)
+            g.adicionarNoOrigem(c.getId());
 
-    // Arestas — conexão direta com distância Haversine
-    for (Rastreadores r : rastreadores) {
-        if (!"Ativo".equals(r.getStatus()) || r.getDisponibilidade(tipoRecurso) <= 0) continue;
+    for (OcorrenciaIncendio oc : ocorrencias)
+        if (oc.getDemanda(tipoRecurso) > 0)
+            g.adicionarNoDestino(oc.getId(), oc.getDemanda(tipoRecurso));
+
+    for (Cluster c : clusters) {
+        int disponibilidade = c.getDisponibilidade(tipoRecurso);
+        if (disponibilidade <= 0) continue;
         for (OcorrenciaIncendio oc : ocorrencias) {
             if (oc.getDemanda(tipoRecurso) <= 0) continue;
-            double dist = calcularHaversine(r.getLatitude(), r.getLongitude(),
-                                            oc.getLatitude(), oc.getLongitude());
-            g.adicionarAresta(r.getId(), oc.getId(), dist, r.getDisponibilidade(tipoRecurso));
+            double dist = calcularHaversine(
+                    c.getCentroideLatitude(), c.getCentroideLongitude(),
+                    oc.getLatitude(), oc.getLongitude());
+            if (dist > distMax) continue;
+            g.adicionarAresta(c.getId(), oc.getId(), dist, disponibilidade);
         }
     }
-
     return g;
 }
 ```
 
-O grafo é construído chamando `construirGrafoIndividual` diretamente para o tipo de recurso sendo processado. O método `construirGrafos` — que retorna uma lista de grafos inferindo os tipos a partir das ocorrências — não é utilizado no fluxo principal, pois quando as ocorrências acumulam múltiplos tipos de recurso ao longo do loop de execução, `grafos.get(0)` retornaria o grafo do primeiro tipo registrado, não necessariamente o tipo atual.
 
+## 5. Algoritmo — Successive Shortest Paths (SSP)
 
-## 4. Algoritmo — Successive Shortest Paths (SSP)
+### 5.1 O que é o SSP e como funciona
 
-### 4.1 O que é o SSP e como funciona
+O **SSP** resolve o Fluxo de Custo Mínimo iterativamente, sempre escolhendo o caminho de menor custo disponível. O cluster é a unidade de alocação — equivalente ao rastreador no modelo clássico de fluxo em rede.
 
-O **Successive Shortest Paths (SSP)** é um algoritmo para resolução de problemas de **Fluxo de Custo Mínimo** (Ahuja, Magnanti e Orlin, 1993). A ideia central é simples: em vez de tentar resolver o problema de alocação inteiro de uma vez, o SSP resolve **um caminho de cada vez**, sempre escolhendo o de menor custo disponível.
+Em cada iteração, para cada ocorrência com demanda pendente:
 
-O funcionamento segue três passos repetidos até que toda a demanda seja satisfeita ou não haja mais capacidade disponível:
+1. **Dijkstra** encontra o cluster mais próximo com capacidade residual positiva
+2. **Fluxo em bloco:** envia `min(capacidadeResidual, demanda)` de uma vez — o cluster envia tudo que pode para a UP antes de passar para o próximo
+3. O cluster marca os rastreadores individuais como alocados internamente
+4. O output registra um **rastreador representativo** do cluster (o primeiro disponível do tipo) com a quantidade total enviada
 
-1. **Encontrar o caminho de menor custo** — para cada ocorrência com demanda pendente, o Dijkstra busca o rastreador mais próximo com capacidade residual positiva para aquele tipo de recurso.
-2. **Enviar o máximo fluxo possível** — envia a menor quantidade entre a capacidade residual do rastreador e a demanda restante da ocorrência.
-3. **Atualizar o estado** — reduz a demanda da ocorrência, reduz o estoque do rastreador e sincroniza a capacidade das arestas para refletir o estoque real.
+Se um cluster não cobre toda a demanda, o próximo mais próximo complementa na iteração seguinte — o mesmo comportamento de complementação do modelo clássico.
 
-Esse processo garante que, a cada iteração, o custo incremental adicionado à solução é o mínimo possível — o que, pelo **Teorema da Integralidade de Fluxo**, leva à solução de custo mínimo global quando capacidades e demandas são inteiras.
+### 5.2 Por que SSP
 
-### 4.2 Por que SSP
+O SSP é um algoritmo clássico para Fluxo de Custo Mínimo (Ahuja, Magnanti e Orlin, 1993), com vantagens diretas:
 
-O SSP é um algoritmo clássico da literatura para resolução de problemas de **Fluxo de Custo Mínimo** (Ahuja, Magnanti e Orlin, 1993), que é exatamente a classe do problema modelado. Vantagens diretas para este caso:
+- Estrutura compatível com o grafo bipartido construído
+- Pelo Teorema da Integralidade de Fluxo, produz soluções inteiras quando capacidades e demandas são inteiras — sem variáveis binárias
+- Complexidade polinomial — viável para execução em tempo real
 
-- Estrutura compatível com o grafo bipartido construído;
-- Pelo Teorema da Integralidade de Fluxo, produz soluções naturalmente inteiras quando capacidades e demandas são inteiras — sem necessidade de variáveis binárias;
-- Complexidade polinomial, viável para execução em tempo real.
+### 5.3 Simplificações justificadas
 
-### 4.3 Simplificações justificadas
+**Dijkstra simplificado:** como o grafo é bipartido com exatamente uma aresta entre cada cluster e cada UP, o caminho mínimo se reduz a encontrar a aresta de menor custo para o nó de destino, sem heap ou fila de prioridade.
 
-A implementação do SSP foi simplificada em relação à formulação geral da literatura por duas razões:
+**Sem Bellman-Ford:** como o grafo é bipartido e arestas reversas nunca são criadas (o algoritmo nunca desfaz alocações), custos negativos nunca ocorrem.
 
-**Dijkstra sem Bellman-Ford e sem potenciais de Johnson:** A formulação geral do SSP usa Bellman-Ford na primeira iteração para calcular potenciais de Johnson, garantindo custos não-negativos no grafo residual. Nesta implementação, como o grafo é bipartido com um único nível de arestas (rastreador → UP) e não há priorização entre ocorrências, o algoritmo nunca precisa desfazer uma alocação já feita. Portanto, arestas reversas nunca são criadas e custos negativos nunca ocorrem, tornando Bellman-Ford e potenciais de Johnson desnecessários.
-
-**Dijkstra simplificado para grafo bipartido:** Como o caminho entre qualquer rastreador e qualquer UP tem exatamente uma aresta, o Dijkstra se reduz a encontrar a aresta de menor custo para o nó de destino:
-
-```java
-public Aresta menorCaminho(Grafo g, long destinoId) {
-    Aresta melhor = null;
-    double menorCusto = Double.MAX_VALUE;
-
-    for (No origem : g.getNosOrigem()) {
-        for (Aresta aresta : origem.getArestas()) {
-            if (aresta.getUpId() != destinoId) continue;
-            if (aresta.getCapacidadeResidual() <= 0) continue;
-            if (aresta.getCustoLogistico() < menorCusto) {
-                menorCusto = aresta.getCustoLogistico();
-                melhor = aresta;
-            }
-        }
-    }
-    return melhor;
-}
-```
-
-### 4.4 Implementação do SSP
+### 5.4 Implementação do SSP
 
 ```java
-public ResultadoAlocacao executar(Grafo g, List<Rastreadores> rastreadores, String tipoRecurso) {
+public ResultadoAlocacao executar(Grafo g, List<Cluster> clusters, String tipoRecurso) {
     ResultadoAlocacao resultado = new ResultadoAlocacao();
 
-    Map<Long, Rastreadores> rastreadorPorId = new HashMap<>();
-    for (Rastreadores r : rastreadores)
-        rastreadorPorId.put(r.getId(), r);
+    Map<Long, Cluster> clusterPorId = new HashMap<>();
+    for (Cluster c : clusters)
+        clusterPorId.put(c.getId(), c);
+
+    for (No destino : g.getNosDestino())
+        resultado.registrarDemandaOriginal(destino.getId(), destino.getDemanda());
 
     while (g.temDemandaInsatisfeita()) {
         boolean enviouFluxo = false;
 
         for (No destino : g.getNosDestino()) {
-            if (destino.getDemanda() <= 0)
-                continue;
+            if (destino.getDemanda() <= 0) continue;
 
             Aresta aresta = dijkstra.menorCaminho(g, destino.getId());
-            if (aresta == null)
-                continue;
-            if (aresta.getCapacidadeResidual() <= 0)
-                continue;
+            if (aresta == null || aresta.getCapacidadeResidual() <= 0) continue;
 
-            int fluxo = Math.min(
-                    aresta.getCapacidadeResidual(),
-                    destino.getDemanda()
-            );
+            Cluster cluster = clusterPorId.get(aresta.getRastreadorId());
+            if (cluster == null) continue;
+
+            // Fluxo em bloco: envia o máximo possível de uma vez
+            int fluxo = Math.min(aresta.getCapacidadeResidual(), destino.getDemanda());
+
+            // Rastreador representativo para o output
+            Rastreadores representante = cluster.getRastreadores().stream()
+                    .filter(r -> r.isDisponivel() && r.atendeRecurso(tipoRecurso))
+                    .findFirst().orElse(null);
+            if (representante == null) continue;
 
             aresta.setFluxo(aresta.getFluxo() + fluxo);
             destino.setDemanda(destino.getDemanda() - fluxo);
 
-            Rastreadores r = rastreadorPorId.get(aresta.getRastreadorId());
-            if (r != null) {
-                r.reduzirRecurso(tipoRecurso, fluxo);
-                sincronizarCapacidadeArestas(g, aresta.getRastreadorId(), r.getDisponibilidade(tipoRecurso));
+            // Marca rastreadores individuais como alocados internamente
+            int marcados = 0;
+            for (Rastreadores r : cluster.getRastreadores()) {
+                if (marcados >= fluxo) break;
+                if (r.isDisponivel() && r.atendeRecurso(tipoRecurso)) {
+                    r.alocar(); marcados++;
+                }
             }
 
-            resultado.adicionarAlocacao(aresta.getRastreadorId(), aresta.getUpId(), fluxo);
-            resultado.registrarDistancia(aresta.getRastreadorId(), aresta.getUpId(), aresta.getCustoLogistico());
+            sincronizarCapacidadeArestas(g, cluster.getId(),
+                    cluster.getDisponibilidade(tipoRecurso));
+
+            resultado.adicionarAlocacao(representante.getId(), destino.getId(), fluxo);
+            resultado.registrarDistancia(representante.getId(), destino.getId(),
+                    aresta.getCustoLogistico());
 
             enviouFluxo = true;
         }
-
-        if (!enviouFluxo)
-            break;
+        if (!enviouFluxo) break;
     }
+
+    for (No destino : g.getNosDestino())
+        if (destino.getDemanda() > 0)
+            resultado.registrarDemandaNaoAtendida(destino.getId(), destino.getDemanda());
 
     return resultado;
 }
 ```
 
-### 4.5 Estrutura de arquivos
+### 5.5 Estrutura de arquivos
 
 ```
 /apps/grafo_alg1/src/main/java/grafo/
 |-- Grafo.java                # Estrutura do grafo bipartido
-|-- No.java                   # Vértice com oferta/demanda
+|-- No.java                   # Vertice com oferta/demanda
 |-- Aresta.java               # Aresta com custo, capacidade e fluxo
-|-- Dijkstra.java             # Busca da aresta de menor custo para o nó de destino
-|-- SSP.java                  # Implementação do Successive Shortest Paths
-|-- ConstrutorGrafo.java      # Construção do grafo a partir dos dados do domínio
+|-- Dijkstra.java             # Busca da aresta de menor custo para o no de destino
+|-- DBSCAN.java               # Clusterizacao de rastreadores por proximidade geografica
+|-- Cluster.java              # Agrupamento de rastreadores — no de origem no grafo
+|-- SSP.java                  # Implementacao do Successive Shortest Paths
+|-- ConstrutorGrafo.java      # Construcao do grafo com filtro de distancia maxima
 |-- LeitorDados.java          # Leitura dos arquivos xlsx do parceiro
-|-- NormalizadorMinMax.java   # Utilitário de normalização (disponível para uso futuro)
-|-- ResultadoAlocacao.java    # Estrutura de saída com alocações e distâncias
-|-- Main.java                 # Ponto de entrada — execução do algoritmo
+|-- ResultadoAlocacao.java    # Estrutura de saida com alocacoes, agregacoes e status
+|-- Main.java                 # Ponto de entrada — validacao com 3 cenarios de carga
 ```
 
 
-## 5. Testes e Resultados
+## 6. Testes e Resultados
 
-### 5.1 Testes unitários
-
-Testes unitários foram implementados em `/apps/grafo_alg1/src/test/java/grafo/` cobrindo os três componentes principais:
+### 6.1 Testes unitários
 
 | Classe de teste | O que verifica |
 |---|---|
-| `ConstrutorGrafoTest` | Geração correta do número de grafos por tipo de recurso; exclusão de rastreadores sem o recurso necessário |
-| `DijkstraTest` | Seleção da aresta de menor custo; comportamento com capacidade zero; comportamento sem arestas |
-| `SSPTest` | Alocação correta quando demanda é satisfeita; alocação parcial quando capacidade é insuficiente; alocação para múltiplas ocorrências simultâneas; complementação entre rastreadores; devolução de recursos ao encerrar ocorrência |
+| `ConstrutorGrafoTest` | Grafos por tipo; exclusão de clusters sem recurso ou totalmente alocados; clusters dentro e fora do raio; diferença de raio entre aéreo e terrestre |
+| `DijkstraTest` | Aresta de menor custo; capacidade zero; sem arestas |
+| `SSPTest` | Demanda satisfeita; alocação parcial; duas ocorrências; dois clusters (mais próximo primeiro); complementação entre clusters; esgotamento de capacidade; liberação de rastreadores; marcação individual |
 
-Todos os 10 testes passaram sem erros.
+Todos os testes passaram sem erros.
 
-### 5.2 Demonstração passo a passo — caso de teste controlado
+### 6.2 Demonstração passo a passo
 
-Para demonstrar como o SSP encontra a solução ótima, considere um caso controlado com **3 rastreadores** e **2 ocorrências simultâneas**, processando um único recurso: **Avião**.
+Caso controlado com **2 clusters** e **2 ocorrências**, processando **Avião**:
 
-**Definição de solução ótima:** uma solução é ótima quando **respeita as ofertas** (não aloca além do estoque de cada rastreador), **atende as demandas** (satisfaz a quantidade solicitada por cada ocorrência) e tem **custo mínimo** (minimiza a distância logística total percorrida).
-
-**Configuração do caso:**
-
-| Rastreador | Estoque (Avião) |
-|---|---|
-| R1 — Espingarda | 3 |
-| R2 — IPUÃ | 3 |
-| R3 — Kleber | 1 |
-
-| Ocorrência | UP | Demanda (Avião) |
+| Cluster | Aviões disponíveis | Centroide |
 |---|---|---|
-| OC1 | C2DO | 2 |
-| OC2 | C1EL | 3 |
+| C1 | 3 | (-54,70, -22,81) |
+| C2 | 2 | (-49,10, -16,90) |
 
-**Matriz de distâncias (Haversine):**
-
-| | OC1 — C2DO | OC2 — C1EL |
+| Ocorrência | Severidade | Demanda |
 |---|---|---|
-| R1 — Espingarda | **48 km** | 310 km |
-| R2 — IPUÃ | 290 km | **42 km** |
-| R3 — Kleber | 580 km | 820 km |
+| OC1 — C2DO | Alta | 2 |
+| OC2 — C1EL | Baixa | 3 |
 
-**Grafo construído:**
+**Matriz de distâncias:**
 
-```
-R1 — Espingarda (cap=3) --  48 km --> OC1 — C2DO (dem=2)
-R1 — Espingarda (cap=3) -- 310 km --> OC2 — C1EL (dem=3)
-R2 — IPUA       (cap=3) -- 290 km --> OC1 — C2DO (dem=2)
-R2 — IPUA       (cap=3) --  42 km --> OC2 — C1EL (dem=3)
-R3 — Kleber     (cap=1) -- 580 km --> OC1 — C2DO (dem=2)
-R3 — Kleber     (cap=1) -- 820 km --> OC2 — C1EL (dem=3)
-```
-
-**Execução passo a passo do SSP:**
-
-*Iteração 1 — processando OC1 (C2DO, demanda = 2):*
-- Dijkstra percorre todas as arestas chegando em OC1 e compara custos:
-  - R1 -> OC1: 48 km (menor)
-  - R2 -> OC1: 290 km
-  - R3 -> OC1: 580 km
-- Aresta selecionada: R1 -> OC1 (48 km)
-- Fluxo enviado: min(cap_residual=3, demanda=2) = 2
-- Estado após alocação:
-  - fluxo(R1->OC1) = 2, cap_residual(R1->OC1) = 1
-  - demanda(OC1) = 0 — satisfeita
-  - estoque(R1) = 3 - 2 = 1
-  - Sincroniza arestas de R1: cap(R1->OC2) passa a refletir estoque restante = 1
-
-*Iteração 1 — processando OC2 (C1EL, demanda = 3):*
-- Dijkstra percorre todas as arestas chegando em OC2 e compara custos:
-  - R1 -> OC2: 310 km (cap_residual = 1)
-  - R2 -> OC2: 42 km (menor)
-  - R3 -> OC2: 820 km
-- Aresta selecionada: R2 -> OC2 (42 km)
-- Fluxo enviado: min(cap_residual=3, demanda=3) = 3
-- Estado após alocação:
-  - fluxo(R2->OC2) = 3, cap_residual(R2->OC2) = 0
-  - demanda(OC2) = 0 — satisfeita
-  - estoque(R2) = 3 - 3 = 0
-
-*Verificação de término:*
-- OC1: demanda = 0 — satisfeita
-- OC2: demanda = 0 — satisfeita
-- Nenhuma demanda restante — algoritmo encerra. R3 não foi necessário.
-
-**Resultado final:**
-
-| Alocação | Quantidade | Distância |
+| | OC1 | OC2 |
 |---|---|---|
-| R1 (Espingarda) -> OC1 (C2DO) | 2 Aviões | 48 km |
-| R2 (IPUÃ) -> OC2 (C1EL) | 3 Aviões | 42 km |
+| C1 | **48 km** | 310 km |
+| C2 | 290 km | **42 km** |
 
-**Custo logístico total: (2 x 48 km) + (3 x 42 km) = 96 km + 126 km = 222 km**
+**Execução:**
 
-**Por que essa solução é ótima:**
+*Iteração 1 — OC1 (Alta, demanda=2):*
+- Dijkstra → C1 (48 km, menor)
+- Fluxo em bloco: `min(cap=3, demanda=2) = 2`
+- C1 marca R1 e R2 como alocados, disponibilidade cai para 1
+- demanda(OC1) = 0 — satisfeita
 
-A solução **respeita as ofertas** (R1 alocou 2 de 3, R2 alocou 3 de 3, R3 não foi utilizado), **atende todas as demandas** (OC1 recebeu 2, OC2 recebeu 3) e tem **custo mínimo** — qualquer troca de alocação aumentaria o custo total:
+*Iteração 1 — OC2 (Baixa, demanda=3):*
+- Dijkstra → C2 (42 km)
+- Fluxo em bloco: `min(cap=2, demanda=3) = 2`
+- C2 marca R4 e R5, disponibilidade cai para 0
+- demanda(OC2) = 1 — ainda pendente
 
-| Alternativa | Custo total |
+*Iteração 2 — OC2 (demanda=1):*
+- C2 esgotado — Dijkstra → C1 (310 km, único disponível)
+- Fluxo em bloco: `min(cap=1, demanda=1) = 1`
+- demanda(OC2) = 0 — satisfeita
+
+**Output:**
+
+```
+[representante C1]  ->  OC1 — C2DO  | Qtd: 2 | Dist: 48 km
+[representante C2]  ->  OC2 — C1EL  | Qtd: 2 | Dist: 42 km
+[representante C1]  ->  OC2 — C1EL  | Qtd: 1 | Dist: 310 km
+```
+
+**Custo total: (2×48) + (2×42) + (1×310) = 490 km**
+
+OC1 (Alta) foi totalmente atendida por C1 em uma única iteração (fluxo em bloco = 2). OC2 recebeu 2 de C2 e 1 de C1 como complemento — a complementação entre clusters aparece no output como duas linhas para a mesma UP, cada uma com seu rastreador representativo.
+
+### 6.3 Resultados com dados reais — 3 cenários de carga
+
+Execução com 541 rastreadores sintéticos, 12 clusters, filtro aereo=600 km e terrestre=400 km. Três cenários foram definidos para cobrir diferentes proporções de escassez e permitir comparação futura com o Network Simplex.
+
+**Estoque disponível dentro do raio configurado:**
+
+| Tipo | Estoque total |
 |---|---|
-| Ótima: R1->OC1, R2->OC2 | 222 km |
-| Invertida: R2->OC1, R1->OC2 | (2x290 km) + (3x310 km) = 1.510 km |
-| Concentrada em R1: R1->OC1 e R1->OC2 | R1 só tem 1 restante após OC1 — não atende OC2 completamente |
-| R3 envolvido: R3->OC1, R1->OC2 | (2x580 km) + (3x310 km) = 2.090 km |
+| Avião | 66 |
+| Helicóptero | 50 |
+| Veículo 4x4 | 88 |
+| Veículo 4x2 | 101 |
+| Veículo Pipa | 137 |
+| Veículo Multi Uso | 99 |
 
-O SSP encontrou a solução ótima em **uma única iteração** — escolhendo a aresta de menor custo para cada ocorrência sem necessidade de desfazer nenhuma alocação. Isso é garantido pelo **Teorema da Integralidade de Fluxo** (Ahuja, Magnanti e Orlin, 1993): em grafos bipartidos com capacidades e demandas inteiras, o SSP converge para a solução de custo mínimo que respeita ofertas e atende demandas.
+**Tabela 1 — Cenário 1: 10 ocorrências, demanda alta por UP**
 
-### 5.3 Resultados com dados reais — 10 ocorrências simultâneas
+| Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Tempo |
+|---|---|---|---|---|---|---|---|
+| Avião | 66 | 54 | 91 | 1 | 9 | 0 | 35 ms |
+| Helicóptero | 50 | 45 | 70 | 4 | 6 | 0 | 0 ms |
+| Veículo 4x4 | 88 | 56 | 117 | 3 | 5 | 2 | 1 ms |
+| Veículo 4x2 | 101 | 73 | 140 | 2 | 5 | 3 | 1 ms |
+| Veículo Pipa | 137 | 96 | 178 | 2 | 5 | 3 | 0 ms |
+| Veículo Multi Uso | 99 | 62 | 126 | 2 | 5 | 3 | 0 ms |
+| **Total** | **541** | **386** | **722** | **14** | **35** | **11** | **99 ms** |
 
-Execução realizada com os dados fornecidos pelo parceiro Suzano (`Fazendas_MS_com_ID.xlsx`) e rastreadores gerados pelo grupo como caso de teste (`rastreadores.xlsx`), simulando **10 ocorrências simultâneas** em UPs fixas. As ocorrências são fixadas por código de UP para garantir reprodutibilidade — qualquer execução com os mesmos arquivos de entrada produz o mesmo resultado.
+ALERTAs no Cenário 1: T6CV, T6CN e T8BI para recursos terrestres — UPs sem nenhum cluster dentro de 400 km.
 
-As UPs utilizadas na validação são: C1CH, T1CE, T2AC, T3BB, T3BH, T6A1, T6CN, T6CV, T8BC e T8BI.
+**Tabela 2 — Cenário 2: 30 ocorrências, demanda média por UP**
 
-A demanda foi configurada acima do estoque individual máximo de cada rastreador para forçar complementação:
+| Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Tempo |
+|---|---|---|---|---|---|---|---|
+| Avião | 66 | 54 | 74 | 20 | 6 | 4 | 1 ms |
+| Helicóptero | 50 | 45 | 73 | 16 | 6 | 8 | 1 ms |
+| Veículo 4x4 | 88 | 61 | 113 | 13 | 7 | 10 | 1 ms |
+| Veículo 4x2 | 101 | 75 | 126 | 16 | 7 | 7 | 1 ms |
+| Veículo Pipa | 137 | 96 | 151 | 16 | 6 | 8 | 2 ms |
+| Veículo Multi Uso | 99 | 70 | 121 | 13 | 7 | 10 | 1 ms |
+| **Total** | **541** | **401** | **658** | **94** | **39** | **47** | **53 ms** |
 
-- **Avião:** demanda 5 por UP — estoque total disponível é 19 unidades para 10 ocorrências (total necessário: 50). O algoritmo aloca o máximo possível respeitando o estoque de cada rastreador até esgotá-lo.
-- **Veículo 4x4:** demanda 10 por UP — estoque total disponível é 44 unidades (total necessário: 100). O algoritmo esgota todo o estoque distribuindo entre as UPs por ordem de proximidade.
-- **Veículo 4x2:** demanda 8 por UP — estoque total disponível é 46 unidades (total necessário: 80). O algoritmo esgota todo o estoque distribuindo entre as UPs por ordem de proximidade.
+**Tabela 3 — Cenário 3: 59 ocorrências, demanda baixa (stress)**
 
-```
---- Iniciando Alocação: Avião (demanda por UP: 5) ---
+| Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Tempo |
+|---|---|---|---|---|---|---|---|
+| Avião | 66 | 54 | 85 | 37 | 3 | 19 | 0 ms |
+| Helicóptero | 50 | 45 | 87 | 31 | 2 | 26 | 2 ms |
+| Veículo 4x4 | 88 | 51 | 90 | 33 | 5 | 21 | 2 ms |
+| Veículo 4x2 | 101 | 64 | 96 | 40 | 0 | 19 | 1 ms |
+| Veículo Pipa | 137 | 83 | 143 | 33 | 2 | 24 | 1 ms |
+| Veículo Multi Uso | 99 | 58 | 95 | 35 | 3 | 21 | 1 ms |
+| **Total** | **541** | **355** | **596** | **209** | **15** | **130** | **80 ms** |
 
-RELATÓRIO DE LOGÍSTICA - RECURSO: AVIÃO
-Rastreador Espingarda    ->  CODIGO UP: UP: C1CH  | Qtd: 3 | Dist: 184,35 km
-Rastreador IPUA          ->  CODIGO UP: UP: T1CE  | Qtd: 3 | Dist: 292,78 km
-Rastreador BOI PRETO     ->  CODIGO UP: UP: T2AC  | Qtd: 1 | Dist: 220,88 km
-Rastreador BOM PASTOR    ->  CODIGO UP: UP: T3BB  | Qtd: 3 | Dist: 279,14 km
-Rastreador AURORA        ->  CODIGO UP: UP: T3BH  | Qtd: 3 | Dist: 348,47 km
-Rastreador RAINHA DA PAZ ->  CODIGO UP: UP: T6A1  | Qtd: 3 | Dist: 400,95 km
-Rastreador Kleber        ->  CODIGO UP: UP: T6CN  | Qtd: 1 | Dist: 496,55 km
-Rastreador CAMPO LIMPO   ->  CODIGO UP: UP: T6CV  | Qtd: 2 | Dist: 685,52 km
+**Classificação de atendimento para o front-end:**
 
-Tempo de execução (Avião): 44 ms
+| Status | Condição | Uso sugerido no front |
+|---|---|---|
+| `[OK]` | demanda totalmente satisfeita | marcador verde |
+| `[PARCIAL]` | recebeu recursos, mas não o suficiente | marcador amarelo |
+| `[ALERTA]` | nenhum recurso alocado | marcador vermelho |
 
---- Iniciando Alocação: Veículo 4x4 (demanda por UP: 10) ---
+**Efeito do filtro de distância:**
 
-RELATÓRIO DE LOGÍSTICA - RECURSO: VEÍCULO 4X4
-Rastreador Espingarda    ->  CODIGO UP: UP: C1CH  | Qtd: 7 | Dist: 184,35 km
-Rastreador CAMPO LIMPO   ->  CODIGO UP: UP: C1CH  | Qtd: 3 | Dist: 862,02 km
-Rastreador IPUA          ->  CODIGO UP: UP: T1CE  | Qtd: 8 | Dist: 292,78 km
-Rastreador BOI PRETO     ->  CODIGO UP: UP: T2AC  | Qtd: 1 | Dist: 220,88 km
-Rastreador SAO CARLOS    ->  CODIGO UP: UP: T3BB  | Qtd: 7 | Dist: 256,22 km
-Rastreador BOM PASTOR    ->  CODIGO UP: UP: T3BH  | Qtd: 4 | Dist: 291,76 km
-Rastreador RAINHA DA PAZ ->  CODIGO UP: UP: T6A1  | Qtd: 4 | Dist: 400,95 km
-Rastreador AURORA        ->  CODIGO UP: UP: T6CN  | Qtd: 1 | Dist: 389,03 km
-Rastreador LCD           ->  CODIGO UP: UP: T6CV  | Qtd: 1 | Dist: 408,87 km
-Rastreador LAGOA COMPRIDA ->  CODIGO UP: UP: T8BC | Qtd: 2 | Dist: 510,89 km
-Rastreador LAGEADO       ->  CODIGO UP: UP: T8BI  | Qtd: 6 | Dist: 514,88 km
+As UPs T6CV, T6CN e T8BI ficaram em ALERTA para recursos terrestres no Cenário 1 porque nenhum cluster está a menos de 400 km delas. Para recursos aéreos (raio 600 km), os mesmos clusters são alcançados, o que explica a ausência de ALERTAs para Avião e Helicóptero no Cenário 1. No Cenário 3, com 59 UPs, muitas ficam fora do alcance de qualquer cluster — gerando ALERTAs em todos os tipos.
 
-Tempo de execução (Veículo 4x4): 7 ms
-
---- Iniciando Alocação: Veículo 4x2 (demanda por UP: 8) ---
-
-RELATÓRIO DE LOGÍSTICA - RECURSO: VEÍCULO 4X2
-Rastreador Espingarda    ->  CODIGO UP: UP: C1CH  | Qtd: 6 | Dist: 184,35 km
-Rastreador LAGEADO       ->  CODIGO UP: UP: C1CH  | Qtd: 2 | Dist: 628,64 km
-Rastreador IPUA          ->  CODIGO UP: UP: T1CE  | Qtd: 3 | Dist: 292,78 km
-Rastreador CAMPO LIMPO   ->  CODIGO UP: UP: T1CE  | Qtd: 5 | Dist: 688,55 km
-Rastreador BOI PRETO     ->  CODIGO UP: UP: T2AC  | Qtd: 1 | Dist: 220,88 km
-Rastreador SAO CARLOS    ->  CODIGO UP: UP: T3BB  | Qtd: 6 | Dist: 256,22 km
-Rastreador BOM PASTOR    ->  CODIGO UP: UP: T3BH  | Qtd: 5 | Dist: 291,76 km
-Rastreador RAINHA DA PAZ ->  CODIGO UP: UP: T6A1  | Qtd: 7 | Dist: 400,95 km
-Rastreador AURORA        ->  CODIGO UP: UP: T6CN  | Qtd: 3 | Dist: 389,03 km
-Rastreador LCD           ->  CODIGO UP: UP: T6CV  | Qtd: 3 | Dist: 408,87 km
-Rastreador Kleber        ->  CODIGO UP: UP: T8BC  | Qtd: 1 | Dist: 495,94 km
-Rastreador LAGOA COMPRIDA ->  CODIGO UP: UP: T8BI | Qtd: 4 | Dist: 504,44 km
-
-Tempo de execução (Veículo 4x2): 6 ms
-
-Tempo total de execução: 142 ms
-```
-
-**Complementação entre rastreadores observada:**
-
-Quando o estoque de um rastreador é insuficiente para atender sozinho a demanda de uma UP, o algoritmo complementa automaticamente com o próximo mais próximo disponível:
-
-| UP | Recurso | Rastreador 1 | Qtd | Rastreador 2 | Qtd | Total atendido |
-|---|---|---|---|---|---|---|
-| C1CH | Veículo 4x4 | Espingarda (184 km) | 7 | CAMPO LIMPO (862 km) | 3 | 10 |
-| C1CH | Veículo 4x2 | Espingarda (184 km) | 6 | LAGEADO (628 km) | 2 | 8 |
-| T1CE | Veículo 4x2 | IPUÃ (292 km) | 3 | CAMPO LIMPO (688 km) | 5 | 8 |
-
-C1CH é a única UP que teve sua demanda totalmente atendida em Veículo 4x4 — o rastreador mais próximo (Espingarda, 184 km) alocou o máximo do seu estoque e o segundo mais próximo disponível complementou o restante. Para as demais UPs, o estoque total dos rastreadores disponíveis foi insuficiente para cobrir a demanda de 10 unidades por UP — o algoritmo distribui o que há priorizando sempre o rastreador de menor distância.
-
-### 5.4 Complexidade do algoritmo
-
-A complexidade do SSP implementado é analisada em três camadas: construção do grafo, busca do menor caminho e execução completa do algoritmo.
-
-**Construção do grafo — O(R x U)**
-
-Para cada tipo de recurso, o `ConstrutorGrafo` percorre todos os pares rastreador–ocorrência para criar as arestas. Com R rastreadores e U ocorrências ativas, o número de arestas criadas é no máximo R x U. O cálculo de Haversine é O(1) por par. A construção total é portanto O(R x U).
-
-**Dijkstra simplificado — O(R x U) por chamada**
-
-Na formulação geral, Dijkstra tem complexidade O((V + E) log V) com heap. Nesta implementação, como o grafo é bipartido com exatamente uma aresta entre cada rastreador e cada ocorrência, o caminho mínimo até um nó de destino é encontrado percorrendo todas as arestas que chegam naquele nó — no máximo R arestas por ocorrência. Como o algoritmo é chamado uma vez por ocorrência ativa por iteração do SSP, o custo total por iteração é O(R x U).
-
-**SSP completo — O(D x R x U)**
-
-O SSP executa iterações até que toda a demanda seja satisfeita ou não haja mais capacidade disponível. Cada iteração reduz a demanda de pelo menos um nó de destino em pelo menos uma unidade. No pior caso, a demanda total D é satisfeita uma unidade por vez, resultando em D iterações. A complexidade total do SSP é portanto:
+**Exemplo de output de alocações — Avião, Cenário 1:**
 
 ```
-O(D x R x U)
+Rastreador 029  ->  T6A1  | Qtd: 5
+Rastreador 079  ->  T6CV  | Qtd: 4
+Rastreador 153  ->  T6CN  | Qtd: 4
+Rastreador 250  ->  T3BH  | Qtd: 5
+Rastreador 301  ->  T8BC  | Qtd: 4
+Rastreador 333  ->  C1CH  | Qtd: 6
+Rastreador 389  ->  T1CE  | Qtd: 10
+Rastreador 390  ->  T3BH  | Qtd: 2
+Rastreador 448  ->  T3BB  | Qtd: 7
+Rastreador 522  ->  T8BI  | Qtd: 4
 ```
 
-onde:
-- **D** = demanda total agregada de todos os nós de destino
-- **R** = número de rastreadores ativos com o recurso disponível
-- **U** = número de ocorrências ativas com demanda do recurso
+Cada linha representa um cluster (identificado pelo rastreador representativo) com a quantidade total enviada para aquela UP. A complementação entre clusters aparece em T3BH: dois clusters distintos (029 com 5 e 390 com 2 unidades) atenderam a mesma UP, pois nenhum tinha capacidade suficiente sozinho.
 
-**Sincronização de capacidade — O(U) por alocação**
+### 6.4 Complexidade do algoritmo
 
-Após cada alocação, o método `sincronizarCapacidadeArestas` percorre todas as arestas do rastreador alocado para atualizar o teto de capacidade. Como cada rastreador tem no máximo U arestas, esse passo é O(U) por alocação — absorvido na complexidade O(D x R x U) do SSP.
+**DBSCAN — O(N²):** executado uma vez ao iniciar. Com N=541 rastreadores, custo desprezível na prática.
 
-**Análise com os dados reais do parceiro**
+**Construção do grafo — O(C × U):** C clusters × U ocorrências arestas no máximo. O filtro reduz o número real.
 
-| Parâmetro | Valor |
-|---|---|
-| Rastreadores ativos (R) | 12 |
-| Ocorrências simultâneas (U) | 10 |
-| Demanda por UP — Avião | 5 unidades |
-| Demanda por UP — Veículo 4x4 | 10 unidades |
-| Demanda por UP — Veículo 4x2 | 8 unidades |
-| Estoque total — Avião | 19 unidades |
-| Estoque total — Veículo 4x4 | 44 unidades |
-| Estoque total — Veículo 4x2 | 46 unidades |
-| Arestas por grafo (R x U) | 120 |
-| Tipos de recurso processados | 3 |
+**SSP completo — O(K × C × U):** onde K é o número de iterações (proporcional ao número de clusters que precisam complementar demandas), C o número de clusters e U o número de ocorrências. Com fluxo em bloco, K é muito menor que a demanda total D — cada iteração esgota ou satisfaz completamente pelo menos um par cluster–UP.
 
-Com esses valores, o SSP executa no máximo D x 12 x 10 operações por tipo de recurso — ordem de grandeza compatível com os tempos medidos: 44 ms (Avião), 7 ms (Veículo 4x4) e 6 ms (Veículo 4x2), totalizando **142 ms** para os três tipos simultaneamente.
+| Parâmetro | C1 | C2 | C3 |
+|---|---|---|---|
+| Ocorrências (U) | 10 | 30 | 59 |
+| Clusters (C) | 12 | 12 | 12 |
+| Tempo total | 99 ms | 53 ms | 80 ms |
 
-A diferença de tempo entre os tipos reflete o número de iterações necessárias — quanto maior o estoque total disponível, mais iterações o SSP realiza para distribuí-lo entre as ocorrências. O crescimento da complexidade é polinomial em todos os parâmetros, garantindo viabilidade para uso em tempo real mesmo com aumento no número de rastreadores, ocorrências ou demanda.
+O Cenário 1 foi mais lento que os demais apesar de ter menos ocorrências, porque a demanda alta por UP exige mais iterações de complementação entre clusters antes de esgotar o estoque. Nos cenários 2 e 3, a demanda menor por UP é frequentemente coberta por um único cluster em uma iteração, reduzindo o número total de buscas pelo Dijkstra.
 
-### 5.5 Comparação com Network Simplex
+### 6.5 Comparação com Network Simplex
 
-A comparação com o algoritmo 2 (Network Simplex) será realizada após sua implementação em `/apps/grafo_alg2`.
+A comparação com o algoritmo 2 (Network Simplex) será realizada após sua implementação em `/apps/grafo_alg2`, usando os mesmos três cenários de carga.
 
 
-## 6. Referências
+## 7. Referências
 
 AHUJA, R. K.; MAGNANTI, T. L.; ORLIN, J. B. *Network Flows: Theory, Algorithms, and Applications*. Prentice Hall, 1993.
 
 CORMEN, T. H. et al. *Introduction to Algorithms*. 3rd ed. MIT Press, 2009.
+
+ESTER, M. et al. A density-based algorithm for discovering clusters in large spatial databases with noise. *Proceedings of KDD-96*, 1996.

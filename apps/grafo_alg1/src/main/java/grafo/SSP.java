@@ -10,18 +10,21 @@ import java.util.Set;
  * Implementa o algoritmo Successive Shortest Path (SSP) para
  * alocação de recursos em um grafo logístico baseado em clusters.
  *
- * O algoritmo resolve um problema equivalente ao de
- * fluxo de custo mínimo (Minimum Cost Flow), onde:
+ * O algoritmo resolve um problema de Fluxo de Custo Mínimo onde:
+ * - Nós de origem são clusters de rastreadores (formados pelo DBSCAN)
+ * - Nós de destino são UPs com ocorrência ativa
+ * - Arestas conectam clusters e UPs com custo = distância do centroide
+ *   e capacidade = quantidade disponível do tipo no cluster
  *
- * - Nós de origem representam clusters de rastreadores (formados pelo DBSCAN)
- * - Nós de destino representam unidades produtivas com demanda
- * - Arestas representam conexões logísticas com custo (distância do centroide)
- *   e capacidade (quantidade de rastreadores disponíveis do tipo no cluster)
+ * O cluster é a unidade de alocação — equivalente ao rastreador no
+ * modelo anterior. Em cada iteração, o SSP envia o máximo possível
+ * entre a capacidade residual do cluster e a demanda restante da UP,
+ * em vez de 1 unidade por vez. Se o cluster não cobre toda a demanda,
+ * o próximo cluster mais próximo complementa na iteração seguinte.
  *
- * Antes de iniciar a alocação, registra a demanda original de cada ocorrência
- * para permitir classificação posterior em atendida, parcial ou não atendida.
- *
- * Após a execução, registra as demandas restantes não satisfeitas.
+ * O output registra um rastreador representativo do cluster (o primeiro
+ * disponível do tipo) como identificador da alocação, com a quantidade
+ * total enviada por aquele cluster para aquela UP.
  */
 public class SSP {
 
@@ -32,12 +35,12 @@ public class SSP {
     }
 
     /**
-     * Executa o algoritmo de alocação de recursos no grafo fornecido.
+     * Executa o algoritmo SSP no grafo fornecido.
      *
-     * @param g grafo logístico contendo origens (clusters), destinos e arestas
-     * @param clusters lista de clusters para alocar rastreadores
-     * @param tipoRecurso tipo de recurso sendo alocado neste grafo
-     * @return objeto contendo o resultado final das alocações
+     * @param g grafo logístico com clusters como origens e UPs como destinos
+     * @param clusters lista de clusters para consulta de rastreadores representativos
+     * @param tipoRecurso tipo de recurso sendo alocado
+     * @return resultado com alocações, status de atendimento e agregações
      */
     public ResultadoAlocacao executar(Grafo g, List<Cluster> clusters, String tipoRecurso) {
         ResultadoAlocacao resultado = new ResultadoAlocacao();
@@ -46,8 +49,8 @@ public class SSP {
         for (Cluster c : clusters)
             clusterPorId.put(c.getId(), c);
 
-        // Registra demanda original de cada ocorrência antes de alocar
-        // Necessário para classificar o atendimento após o SSP
+        // Registra demanda original antes de alocar — necessário para
+        // classificar o atendimento em OK, PARCIAL ou ALERTA
         for (No destino : g.getNosDestino())
             resultado.registrarDemandaOriginal(destino.getId(), destino.getDemanda());
 
@@ -68,18 +71,39 @@ public class SSP {
                 if (cluster == null)
                     continue;
 
-                Rastreadores rastreadorAlocado = cluster.alocarRastreador(tipoRecurso);
-                if (rastreadorAlocado == null)
+                // Fluxo em bloco: envia o máximo possível entre
+                // capacidade residual do cluster e demanda restante da UP
+                int fluxo = Math.min(aresta.getCapacidadeResidual(), destino.getDemanda());
+
+                // Pega um rastreador representativo do cluster para o output
+                // (qualquer um disponível do tipo — usado só como identificador)
+                Rastreadores representante = cluster.getRastreadores().stream()
+                        .filter(r -> r.isDisponivel() && r.atendeRecurso(tipoRecurso))
+                        .findFirst()
+                        .orElse(null);
+                if (representante == null)
                     continue;
 
-                aresta.setFluxo(aresta.getFluxo() + 1);
-                destino.setDemanda(destino.getDemanda() - 1);
+                aresta.setFluxo(aresta.getFluxo() + fluxo);
+                destino.setDemanda(destino.getDemanda() - fluxo);
+
+                // Marca os rastreadores alocados internamente no cluster
+                // para controle de disponibilidade
+                int marcados = 0;
+                for (Rastreadores r : cluster.getRastreadores()) {
+                    if (marcados >= fluxo) break;
+                    if (r.isDisponivel() && r.atendeRecurso(tipoRecurso)) {
+                        r.alocar();
+                        marcados++;
+                    }
+                }
 
                 sincronizarCapacidadeArestas(g, cluster.getId(),
                         cluster.getDisponibilidade(tipoRecurso));
 
-                resultado.adicionarAlocacao(rastreadorAlocado.getId(), destino.getId(), 1);
-                resultado.registrarDistancia(rastreadorAlocado.getId(), destino.getId(),
+                // Registra o representante com a quantidade total do bloco
+                resultado.adicionarAlocacao(representante.getId(), destino.getId(), fluxo);
+                resultado.registrarDistancia(representante.getId(), destino.getId(),
                         aresta.getCustoLogistico());
 
                 enviouFluxo = true;
@@ -89,7 +113,7 @@ public class SSP {
                 break;
         }
 
-        // Registra demandas restantes para classificação do atendimento
+        // Registra demandas restantes para classificação
         for (No destino : g.getNosDestino())
             if (destino.getDemanda() > 0)
                 resultado.registrarDemandaNaoAtendida(destino.getId(), destino.getDemanda());
@@ -99,7 +123,7 @@ public class SSP {
 
     /**
      * Sincroniza a capacidade de todas as arestas de um cluster
-     * com sua disponibilidade atual.
+     * com sua disponibilidade atual após uma alocação em bloco.
      */
     private void sincronizarCapacidadeArestas(Grafo g, long clusterId, int disponibilidadeAtual) {
         No noOrigem = g.getNoPorId(clusterId);
@@ -113,13 +137,14 @@ public class SSP {
 
     /**
      * Libera os rastreadores alocados quando uma ocorrência é encerrada.
+     * Identifica os clusters pelos IDs dos representantes registrados no resultado.
      *
-     * @param resultado resultado da alocação da ocorrência encerrada
-     * @param clusters lista de clusters para liberar rastreadores
+     * @param resultado resultado da alocação encerrada
+     * @param clusters lista de clusters
      */
     public void liberarRastreadores(ResultadoAlocacao resultado, List<Cluster> clusters) {
-        Set<Long> rastreadorIds = resultado.getAlocacoes().keySet();
+        Set<Long> representanteIds = resultado.getAlocacoes().keySet();
         for (Cluster c : clusters)
-            c.liberarRastreadores(rastreadorIds);
+            c.liberarRastreadores(representanteIds);
     }
 }

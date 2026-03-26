@@ -26,7 +26,7 @@
 
     <div class="action-bar">
         <button class="btn-csv">Exportar CSV - Ocorrências</button>
-        <span class="last-sync" id="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
+        <span class="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
     </div>
 
     <div class="search-container">
@@ -91,8 +91,7 @@
         var content = rows.map(function(r){ return r.map(escapeCSV).join(','); }).join('\n');
         var blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
         var url = URL.createObjectURL(blob);
-        var a = document.createElement('a'); a.href = url; a.download = filename;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        var a = document.createElement('a'); a.href = url; a.download = filename; a.click();
         URL.revokeObjectURL(url);
     }
 
@@ -165,12 +164,12 @@
                     '<div class="algo-block">' +
                         '<h4>Algoritmo 1 — Sucessivos Caminhos Mais Curtos</h4>' +
                         buildAlgoTable(algo1Row) +
-                        '<div class="algo-block-footer"><button class="btn-dl-algo1" style="background:var(--apagrafo-blue);color:white;border:none;padding:10px 20px;border-radius:6px;font-weight:500;cursor:pointer;font-size:14px;transition:all 0.3s ease;">Baixar CSV</button></div>' +
+                        '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo1">Baixar CSV</button></div>' +
                     '</div>' +
                     '<div class="algo-block">' +
                         '<h4>Algoritmo 2 — Otimização Alternativa</h4>' +
                         buildAlgoTable(algo2Row) +
-                        '<div class="algo-block-footer"><button class="btn-dl-algo2" style="background:var(--apagrafo-blue);color:white;border:none;padding:10px 20px;border-radius:6px;font-weight:500;cursor:pointer;font-size:14px;transition:all 0.3s ease;">Baixar CSV</button></div>' +
+                        '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo2">Baixar CSV</button></div>' +
                     '</div>' +
                 '</div>' +
             '</div>';
@@ -195,16 +194,31 @@
         });
 
         var sel = card.querySelector('.status-select');
-        sel.addEventListener('change', function() {
+        sel.addEventListener('change', async function() {
+            var novoStatus = sel.value;
+            var anterior   = sel.dataset.prev || occ.status || 'Em Combate';
+            sel.disabled   = true;
+
+            var res = await sb.from('ocorrencias').update({ status: novoStatus }).eq('id', occ.id);
+
+            sel.disabled = false;
+            if (res.error) {
+                alert('Erro ao atualizar status: ' + (res.error.message || JSON.stringify(res.error)));
+                sel.value = anterior;
+            } else {
+                sel.dataset.prev = novoStatus;
+            }
             applySelectColor(sel);
-            sb.from('ocorrencias').update({ status: sel.value }).eq('id', occ.id)
-              .then(function(res) {
-                  if (res.error) console.error('Erro ao atualizar status:', res.error);
-              });
         });
+        sel.dataset.prev = occ.status || 'Em Combate';
 
         return card;
     }
+
+    // ── Exportar CSV geral (todas as ocorrências, ambos algoritmos) ───
+    document.querySelector('.btn-csv').addEventListener('click', function() {
+        var header = ['Ocorrência', 'Data/Hora', 'UP', 'Tipo', 'Nível', 'Status', 'Algoritmo', 'Rastreador', 'Recurso', 'Qtd'];
+        var rows = [header];
 
     function populateFazendaSelect(nucleoNome) {
         var fazendaSel = document.getElementById('filter-fazenda');
@@ -369,8 +383,8 @@
     document.getElementById('filter-date-start').addEventListener('change', applyFilters);
     document.getElementById('filter-date-end').addEventListener('change', applyFilters);
 
-    document.querySelector('.btn-csv').addEventListener('click', function() {
-        var header = ['ID','Data/Hora','UP','Núcleo','Fazenda','Tipo','Nível','Status','Algoritmo','Recurso','Qtd'];
+    document.getElementById('btn-export-all').addEventListener('click', function() {
+        var header = ['ID','Data/Hora','UP','Núcleo','Fazenda','Tipo','Nível','Status','Qtd Solicitada','Algoritmo','Recurso','Qtd Alocada'];
         var rows = [header];
         allOccs.forEach(function(occ) {
             if (cardMap[occ.id] && cardMap[occ.id].style.display === 'none') return;
@@ -378,7 +392,7 @@
             var faz = (occ.up && occ.up.fazenda) ? occ.up.fazenda.nome : '';
             var nuc = (occ.up && occ.up.fazenda && occ.up.fazenda.nucleo) ? occ.up.fazenda.nucleo.nome : '';
             var dt  = formatDate(occ.created_at);
-            var base = [occ.id, dt, up, nuc, faz, occ.tipo, occ.nivel, occ.status||''];
+            var base = [occ.id, dt, up, nuc, faz, occ.tipo, occ.nivel, occ.status||'', occ.quantidade_selecionada||0];
             var items1 = rowToItems(alocMap[occ.id] && alocMap[occ.id][1]);
             var items2 = rowToItems(alocMap[occ.id] && alocMap[occ.id][2]);
             var allItems = items1.map(function(a){ return base.concat([1, a.recurso, a.quantidade]); })
@@ -389,7 +403,7 @@
                 rows.push(base.concat(['', '', '']));
             }
         });
-        downloadCSV('ocorrencias.csv', rows);
+        downloadCSV('historico_ocorrencias.csv', rows);
     });
 
     loadFilterOptions();

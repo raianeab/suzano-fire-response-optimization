@@ -256,7 +256,7 @@
         list.innerHTML = '<p style="color:#888;padding:12px;">Carregando ocorrências...</p>';
 
         var occRes = await sb.from('ocorrencias')
-            .select('id, tipo, nivel, status, created_at, up_id')
+            .select('id, tipo, nivel, status, created_at, up_id, "aviões", "helicópteros", "veículo pipa fixo", "veículo 4x2", "veículo 4x4"')
             .order('created_at', { ascending: false });
 
         if (occRes.error || !occRes.data) {
@@ -355,7 +355,8 @@
             var faz = (occ.up && occ.up.fazenda) ? occ.up.fazenda.nome : '';
             var nuc = (occ.up && occ.up.fazenda && occ.up.fazenda.nucleo) ? occ.up.fazenda.nucleo.nome : '';
             var dt  = formatDate(occ.created_at);
-            var base = [occ.id, dt, up, nuc, faz, occ.tipo, occ.nivel, occ.status||'', occ.quantidade_selecionada||0];
+            var qtdSelecionada = (occ['aviões']||0) + (occ['helicópteros']||0) + (occ['veículo pipa fixo']||0) + (occ['veículo 4x2']||0) + (occ['veículo 4x4']||0);
+            var base = [occ.id, dt, up, nuc, faz, occ.tipo, occ.nivel, occ.status||'', qtdSelecionada];
             var items1 = rowToItems(alocMap[occ.id] && alocMap[occ.id][1]);
             var items2 = rowToItems(alocMap[occ.id] && alocMap[occ.id][2]);
             var allItems = items1.map(function(a){ return base.concat([1, a.recurso, a.quantidade]); })

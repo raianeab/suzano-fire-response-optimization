@@ -217,8 +217,27 @@
 
     // ── Exportar CSV geral (todas as ocorrências, ambos algoritmos) ───
     document.querySelector('.btn-csv').addEventListener('click', function() {
-        var header = ['Ocorrência', 'Data/Hora', 'UP', 'Tipo', 'Nível', 'Status', 'Algoritmo', 'Rastreador', 'Recurso', 'Qtd'];
+        var header = ['ID','Data/Hora','UP','Núcleo','Fazenda','Tipo','Nível','Status','Qtd Solicitada','Algoritmo','Recurso','Qtd Alocada'];
         var rows = [header];
+        allOccs.forEach(function(occ) {
+            if (cardMap[occ.id] && cardMap[occ.id].style.display === 'none') return;
+            var up  = occ.up ? occ.up.up : '';
+            var faz = (occ.up && occ.up.fazenda) ? occ.up.fazenda.nome : '';
+            var nuc = (occ.up && occ.up.fazenda && occ.up.fazenda.nucleo) ? occ.up.fazenda.nucleo.nome : '';
+            var dt  = formatDate(occ.created_at);
+            var base = [occ.id, dt, up, nuc, faz, occ.tipo, occ.nivel, occ.status||'', occ.quantidade_selecionada||0];
+            var items1 = rowToItems(alocMap[occ.id] && alocMap[occ.id][1]);
+            var items2 = rowToItems(alocMap[occ.id] && alocMap[occ.id][2]);
+            var allItems = items1.map(function(a){ return base.concat([1, a.recurso, a.quantidade]); })
+                          .concat(items2.map(function(a){ return base.concat([2, a.recurso, a.quantidade]); }));
+            if (allItems.length) {
+                allItems.forEach(function(r){ rows.push(r); });
+            } else {
+                rows.push(base.concat(['', '', '']));
+            }
+        });
+        downloadCSV('historico_ocorrencias.csv', rows);
+    });
 
     function populateFazendaSelect(nucleoNome) {
         var fazendaSel = document.getElementById('filter-fazenda');
@@ -371,7 +390,7 @@
 
         if (allOccs.length) {
             var last = allOccs[0].created_at ? formatDate(allOccs[0].created_at) : '—';
-            document.getElementById('last-sync').textContent = 'Última atualização: ' + last;
+            document.querySelector('.last-sync').textContent = 'Última atualização: ' + last;
         }
 
         applyFilters();
@@ -383,28 +402,6 @@
     document.getElementById('filter-date-start').addEventListener('change', applyFilters);
     document.getElementById('filter-date-end').addEventListener('change', applyFilters);
 
-    document.getElementById('btn-export-all').addEventListener('click', function() {
-        var header = ['ID','Data/Hora','UP','Núcleo','Fazenda','Tipo','Nível','Status','Qtd Solicitada','Algoritmo','Recurso','Qtd Alocada'];
-        var rows = [header];
-        allOccs.forEach(function(occ) {
-            if (cardMap[occ.id] && cardMap[occ.id].style.display === 'none') return;
-            var up  = occ.up ? occ.up.up : '';
-            var faz = (occ.up && occ.up.fazenda) ? occ.up.fazenda.nome : '';
-            var nuc = (occ.up && occ.up.fazenda && occ.up.fazenda.nucleo) ? occ.up.fazenda.nucleo.nome : '';
-            var dt  = formatDate(occ.created_at);
-            var base = [occ.id, dt, up, nuc, faz, occ.tipo, occ.nivel, occ.status||'', occ.quantidade_selecionada||0];
-            var items1 = rowToItems(alocMap[occ.id] && alocMap[occ.id][1]);
-            var items2 = rowToItems(alocMap[occ.id] && alocMap[occ.id][2]);
-            var allItems = items1.map(function(a){ return base.concat([1, a.recurso, a.quantidade]); })
-                          .concat(items2.map(function(a){ return base.concat([2, a.recurso, a.quantidade]); }));
-            if (allItems.length) {
-                allItems.forEach(function(r){ rows.push(r); });
-            } else {
-                rows.push(base.concat(['', '', '']));
-            }
-        });
-        downloadCSV('historico_ocorrencias.csv', rows);
-    });
 
     loadFilterOptions();
     loadData();

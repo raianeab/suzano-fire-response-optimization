@@ -10,6 +10,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.*;
@@ -271,6 +272,58 @@ public class SupabaseClient {
             case "Baixo" -> "Baixa";
             default -> nivel; // já está no formato correto
         };
+    }
+
+    /** Mapeamento: nome do tipo de recurso no domínio → coluna nas tabelas alocacao/alocacao2. */
+    private static final Map<String, String> TIPO_PARA_COLUNA_ALOC = Map.of(
+            "Avião",        "avioes",
+            "Helicóptero",  "helicopteros",
+            "Veículo Pipa", "veiculo_pipa_fixo",
+            "Veículo 4x2",  "veiculo_4x2",
+            "Veículo 4x4",  "veiculo_4x4"
+    );
+
+    /**
+     * Persiste os resultados de alocação na tabela informada (alocacao ou alocacao2),
+     * fazendo upsert por ocorrencia_id.
+     *
+     * @param resultados mapa ocorrenciaId → (tipoRecurso → quantidade)
+     * @param tabela     "alocacao" (SSP) ou "alocacao2" (Network Simplex)
+     */
+    public void salvarAlocacoes(Map<Long, Map<String, Integer>> resultados, String tabela) throws Exception {
+        if (resultados.isEmpty()) return;
+
+        JsonArray rows = new JsonArray();
+        for (Map.Entry<Long, Map<String, Integer>> entOc : resultados.entrySet()) {
+            JsonObject row = new JsonObject();
+            row.addProperty("ocorrencia_id", entOc.getKey());
+            for (Map.Entry<String, Integer> entTipo : entOc.getValue().entrySet()) {
+                String coluna = TIPO_PARA_COLUNA_ALOC.get(entTipo.getKey());
+                if (coluna != null) row.addProperty(coluna, entTipo.getValue());
+            }
+            rows.add(row);
+        }
+
+        upsert(tabela, GSON.toJson(rows));
+        LOG.info("Alocações salvas em '" + tabela + "' para " + resultados.size() + " ocorrência(s)");
+    }
+
+    private void upsert(String tabela, String body) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/rest/v1/" + tabela))
+                .header("apikey", apiKey)
+                .header("Authorization", "Bearer " + apiKey)
+                .header("Content-Type", "application/json")
+                .header("Prefer", "resolution=merge-duplicates,return=minimal")
+                .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() < 200 || response.statusCode() > 299) {
+            throw new RuntimeException(
+                    "Supabase upsert [" + tabela + "] erro " + response.statusCode() + ": " + response.body());
+        }
     }
 
     private String getStringOrNull(JsonObject obj, String key) {

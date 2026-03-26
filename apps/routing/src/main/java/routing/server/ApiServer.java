@@ -7,6 +7,8 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.logging.Logger;
 
 /**
@@ -19,11 +21,18 @@ public class ApiServer {
     private static final int DEFAULT_PORT = 8080;
 
     private final HttpServer server;
+    private final ExecutorService executor;
 
     public ApiServer(int port) throws IOException {
         server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/api/alocacao", new AlocacaoHandler());
-        server.setExecutor(null);
+        // Usar daemon threads para que o JVM possa encerrar normalmente ao receber SIGTERM
+        executor = Executors.newCachedThreadPool(r -> {
+            Thread t = new Thread(r);
+            t.setDaemon(true);
+            return t;
+        });
+        server.setExecutor(executor);
     }
 
     public void start() {
@@ -34,7 +43,8 @@ public class ApiServer {
     }
 
     public void stop() {
-        server.stop(0);
+        server.stop(2);
+        executor.shutdownNow();
         LOG.info("API Server parado.");
     }
 

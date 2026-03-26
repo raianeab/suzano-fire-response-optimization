@@ -191,6 +191,9 @@ public class AlocacaoHandler implements HttpHandler {
         JsonArray alocacoesPorTipo = new JsonArray();
         resposta.addProperty("algoritmo", usarNS ? "ns" : "ssp");
 
+        // Acumula totais por ocorrência para persistência: ocId → tipoRecurso → qty
+        Map<Long, Map<String, Integer>> ocAlocacaoTotais = new LinkedHashMap<>();
+
         // Pré-computar clusters uma única vez (reusar para todos os tipos)
         List<Cluster> clustersBase = dbscan.executar(rastreadores);
         grafo2.DBScan dbscan2NS = usarNS ? new grafo2.DBScan() : null;
@@ -328,6 +331,18 @@ public class AlocacaoHandler implements HttpHandler {
                 }
             }
 
+            // Acumular resultados deste tipo no mapa por ocorrência
+            for (Map.Entry<Long, Map<Long, Integer>> entC : alocacaoMap.entrySet()) {
+                for (Map.Entry<Long, Integer> entOc : entC.getValue().entrySet()) {
+                    int qty = entOc.getValue();
+                    if (qty > 0) {
+                        ocAlocacaoTotais
+                                .computeIfAbsent(entOc.getKey(), k -> new LinkedHashMap<>())
+                                .merge(tipo, qty, Integer::sum);
+                    }
+                }
+            }
+
             JsonObject tipoResult = new JsonObject();
             tipoResult.addProperty("tipoRecurso", tipo);
             tipoResult.addProperty("estrategia",
@@ -401,6 +416,15 @@ public class AlocacaoHandler implements HttpHandler {
         }
         LOG.info("[PERF] loop total: " + (System.currentTimeMillis() - tLoop) + "ms");
         LOG.info("[PERF] TOTAL: " + (System.currentTimeMillis() - t0) + "ms");
+
+        // 8. Persistir alocações na tabela correspondente ao algoritmo
+        String tabelaAloc = usarNS ? "alocacao2" : "alocacao";
+        try {
+            supabase.salvarAlocacoes(ocAlocacaoTotais, tabelaAloc);
+        } catch (Exception e) {
+            LOG.log(Level.WARNING, "Erro ao persistir alocações em '" + tabelaAloc + "'", e);
+        }
+
         resposta.add("alocacoesPorTipo", alocacoesPorTipo);
         return resposta;
     }

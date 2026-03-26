@@ -290,6 +290,7 @@
                     up_id: data.upId,
                     tipo: data.tipo,
                     nivel: data.nivel,
+                    quantidade_selecionada: data.quantidadeSelecionada,
                     ...resourceCols
                 });
 
@@ -321,63 +322,8 @@
                             </div>
                             <button class="view-more-btn" data-occ-id="${occId}" style="background:#004691; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; margin-left:10px; white-space:nowrap;">Ver mais</button>
                         </div>
-                        <div id="${occId}-details" class="occ-details-hidden" style="display:none; margin-top:20px;">
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; width:100%;">
-                                <div>
-                                    <h4 style="margin:0 0 12px 0; color:#333; font-size:14px; font-weight:600;">Algoritmo 1 - Sucessivos Caminhos Mais Curtos</h4>
-                                    <div style="overflow-x:auto; border:1px solid #ddd; border-radius:8px;">
-                                        <table style="width:100%; border-collapse:collapse; font-size:12px;">
-                                            <thead style="background:#e8e8e8;">
-                                                <tr>
-                                                    <th style="padding:10px; text-align:left; border-bottom:1px solid #ddd;">Recurso</th>
-                                                    <th style="padding:10px; text-align:center; border-bottom:1px solid #ddd;">Qtd</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr style="background:#fff; border-bottom:1px solid #ddd;">
-                                                    <td style="padding:10px;">Aeronave Tanque</td>
-                                                    <td style="padding:10px; text-align:center;">1</td>
-                                                </tr>
-                                                <tr style="background:#fff; border-bottom:1px solid #ddd;">
-                                                    <td style="padding:10px;">Caminhão Tanque</td>
-                                                    <td style="padding:10px; text-align:center;">2</td>
-                                                </tr>
-                                                <tr style="background:#fff;">
-                                                    <td style="padding:10px;">Brigadistas</td>
-                                                    <td style="padding:10px; text-align:center;">3</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                                <div>
-                                    <h4 style="margin:0 0 12px 0; color:#333; font-size:14px; font-weight:600;">Algoritmo 2 - Otimização Alternativa</h4>
-                                    <div style="overflow-x:auto; border:1px solid #ddd; border-radius:8px;">
-                                        <table style="width:100%; border-collapse:collapse; font-size:12px;">
-                                            <thead style="background:#e8e8e8;">
-                                                <tr>
-                                                    <th style="padding:10px; text-align:left; border-bottom:1px solid #ddd;">Recurso</th>
-                                                    <th style="padding:10px; text-align:center; border-bottom:1px solid #ddd;">Qtd</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr style="background:#fff; border-bottom:1px solid #ddd;">
-                                                    <td style="padding:10px;">Helicóptero</td>
-                                                    <td style="padding:10px; text-align:center;">1</td>
-                                                </tr>
-                                                <tr style="background:#fff; border-bottom:1px solid #ddd;">
-                                                    <td style="padding:10px;">Caminhão Pipa</td>
-                                                    <td style="padding:10px; text-align:center;">3</td>
-                                                </tr>
-                                                <tr style="background:#fff;">
-                                                    <td style="padding:10px;">Brigadistas</td>
-                                                    <td style="padding:10px; text-align:center;">5</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
+                        <div id="${occId}-details" class="occ-details-hidden" style="display:none; margin-top:16px; padding:12px; background:#fff; border-radius:8px; border:1px solid #ddd;">
+                            <p style="margin:0; font-size:13px; color:#555;">Os resultados de alocação de recursos estarão disponíveis no <strong>Dashboard</strong> e no <strong>Histórico de Ocorrências</strong> após o processamento pelo algoritmo.</p>
                         </div>
                     </div>
                 `;

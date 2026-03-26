@@ -11,7 +11,17 @@ API_PORT=8080
 cleanup() {
     echo ""
     echo "Encerrando servidores..."
+    # Matar processos filhos do Maven (o JVM em exec:java) e o frontend
+    pkill -TERM -P $API_PID 2>/dev/null
     kill $API_PID $FRONT_PID 2>/dev/null
+    # Aguardar encerramento gracioso (até 5s)
+    for i in 1 2 3 4 5; do
+        sleep 1
+        kill -0 $API_PID 2>/dev/null || break
+    done
+    # Forçar encerramento se ainda em execução
+    pkill -KILL -P $API_PID 2>/dev/null
+    kill -KILL $API_PID $FRONT_PID 2>/dev/null
     wait $API_PID $FRONT_PID 2>/dev/null
     echo "Finalizado."
     exit 0

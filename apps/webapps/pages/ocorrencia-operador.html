@@ -21,8 +21,15 @@
         const sb = window.supabaseClient;
 
         const recursos = {
-            terrestre: ["Veículo Pipa", "Veículo 4x2", "Veículo 4x4"],
-            aereo: ["Avião", "Helicóptero"]
+            terrestre: [
+                { label: "Veículo Pipa Fixo", col: "veículo pipa fixo" },
+                { label: "Veículo 4x2",       col: "veículo 4x2" },
+                { label: "Veículo 4x4",       col: "veículo 4x4" }
+            ],
+            aereo: [
+                { label: "Avião",       col: "aviões" },
+                { label: "Helicóptero", col: "helicópteros" }
+            ]
         };
 
         const formsArea = document.getElementById('forms-area');
@@ -119,13 +126,13 @@
                     </div>
 
                     <select data-role="tipo" class="filter-select" style="flex:1; min-width:120px; height:42px; border-radius:8px; border:1px solid #333; padding:0 10px; background:white;">
-                        <option value="" disabled selected>Tipo de ocorrência</option>
+                        <option value="" disabled selected>Tipo</option>
                         <option value="Rasteiro">Rasteiro</option>
                         <option value="Copa">Copa</option>
                     </select>
 
                     <select data-role="nivel" class="filter-select" style="flex:1; min-width:120px; height:42px; border-radius:8px; border:1px solid #333; padding:0 10px; background:white;">
-                        <option value="" disabled selected>Nível de ocorrência</option>
+                        <option value="" disabled selected>Nível</option>
                         <option value="Alto">Alto</option>
                         <option value="Médio">Médio</option>
                     </select>
@@ -137,7 +144,7 @@
                     <table class="trackers-table" style="width:100%; border-collapse:collapse; text-align:center;">
                         <thead style="background-color:#f8f9fa; border-bottom:1px solid #ddd;">
                             <tr>
-                                <th style="padding:12px;">Tipo de recurso</th>
+                                <th style="padding:12px;">Tipo</th>
                                 <th style="padding:12px;">Recurso</th>
                                 <th style="padding:12px;">Quantidade Selecionada</th>
                                 <th style="padding:12px;">Excluir</th>
@@ -147,7 +154,7 @@
                             <tr data-role="resource-input" style="background-color:#fff; border-top:1px solid #ddd;">
                                 <td style="padding:10px;">
                                     <select data-role="resource-type" style="width:90%; height:35px; border-radius:6px; border:1px solid #999; padding:0 5px;">
-                                        <option value="" selected disabled>Tipo de recurso</option>
+                                        <option value="" selected disabled>Tipo</option>
                                         <option value="terrestre">Veículo Terrestre</option>
                                         <option value="aereo">Veículo Aéreo</option>
                                     </select>
@@ -192,31 +199,32 @@
                 resItem.disabled = false;
                 resItem.style.background = 'white';
                 resItem.innerHTML = '<option value="" selected disabled>Recurso</option>';
-                recursos[categoria].forEach(nome => {
+                recursos[categoria].forEach(r => {
                     const opt = document.createElement('option');
-                    opt.value = nome;
-                    opt.textContent = nome;
+                    opt.value = r.col;
+                    opt.textContent = r.label;
                     resItem.appendChild(opt);
                 });
             });
 
             formEl.querySelector('[data-role="add-resource"]').addEventListener('click', () => {
                 const typeText = resType.options[resType.selectedIndex]?.text || '';
-                const item = resItem.value;
+                const itemCol  = resItem.value;
+                const itemText = resItem.options[resItem.selectedIndex]?.text || itemCol;
                 const qty = resQty.value;
 
-                if (item && qty && Number(qty) > 0) {
+                if (itemCol && qty && Number(qty) > 0) {
                     const row = document.createElement('tr');
                     row.style.borderTop = '1px solid #eee';
-                    row.innerHTML = `<td style="padding:12px">${typeText}</td><td style="padding:12px">${item}</td><td style="padding:12px">${qty}</td><td style="padding:12px"><button class="remove-btn" style="background:none; border:none; cursor:pointer;">🗑️</button></td>`;
+                    row.innerHTML = `<td style="padding:12px">${typeText}</td><td style="padding:12px">${itemText}</td><td style="padding:12px">${qty}</td><td style="padding:12px"><button class="remove-btn" style="background:none; border:none; cursor:pointer;">🗑️</button></td>`;
 
                     row.querySelector('.remove-btn').addEventListener('click', () => {
                         row.remove();
-                        resourceList = resourceList.filter(r => !(r.item === item && r.qty === qty));
+                        resourceList = resourceList.filter(r => !(r.col === itemCol && r.qty === Number(qty)));
                     });
 
                     resTableBody.insertBefore(row, resInputRow);
-                    resourceList.push({ item, qty: Number(qty), type: typeText });
+                    resourceList.push({ col: itemCol, label: itemText, qty: Number(qty), type: typeText });
                     resItem.value = '';
                     resQty.value = '';
                 } else {
@@ -273,11 +281,16 @@
                 btn.disabled = true;
                 btn.textContent = 'Salvando...';
 
+                const resourceCols = {};
+                for (const r of data.resources) {
+                    resourceCols[r.col] = (resourceCols[r.col] || 0) + r.qty;
+                }
+
                 const { error } = await sb.from('ocorrencias').insert({
                     up_id: data.upId,
                     tipo: data.tipo,
                     nivel: data.nivel,
-                    quantidade_selecionada: data.quantidadeSelecionada
+                    ...resourceCols
                 });
 
                 btn.disabled = false;
@@ -288,7 +301,7 @@
                     continue;
                 }
 
-                const resSummary = data.resources.map(r => `${r.qty} ${r.item.toLowerCase()}`).join(' e ');
+                const resSummary = data.resources.map(r => `${r.qty} ${r.label.toLowerCase()}`).join(' e ');
                 const now = new Date();
                 const dataHora = `${now.toLocaleDateString('pt-BR')} | ${now.toLocaleTimeString('pt-BR')}`;
                 const occId = `occ-${count}`;
@@ -336,7 +349,6 @@
                                             </tbody>
                                         </table>
                                     </div>
-                                    <button class="btn-download-csv" data-algo="1" style="background:#004691; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; margin-top:12px;">Baixar CSV</button>
                                 </div>
                                 <div>
                                     <h4 style="margin:0 0 12px 0; color:#333; font-size:14px; font-weight:600;">Algoritmo 2 - Otimização Alternativa</h4>
@@ -364,7 +376,6 @@
                                             </tbody>
                                         </table>
                                     </div>
-                                    <button class="btn-download-csv" data-algo="2" style="background:#004691; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; margin-top:12px;">Baixar CSV</button>
                                 </div>
                             </div>
                         </div>

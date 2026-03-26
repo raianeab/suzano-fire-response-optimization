@@ -20,12 +20,7 @@
             <input id="up-code" type="text" placeholder="Código da Unidade" style="height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px; font-size: 13px;">
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 5px;">
-            <label for="area-ha">Área (ha)</label>
-            <input id="area-ha" type="number" step="any" min="0" placeholder="0.0" style="width: 120px; height: 40px; border-radius: 8px; border: 1px solid #333; padding: 0 10px; font-size: 13px;">
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 5px;">
+<div style="display: flex; flex-direction: column; gap: 5px;">
             <label for="select-base">Base</label>
             <select id="select-base" style="width: 160px; height: 42px; border-radius: 8px; border: 1px solid #333; padding: 0 10px; background-color: white; cursor: pointer; font-size: 13px;">
                 <option value="">Carregando...</option>
@@ -67,7 +62,6 @@
     const inputCode     = document.getElementById('up-code');
     const inputLat      = document.getElementById('lat');
     const inputLng      = document.getElementById('lng');
-    const inputArea     = document.getElementById('area-ha');
     const btnAdd        = document.getElementById('btn-add-up');
     const feedback      = document.getElementById('up-feedback');
 
@@ -200,14 +194,12 @@
         const upCode   = inputCode.value.trim();
         const lat      = parseFloat(inputLat.value);
         const lng      = parseFloat(inputLng.value);
-        const area     = parseFloat(inputArea.value);
         const fazendaId = selectFazenda.value;
 
         if (!upCode)          return showFeedback('Informe o código da UP.');
         if (isNaN(lat))       return showFeedback('Informe uma latitude válida.');
         if (isNaN(lng))       return showFeedback('Informe uma longitude válida.');
-        if (isNaN(area) || area <= 0) return showFeedback('Informe uma área válida (maior que 0).');
-        if (!selectBase.value)    return showFeedback('Selecione a Base.');
+if (!selectBase.value)    return showFeedback('Selecione a Base.');
         if (!selectNucleo.value)  return showFeedback('Selecione o Núcleo.');
         if (!fazendaId)           return showFeedback('Selecione a Fazenda.');
 
@@ -218,7 +210,6 @@
             up: upCode,
             latitude: lat,
             longitude: lng,
-            area_ha: area,
             fazenda_id: fazendaId
         });
 

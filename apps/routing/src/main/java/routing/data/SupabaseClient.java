@@ -35,6 +35,7 @@ public class SupabaseClient {
     private static volatile List<Rastreadores> cacheRastreadores;
     private static volatile List<OcorrenciaIncendio> cacheOcorrencias;
     private static volatile long cacheTimestamp;
+    private static volatile long cacheTimestampOcorrencias = 0;
 
     public SupabaseClient(String baseUrl, String apiKey) {
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
@@ -62,6 +63,7 @@ public class SupabaseClient {
     /** Invalida o cache para forçar releitura na próxima chamada. */
     public static void invalidarCache() {
         cacheTimestamp = 0;
+        cacheTimestampOcorrencias = 0;
     }
 
     private boolean cacheValido() {
@@ -200,7 +202,8 @@ public class SupabaseClient {
      * As demandas de recursos são lidas das colunas individuais (aviões, helicópteros, etc.).
      */
     public List<OcorrenciaIncendio> lerOcorrencias(List<UnidadeProdutiva> unidades) throws Exception {
-        if (cacheValido() && cacheOcorrencias != null) {
+        boolean ocCacheValido = (System.currentTimeMillis() - cacheTimestampOcorrencias) < CACHE_TTL_MS;
+        if (ocCacheValido && cacheOcorrencias != null) {
             LOG.info("[CACHE] Ocorrências servidas do cache (" + cacheOcorrencias.size() + ")");
             return new ArrayList<>(cacheOcorrencias);
         }
@@ -257,6 +260,7 @@ public class SupabaseClient {
 
         LOG.info("Carregadas " + lista.size() + " ocorrências ativas do Supabase");
         cacheOcorrencias = lista;
+        cacheTimestampOcorrencias = System.currentTimeMillis();
         return new ArrayList<>(lista);
     }
 

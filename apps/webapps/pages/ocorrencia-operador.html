@@ -400,6 +400,28 @@
                     }
                 });
 
+                newCard.querySelectorAll('.btn-download-csv').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const algo = btn.getAttribute('data-algo');
+                        const block = btn.closest('div');
+                        const csvRows = [['Recurso', 'Qtd']];
+                        block.querySelectorAll('tbody tr').forEach(tr => {
+                            const cells = tr.querySelectorAll('td');
+                            if (cells.length >= 2) {
+                                csvRows.push([cells[0].textContent.trim(), cells[1].textContent.trim()]);
+                            }
+                        });
+                        const escape = v => { const s = String(v == null ? '' : v); return (s.includes(',') || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+                        const content = csvRows.map(r => r.map(escape).join(',')).join('\n');
+                        const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url; a.download = `ocorrencia_algo${algo}.csv`;
+                        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    });
+                });
+
                 if (formEl._state.toast) {
                     formEl._state.toast.style.display = 'block';
                     setTimeout(() => { formEl._state.toast.style.display = 'none'; }, 2000);

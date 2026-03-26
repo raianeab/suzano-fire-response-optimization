@@ -55,15 +55,20 @@ public class AlocacaoHandler implements HttpHandler {
         try {
             exchange.getRequestBody().readAllBytes();
 
-            // Ler parâmetro de algoritmo da query string: ?algoritmo=ssp ou ?algoritmo=ns
+            // Ler parâmetros da query string: ?algoritmo=ssp&ocorrencia_id=4
             String query = exchange.getRequestURI().getQuery();
             String algoritmo = "ssp"; // default
+            Long ocorrenciaId = null;
             if (query != null) {
                 Map<String, String> params = parseQuery(query);
                 if (params.containsKey("algoritmo")) algoritmo = params.get("algoritmo");
+                if (params.containsKey("ocorrencia_id")) {
+                    try { ocorrenciaId = Long.parseLong(params.get("ocorrencia_id")); }
+                    catch (NumberFormatException ignored) {}
+                }
             }
 
-            JsonObject resultado = executarAlocacao(algoritmo);
+            JsonObject resultado = executarAlocacao(algoritmo, ocorrenciaId);
             byte[] responseBytes = GSON.toJson(resultado).getBytes(StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(200, responseBytes.length);
             try (OutputStream os = exchange.getResponseBody()) { os.write(responseBytes); }
@@ -78,10 +83,11 @@ public class AlocacaoHandler implements HttpHandler {
         }
     }
 
-    private JsonObject executarAlocacao(String algoritmo) throws Exception {
+    private JsonObject executarAlocacao(String algoritmo, Long ocorrenciaId) throws Exception {
         boolean usarNS = "ns".equalsIgnoreCase(algoritmo);
         long t0 = System.currentTimeMillis();
-        LOG.info("Algoritmo selecionado: " + (usarNS ? "Network Simplex" : "SSP"));
+        LOG.info("Algoritmo selecionado: " + (usarNS ? "Network Simplex" : "SSP") +
+                (ocorrenciaId != null ? " | Filtro ocorrência: " + ocorrenciaId : ""));
 
         // 1. Configuração base
         RoutingConfig baseConfig = RoutingConfig.fromEnv();
@@ -106,6 +112,16 @@ public class AlocacaoHandler implements HttpHandler {
         List<OcorrenciaIncendio> ocorrencias = supabase.lerOcorrencias(unidades);
         long t4 = System.currentTimeMillis();
         LOG.info("[PERF] lerOcorrencias: " + (t4 - t3) + "ms");
+
+        // 4b. Filtrar por ocorrência específica, se solicitado
+        if (ocorrenciaId != null) {
+            final long ocIdFiltro = ocorrenciaId;
+            ocorrencias = ocorrencias.stream()
+                    .filter(oc -> oc.getId() == ocIdFiltro)
+                    .collect(java.util.stream.Collectors.toList());
+            LOG.info("Filtrado para ocorrência " + ocIdFiltro + ": " + ocorrencias.size() + " ocorrência(s)");
+        }
+
         ocorrencias.sort(Comparator.comparingInt(oc -> switch (oc.getSeveridade()) {
             case "Alta" -> 0; case "Média" -> 1; case "Baixa" -> 2; default -> 3;
         }));

@@ -136,8 +136,11 @@
 <script>
     let leafletMap;
     let layerClusters, layerOcorrencias, layerRotas, layerRaio, layerUPs;
-    let _upAtual = null; // código da UP sendo visualizada
-    let _filtroGen = 0;  // geração do filtro — cancela chamadas async antigas
+    let _upAtual = null;      // código da UP sendo visualizada
+    let _filtroOcAtual = null; // filtro de ocorrência ativo (ex: "C1AA (Alta)")
+    let _filtroGen = 0;       // geração do filtro — cancela chamadas async antigas
+    let _dadosFiltrados = null;    // cache da última resposta filtrada por ocorrência
+    let _filtroOcIdCached = null;  // chave "ocorrenciaId:algoritmo" do cache
     let _algoritmoAtual = 'ssp';
     const API_URL = 'http://localhost:8080/api/alocacao';
 
@@ -493,12 +496,15 @@
         preencherDatalist('dl-ups', upCodigos);
 
         // Ocorrências: filtrado por base + núcleo + fazenda + UP
+        // Valor = "id:CODIGO (Severidade)" para garantir unicidade; display = "CODIGO (Severidade)"
         var codigosFiltrados = {};
         afterUp.forEach(function(up) { codigosFiltrados[up.codigo] = true; });
         var ocLabels = {};
         ocs.forEach(function(oc) {
             if (Object.keys(codigosFiltrados).length === 0 || codigosFiltrados[oc.codigoUP]) {
-                ocLabels[oc.codigoUP + ' (' + oc.severidade + ')'] = true;
+                var chave = oc.id + ':' + oc.codigoUP + ' (' + oc.severidade + ')';
+                var label = oc.codigoUP + ' (' + oc.severidade + ')';
+                ocLabels[chave] = label;
             }
         });
         preencherDatalist('dl-ocorrencias', ocLabels);
@@ -544,13 +550,13 @@
             if (slider && kmInput) {
                 slider.addEventListener('input', function() {
                     kmInput.value = slider.value;
-                    if (_upAtual) filtrarPorUP(_upAtual);
+                    if (_upAtual) filtrarPorUP(_upAtual, _filtroOcAtual);
                 });
                 kmInput.addEventListener('change', function() {
                     var v = Math.max(10, Math.min(5000, parseInt(kmInput.value) || 1000));
                     kmInput.value = v;
                     slider.value = Math.min(v, parseInt(slider.max));
-                    if (_upAtual) filtrarPorUP(_upAtual);
+                    if (_upAtual) filtrarPorUP(_upAtual, _filtroOcAtual);
                 });
             }
         }
@@ -668,13 +674,26 @@
         }
 
         // 2. Filtrar ocorrências
+        // O valor do filtro pode ser "id:CODIGO (Severidade)" (datalist) ou só o label (digitado)
+        var fOcId = null;
+        if (fOc && fOc.includes(':')) {
+            var colonIdx = fOc.indexOf(':');
+            var prefix = fOc.substring(0, colonIdx);
+            if (/^\d+$/.test(prefix)) {
+                fOcId = prefix; // ID numérico extraído
+            }
+        }
         var ocsFiltradas = (dadosAlocacao.ocorrencias || []).filter(function(oc) {
             // Se tem filtro de hierarquia, a ocorrência deve pertencer a uma UP filtrada
             if (temFiltroHierarquia && !codigosUPFiltradas[oc.codigoUP]) return false;
-            // Filtro de ocorrência: match pelo label "CODIGO (Severidade)"
+            // Filtro de ocorrência: match por ID (se disponível) ou por label
             if (fOc) {
-                var ocLabel = oc.codigoUP + ' (' + oc.severidade + ')';
-                if (ocLabel.toUpperCase() !== fOc.toUpperCase()) return false;
+                if (fOcId) {
+                    if (oc.id.toString() !== fOcId) return false;
+                } else {
+                    var ocLabel = oc.codigoUP + ' (' + oc.severidade + ')';
+                    if (ocLabel.toUpperCase() !== fOc.toUpperCase()) return false;
+                }
             }
             return true;
         });
@@ -685,7 +704,7 @@
 
         // Só mostrar rotas quando uma ocorrência específica é selecionada
         if (fOc && listaCodigosFinais.length === 1) {
-            filtrarPorUP(listaCodigosFinais[0]);
+            filtrarPorUP(listaCodigosFinais[0], fOcId || fOc);
             return;
         }
 
@@ -733,10 +752,36 @@
         if (elOffroad) elOffroad.style.display = temTerrestres ? 'block' : 'none';
     }
 
-    window.filtrarPorUP = async function(codigoUP) {
+    window.filtrarPorUP = async function(codigoUP, filtroOc) {
         if (!dadosAlocacao) return;
         _upAtual = codigoUP;
+        _filtroOcAtual = filtroOc || null;
         const gen = ++_filtroGen; // incrementa geração para cancelar chamadas anteriores
+
+        // Quando há filtro por ID numérico de ocorrência, buscar dados específicos da API
+        const ocIdNumerico = (filtroOc && /^\d+$/.test(filtroOc)) ? filtroOc : null;
+        let dados = dadosAlocacao;
+        if (ocIdNumerico) {
+            const cacheKey = ocIdNumerico + ':' + _algoritmoAtual;
+            if (_filtroOcIdCached !== cacheKey || !_dadosFiltrados) {
+                mostrarStatus('Calculando alocação para ocorrência ' + ocIdNumerico + '...', 'info');
+                try {
+                    const res = await fetch(API_URL + '?algoritmo=' + _algoritmoAtual + '&ocorrencia_id=' + ocIdNumerico);
+                    if (gen !== _filtroGen) return;
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const json = await res.json();
+                    if (gen !== _filtroGen) return;
+                    if (json.erro) throw new Error(json.erro);
+                    _dadosFiltrados = json;
+                    _filtroOcIdCached = cacheKey;
+                } catch(e) {
+                    mostrarStatus('Erro ao calcular: ' + e.message, 'error');
+                    return;
+                }
+            }
+            dados = _dadosFiltrados;
+        }
+
         if (!codigoUP) {
             limparCamadas();
             renderizarClusters(dadosAlocacao.clusters || []);
@@ -753,16 +798,24 @@
             return;
         }
         limparCamadas();
-        mostrarStatus('Carregando rotas para ' + codigoUP + '...', 'info');
+        if (!ocIdNumerico) mostrarStatus('Carregando rotas para ' + codigoUP + '...', 'info');
 
         const raioKm = parseFloat(document.getElementById('filtro-raio-km').value) || 1000;
 
         const clustersIds = new Set();
         const resumo = {};
 
-        const oc = dadosAlocacao.ocorrencias.find(function(o) { return o.codigoUP === codigoUP; });
-        // Somar demandas de TODAS as ocorrências nesta UP (pode haver Alta + Média etc.)
-        const ocsNaUP = dadosAlocacao.ocorrencias.filter(function(o) { return o.codigoUP === codigoUP; });
+        // Com dados filtrados por ocorrência, todos os dados já são para a ocorrência certa
+        const ocsNaUP = dados.ocorrencias.filter(function(o) {
+            if (o.codigoUP !== codigoUP) return false;
+            if (!ocIdNumerico && filtroOc) {
+                var label = o.codigoUP + ' (' + o.severidade + ')';
+                return label.toUpperCase() === filtroOc.toUpperCase();
+            }
+            return true;
+        });
+        const oc = ocsNaUP[0] || null;
+
         const demandasTotais = {};
         ocsNaUP.forEach(function(o) {
             if (!o.demandas) return;
@@ -783,7 +836,7 @@
         const TIPOS_AEREOS = new Set(['Avião', 'Helicóptero']);
         const rotasAgrupadas = {};
 
-        dadosAlocacao.alocacoesPorTipo.forEach(function(tipoData) {
+        dados.alocacoesPorTipo.forEach(function(tipoData) {
             const rotasUP = tipoData.rotas.filter(function(r) { return r.codigoUP === codigoUP; });
             if (!rotasUP.length) return;
 
@@ -870,7 +923,7 @@
         }
 
         // Clusters com rotas para esta UP
-        dadosAlocacao.clusters
+        dados.clusters
             .filter(function(c) { return clustersIds.has(c.id); })
             .forEach(function(c) {
                 const tiposNoCluster = Object.entries(resumo)
@@ -896,27 +949,48 @@
         // Ocorrência selecionada com resumo de atendimento
         if (oc) {
             const corSev = CORES_SEVERIDADE[oc.severidade] || '#6b7280';
-            const demandaStr = Object.entries(resumo).map(function(e) {
-                const pct = e[1].demanda > 0 ? Math.round(100 * e[1].alocado / e[1].demanda) : 100;
+
+            // Demandas por ocorrência (só os números, sem misturar alocação)
+            const ocsComDemanda = ocsNaUP.filter(function(o) { return o.demandas && Object.keys(o.demandas).length > 0; });
+            const ocDemandasStr = ocsComDemanda.map(function(o) {
+                const sevColor = CORES_SEVERIDADE[o.severidade] || '#555';
+                const demsStr = Object.entries(o.demandas).map(function(e) {
+                    const tipo = e[0], demanda = e[1];
+                    const cor = CORES_TIPO[tipo] || '#004AAD';
+                    return '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + cor + ';margin-right:4px"></span>' +
+                        tipo + ': ' + demanda + ' un.';
+                }).join('<br>');
+                return '<span style="color:' + sevColor + ';font-weight:600">[' + o.severidade + ']</span><br>' + demsStr;
+            }).join('<hr style="margin:4px 0">');
+
+            // Alocação total UP vs demanda total UP (denominadores consistentes)
+            const alocacaoStr = Object.entries(demandasTotais).map(function(e) {
+                const tipo = e[0], demTotal = e[1];
+                const cor = CORES_TIPO[tipo] || '#004AAD';
+                const alocado = resumo[tipo] ? resumo[tipo].alocado : 0;
+                const pct = demTotal > 0 ? Math.round(100 * alocado / demTotal) : 100;
                 const corPct = pct >= 100 ? '#16a34a' : pct >= 50 ? '#d97706' : '#dc2626';
-                return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
-                    e[1].cor + ';margin-right:3px"></span>' +
-                    e[0] + ': ' + e[1].alocado + '/' + e[1].demanda +
+                return '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + cor + ';margin-right:4px"></span>' +
+                    tipo + ': ' + alocado + '/' + demTotal +
                     ' <span style="color:' + corPct + ';font-weight:600">(' + pct + '%)</span>';
             }).join('<br>');
+
+            const labelOcs = ocsComDemanda.length > 1
+                ? ' <span style="color:#64748b;font-size:10px">(' + ocsComDemanda.length + ' ocorrências)</span>'
+                : ' <span style="color:' + corSev + ';font-weight:600">' + oc.severidade + '</span>';
             const circle = L.circleMarker([oc.latitude, oc.longitude], {
                 radius: 12, fillColor: corSev, color: '#fff', weight: 2, fillOpacity: 0.95
             });
             circle.bindPopup(
-                '<b>UP ' + oc.codigoUP + '</b> &nbsp;' +
-                '<span style="color:' + corSev + ';font-weight:600">' + oc.severidade + '</span><br>' +
-                '<hr style="margin:4px 0"><b style="font-size:10px">Atendimento:</b><br>' + demandaStr
+                '<b>UP ' + oc.codigoUP + '</b>' + labelOcs + '<br>' +
+                '<hr style="margin:4px 0"><b style="font-size:10px">Demandas:</b><br>' + ocDemandasStr +
+                (alocacaoStr ? '<hr style="margin:4px 0"><b style="font-size:10px">Alocado:</b><br>' + alocacaoStr : '')
             );
             layerOcorrencias.addLayer(circle);
         }
 
         // Zoom
-        const pts = dadosAlocacao.clusters
+        const pts = dados.clusters
             .filter(function(c) { return clustersIds.has(c.id); })
             .map(function(c) { return [c.latitude, c.longitude]; });
         if (oc) pts.push([oc.latitude, oc.longitude]);
@@ -929,11 +1003,16 @@
         upMap[codigoUP] = true;
         atualizarRecursosDisponiveis(upMap);
 
-        // Status bar: resumo de atendimento por tipo
-        const statusParts = Object.entries(resumo).map(function(e) {
-            return e[0] + ': ' + e[1].alocado + '/' + e[1].demanda + ' un.';
+        // Status bar: alocado/demandado por tipo de recurso
+        const labelSev = ocsNaUP.length > 1
+            ? ocsNaUP.length + ' ocorrências'
+            : (oc ? oc.severidade : '');
+        const demParts = Object.entries(demandasTotais).map(function(e) {
+            const tipo = e[0], dem = e[1];
+            const aloc = resumo[tipo] ? resumo[tipo].alocado : 0;
+            return tipo + ': ' + aloc + '/' + dem;
         });
-        mostrarStatus(codigoUP + ' (' + (oc ? oc.severidade : '') + ') — ' + statusParts.join(' · '), 'info');
+        mostrarStatus(codigoUP + ' (' + labelSev + ')' + (demParts.length ? ' — ' + demParts.join(' · ') : ''), 'info');
     };
 
     function carregarAlocacao() {
@@ -949,6 +1028,8 @@
         .then(function(data) {
             if (data.erro) throw new Error(data.erro);
             dadosAlocacao = data;
+            _dadosFiltrados = null;
+            _filtroOcIdCached = null;
             popularFiltros(data.unidadesProdutivas || [], data.ocorrencias || []);
 
             // Se há filtros ativos, reaplicá-los em vez de mostrar tudo

@@ -207,7 +207,7 @@ public class SupabaseClient {
             LOG.info("[CACHE] Ocorrências servidas do cache (" + cacheOcorrencias.size() + ")");
             return new ArrayList<>(cacheOcorrencias);
         }
-        String query = "ocorrencias?select=*&status=neq.Encerrado";
+        String query = "ocorrencias?select=*&or=(status.neq.Encerrado,status.is.null)";
         String json = get(query);
         JsonArray rows = GSON.fromJson(json, JsonArray.class);
 

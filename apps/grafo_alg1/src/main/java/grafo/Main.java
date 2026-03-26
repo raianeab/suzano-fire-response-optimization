@@ -102,92 +102,28 @@ public class Main {
         try {
             LeitorDados leitor = new LeitorDados();
 
-<<<<<<< HEAD
             List<UnidadeProdutiva> unidades = leitor.lerUnidadesProdutivas(
-                    "data/Fazendas_MS_com_ID.xlsx");
+                    resolverArquivoDados("Fazendas_MS_com_ID.xlsx",
+                            "data/Fazendas_MS_com_ID.xlsx",
+                            "apps/grafo_alg1/data/Fazendas_MS_com_ID.xlsx",
+                            "apps/grafo_alg2/data/Fazendas_MS_com_ID.xlsx"));
             List<Rastreadores> rastreadores = leitor.lerRastreadores(
-                    "data/rastreadores.xlsx");
-=======
-            // 1. Leitura dos dados do Excel
-            String fazendasPath = resolverArquivoDados(
-                    "Fazendas_MS_com_ID.xlsx",
-                    "data/Fazendas_MS_com_ID.xlsx",
-                    "apps/grafo_alg1/data/Fazendas_MS_com_ID.xlsx",
-                    "apps/grafo_alg2/data/Fazendas_MS_com_ID.xlsx"
-            );
-            String rastreadoresPath = resolverArquivoDados(
-                    "rastreadores.xlsx",
-                    "data/rastreadores.xlsx",
-                    "apps/grafo_alg1/data/rastreadores.xlsx",
-                    "apps/grafo_alg2/data/rastreadores.xlsx"
-            );
-
-            List<UnidadeProdutiva> unidades = leitor.lerUnidadesProdutivas(fazendasPath);
->>>>>>> 8307ea32a769a3b56dc7e973556a2674844127b3
+                    resolverArquivoDados("rastreadores.xlsx",
+                            "data/rastreadores.xlsx",
+                            "apps/grafo_alg1/data/rastreadores.xlsx",
+                            "apps/grafo_alg2/data/rastreadores.xlsx"));
 
             Map<Long, String> mapaNomes   = new HashMap<>();
             Map<Long, String> mapaCodigos = new HashMap<>();
             Map<Long, UnidadeProdutiva> upPorId    = new HashMap<>();
             Map<String, UnidadeProdutiva> upPorCodigo = new HashMap<>();
 
-<<<<<<< HEAD
             for (Rastreadores r : rastreadores)
                 mapaNomes.put(r.getId(), r.getNome());
             for (UnidadeProdutiva up : unidades) {
                 mapaCodigos.put(up.getId(), up.getCodigo());
                 upPorId.put(up.getId(), up);
                 upPorCodigo.put(up.getCodigo(), up);
-=======
-            List<Rastreadores> rastreatoresRef = leitor.lerRastreadores(rastreadoresPath);
-            for (Rastreadores r : rastreatoresRef)
-                mapaNomesRastreadores.put(r.getId(), r.getNome());
-
-            for (UnidadeProdutiva up : unidades)
-                mapaNomesUPs.put(up.getId(), "UP: " + up.getCodigo());
-
-            // 3. Ocorrências fixas para validação reprodutível
-            List<OcorrenciaIncendio> ocorrencias = gerarOcorrenciasFixas(unidades);
-
-            String[] tiposParaProcessar = {"Avião", "Veículo 4x4", "Veículo 4x2"};
-            ConstrutorGrafo construtor = new ConstrutorGrafo();
-            long inicioTotal = System.currentTimeMillis();
-
-            for (String tipo : tiposParaProcessar) {
-
-                // Relê os rastreadores a cada tipo para garantir estoque independente por recurso
-                List<Rastreadores> rastreadores = leitor.lerRastreadores(rastreadoresPath);
-
-                int qtdNecessaria;
-                if (tipo.equals("Avião")) {
-                    qtdNecessaria = 5;
-                } else if (tipo.equals("Veículo 4x4")) {
-                    qtdNecessaria = 10;
-                } else {
-                    qtdNecessaria = 8;
-                }
-
-                // Define a demanda do tipo atual nas ocorrências
-                for (OcorrenciaIncendio oc : ocorrencias)
-                    oc.adicionarRecurso(tipo, qtdNecessaria);
-
-                System.out.println("\n--- Iniciando Alocação: " + tipo + " (demanda por UP: " + qtdNecessaria + ") ---");
-                long inicioCiclo = System.currentTimeMillis();
-
-                // 4. Constrói o grafo diretamente para o tipo atual —
-                // evita o problema de grafos.get(0) retornar o grafo de outro tipo
-                // quando as ocorrências acumulam múltiplos tipos de recurso
-                Grafo grafo = construtor.construirGrafoIndividual(rastreadores, ocorrencias, tipo);
-
-                // 5. Execução do SSP — minimiza custo logístico total
-                SSP ssp = new SSP();
-                ResultadoAlocacao resultado = ssp.executar(grafo, rastreadores, tipo);
-
-                // 6. Relatório com nomes legíveis
-                resultado.imprimirComNomes(tipo, mapaNomesRastreadores, mapaNomesUPs);
-
-                long fimCiclo = System.currentTimeMillis();
-                System.out.println("Tempo de execução (" + tipo + "): " + (fimCiclo - inicioCiclo) + " ms");
->>>>>>> 8307ea32a769a3b56dc7e973556a2674844127b3
             }
 
             // DBSCAN — executado uma única vez para todos os cenários
@@ -325,13 +261,6 @@ public class Main {
         }
     }
 
-<<<<<<< HEAD
-    private static void imprimirAlocacoesCompacto(
-            ResultadoAlocacao resultado,
-            String tipo,
-            Map<Long, String> mapaNomes,
-            Map<Long, String> mapaCodigos) {
-=======
     private static String resolverArquivoDados(String nomeAmigavel, String... candidatosRelativos) {
         for (String rel : candidatosRelativos) {
             Path p = Paths.get(rel).toAbsolutePath().normalize();
@@ -347,16 +276,11 @@ public class Main {
         throw new IllegalStateException(sb.toString());
     }
 
-    /**
-     * Gera ocorrências fixas a partir de códigos de UP pré-definidos.
-     * Garante reprodutibilidade — o mesmo conjunto de ocorrências é usado
-     * em toda execução, permitindo validação e comparação de resultados.
-     *
-     * @param unidades lista de unidades produtivas disponíveis
-     * @return lista de ocorrências fixas para validação
-     */
-    private static List<OcorrenciaIncendio> gerarOcorrenciasFixas(List<UnidadeProdutiva> unidades) {
->>>>>>> 8307ea32a769a3b56dc7e973556a2674844127b3
+    private static void imprimirAlocacoesCompacto(
+            ResultadoAlocacao resultado,
+            String tipo,
+            Map<Long, String> mapaNomes,
+            Map<Long, String> mapaCodigos) {
 
         System.out.println("\n  Alocacoes — " + tipo + ":");
         List<String> linhas = new ArrayList<>();

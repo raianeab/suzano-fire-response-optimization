@@ -273,12 +273,26 @@
                 btn.disabled = true;
                 btn.textContent = 'Salvando...';
 
-                const { error } = await sb.from('ocorrencias').insert({
+                const resourceColumnMap = {
+                    'Avião': 'aviões',
+                    'Helicóptero': 'helicópteros',
+                    'Veículo Pipa': 'veículo pipa fixo',
+                    'Veículo 4x2': 'veículo 4x2',
+                    'Veículo 4x4': 'veículo 4x4'
+                };
+
+                const insertData = {
                     up_id: data.upId,
                     tipo: data.tipo,
                     nivel: data.nivel,
-                    quantidade_selecionada: data.quantidadeSelecionada
+                };
+
+                data.resources.forEach(r => {
+                    const col = resourceColumnMap[r.item];
+                    if (col) insertData[col] = (insertData[col] || 0) + r.qty;
                 });
+
+                const { error } = await sb.from('ocorrencias').insert(insertData);
 
                 btn.disabled = false;
                 btn.textContent = 'Adicionar Ocorrências';

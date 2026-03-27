@@ -14,9 +14,9 @@ public class DijkstraTest {
         g.adicionarNoDestino(10L, 2);
 
         // r1 tem custo maior
-        g.adicionarAresta(1L, 10L, 0.8, 3);
+        g.adicionarAresta(1L, 10L, 0.8, 0.0, 3);
         // r2 tem custo menor
-        g.adicionarAresta(2L, 10L, 0.2, 3);
+        g.adicionarAresta(2L, 10L, 0.2, 0.0, 3);
 
         Dijkstra dijkstra = new Dijkstra();
         Aresta melhor = dijkstra.menorCaminho(g, 10L);
@@ -33,7 +33,7 @@ public class DijkstraTest {
         g.adicionarNoDestino(10L, 2);
 
         // aresta sem capacidade residual
-        g.adicionarAresta(1L, 10L, 0.5, 0);
+        g.adicionarAresta(1L, 10L, 0.5, 0.0, 0);
 
         Dijkstra dijkstra = new Dijkstra();
         Aresta melhor = dijkstra.menorCaminho(g, 10L);

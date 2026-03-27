@@ -93,7 +93,10 @@ public class ConstrutorGrafoHibrido {
             int disponibilidade = c.getDisponibilidade(tipoRecurso);
             for (int j = 0; j < ocorrenciasValidas.size(); j++) {
                 OcorrenciaIncendio oc = ocorrenciasValidas.get(j);
-                g.adicionarAresta(c.getId(), oc.getId() + DEST_ID_OFFSET, resultado.getCusto(i, j), disponibilidade);
+                double distKm = routing.util.Haversine.distanciaKm(
+                        c.getCentroideLatitude(), c.getCentroideLongitude(),
+                        oc.getLatitude(), oc.getLongitude());
+                g.adicionarAresta(c.getId(), oc.getId() + DEST_ID_OFFSET, resultado.getCusto(i, j), distKm, disponibilidade);
             }
         }
 

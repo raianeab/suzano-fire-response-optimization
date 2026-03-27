@@ -157,11 +157,11 @@ public class SSPTest {
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1, c2), "Aviao");
 
         // Com fluxo em bloco: C1 envia 2 de uma vez (sua capacidade),
-        // C2 complementa com 1. O representante de C1 é r1 (ID=1L),
-        // o representante de C2 é r3 (ID=3L).
+        // C2 complementa com 1. O SSP registra pelo ID do cluster (não do rastreador).
+        // C1 tem cluster ID=1L, C2 tem cluster ID=2L.
         assertEquals(3, totalAlocadoParaUP(resultado, 10L));
-        assertEquals(2, resultado.getQuantidadeAlocada(1L, 10L)); // C1 enviou 2
-        assertEquals(1, resultado.getQuantidadeAlocada(3L, 10L)); // C2 complementou 1
+        assertEquals(2, resultado.getQuantidadeAlocada(1L, 10L)); // C1 (cluster 1L) enviou 2
+        assertEquals(1, resultado.getQuantidadeAlocada(2L, 10L)); // C2 (cluster 2L) complementou 1
     }
 
     @Test

@@ -21,6 +21,12 @@ public class ArvoreBase {
     private final List<Aresta> arestasBasicas;
     private final List<Aresta> arestasNaoBasicas;
 
+    /**
+     * Cria a estrutura da árvore geradora básica para o grafo informado.
+     *
+     * @param grafo  grafo de fluxo de custo mínimo
+     * @param raizId id do nó raiz da árvore (normalmente o nó artificial)
+     */
     public ArvoreBase(Grafo grafo, long raizId) {
         this.grafo = grafo;
         this.raizId = raizId;
@@ -32,6 +38,10 @@ public class ArvoreBase {
     // Inicialização
     // -------------------------------------------------------------------------
 
+    /**
+     * Inicializa as listas de arestas básicas e não-básicas a partir do estado
+     * atual do grafo e reconstrói a estrutura pai/filho da árvore.
+     */
     public void inicializar() {
         arestasBasicas.clear();
         arestasNaoBasicas.clear();
@@ -51,6 +61,10 @@ public class ArvoreBase {
     // Cálculo de potenciais
     // -------------------------------------------------------------------------
 
+    /**
+     * Calcula os potenciais (preços duais) de todos os nós da árvore a partir
+     * da raiz usando BFS. O potencial da raiz é definido como 0.
+     */
     public void calcularPotenciais() {
         No raiz = grafo.getNoPorId(raizId);
         if (raiz == null) return;
@@ -94,6 +108,14 @@ public class ArvoreBase {
     // Pivoteamento
     // -------------------------------------------------------------------------
 
+    /**
+     * Realiza um passo de pivoteamento: envia delta unidades de fluxo no ciclo,
+     * atualiza os estados das arestas e recalcula potenciais.
+     *
+     * @param aEntrando aresta que entra na base
+     * @param aSaindo   aresta que sai da base
+     * @param delta     quantidade de fluxo a enviar no ciclo
+     */
     public void pivotar(Aresta aEntrando, Aresta aSaindo, int delta) {
         enviarFluxoCiclo(aEntrando, delta);
 
@@ -190,6 +212,10 @@ public class ArvoreBase {
     // Reconstrução da árvore
     // -------------------------------------------------------------------------
 
+    /**
+     * Reconstrói a estrutura de parentesco (pai, arestaPai, profundidade, filhoEsq, irmaoDir)
+     * de todos os nós a partir das arestas básicas usando BFS a partir da raiz.
+     */
     private void reconstruirPais() {
         for (No n : grafo.getTodosNos()) {
             n.setPai(null);
@@ -234,6 +260,12 @@ public class ArvoreBase {
     // Auxiliares de LCA
     // -------------------------------------------------------------------------
 
+    /**
+     * Retorna o caminho de um nó até a raiz da árvore.
+     *
+     * @param no nó de partida
+     * @return lista de nós do nó informado até a raiz (inclusive)
+     */
     public List<No> caminhoAteRaiz(No no) {
         List<No> caminho = new ArrayList<>();
         No atual = no;
@@ -244,6 +276,13 @@ public class ArvoreBase {
         return caminho;
     }
 
+    /**
+     * Encontra o ancestral comum mais próximo (LCA) de dois caminhos até a raiz.
+     *
+     * @param caminhoU caminho do nó U até a raiz
+     * @param caminhoV caminho do nó V até a raiz
+     * @return nó LCA, ou a raiz se não encontrado
+     */
     public No encontrarLCA(List<No> caminhoU, List<No> caminhoV) {
         Set<Long> conjU = new HashSet<>();
         for (No n : caminhoU) conjU.add(n.getId());
@@ -257,7 +296,12 @@ public class ArvoreBase {
     // Getters
     // -------------------------------------------------------------------------
 
+    /** @return lista de arestas pertencentes à árvore geradora básica */
     public List<Aresta> getArestasBasicas() { return arestasBasicas; }
+
+    /** @return lista de arestas não-básicas (LOWER ou UPPER) */
     public List<Aresta> getArestasNaoBasicas() { return arestasNaoBasicas; }
+
+    /** @return id do nó raiz da árvore */
     public long getRaizId() { return raizId; }
 }

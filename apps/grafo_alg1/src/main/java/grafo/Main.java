@@ -68,6 +68,12 @@ public class Main {
     private static final double DIST_AEREO     = 600.0;
     private static final double DIST_TERRESTRE = 400.0;
 
+    /**
+     * Ponto de entrada da aplicação. Carrega dados das planilhas, executa o DBSCAN,
+     * roda o SSP nos três cenários de carga e imprime os resultados comparativos.
+     *
+     * @param args argumentos de linha de comando (não utilizados)
+     */
     public static void main(String[] args) {
         try {
             LeitorDados leitor = new LeitorDados();
@@ -211,6 +217,14 @@ public class Main {
     // Impressão
     // -------------------------------------------------------------------------
 
+    /**
+     * Imprime no console o detalhamento das alocações realizadas para um tipo de recurso.
+     *
+     * @param resultado   resultado da alocação
+     * @param tipo        nome do tipo de recurso
+     * @param mapaNomes   mapa de rastreadorId para nome do rastreador
+     * @param mapaCodigos mapa de upId para código da unidade produtiva
+     */
     private static void imprimirAlocacoes(
             ResultadoAlocacao resultado, String tipo,
             Map<Long, String> mapaNomes, Map<Long, String> mapaCodigos) {
@@ -230,6 +244,13 @@ public class Main {
         System.out.println();
     }
 
+    /**
+     * Imprime no console o status de atendimento de cada UP (OK, PARCIAL, ALERTA).
+     *
+     * @param resultado   resultado da alocação
+     * @param tipo        nome do tipo de recurso
+     * @param mapaCodigos mapa de upId para código da unidade produtiva
+     */
     private static void imprimirStatus(
             ResultadoAlocacao resultado, String tipo,
             Map<Long, String> mapaCodigos) {
@@ -260,6 +281,15 @@ public class Main {
     // Auxiliares
     // -------------------------------------------------------------------------
 
+    /**
+     * Gera as ocorrências de incêndio para um cenário a partir dos códigos de UP.
+     * UPs não encontradas no mapa são ignoradas.
+     *
+     * @param codigos     array de códigos de unidades produtivas do cenário
+     * @param upPorCodigo mapa de código de UP para objeto UnidadeProdutiva
+     * @param random      gerador de números aleatórios (com seed fixa para reprodutibilidade)
+     * @return lista de ocorrências criadas com severidade aleatória
+     */
     private static List<OcorrenciaIncendio> gerarOcorrencias(
             String[] codigos, Map<String, UnidadeProdutiva> upPorCodigo, Random random) {
 

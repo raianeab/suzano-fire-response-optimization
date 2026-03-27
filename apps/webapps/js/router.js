@@ -13,6 +13,11 @@ const routes = {
 
 };
 
+/**
+ * Retorna o tipo do usuário autenticado armazenado no localStorage.
+ *
+ * @returns {string|null} Tipo do usuário ("gestor", "operador") ou null se não autenticado.
+ */
 function getUserType(){
     return localStorage.getItem("tipoUsuario");
 }
@@ -23,6 +28,13 @@ const gestorAllowedRoutes = [
     "sobre"
 ];
 
+/**
+ * Resolve o nome do arquivo de página HTML com base no tipo de usuário.
+ * Gestores e operadores possuem versões diferentes de certas páginas.
+ *
+ * @param {string} pageName - Nome lógico da página (ex: "dashboard", "historico").
+ * @returns {string} Nome do arquivo HTML correspondente ao usuário e página.
+ */
 function resolvePage(pageName){
 
     const userType = getUserType();
@@ -48,6 +60,13 @@ function resolvePage(pageName){
     return pageName;
 }
 
+/**
+ * Verifica se o usuário está autenticado para acessar a rota solicitada.
+ * Redireciona para login caso não esteja autenticado.
+ *
+ * @param {string} route - Chave da rota a ser verificada.
+ * @returns {boolean} true se o acesso for permitido, false caso contrário.
+ */
 function checkAuth(route){
 
     const userType = getUserType();
@@ -66,6 +85,14 @@ function checkAuth(route){
     return true;
 }
 
+/**
+ * Carrega o conteúdo HTML de uma página e o injeta no elemento principal.
+ * Verifica autenticação, aplica restrições de acesso por tipo de usuário,
+ * executa scripts embutidos na página carregada e registra navegação interna.
+ *
+ * @param {string} pageRoute - Chave da rota a ser carregada.
+ * @returns {Promise<void>}
+ */
 async function loadPage(pageRoute){
 
     if(!checkAuth(pageRoute)) return;
@@ -122,6 +149,12 @@ async function loadPage(pageRoute){
 
 }
 
+/**
+ * Atualiza o estado visual da navegação, marcando o item ativo
+ * e ocultando rotas não acessíveis ao tipo de usuário atual.
+ *
+ * @param {string} routeKey - Chave da rota atualmente ativa.
+ */
 function setActiveNav(routeKey){
 
     const userType = getUserType();
@@ -140,6 +173,12 @@ function setActiveNav(routeKey){
 
 }
 
+/**
+ * Navega para a rota especificada: atualiza o nav ativo, carrega a página
+ * e atualiza o hash da URL sem recarregar a aplicação.
+ *
+ * @param {string} routeKey - Chave da rota de destino (deve existir no mapa {@code routes}).
+ */
 function navigateTo(routeKey){
 
     const resolved = routes[routeKey] ? routeKey : 'login';
@@ -154,6 +193,11 @@ function navigateTo(routeKey){
 
 }
 
+/**
+ * Inicializa o roteador: registra os listeners de clique na navegação,
+ * determina a rota inicial com base no estado de autenticação e hash da URL,
+ * e carrega a primeira página.
+ */
 function initializeRouter(){
 
     document.querySelectorAll('.nav-item').forEach(item=>{

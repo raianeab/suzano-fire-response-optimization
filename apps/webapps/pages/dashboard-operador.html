@@ -2,8 +2,8 @@
 
     <div class="widgets-container" id="relatorio-conteudo" style="background: white; padding: 10px;">
         <style>
-            .resource-widget { max-height: 340px; min-height: 280px; overflow: hidden; }
-            .resource-widget .content-wrapper { height: 230px; max-height: 230px; overflow-y: auto; }
+            .resource-widget { max-height: 340px; min-height: 280px; overflow: hidden; display: flex; flex-direction: column; }
+            .resource-widget .content-wrapper { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
             .resource-widget .content-wrapper.chart-view {
                 display: flex;
                 align-items: center;
@@ -16,6 +16,11 @@
                 max-width: 100%;
                 min-width: 0;
             }
+            .resources-table { width: 100%; border-collapse: collapse; display: flex; flex-direction: column; }
+            .resources-table thead { display: table; width: 100%; table-layout: fixed; }
+            .resources-table tbody { display: table; width: 100%; table-layout: fixed; flex: 1; }
+            .resources-table th, .resources-table td { padding: 8px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+            .resources-table th { background: #f8f9fa; font-weight: 600; }
         </style>
         <div class="widget-row top" style="display:grid;grid-template-columns:2fr auto;grid-template-rows:auto 1fr;row-gap:6px;column-gap:15px;">
 

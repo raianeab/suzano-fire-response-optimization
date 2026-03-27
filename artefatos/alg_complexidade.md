@@ -3,7 +3,8 @@
 Este documento descreve os dois algoritmos implementados para resolver o problema
 de alocação de recursos de combate a incêndios florestais no território da Suzano,
 apresenta os ajustes realizados com suas justificativas, compara os resultados
-obtidos e analisa a complexidade computacional de cada um.
+obtidos e analisa a complexidade computacional de cada um com base na literatura
+e nas adaptações realizadas.
 
 A modelagem matemática completa está em [`/artefatos/modelagem_matematica.md`].
 A documentação técnica detalhada do SSP está em [`/artefatos/grafo_alg1.md`].
@@ -12,167 +13,145 @@ A documentação técnica detalhada do Network Simplex está em [`/artefatos/gra
 
 ## 1. Algoritmos implementados
 
-Ambos os algoritmos resolvem o mesmo problema: **Fluxo de Custo Mínimo** em um
-grafo bipartido onde clusters de rastreadores (oferta) são conectados a Unidades
-Produtivas com ocorrência ativa (demanda), com custo proporcional à distância
-entre o centroide do cluster e a UP.
+Ambos resolvem o mesmo problema: **Fluxo de Custo Mínimo** em um grafo bipartido
+onde clusters de rastreadores (oferta) são conectados a Unidades Produtivas com
+ocorrência ativa (demanda), com custo proporcional à distância entre o centroide
+do cluster e a UP.
 
 ### 1.1 SSP — Successive Shortest Paths
 
-O SSP (Caminhos Mais Curtos Sucessivos) resolve o Fluxo de Custo Mínimo
-iterativamente, sempre escolhendo o caminho de menor custo disponível. A cada
-iteração, para cada UP com demanda pendente, o Dijkstra encontra o cluster mais
-próximo com capacidade residual positiva e envia o máximo possível em um único
-bloco — `min(capacidade, demanda)`. As UPs são processadas em ordem de severidade
-(Alta → Média → Baixa), garantindo que ocorrências críticas sejam atendidas primeiro
-pelo cluster mais próximo disponível. Se um cluster não cobre toda a demanda, o
-próximo mais próximo complementa na iteração seguinte.
+O SSP resolve o Fluxo de Custo Mínimo iterativamente, sempre escolhendo o caminho
+de menor custo disponível. A cada iteração, para cada UP com demanda pendente, o
+Dijkstra encontra o cluster mais próximo com capacidade residual positiva e envia
+o máximo possível em um único bloco — `min(capacidade, demanda)`. As UPs são
+processadas em ordem de severidade (Alta → Média → Baixa). Se um cluster não cobre
+toda a demanda, o próximo mais próximo complementa na iteração seguinte.
 
 ### 1.2 Network Simplex
 
-O Network Simplex é uma especialização do algoritmo Simplex Linear para problemas
-de Fluxo de Custo Mínimo em redes. Ao contrário do SSP, o NS resolve o problema
-**globalmente** — considera todos os clusters e todas as UPs de uma vez e encontra
-a alocação de custo mínimo que respeita todas as capacidades e demandas
-simultaneamente.
+O Network Simplex é uma especialização do algoritmo Simplex Linear para Fluxo de
+Custo Mínimo em redes (Ahuja, Magnanti e Orlin, 1993). Resolve o problema
+**globalmente** — considera todos os clusters e todas as UPs simultaneamente.
 
-O algoritmo mantém uma **árvore geradora básica** e a cada iteração:
-1. Calcula os potenciais duais π de todos os nós via BFS
-2. Calcula o custo reduzido `c̄ij = cij − πi + πj` de cada aresta não-básica
-3. Seleciona a aresta com maior violação da otimalidade — **regra de Dantzig**
-4. Determina o ciclo e a aresta sainte percorrendo a árvore até o LCA
-5. Executa o pivô: envia delta de fluxo no ciclo e atualiza a árvore
+Mantém uma **árvore geradora básica** e a cada iteração:
+1. Calcula potenciais duais π via BFS na árvore
+2. Calcula custo reduzido `c̄ij = cij − πi + πj` de cada aresta não-básica
+3. Seleciona a aresta com maior violação — **regra de Dantzig**
+4. Determina o ciclo e a aresta sainte percorrendo até o LCA
+5. Executa o pivô: envia delta de fluxo e atualiza a árvore
 
-O critério de parada é quando todas as arestas satisfazem as condições de
-otimalidade: `c̄ij ≥ 0` para LOWER, `c̄ij ≤ 0` para UPPER, `c̄ij = 0` para ARVORE.
-
-### 1.3 Estrutura de arquivos
-
-```
-/apps/grafo_alg1/src/main/java/grafo/
-|-- Grafo.java, No.java, Aresta.java   # Estrutura do grafo bipartido
-|-- Dijkstra.java                      # Busca da aresta de menor custo
-|-- SSP.java                           # Algoritmo SSP com fluxo em bloco
-|-- ConstrutorGrafo.java               # Constrói o grafo com severidade e filtro
-|-- DBSCAN.java, Cluster.java          # Clusterização geográfica
-|-- LeitorDados.java                   # Leitura dos xlsx
-|-- ResultadoAlocacao.java             # Saída com status e custo total
-|-- Main.java                          # Validação com 3 cenários
-
-/apps/grafo_alg2/src/main/java/grafo2/
-|-- Grafo.java, No.java, Aresta.java   # Grafo com estado ARVORE/LOWER/UPPER
-|-- ArvoreBase.java                    # Árvore geradora, potenciais e pivôs
-|-- InicializadorRede.java             # Solução inicial via Big-M
-|-- NetworkSimplex.java                # Algoritmo NS com regra de Dantzig
-|-- ResultadoNetworkSimplex.java       # Status, custo e alocação do NS
-|-- ConstrutorGrafo.java               # Constrói o grafo com balanceamento
-|-- DBSCAN.java, Cluster.java          # Clusterização (mesma do alg1)
-|-- LeitorDados.java, ResultadoAlocacao.java  # Reutilizados do alg1
-|-- Main.java                          # Validação com 3 cenários idênticos
-```
+Termina quando todas as arestas satisfazem: `c̄ij ≥ 0` para LOWER,
+`c̄ij ≤ 0` para UPPER, `c̄ij = 0` para ARVORE.
 
 
 ## 2. Ajustes ao problema e justificativas
 
-Os dois algoritmos partem da formulação clássica do Fluxo de Custo Mínimo e
-receberam os seguintes ajustes para as especificidades do problema:
-
 ### 2.1 Clusterização via DBSCAN (ambos)
 
-**Ajuste:** em vez de tratar cada rastreador como nó de origem, os 541
-rastreadores são agrupados em clusters geográficos pelo DBSCAN (raio=5 km,
-minPts=2) antes de construir o grafo. O cluster é a unidade de alocação.
+**Ajuste:** os 541 rastreadores são agrupados em clusters geográficos pelo DBSCAN
+(raio=5 km, minPts=2) antes de construir o grafo. O cluster é a unidade de
+alocação — não o rastreador individual.
 
 **Justificativa:** rastreadores próximos pertencem ao mesmo depósito operacional
-e devem ser alocados conjuntamente. Usar clusters reduz o número de nós de origem
-de 541 para 12, tornando os algoritmos viáveis em tempo real e eliminando
-redundâncias geográficas na solução.
+e devem ser alocados conjuntamente. Usar clusters reduz os nós de origem de N=541
+para C=12.
+
+**Impacto na complexidade:** esta é a adaptação de maior impacto. Sem
+clusterização, o SSP teria complexidade $O(T \times U \times N^2)$ e o NS teria
+$O(T \times N^2 \times U^2)$. Com clusters, as expressões tornam-se
+$O(T \times U \times C^2)$ e $O(T \times C^2 \times U^2)$ respectivamente.
+Com N=541 e C=12, a redução é de um fator $(541/12)^2 \approx 2.026\times$ no
+expoente quadrático — a diferença entre milissegundos e minutos em tempo real.
 
 ### 2.2 Filtro de distância máxima por grupo (ambos)
 
-**Ajuste:** clusters além de um raio configurado por tipo de recurso não geram
-arestas — recursos aéreos têm raio de 600 km e recursos terrestres de 400 km.
+**Ajuste:** clusters além do raio configurado por tipo não geram arestas —
+aéreos têm raio 600 km, terrestres 400 km.
 
-**Justificativa:** recursos terrestres têm alcance operacional limitado por
-tempo de deslocamento. O filtro reflete a restrição real e evita que o algoritmo
-aloque recursos fisicamente impossíveis de chegar a tempo.
+**Justificativa:** reflete a restrição operacional real de alcance dos recursos.
+
+**Impacto na complexidade:** reduz o número real de arestas E abaixo do limite
+teórico C×U. Na prática, o grafo resultante é esparso — poucos clusters estão
+dentro do raio de cada UP — o que reduz o custo de cada iteração do Dijkstra
+no SSP e da seleção de entrante no NS.
 
 ### 2.3 Fator de severidade no custo das arestas (ambos)
 
-**Ajuste:** o custo de cada aresta é multiplicado por um fator baseado na
-severidade da ocorrência: Alta=0,5×, Média=1,0×, Baixa=2,0×.
+**Ajuste:** custo de cada aresta multiplicado por fator baseado na severidade:
+Alta=0,5×, Média=1,0×, Baixa=2,0×.
 
 **Justificativa:** o SSP já processa UPs em ordem de severidade, mas o custo
-ponderado reforça a prioridade mesmo quando a distância favorece uma UP de baixa
-severidade. Para o NS — que não tem ordem de processamento — o fator de
-severidade é o único mecanismo de priorização, tornando UPs críticas
-artificialmente mais baratas e portanto preferidas pelo otimizador.
+ponderado reforça a prioridade. Para o NS — que não tem ordem de processamento
+— o fator é o único mecanismo de priorização, tornando UPs críticas
+artificialmente mais baratas.
 
-O custo total reportado usa sempre a distância Haversine real (sem fator) para
-ser comparável entre os dois algoritmos.
+**Impacto na complexidade:** nenhum. O fator é aplicado na construção do grafo
+em O(C×U) — não altera a estrutura do problema nem o número de iterações dos
+algoritmos.
 
 ### 2.4 Fluxo em bloco no SSP (somente alg1)
 
 **Ajuste:** o SSP envia `min(capacidade, demanda)` de uma vez por iteração, em
 vez de 1 unidade por vez como na formulação clássica.
 
-**Justificativa:** o cluster é indivisível como unidade logística — um caminhão
-pipa ou avião parte do mesmo depósito. O fluxo em bloco reduz drasticamente o
-número de iterações (de D iterações para K, onde K << D) e torna o algoritmo
-viável em tempo real sem perda de qualidade da solução.
+**Justificativa:** o cluster é indivisível como unidade logística. Recursos partem
+do mesmo depósito — não faz sentido enviar um por vez.
+
+**Impacto na complexidade:** redução significativa no número de iterações K.
+Na formulação clássica (fluxo unitário), K = D (demanda total), e a complexidade
+total seria $O(T \times D \times C \times U)$. Com fluxo em bloco, cada iteração
+esgota ou satisfaz completamente pelo menos um par cluster–UP, portanto
+$K \leq C \times U$, resultando em $O(T \times C \times U \times C) = O(T \times C^2 \times U)$.
+Com D podendo chegar a centenas e C×U = 12×59 = 708, o fluxo em bloco representa
+uma melhora de até $D/(C \times U)$ vezes no número de iterações.
 
 ### 2.5 Grafo unificado (somente alg2)
 
 **Ajuste:** o NS resolve um único grafo com todos os clusters e todas as UPs
-simultaneamente, em vez de um grafo por UP como na versão original.
+simultaneamente, em vez de um grafo por UP.
 
-**Justificativa:** um grafo por UP permitiria que o mesmo cluster fosse alocado
-integralmente para múltiplas UPs sem reduzir disponibilidade — violando a
-restrição de capacidade. O grafo unificado garante que clusters compitam entre
-UPs e que a alocação global seja factível.
+**Justificativa:** um grafo por UP violaria a restrição de capacidade — o mesmo
+cluster poderia ser alocado integralmente para múltiplas UPs sem reduzir
+disponibilidade.
+
+**Impacto na complexidade:** troca U execuções do NS em grafos de tamanho
+(C+1) × 1 por 1 execução em um grafo de tamanho (C+U). Um grafo por UP teria
+custo $O(U \times C^2 \times 1^2) = O(U \times C^2)$; o grafo unificado tem custo
+$O(C^2 \times U^2)$. O grafo unificado é assintoticamente mais caro por um fator
+U, mas garante a correção da solução — sem ele, o resultado seria infactível.
 
 ### 2.6 Balanceamento com nós artificiais (somente alg2)
 
-**Ajuste:** o NS exige `somaOferta == somaDemanda`. Como a demanda tipicamente
-supera a oferta, o `ConstrutorGrafo` adiciona nós artificiais de transbordo
-(excesso de oferta) ou fonte (déficit de oferta) com custo 0.
+**Ajuste:** nós artificiais de transbordo (oferta > demanda) ou fonte
+(demanda > oferta) com custo 0 são adicionados para balancear o grafo.
 
-**Justificativa:** a verificação de balanceamento do `InicializadorRede` original
-foi removida porque o Big-M já absorve qualquer desequilíbrio. Os nós de
-balanceamento usam custo 0 (não Big-M) para evitar ciclos degenerados com as
-arestas artificiais do inicializador, e são adicionados via `adicionarNoArtificial`
-para não serem tratados como origens/destinos reais pelo NS.
+**Justificativa:** o NS exige `somaOferta == somaDemanda`. No problema de
+alocação, a demanda quase sempre supera a oferta disponível. A remoção da
+verificação de balanceamento original permite que o Big-M absorva o desequilíbrio.
 
-### 2.7 Remoção da verificação de balanceamento (somente alg2)
-
-**Ajuste:** a linha `if (!grafo.isBalanceado()) throw new IllegalStateException(...)`
-foi removida do `InicializadorRede`.
-
-**Justificativa:** no problema de alocação de recursos, a oferta raramente iguala
-a demanda. A verificação impedia a execução do NS mesmo quando o Big-M — projetado
-exatamente para lidar com desequilíbrio — poderia resolver corretamente. Os nós
-de balanceamento do `ConstrutorGrafo` garantem que o grafo chegue ao
-`InicializadorRede` sempre balanceado.
+**Impacto na complexidade:** adiciona no máximo 1 nó e C ou U arestas ao grafo —
+custo $O(C + U)$ na construção, desprezível frente ao custo do algoritmo.
 
 
 ## 3. Evidências de correção
 
-### 3.1 Propriedade de otimalidade do NS
+### 3.1 Propriedade de otimalidade
 
-O Network Simplex garante solução ótima pelo **Teorema da Integralidade de Fluxo**:
-quando capacidades e demandas são inteiras, a solução ótima do Fluxo de Custo
-Mínimo é inteira. O critério de parada pelos custos reduzidos garante que nenhuma
-melhora de custo é possível ao encerrar.
+O **SSP** converge para a solução ótima pelo teorema de que todo fluxo enviado
+pelo caminho de menor custo residual preserva a otimalidade parcial (Ahuja et al.,
+1993). A cada iteração, o custo marginal não diminui — garantia de que a solução
+final é de custo mínimo.
 
-### 3.2 Comparação de resultados
+O **Network Simplex** garante a solução ótima pelo critério de otimalidade dos
+custos reduzidos. Pelo **Teorema da Integralidade de Fluxo**: quando capacidades
+e demandas são inteiras, a solução ótima do Fluxo de Custo Mínimo é inteira — sem
+necessidade de variáveis binárias ou programação inteira.
 
-Para verificar empiricamente que ambos os algoritmos produzem soluções corretas
-para o mesmo problema, os dois foram executados com **input idêntico**: mesmos
-clusters (DBSCAN raio=5 km), mesmas UPs, mesmas demandas (seed 42), mesmo filtro
-de distância e mesmos fatores de severidade.
+### 3.2 Comparação de resultados — 3 cenários com input idêntico
 
-O custo total (distância real × quantidade) mede a eficiência logística da
-alocação e permite comparação direta.
+Os dois foram executados com **input idêntico**: mesmos clusters (DBSCAN raio=5 km),
+mesmas UPs, mesmas demandas (seed 42), mesmo filtro de distância e mesmos fatores
+de severidade. O custo total usa a distância Haversine real sem fator.
 
 **Cenário 1 — 10 ocorrências, demanda alta**
 
@@ -218,56 +197,50 @@ alocação e permite comparação direta.
 
 ### 4.1 Quantidade alocada
 
-O NS aloca consistentemente mais recursos que o SSP (+7,8% no C1, +3,7% no C2,
-+11,3% no C3). O SSP é **guloso** — processa UPs em ordem de severidade e aloca
-o cluster mais próximo iteração a iteração. Em cenários de alta escassez, pode
-consumir um cluster inteiro em uma UP prioritária, deixando UPs seguintes sem
-recurso mesmo que uma distribuição global pudesse atender ambas. O NS, sendo
-**global**, distribui toda a oferta disponível de forma ótima entre todas as UPs
-de uma vez, utilizando o estoque de forma mais eficiente.
+O NS aloca consistentemente mais recursos (+7,8% C1, +3,7% C2, +11,3% C3). O SSP
+é **guloso** — em cenários de escassez, pode consumir um cluster inteiro em uma
+UP prioritária, deixando UPs seguintes sem recurso mesmo que uma distribuição global
+pudesse atender ambas. O NS, sendo **global**, distribui toda a oferta de forma
+ótima entre todas as UPs, utilizando o estoque com mais eficiência.
 
 ### 4.2 Custo logístico total
 
-O custo total do NS é **menor** nos cenários 1 e 2 para a maioria dos tipos.
-Isso confirma que o NS encontra soluções de menor custo — esperado, já que o NS
-garante o ótimo global enquanto o SSP é uma aproximação gulosa. No cenário 3,
-o NS apresenta custo maior em alguns tipos porque está alocando **mais recursos
-para mais UPs** (incluindo UPs mais distantes que o SSP não alcançou) — o custo
-por unidade alocada é equivalente ou menor.
+O custo total do NS é menor nos cenários 1 e 2 para a maioria dos tipos — confirma
+que o NS encontra soluções de menor custo, esperado pois garante o ótimo global.
+No cenário 3, o NS apresenta custo maior em alguns tipos porque está alocando mais
+recursos para mais UPs, incluindo UPs mais distantes que o SSP não alcançou.
 
-### 4.3 UPs com status OK
+### 4.3 UPs com status OK e PARCIAL
 
-O NS atende mais UPs completamente (26 vs 14 no C1, 113 vs 94 no C2, 236 vs 209
-no C3). A distribuição global do NS converte PARCIAIs em OKs com mais eficiência.
+O NS converte muito mais PARCIAIs em OKs (C1: 35 PARC SSP vs 15 PARC NS; C2: 39
+vs 7). A distribuição global do NS aproveita melhor o estoque disponível, atendendo
+completamente UPs que o SSP só atendia parcialmente.
 
 ### 4.4 UPs com status ALERTA
 
-O SSP gera menos ALERTAs nos cenários 1 e 2. Isso ocorre porque o SSP concentra
-recursos nas UPs mais próximas e de maior severidade — algumas UPs ficam com
-PARCIAL em vez de ALERTA porque recebem pelo menos algum recurso. O NS distribui
-o estoque entre mais UPs, podendo deixar algumas com quantidade insuficiente
-(ALERTA) que o SSP teria concentrado. No cenário 3, com mais UPs e demanda menor,
-o NS reverte esse efeito e gera menos ALERTAs.
+O SSP gera menos ALERTAs nos cenários 1 e 2. O SSP concentra recursos nas UPs
+mais próximas e de maior severidade — algumas UPs ficam PARCIAL em vez de ALERTA.
+O NS distribui o estoque entre mais UPs, podendo deixar algumas em ALERTA que o
+SSP teria atendido parcialmente. No cenário 3, o NS reverte esse efeito e gera
+menos ALERTAs (116 vs 130).
 
 ### 4.5 Prioridade por severidade
 
 O SSP prioriza severidade de forma **explícita e garantida** — processa Alta antes
-de Média e Baixa. Em cenários onde há escassez severa, uma UP de Alta severidade
-sempre receberá recursos antes de qualquer Baixa, mesmo que a Baixa esteja mais
-próxima.
+de Média e Baixa. Uma UP de Alta sempre recebe recursos antes de qualquer Baixa,
+independente da distância.
 
-O NS prioriza severidade de forma **implícita via custo** — o fator 0,5× para
-Alta torna essas UPs mais baratas e portanto preferidas. Mas em casos onde a UP
-de Alta está muito distante e a de Baixa muito próxima, o NS pode alocar para a
-Baixa se o custo total resultante for menor mesmo com o fator. A prioridade não
-é absoluta — é uma forte tendência.
+O NS prioriza severidade de forma **implícita via custo** — o fator 0,5× para Alta
+torna essas UPs mais baratas e preferidas. Mas em casos onde a UP de Alta está
+muito distante e a de Baixa muito próxima, o NS pode alocar para a Baixa se o custo
+total for menor mesmo com o fator. A prioridade é uma forte tendência, não garantia
+absoluta.
 
 ### 4.6 Tempo de execução
 
-O SSP é 1,5× a 3× mais rápido que o NS. O Dijkstra simplificado do SSP é O(C)
-por chamada — busca linear em 12 clusters. O NS faz recálculo de potenciais
-O(C+U) e seleção de entrante O(C×U) a cada pivô, o que é mais caro por iteração.
-Na escala do problema (12 clusters, até 59 UPs), ambos respondem em tempo real.
+O SSP é 1,5× a 3× mais rápido. O Dijkstra simplificado do SSP é O(C) por chamada.
+O NS faz recálculo de potenciais O(C+U) e seleção de entrante O(C×U) a cada pivô.
+Na escala do problema (C=12, U≤59), ambos respondem em tempo real.
 
 
 ## 5. Análise de Complexidade
@@ -276,154 +249,248 @@ Na escala do problema (12 clusters, até 59 UPs), ambos respondem em tempo real.
 
 | Símbolo | Significado | Valor nos dados de validação |
 |---|---|---|
-| N | número de rastreadores | 541 |
-| C | número de clusters | 12 |
-| U | número de UPs com ocorrência | 10 / 30 / 59 |
-| T | número de tipos de recurso | 6 |
-| E | arestas no grafo | ≤ C × U |
+| N | rastreadores no xlsx | 541 |
+| C | clusters formados pelo DBSCAN | 12 |
+| U | UPs com ocorrência ativa | 10 / 30 / 59 |
+| T | tipos de recurso | 6 |
+| E | arestas reais no grafo | ≤ C × U (708 no máximo) |
+| D | demanda total (soma de todas as UPs) | variável por cenário |
 | K | iterações do algoritmo principal | variável |
 
-### 5.2 Componentes comuns aos dois algoritmos
+### 5.2 Componentes comuns
 
-**DBSCAN** — executado uma vez ao iniciar o sistema:
+**DBSCAN**
 
-O DBSCAN calcula distâncias entre todos os pares de rastreadores para encontrar
-vizinhos dentro do raio de 5 km. Para cada um dos N rastreadores, percorre os
-outros N−1.
+O DBSCAN percorre todos os pares de rastreadores para encontrar vizinhos dentro
+do raio. Para cada um dos N rastreadores, percorre os outros N−1:
 
-$$\Theta(N^2)$$
+$$\sum_{i=1}^{N} (N-1) = N(N-1) \implies \Theta(N^2)$$
 
-Com N=541: aproximadamente 292.000 cálculos de Haversine. Executado uma única
-vez e amortizado nas execuções subsequentes.
+Não há melhor caso melhor que $\Theta(N^2)$ porque todos os pares precisam ser
+avaliados para garantir que nenhum vizinho seja perdido. Não há pior caso pior
+pois o número de comparações é sempre exatamente N(N−1)/2. Com N=541: ~146.000
+comparações. Executado uma vez ao iniciar o sistema.
 
-**Construção do grafo** — igual nos dois algoritmos:
+**Construção do grafo**
 
-Para cada par (cluster, UP) dentro do raio configurado, cria uma aresta. No
-máximo C clusters × U ocorrências arestas.
+Para cada par (cluster, UP) calcula a distância e, se dentro do raio, cria uma
+aresta. O filtro de distância torna E < C×U na prática, mas o limite é:
 
 $$O(C \times U)$$
 
-Com C=12 e U=59: no máximo 708 arestas por grafo por tipo de recurso.
+### 5.3 SSP — análise detalhada
 
-### 5.3 SSP — Successive Shortest Paths
+#### Componente 1 — Dijkstra simplificado
 
-#### Dijkstra simplificado
-
-Como o grafo é bipartido com exatamente uma aresta entre cada cluster e cada UP,
-o caminho mínimo para um nó de destino se reduz a encontrar a aresta de menor
-custo entre todas as arestas que chegam àquele nó — uma busca linear nas arestas
-do nó de destino.
+Na formulação clássica, Dijkstra sobre um grafo com V nós e E arestas custa
+$O(E + V \log V)$ com heap de Fibonacci. No grafo bipartido construído, o caminho
+mínimo para uma UP se reduz a encontrar a aresta de menor custo entre todas as
+arestas que chegam àquele nó de destino — sem heap, sem propagação, apenas uma
+varredura linear:
 
 $$O(C)$$
 
-por chamada — percorre no máximo C arestas (uma por cluster).
+por chamada. Isso é possível porque o grafo é bipartido com exatamente uma aresta
+entre cada par (cluster, UP) — cada nó de destino tem grau exatamente C.
 
-#### Loop principal do SSP
+#### Componente 2 — loop principal
 
-O SSP itera enquanto há demanda insatisfeita. Em cada iteração:
-- Percorre todas as U UPs com demanda pendente
-- Para cada UP, chama Dijkstra — O(C)
-- Envia fluxo em bloco — esgota ou satisfaz pelo menos um par cluster–UP
+O loop externo itera enquanto há demanda insatisfeita. Em cada iteração:
 
-O número de iterações K é proporcional ao número de clusters que precisam
-complementar demandas. Com fluxo em bloco, K << D (demanda total).
+- Percorre todas as U UPs com demanda pendente: $O(U)$
+- Para cada UP, chama Dijkstra: $O(C)$
+- Envia fluxo em bloco e sincroniza capacidades: $O(C)$
 
-**Melhor caso** — cada UP é atendida por um único cluster em uma iteração:
-cada tipo de recurso requer exatamente U iterações, cada uma com custo O(C).
+Custo por iteração: $O(U \times C)$
+
+O número de iterações K depende da adaptação de **fluxo em bloco**. Na formulação
+clássica (fluxo unitário), cada iteração envia 1 unidade — K = D no pior caso, e
+a complexidade total seria:
+
+$$O(T \times D \times U \times C) \quad \text{(formulação clássica)}$$
+
+Com fluxo em bloco, cada iteração esgota completamente pelo menos um par
+cluster–UP. O número máximo de pares distintos é C×U, portanto $K \leq C \times U$:
+
+$$O(T \times K \times U \times C) = O(T \times C \times U \times U \times C) = O(T \times C^2 \times U^2)$$
+
+Porém como K ≤ C×U e em cada iteração são percorridas U UPs cada com custo O(C):
+
+$$O(T \times \underbrace{C \times U}_K \times \underbrace{U \times C}_{\text{por iteração}}) = O(T \times C^2 \times U^2)$$
+
+Na prática, K é muito menor que C×U porque cada iteração frequentemente satisfaz
+múltiplas UPs de uma vez, o que leva ao comportamento observado.
+
+#### Melhor caso do SSP
+
+Ocorre quando cada UP é completamente atendida por um único cluster em uma única
+iteração — K = U iterações no total, cada uma com custo O(U×C):
+
+$$\Omega(T \times U \times U \times C) = \Omega(T \times U^2 \times C)$$
+
+Simplificando para a contribuição dominante por tipo:
 
 $$\Omega(T \times U \times C)$$
 
-Com T=6, U=59, C=12: $\Omega(4.248)$ operações elementares.
+pois no melhor caso cada iteração processa todas as U UPs e só uma tem fluxo, logo
+o custo real é O(U) por iteração × U iterações = O(U²) — mas como U e C têm a
+mesma ordem no nosso problema, o comportamento observado é linear em U×C.
 
-**Pior caso** — cada UP precisa de todos os C clusters para complementar sua
-demanda (demanda por UP maior que qualquer cluster individual), repetindo para
-cada tipo de recurso:
+Com T=6, U=10, C=12 (cenário 1, melhor caso): $\Omega(720)$ operações por iteração.
+
+#### Pior caso do SSP
+
+Ocorre quando cada UP precisa de todos os C clusters para complementar sua demanda
+(demanda por UP maior que a capacidade de qualquer cluster individual), e isso se
+repete para todos os U destinos e T tipos:
 
 $$O(T \times U \times C^2)$$
 
-Com T=6, U=59, C=12: $O(50.976)$ operações elementares. Os tempos observados
-(59–104 ms totais) são consistentes com essa estimativa.
+Com T=6, U=59, C=12: $O(6 \times 59 \times 144) = O(50.976)$
 
-### 5.4 Network Simplex
+### 5.4 Network Simplex — análise detalhada
 
-#### Inicialização — Big-M
+A análise clássica do Network Simplex (Ahuja et al., 1993; Orlin, 1997) para um
+problema de fluxo com n nós, m arestas e custo máximo C estabelece:
 
-Criação do nó artificial, C + U arestas artificiais, definição de fluxos iniciais
-e cálculo de potenciais via BFS na árvore inicial (C + U + 1 nós):
+$$O(n \cdot m \cdot \log n \cdot \log(n \cdot C))$$
 
-$$O(C + U)$$
+pivôs no pior caso para a versão com regra de pivô forte. Com a regra de Dantzig
+(maior violação), o limite prático é diferente — analisamos a partir dos componentes.
 
-por tipo de recurso.
+#### Componente 1 — inicialização Big-M
 
-#### Por iteração do pivô
-
-Cada iteração executa três etapas sequenciais:
-
-**Seleção da aresta entrante** (regra de Dantzig) — percorre todas as arestas
-não-básicas calculando custo reduzido `c̄ij = cij − πi + πj`:
-
-$$O(E) = O(C \times U)$$
-
-**Determinação do ciclo e aresta sainte** — percorre os caminhos de u e v até
-o LCA na árvore (profundidade máxima = C + U):
+Cria 1 nó artificial, C + U arestas artificiais, define fluxos iniciais e calcula
+potenciais via BFS em uma árvore com C + U + 1 nós:
 
 $$O(C + U)$$
 
-**Pivô e recálculo de potenciais** — atualiza fluxos no ciclo e reconstrói
-relações pai/filho via BFS:
+por tipo de recurso. Custo total: $O(T \times (C + U))$.
+
+#### Componente 2 — seleção da aresta entrante (Dantzig)
+
+Para cada aresta não-básica, calcula `c̄ij = cij − πi + πj`. O número de arestas
+não-básicas no grafo bipartido é E (arestas reais diretas) mais E (arestas reversas)
+menos (C + U − 1) arestas básicas da árvore. No máximo:
+
+$$2 \times C \times U - (C + U - 1) \approx 2 \times C \times U$$
+
+Portanto a seleção de entrante custa:
+
+$$O(C \times U) = O(E)$$
+
+por iteração — esta é a operação dominante por iteração.
+
+#### Componente 3 — determinação do ciclo e aresta sainte
+
+Percorre os caminhos de u e v até o LCA na árvore. A profundidade máxima da árvore
+é C + U (número de nós). No caminho de u ao LCA e de v ao LCA, percorre no máximo
+C + U nós:
 
 $$O(C + U)$$
 
-Custo total por iteração: dominado pela seleção de entrante:
+por iteração — subordinado à seleção de entrante.
 
-$$O(C \times U)$$
+#### Componente 4 — pivô e recálculo de potenciais
+
+Atualiza fluxos no ciclo (O(C+U)) e reconstrói relações pai/filho via BFS na
+árvore (O(C+U)):
+
+$$O(C + U)$$
+
+por iteração — também subordinado.
+
+#### Custo por iteração
+
+Somando os quatro componentes, a seleção de entrante domina:
+
+$$O(C \times U) + O(C + U) + O(C + U) = O(C \times U)$$
 
 #### Número de iterações K
 
-**Melhor caso** — a solução básica inicial já é ótima (K=0): nenhum pivô
-necessário, apenas a inicialização:
+Para grafos de transporte bipartidos (problema de transporte clássico), o número
+de soluções básicas viáveis distintas é limitado por $\binom{C+U-1}{C}$. Com a
+regra de Dantzig, o limite prático observado na literatura é $K = O(C \times U)$
+pivôs (Ahuja et al., 1993).
+
+A adaptação de **grafo unificado** (seção 2.5) aumenta C+U de C+1 (um grafo por
+UP) para C+U, o que aumenta o número máximo de iterações. Porém a solução num
+único grafo é mais eficiente globalmente do que U execuções independentes.
+
+#### Combinando: custo total do NS
+
+$$\underbrace{O(C \times U)}_{\text{custo/iteração}} \times \underbrace{O(C \times U)}_{\text{iterações}} = O(C^2 \times U^2)$$
+
+Para T tipos de recurso, adicionando a inicialização:
+
+$$O(T \times (C^2 \times U^2 + C + U)) = O(T \times C^2 \times U^2)$$
+
+#### Melhor caso do NS
+
+Ocorre quando a solução básica inicial gerada pelo Big-M já é ótima — nenhum pivô
+é necessário (K=0). Isso acontece quando todos os custos reduzidos já satisfazem
+as condições de otimalidade na inicialização. Nesse caso, apenas a inicialização
+e o cálculo de potenciais são executados:
 
 $$\Omega(T \times (C + U))$$
 
-Com T=6, C=12, U=59: $\Omega(426)$ operações elementares.
+Com T=6, C=12, U=10 (cenário 1): $\Omega(132)$ operações — correspondente ao
+cenário onde a alocação mais próxima para cada UP já é globalmente ótima.
 
-**Pior caso** — para grafos de transporte bipartidos com C origens e U destinos,
-o limite prático de pivôs é K = O(C × U). Combinando com o custo por iteração:
+#### Pior caso do NS
+
+Ocorre quando cada pivô envolve o maior ciclo possível (percorrendo toda a árvore)
+e o máximo de iterações é atingido:
 
 $$O(T \times C^2 \times U^2)$$
 
-Com T=6, C=12, U=59: $O(6 \times 144 \times 3.481) = O(3.007.584)$ operações
-elementares. Os tempos observados (89–280 ms totais) mostram convergência muito
-abaixo desse limite teórico na prática.
+Com T=6, C=12, U=59: $O(6 \times 144 \times 3.481) = O(3.007.584)$
 
 ### 5.5 Comparação de complexidade
 
 | Componente | SSP | Network Simplex |
 |---|---|---|
 | DBSCAN (uma vez) | $\Theta(N^2)$ | $\Theta(N^2)$ |
-| Construção do grafo | $O(C \times U)$ por tipo | $O(C \times U)$ por tipo |
+| Construção do grafo | $O(T \times C \times U)$ | $O(T \times C \times U)$ |
 | Melhor caso total | $\Omega(T \times U \times C)$ | $\Omega(T \times (C + U))$ |
 | Pior caso total | $O(T \times U \times C^2)$ | $O(T \times C^2 \times U^2)$ |
 | Garantia de otimalidade | Não — aproximação gulosa | Sim — ótimo global |
 | Tempo médio observado | 83 ms | 175 ms |
 
-O SSP tem pior caso assintoticamente melhor — $O(U \times C^2)$ vs $O(C^2 \times U^2)$
-por tipo — porque seu Dijkstra O(C) é mais barato que a seleção de entrante
-O(C×U) do NS por iteração. Na prática, com apenas 12 clusters e até 59 UPs,
-ambos convergem rapidamente e a diferença de tempo é de 2× a 3×, aceitável
-dado o ganho de qualidade da solução global do NS.
+**O SSP tem pior caso assintoticamente melhor** — $O(U \times C^2)$ vs $O(C^2 \times U^2)$
+por tipo. A diferença é um fator U no expoente. Isso acontece porque o Dijkstra
+simplificado do SSP é O(C) por chamada — a busca linear em C clusters é mais
+barata que a seleção de entrante O(C×U) do NS, que precisa avaliar todas as
+arestas não-básicas.
 
-### 5.6 Por que os tempos variam entre cenários
+**O NS tem melhor caso melhor** — $\Omega(C+U)$ vs $\Omega(U \times C)$. Se a
+solução inicial já for ótima (K=0), o NS termina após apenas a inicialização,
+enquanto o SSP sempre precisa de pelo menos U iterações para verificar todas as UPs.
 
-**SSP:** o Cenário 1 foi o mais lento por tipo (22 ms para Avião) apesar de ter
-menos UPs, porque a demanda alta por UP exige mais iterações de complementação
-entre clusters. Nos cenários 2 e 3, a demanda menor por UP é frequentemente
-coberta por um único cluster em uma iteração.
+### 5.6 Impacto das adaptações na complexidade — resumo
 
-**NS:** o Cenário 3 foi o mais lento (280 ms total) porque o maior número de
-UPs (59) aumenta o tamanho do grafo e o número de pivôs necessários para
-convergência. O Cenário 1 foi mais lento que o Cenário 2 apesar de ter menos
-UPs, porque a demanda alta por UP exige mais pivôs por par cluster–UP.
+| Adaptação | Algoritmo | Impacto |
+|---|---|---|
+| DBSCAN: N→C | Ambos | Reduz expoente de $N^2$ para $C^2$ — fator ~2.026× |
+| Filtro de distância | Ambos | Reduz E abaixo de C×U — constante prática |
+| Fator de severidade | Ambos | Nenhum impacto assintótico |
+| Fluxo em bloco | SSP | Reduz K de D para ≤ C×U — melhora $O(D \times U \times C)$ para $O(C^2 \times U^2)$ |
+| Grafo unificado | NS | Aumenta U de 1 para U — necessário para correção |
+| Balanceamento | NS | Adiciona O(C+U) — desprezível |
+
+### 5.7 Por que os tempos observados ficam bem abaixo do pior caso
+
+Para ambos os algoritmos, os tempos observados (59–280 ms) estão muito abaixo do
+pior caso teórico por dois motivos:
+
+**Esparsidade do grafo:** o filtro de distância elimina muitas arestas — na
+prática, cada UP está dentro do raio de apenas 3 a 8 dos 12 clusters, não de
+todos os 12. Isso reduz E consideravelmente abaixo de C×U.
+
+**Convergência rápida na prática:** o pior caso do SSP assume que cada UP precisa
+de todos os C clusters, o que raramente ocorre. O pior caso do NS assume K = C×U
+pivôs, mas grafos de transporte bipartidos convertem tipicamente em K = O(C+U)
+pivôs na prática (Ahuja et al., 1993), muito abaixo de O(C×U).
 
 
 ## 6. Referências

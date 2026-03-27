@@ -288,8 +288,10 @@
     const SUPABASE_URL = 'https://nnrqsxcbbfdfynfgoxxy.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ucnFzeGNiYmZkZnluZmdveHh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NjUxMjksImV4cCI6MjA4OTQ0MTEyOX0.-KoZ-Qdgz-agxmhKcCqAXrTPSoA71s3q81ocY5qnRHk';
 
-    function atualizarStatusOcorrencias() {
-        fetch(SUPABASE_URL + '/rest/v1/ocorrencias?select=status', {
+    function atualizarStatusOcorrencias(idsOcs) {
+        var url = SUPABASE_URL + '/rest/v1/ocorrencias?select=status';
+        if (idsOcs && idsOcs.length > 0) url += '&id=in.(' + idsOcs.join(',') + ')';
+        fetch(url, {
             headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
         })
         .then(function(res) { return res.json(); })
@@ -725,6 +727,8 @@
             }
             atualizarLegenda({});
             atualizarRecursosDisponiveis(null);
+            atualizarStatusOcorrencias(null);
+            desenharGraficoSeveridade(null);
             mostrarStatus('Use os filtros para refinar a visualização.', 'info');
             return;
         }
@@ -780,6 +784,9 @@
 
         atualizarLegenda({});
         atualizarRecursosDisponiveis(temFiltroHierarquia ? codigosUPFiltradas : codigosFinais);
+        var idsOcsFiltradas = ocsFiltradas.map(function(oc) { return oc.id; });
+        atualizarStatusOcorrencias(idsOcsFiltradas);
+        desenharGraficoSeveridade(idsOcsFiltradas);
         mostrarStatus(ocsFiltradas.length + ' ocorrência(s) encontrada(s).', 'info');
     }
 
@@ -992,6 +999,9 @@
         var upMap = {};
         upMap[codigoUP] = true;
         atualizarRecursosDisponiveis(upMap);
+        var idsOcsUP = ocsNaUP.map(function(o) { return o.id; });
+        atualizarStatusOcorrencias(idsOcsUP);
+        desenharGraficoSeveridade(idsOcsUP);
 
         const statusParts = Object.entries(resumo).map(function(e) {
             return e[0] + ': ' + e[1].alocado + '/' + e[1].demanda + ' un.';
@@ -1105,11 +1115,13 @@
         });
     });
 
-    function desenharGraficoSeveridade() {
+    function desenharGraficoSeveridade(idsOcs) {
         var canvas = document.getElementById('severity-line-chart');
         if (!canvas || !canvas.getContext) return;
 
-        fetch(SUPABASE_URL + '/rest/v1/ocorrencias?select=id,nivel,created_at,up:up_id(up)&order=created_at.asc', {
+        var url = SUPABASE_URL + '/rest/v1/ocorrencias?select=id,nivel,created_at,up:up_id(up)&order=created_at.asc';
+        if (idsOcs && idsOcs.length > 0) url += '&id=in.(' + idsOcs.join(',') + ')';
+        fetch(url, {
             headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
         })
         .then(function(res) { return res.json(); })

@@ -31,7 +31,7 @@ public class SSPTest {
         Grafo g = new Grafo();
         g.adicionarNoOrigem(1L);
         g.adicionarNoDestino(10L, 1);
-        g.adicionarAresta(1L, 10L, 100.0, 1);
+        g.adicionarAresta(1L, 10L, 100.0, 0.0, 1);
 
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1), "Aviao");
@@ -51,7 +51,7 @@ public class SSPTest {
         Grafo g = new Grafo();
         g.adicionarNoOrigem(1L);
         g.adicionarNoDestino(10L, 3);
-        g.adicionarAresta(1L, 10L, 50.0, 2);
+        g.adicionarAresta(1L, 10L, 50.0, 0.0, 2);
 
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1), "Aviao");
@@ -72,8 +72,8 @@ public class SSPTest {
         g.adicionarNoOrigem(1L);
         g.adicionarNoDestino(10L, 1);
         g.adicionarNoDestino(20L, 1);
-        g.adicionarAresta(1L, 10L, 30.0, 2);
-        g.adicionarAresta(1L, 20L, 40.0, 2);
+        g.adicionarAresta(1L, 10L, 30.0, 0.0, 2);
+        g.adicionarAresta(1L, 20L, 40.0, 0.0, 2);
 
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1), "Aviao");
@@ -92,10 +92,10 @@ public class SSPTest {
         g.adicionarNoOrigem(2L);
         g.adicionarNoDestino(10L, 1);
         g.adicionarNoDestino(20L, 1);
-        g.adicionarAresta(1L, 10L, 10.0, 1);
-        g.adicionarAresta(1L, 20L, 90.0, 1);
-        g.adicionarAresta(2L, 10L, 80.0, 1);
-        g.adicionarAresta(2L, 20L, 15.0, 1);
+        g.adicionarAresta(1L, 10L, 10.0, 0.0, 1);
+        g.adicionarAresta(1L, 20L, 90.0, 0.0, 1);
+        g.adicionarAresta(2L, 10L, 80.0, 0.0, 1);
+        g.adicionarAresta(2L, 20L, 15.0, 0.0, 1);
 
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1, c2), "Aviao");
@@ -119,9 +119,9 @@ public class SSPTest {
         g.adicionarNoDestino(10L, 1);
         g.adicionarNoDestino(20L, 1);
         g.adicionarNoDestino(30L, 1);
-        g.adicionarAresta(1L, 10L, 20.0, 2);
-        g.adicionarAresta(1L, 20L, 50.0, 2);
-        g.adicionarAresta(1L, 30L, 80.0, 2);
+        g.adicionarAresta(1L, 10L, 20.0, 0.0, 2);
+        g.adicionarAresta(1L, 20L, 50.0, 0.0, 2);
+        g.adicionarAresta(1L, 30L, 80.0, 0.0, 2);
 
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1), "Aviao");
@@ -150,18 +150,18 @@ public class SSPTest {
         g.adicionarNoOrigem(1L);
         g.adicionarNoOrigem(2L);
         g.adicionarNoDestino(10L, 3);
-        g.adicionarAresta(1L, 10L, 10.0, 2);
-        g.adicionarAresta(2L, 10L, 30.0, 2);
+        g.adicionarAresta(1L, 10L, 10.0, 0.0, 2);
+        g.adicionarAresta(2L, 10L, 30.0, 0.0, 2);
 
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1, c2), "Aviao");
 
         // Com fluxo em bloco: C1 envia 2 de uma vez (sua capacidade),
-        // C2 complementa com 1. O representante de C1 é r1 (ID=1L),
-        // o representante de C2 é r3 (ID=3L).
+        // C2 complementa com 1. O SSP registra pelo ID do cluster (não do rastreador).
+        // C1 tem cluster ID=1L, C2 tem cluster ID=2L.
         assertEquals(3, totalAlocadoParaUP(resultado, 10L));
-        assertEquals(2, resultado.getQuantidadeAlocada(1L, 10L)); // C1 enviou 2
-        assertEquals(1, resultado.getQuantidadeAlocada(3L, 10L)); // C2 complementou 1
+        assertEquals(2, resultado.getQuantidadeAlocada(1L, 10L)); // C1 (cluster 1L) enviou 2
+        assertEquals(1, resultado.getQuantidadeAlocada(2L, 10L)); // C2 (cluster 2L) complementou 1
     }
 
     @Test
@@ -182,21 +182,21 @@ public class SSPTest {
         g.adicionarNoDestino(30L, 1);
         g.adicionarNoDestino(40L, 1);
         g.adicionarNoDestino(50L, 1);
-        g.adicionarAresta(1L, 10L, 10.0, 2);
-        g.adicionarAresta(1L, 20L, 15.0, 2);
-        g.adicionarAresta(1L, 30L, 80.0, 2);
-        g.adicionarAresta(1L, 40L, 90.0, 2);
-        g.adicionarAresta(1L, 50L, 95.0, 2);
-        g.adicionarAresta(2L, 10L, 70.0, 2);
-        g.adicionarAresta(2L, 20L, 75.0, 2);
-        g.adicionarAresta(2L, 30L, 12.0, 2);
-        g.adicionarAresta(2L, 40L, 18.0, 2);
-        g.adicionarAresta(2L, 50L, 88.0, 2);
-        g.adicionarAresta(3L, 10L, 85.0, 1);
-        g.adicionarAresta(3L, 20L, 90.0, 1);
-        g.adicionarAresta(3L, 30L, 77.0, 1);
-        g.adicionarAresta(3L, 40L, 82.0, 1);
-        g.adicionarAresta(3L, 50L, 11.0, 1);
+        g.adicionarAresta(1L, 10L, 10.0, 0.0, 2);
+        g.adicionarAresta(1L, 20L, 15.0, 0.0, 2);
+        g.adicionarAresta(1L, 30L, 80.0, 0.0, 2);
+        g.adicionarAresta(1L, 40L, 90.0, 0.0, 2);
+        g.adicionarAresta(1L, 50L, 95.0, 0.0, 2);
+        g.adicionarAresta(2L, 10L, 70.0, 0.0, 2);
+        g.adicionarAresta(2L, 20L, 75.0, 0.0, 2);
+        g.adicionarAresta(2L, 30L, 12.0, 0.0, 2);
+        g.adicionarAresta(2L, 40L, 18.0, 0.0, 2);
+        g.adicionarAresta(2L, 50L, 88.0, 0.0, 2);
+        g.adicionarAresta(3L, 10L, 85.0, 0.0, 1);
+        g.adicionarAresta(3L, 20L, 90.0, 0.0, 1);
+        g.adicionarAresta(3L, 30L, 77.0, 0.0, 1);
+        g.adicionarAresta(3L, 40L, 82.0, 0.0, 1);
+        g.adicionarAresta(3L, 50L, 11.0, 0.0, 1);
 
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1, c2, c3), "Aviao");
@@ -228,19 +228,19 @@ public class SSPTest {
         g.adicionarNoDestino(50L, 1);
         g.adicionarNoDestino(60L, 1);
         // C1 mais próximo de OC10 e OC20
-        g.adicionarAresta(1L, 10L, 5.0,  2);
-        g.adicionarAresta(1L, 20L, 10.0, 2);
-        g.adicionarAresta(1L, 30L, 50.0, 2);
-        g.adicionarAresta(1L, 40L, 60.0, 2);
-        g.adicionarAresta(1L, 50L, 70.0, 2);
-        g.adicionarAresta(1L, 60L, 80.0, 2);
+        g.adicionarAresta(1L, 10L, 5.0,  0.0, 2);
+        g.adicionarAresta(1L, 20L, 10.0, 0.0, 2);
+        g.adicionarAresta(1L, 30L, 50.0, 0.0, 2);
+        g.adicionarAresta(1L, 40L, 60.0, 0.0, 2);
+        g.adicionarAresta(1L, 50L, 70.0, 0.0, 2);
+        g.adicionarAresta(1L, 60L, 80.0, 0.0, 2);
         // C2 mais próximo de OC30 e OC40
-        g.adicionarAresta(2L, 10L, 55.0, 2);
-        g.adicionarAresta(2L, 20L, 60.0, 2);
-        g.adicionarAresta(2L, 30L, 8.0,  2);
-        g.adicionarAresta(2L, 40L, 12.0, 2);
-        g.adicionarAresta(2L, 50L, 65.0, 2);
-        g.adicionarAresta(2L, 60L, 70.0, 2);
+        g.adicionarAresta(2L, 10L, 55.0, 0.0, 2);
+        g.adicionarAresta(2L, 20L, 60.0, 0.0, 2);
+        g.adicionarAresta(2L, 30L, 8.0,  0.0, 2);
+        g.adicionarAresta(2L, 40L, 12.0, 0.0, 2);
+        g.adicionarAresta(2L, 50L, 65.0, 0.0, 2);
+        g.adicionarAresta(2L, 60L, 70.0, 0.0, 2);
 
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1, c2), "Veiculo4x4");
@@ -264,7 +264,7 @@ public class SSPTest {
         Grafo g = new Grafo();
         g.adicionarNoOrigem(1L);
         g.adicionarNoDestino(10L, 1);
-        g.adicionarAresta(1L, 10L, 100.0, 1);
+        g.adicionarAresta(1L, 10L, 100.0, 0.0, 1);
 
         SSP ssp = new SSP();
         ResultadoAlocacao resultado = ssp.executar(g, List.of(c1), "Aviao");
@@ -292,12 +292,12 @@ public class SSPTest {
         g.adicionarNoOrigem(3L);
         g.adicionarNoDestino(10L, 1);
         g.adicionarNoDestino(20L, 1);
-        g.adicionarAresta(1L, 10L, 10.0, 1);
-        g.adicionarAresta(1L, 20L, 90.0, 1);
-        g.adicionarAresta(2L, 10L, 80.0, 1);
-        g.adicionarAresta(2L, 20L, 15.0, 1);
-        g.adicionarAresta(3L, 10L, 95.0, 1);
-        g.adicionarAresta(3L, 20L, 95.0, 1);
+        g.adicionarAresta(1L, 10L, 10.0, 0.0, 1);
+        g.adicionarAresta(1L, 20L, 90.0, 0.0, 1);
+        g.adicionarAresta(2L, 10L, 80.0, 0.0, 1);
+        g.adicionarAresta(2L, 20L, 15.0, 0.0, 1);
+        g.adicionarAresta(3L, 10L, 95.0, 0.0, 1);
+        g.adicionarAresta(3L, 20L, 95.0, 0.0, 1);
 
         SSP ssp = new SSP();
         ssp.executar(g, List.of(c1, c2, c3), "Aviao");

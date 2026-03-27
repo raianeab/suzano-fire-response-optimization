@@ -56,9 +56,9 @@
 
 #### Status e entregas por sprint
 - Sprint 1: Entendimento do usuário, entendimento da experiência do usuário, classes de domínio do problema, modelagem matemática e representação do problema em grafos.
-- Sprint 2: 
-- Sprint 3: 
-- Sprint 4: 
+- Sprint 2: Concretização do problema, Aperfeiçoamento da modelagem, Esboço inicial do front-end, Estruturação do artigo.
+- Sprint 3: Estruturação do Grafo, Estruturação do Algoritmo, Front-end da aplicação, Artigo versão 2).
+- Sprint 4: Artigo (versão 3), Front-end com Algoritmo, Comparação ente Algoritmos, Estruturação do Algoritmo 2.
 - Sprint 5: 
 
 
@@ -79,13 +79,13 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
 ## 🗃 Histórico de lançamentos
 
-* 0.5.0 - XX/XX/2025
+* 0.5.0 - 13/02/2025
     * 
-* 0.4.0 - XX/XX/2025
+* 0.4.0 - 27/02/2025
     * 
-* 0.3.0 - XX/XX/2025
+* 0.3.0 - 13/03/2025
     * 
-* 0.2.0 - XX/XX/2025
+* 0.2.0 - 27/03/2025
     * 
 * 0.1.0 - 12/02/2025
     *

@@ -120,29 +120,38 @@
 
                 <p class="filter-label" style="font-weight:600; margin-bottom:12px; color:#333;">Detalhes da ocorrência:</p>
 
-                <div class="filter-row" style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:30px; align-items:flex-start;">
+                <div class="filter-row" style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:30px; align-items:flex-end;">
 
-                    <div data-role="up-wrapper" style="flex:1; min-width:140px; position:relative;">
-                        <input data-role="up-input" type="text" placeholder="Buscar UP..." autocomplete="off"
-                            style="width:100%; height:42px; border-radius:8px; border:1px solid #333; padding:0 10px 0 10px; padding-right:32px; font-size:14px; box-sizing:border-box; cursor:pointer;">
-                        <span data-role="up-arrow" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:11px; pointer-events:none; color:#555; user-select:none;">▼</span>
-                        <input data-role="up-id" type="hidden">
-                        <input data-role="up-codigo" type="hidden">
-                        <div data-role="up-dropdown" style="display:none; position:absolute; top:44px; left:0; right:0; background:white; border:1px solid #ccc; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.12); z-index:200; max-height:200px; overflow-y:auto;"></div>
+                    <div style="display:flex; flex-direction:column; gap:5px; flex:1; min-width:140px;">
+                        <label style="font-size:13px; font-weight:500; color:#333;">UP</label>
+                        <div data-role="up-wrapper" style="position:relative;">
+                            <input data-role="up-input" type="text" placeholder="Código da UP" autocomplete="off"
+                                style="width:100%; height:42px; border-radius:8px; border:1px solid #333; padding:0 10px 0 10px; padding-right:32px; font-size:14px; box-sizing:border-box; cursor:pointer;">
+                            <span data-role="up-arrow" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:11px; pointer-events:none; color:#555; user-select:none;">▼</span>
+                            <input data-role="up-id" type="hidden">
+                            <input data-role="up-codigo" type="hidden">
+                            <div data-role="up-dropdown" style="display:none; position:absolute; top:44px; left:0; right:0; background:white; border:1px solid #ccc; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.12); z-index:200; max-height:200px; overflow-y:auto;"></div>
+                        </div>
                     </div>
 
-                    <select data-role="tipo" class="filter-select" style="flex:1; min-width:120px; height:42px; border-radius:8px; border:1px solid #333; padding:0 10px; background:white;">
-                        <option value="" disabled selected>Tipo</option>
-                        <option value="Rasteiro">Rasteiro</option>
-                        <option value="Copa">Copa</option>
-                    </select>
+                    <div style="display:flex; flex-direction:column; gap:5px; flex:1; min-width:120px;">
+                        <label style="font-size:13px; font-weight:500; color:#333;">Tipo</label>
+                        <select data-role="tipo" class="filter-select" style="height:42px; border-radius:8px; border:1px solid #333; padding:0 10px; background:white;">
+                            <option value="" disabled selected>Tipo da Ocorrência</option>
+                            <option value="Rasteiro">Rasteiro</option>
+                            <option value="Copa">Copa</option>
+                        </select>
+                    </div>
 
-                    <select data-role="nivel" class="filter-select" style="flex:1; min-width:120px; height:42px; border-radius:8px; border:1px solid #333; padding:0 10px; background:white;">
-                        <option value="" disabled selected>Nível</option>
-                        <option value="Alto">Alto</option>
-                        <option value="Médio">Médio</option>
-                        <option value="Baixo">Baixo</option>
-                    </select>
+                    <div style="display:flex; flex-direction:column; gap:5px; flex:1; min-width:120px;">
+                        <label style="font-size:13px; font-weight:500; color:#333;">Nível</label>
+                        <select data-role="nivel" class="filter-select" style="height:42px; border-radius:8px; border:1px solid #333; padding:0 10px; background:white;">
+                            <option value="" disabled selected>Nível da Ocorrência</option>
+                            <option value="Alto">Alto</option>
+                            <option value="Médio">Médio</option>
+                            <option value="Baixo">Baixo</option>
+                        </select>
+                    </div>
                 </div>
 
                 <p class="filter-label" style="font-weight:600; margin-top:24px; margin-bottom:12px; color:#333;">Quantidade de recursos necessários (em números):</p>
@@ -161,18 +170,18 @@
                             <tr data-role="resource-input" style="background-color:#fff; border-top:1px solid #ddd;">
                                 <td style="padding:10px;">
                                     <select data-role="resource-type" style="width:90%; height:35px; border-radius:6px; border:1px solid #999; padding:0 5px;">
-                                        <option value="" selected disabled>Tipo</option>
+                                        <option value="" selected disabled>Tipo de Recurso</option>
                                         <option value="terrestre">Veículo Terrestre</option>
                                         <option value="aereo">Veículo Aéreo</option>
                                     </select>
                                 </td>
                                 <td style="padding:10px;">
                                     <select data-role="resource-item" disabled style="width:90%; height:35px; border-radius:6px; border:1px solid #999; padding:0 5px; background:#f5f5f5;">
-                                        <option value="" selected disabled>Recurso</option>
+                                        <option value="" selected disabled>Nome do Recurso</option>
                                     </select>
                                 </td>
                                 <td style="padding:10px;">
-                                    <input data-role="resource-qty" type="number" min="1" step="1" placeholder="Qtd" style="width:90%; height:35px; border-radius:6px; border:1px solid #999; padding:0 5px;" />
+                                    <input data-role="resource-qty" type="number" min="1" step="1" placeholder="Quantidade do Recurso" style="width:90%; height:35px; border-radius:6px; border:1px solid #999; padding:0 5px;" />
                                 </td>
                                 <td style="padding:10px;">
                                     <button data-role="add-resource" type="button" style="background:#004691; color:white; border:none; padding:8px 15px; border-radius:6px; cursor:pointer;">+ Adicionar</button>
@@ -327,7 +336,7 @@
                                     <span style="background:#444; color:white; padding:4px 10px; border-radius:4px; font-size:12px;">Recursos: ${resSummary}</span>
                                 </div>
                             </div>
-                            <button class="view-more-btn" data-occ-id="${occId}" style="background:#004691; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; margin-left:10px; white-space:nowrap;">Ver mais</button>
+                            <button class="view-more-btn" data-occ-id="${occId}" style="background:#004691; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; margin-left:10px; white-space:nowrap;">Detalhes</button>
                         </div>
                         <div id="${occId}-details" class="occ-details-hidden" style="display:none; margin-top:16px; padding:12px; background:#fff; border-radius:8px; border:1px solid #ddd;">
                             <p style="margin:0; font-size:13px; color:#555;">Os resultados de alocação de recursos estarão disponíveis no <strong>Dashboard</strong> e no <strong>Histórico de Ocorrências</strong> após o processamento pelo algoritmo.</p>
@@ -342,11 +351,11 @@
                     if (detailsDiv.style.display === 'none') {
                         detailsDiv.style.display = 'block';
                         detailsDiv.classList.remove('occ-details-hidden');
-                        viewBtn.textContent = 'Ver menos';
+                        viewBtn.textContent = 'Ocultar';
                     } else {
                         detailsDiv.style.display = 'none';
                         detailsDiv.classList.add('occ-details-hidden');
-                        viewBtn.textContent = 'Ver mais';
+                        viewBtn.textContent = 'Detalhes';
                     }
                 });
 

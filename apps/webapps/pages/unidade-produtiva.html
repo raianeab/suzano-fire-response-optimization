@@ -30,14 +30,14 @@
         <div style="display: flex; flex-direction: column; gap: 5px;">
             <label for="select-nucleo">Núcleo</label>
             <select id="select-nucleo" disabled style="width: 160px; height: 42px; border-radius: 8px; border: 1px solid #ccc; padding: 0 10px; background-color: #f5f5f5; cursor: not-allowed; font-size: 13px;">
-                <option value="">Selecione a Base</option>
+                <option value="">Base da UP</option>
             </select>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 5px;">
             <label for="select-fazenda">Fazenda</label>
             <select id="select-fazenda" disabled style="width: 160px; height: 42px; border-radius: 8px; border: 1px solid #ccc; padding: 0 10px; background-color: #f5f5f5; cursor: not-allowed; font-size: 13px;">
-                <option value="">Selecione o Núcleo</option>
+                <option value="">Núcleo da UP</option>
             </select>
         </div>
     </div>
@@ -104,7 +104,7 @@
             selectBase.innerHTML = '<option value="">Erro ao carregar</option>';
             return;
         }
-        selectBase.innerHTML = '<option value="">Selecione a Base</option>';
+        selectBase.innerHTML = '<option value="">Base da UP</option>';
         data.forEach(b => {
             const opt = document.createElement('option');
             opt.value = b.id;
@@ -117,7 +117,7 @@
     // ── Load Nucleos by Base ──────────────────────────────────────────
     async function loadNucleos(baseId) {
         setLoading(selectNucleo, 'Carregando...');
-        disableSelect(selectFazenda, 'Selecione o Núcleo');
+        disableSelect(selectFazenda, 'Núcleo da UP');
 
         const { data, error } = await sb.from('nucleo').select('id, nome').eq('base_id', baseId).order('nome');
         if (error) {
@@ -132,7 +132,7 @@
             disableSelect(selectNucleo, 'Nenhum núcleo nesta base');
             return;
         }
-        selectNucleo.innerHTML = '<option value="">Selecione o Núcleo</option>';
+        selectNucleo.innerHTML = '<option value="">Núcleo da UP</option>';
         data.forEach(n => {
             const opt = document.createElement('option');
             opt.value = n.id;
@@ -159,7 +159,7 @@
             disableSelect(selectFazenda, 'Nenhuma fazenda neste núcleo');
             return;
         }
-        selectFazenda.innerHTML = '<option value="">Selecione a Fazenda</option>';
+        selectFazenda.innerHTML = '<option value="">Fazenda da UP</option>';
         data.forEach(f => {
             const opt = document.createElement('option');
             opt.value = f.id;
@@ -172,14 +172,14 @@
     // ── Events ────────────────────────────────────────────────────────
     selectBase.addEventListener('change', function () {
         hideFeedback();
-        disableSelect(selectNucleo, 'Selecione a Base');
-        disableSelect(selectFazenda, 'Selecione o Núcleo');
+        disableSelect(selectNucleo, 'Base da UP');
+        disableSelect(selectFazenda, 'Núcleo da UP');
         if (this.value) loadNucleos(this.value);
     });
 
     selectNucleo.addEventListener('change', function () {
         hideFeedback();
-        disableSelect(selectFazenda, 'Selecione o Núcleo');
+        disableSelect(selectFazenda, 'Núcleo da UP');
         if (this.value) loadFazendas(this.value);
     });
 
@@ -230,8 +230,8 @@ if (!selectBase.value)    return showFeedback('Selecione a Base.');
         inputLat.value  = '';
         inputLng.value  = '';
         selectBase.value = '';
-        disableSelect(selectNucleo, 'Selecione a Base');
-        disableSelect(selectFazenda, 'Selecione o Núcleo');
+        disableSelect(selectNucleo, 'Base da UP');
+        disableSelect(selectFazenda, 'Núcleo da UP');
 
         showFeedback('UP adicionada com sucesso!', '#14854a');
     });

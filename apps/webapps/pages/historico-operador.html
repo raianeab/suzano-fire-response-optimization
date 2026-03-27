@@ -16,13 +16,24 @@
         .occ-details { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e5e5; }
         .algo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         @media (max-width: 640px) { .algo-grid { grid-template-columns: 1fr; } }
-        .algo-block h4 { margin: 0 0 10px 0; font-size: 13px; font-weight: 600; color: #333; }
+        .algo-block h4 { margin: 0 0 10px 0; font-size: 13px; font-weight: 600; color: #333; display: flex; align-items: center; gap: 6px; }
+        .algo-info-btn { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #0a6cc4; color: #fff; font-size: 10px; font-weight: 700; border: none; cursor: pointer; flex-shrink: 0; line-height: 1; padding: 0; }
+        .algo-info-btn:hover { background: #095ea8; }
+        .algo-info-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 1000; display: none; align-items: center; justify-content: center; }
+        .algo-info-overlay.open { display: flex; }
+        .algo-info-card { background: #fff; border-radius: 10px; width: 460px; max-width: 92vw; box-shadow: 0 10px 30px rgba(0,0,0,0.18); }
+        .algo-info-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #e2e8f0; }
+        .algo-info-header h3 { margin: 0; font-size: 14px; font-weight: 700; color: #1a1a2e; }
+        .algo-info-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #666; line-height: 1; padding: 0; }
+        .algo-info-body { padding: 16px 18px 20px; font-size: 13px; color: #444; line-height: 1.6; }
+        .algo-info-body p { margin: 0 0 10px 0; }
+        .algo-info-body p:last-child { margin-bottom: 0; }
         .algo-table { width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
         .algo-table thead { background: #e8e8e8; }
         .algo-table th, .algo-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #ddd; }
         .algo-table tbody tr:last-child td { border-bottom: none; }
         .algo-block-footer { margin-top: 8px; display: flex; justify-content: flex-end; }
-        .btn-view-more { background: #004691; color: white; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .btn-view-more { background: #004691; color: white; border: none; padding: 9px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; }
     </style>
 
     <div class="action-bar">
@@ -31,15 +42,21 @@
     </div>
 
     <div class="search-container">
-        <input type="text" id="search-input" placeholder="Digite aqui para pesquisar" class="search-input">
+        <input type="text" id="search-input" placeholder="Digite o número da ocorrência para pesquisar" class="search-input">
         <span class="search-icon">🔍</span>
     </div>
 
     <div class="filters-card">
         <p class="filter-label">Filtrar ocorrências por:</p>
         <div class="filter-row">
-            <select class="filter-select" id="filter-nucleo"><option value="">Núcleo</option></select>
-            <select class="filter-select" id="filter-fazenda"><option value="">Fazenda</option></select>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:12px; font-weight:500; color:#555;">Núcleo</label>
+                <select class="filter-select" id="filter-nucleo"><option value="">Núcleo da Ocorrência</option></select>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:12px; font-weight:500; color:#555;">Fazenda</label>
+                <select class="filter-select" id="filter-fazenda"><option value="">Fazenda da Ocorrência</option></select>
+            </div>
             <div class="period-container">
                 <label>Período:</label>
                 <input type="date" class="filter-select date-input" id="filter-date-start">
@@ -52,6 +69,16 @@
     <div class="occurrence-list" id="occurrence-list"></div>
 </div>
 
+<div class="algo-info-overlay" id="algo-info-overlay">
+    <div class="algo-info-card">
+        <div class="algo-info-header">
+            <h3 id="algo-info-title"></h3>
+            <button class="algo-info-close" id="algo-info-close">&#x2715;</button>
+        </div>
+        <div class="algo-info-body" id="algo-info-body"></div>
+    </div>
+</div>
+
 <script>
 (function () {
     var sb = window.supabaseClient;
@@ -62,6 +89,35 @@
     var allFazendas = [];
 
     var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+    var ALGO_INFO = {
+        1: {
+            titulo: 'Algoritmo 1 — Sucessivos Caminhos Mais Curtos',
+            descricao: '<p><strong>Método:</strong> Fluxo de custo mínimo via Caminhos Mais Curtos Sucessivos (SSP — <em>Successive Shortest Path</em>).</p>' +
+                       '<p>A cada iteração, o algoritmo usa <strong>Dijkstra</strong> para encontrar o caminho de menor custo entre uma origem (rastreador/cluster) e um destino (UP). O máximo de fluxo possível é enviado por esse caminho, reduzindo a demanda pendente.</p>' +
+                       '<p>O processo se repete até que toda a demanda seja atendida ou os recursos se esgotem. O resultado é uma alocação ótima de custo mínimo garantida matematicamente.</p>'
+        },
+        2: {
+            titulo: 'Algoritmo 2 — Otimização Alternativa',
+            descricao: '<p><strong>Método:</strong> Fluxo de custo mínimo via Simplex de Rede (<em>Network Simplex</em>).</p>' +
+                       '<p>Opera diretamente sobre uma <strong>árvore geradora</strong> da rede de fluxo. A cada passo, realiza pivoteamentos — substituindo arestas na árvore — para reduzir o custo total até atingir a solução ótima.</p>' +
+                       '<p>É uma alternativa ao Algoritmo 1 com desempenho potencialmente superior em redes grandes e densas. Produz a mesma garantia de otimalidade, mas por uma rota computacional diferente, permitindo comparação entre as alocações geradas.</p>'
+        }
+    };
+
+    (function setupAlgoInfoModal() {
+        var overlay = document.getElementById('algo-info-overlay');
+        var closeBtn = document.getElementById('algo-info-close');
+        closeBtn.addEventListener('click', function() { overlay.classList.remove('open'); });
+        overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.classList.remove('open'); });
+    })();
+
+    function openAlgoInfo(num) {
+        var info = ALGO_INFO[num];
+        document.getElementById('algo-info-title').textContent = info.titulo;
+        document.getElementById('algo-info-body').innerHTML = info.descricao;
+        document.getElementById('algo-info-overlay').classList.add('open');
+    }
 
     function formatDate(iso) {
         if (!iso) return '—';
@@ -128,11 +184,11 @@
         var status     = occ.status || 'Em Combate';
 
         var tagItems = [
-            upCodigo !== '—' ? upCodigo : null,
-            nucleoNome !== '—' ? 'Núcleo ' + nucleoNome : null,
-            fazendaNome !== '—' ? 'Fazenda ' + fazendaNome : null,
-            occ.tipo  ? 'Tipo ' + occ.tipo  : null,
-            occ.nivel ? 'Nível ' + occ.nivel : null
+            upCodigo !== '—' ? 'Código UP: ' + upCodigo : null,
+            nucleoNome !== '—' ? 'Núcleo: ' + nucleoNome : null,
+            fazendaNome !== '—' ? 'Fazenda: ' + fazendaNome : null,
+            occ.tipo  ? 'Tipo da Ocorrência: ' + occ.tipo  : null,
+            occ.nivel ? 'Nível da Ocorrência: ' + occ.nivel : null
         ].filter(Boolean);
         var tagsHTML = tagItems.map(function(t){ return '<span class="tag gray">'+t+'</span>'; }).join('');
 
@@ -153,7 +209,7 @@
             '<div class="status-row">' +
                 '<div class="tag green-info">'+alocadosStr+'</div>' +
                 '<div style="display:flex;gap:8px;align-items:center;">' +
-                    '<button class="btn-view-more">Ver mais</button>' +
+                    '<button class="btn-view-more">Detalhes</button>' +
                     '<div class="status-select-wrapper">' +
                         '<select class="status-badge '+sc+' status-select">' +
                             '<option value="Não Alocado"'+(status==='Não Alocado'?' selected':'')+'>Não Alocado</option>' +
@@ -167,12 +223,12 @@
             '<div class="occ-details">' +
                 '<div class="algo-grid">' +
                     '<div class="algo-block">' +
-                        '<h4>Algoritmo 1 — Sucessivos Caminhos Mais Curtos</h4>' +
+                        '<h4>Algoritmo 1 — Sucessivos Caminhos Mais Curtos<button class="algo-info-btn btn-algo-info-1" title="Sobre este algoritmo">i</button></h4>' +
                         buildAlgoTable(algo1Row) +
                         '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo1">Baixar CSV</button></div>' +
                     '</div>' +
                     '<div class="algo-block">' +
-                        '<h4>Algoritmo 2 — Otimização Alternativa</h4>' +
+                        '<h4>Algoritmo 2 — Otimização Alternativa<button class="algo-info-btn btn-algo-info-2" title="Sobre este algoritmo">i</button></h4>' +
                         buildAlgoTable(algo2Row) +
                         '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo2">Baixar CSV</button></div>' +
                     '</div>' +
@@ -184,7 +240,7 @@
         viewBtn.addEventListener('click', function() {
             var open = details.style.display === 'block';
             details.style.display = open ? 'none' : 'block';
-            viewBtn.textContent = open ? 'Ver mais' : 'Ver menos';
+            viewBtn.textContent = open ? 'Detalhes' : 'Ocultar';
         });
 
         card.querySelector('.btn-dl-algo1').addEventListener('click', function() {
@@ -197,6 +253,9 @@
             downloadCSV('occ'+occ.id+'_algo2.csv',
                 [['Recurso','Qtd']].concat(items.map(function(a){ return [a.recurso, a.quantidade]; })));
         });
+
+        card.querySelector('.btn-algo-info-1').addEventListener('click', function(e) { e.stopPropagation(); openAlgoInfo(1); });
+        card.querySelector('.btn-algo-info-2').addEventListener('click', function(e) { e.stopPropagation(); openAlgoInfo(2); });
 
         var sel = card.querySelector('.status-select');
         sel.addEventListener('change', async function() {
@@ -251,7 +310,7 @@
             ? allFazendas.filter(function(f) { return f._nucleoNome === nucleoNome; })
             : allFazendas;
         var prev = fazendaSel.value;
-        fazendaSel.innerHTML = '<option value="">Fazenda</option>';
+        fazendaSel.innerHTML = '<option value="">Fazenda da Ocorrência</option>';
         filtered.forEach(function(f) {
             var o = document.createElement('option'); o.value = f.nome; o.textContent = f.nome;
             fazendaSel.appendChild(o);
@@ -268,7 +327,7 @@
         var nucleoById = {};
         allNucleos.forEach(function(n){ nucleoById[n.id] = n.nome; });
 
-        nucleoSel.innerHTML = '<option value="">Núcleo</option>';
+        nucleoSel.innerHTML = '<option value="">Núcleo da Ocorrência</option>';
         allNucleos.forEach(function(n) {
             var o = document.createElement('option'); o.value = n.nome; o.textContent = n.nome;
             nucleoSel.appendChild(o);

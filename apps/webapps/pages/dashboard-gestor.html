@@ -1,7 +1,4 @@
 <div class="dashboard-viewport">
-    <div class="action-bar">
-        <span class="last-sync" id="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
-    </div>
 
     <div class="widgets-container" id="relatorio-conteudo" style="background: white; padding: 10px;">
         <style>
@@ -20,9 +17,47 @@
                 min-width: 0;
             }
         </style>
-        <div class="widget-row top">
-            
-            <div class="widget-card map-widget">
+        <div class="widget-row top" style="display:grid;grid-template-columns:2fr auto;grid-template-rows:auto 1fr;row-gap:6px;column-gap:15px;">
+
+                <div style="display:flex;align-items:stretch;gap:12px;grid-column:1;grid-row:1;align-self:start;">
+                <div class="widget-card" id="status-ocorrencias" style="min-height:100px;">
+                    <h3 style="margin-bottom:8px;font-size:13px;">Status das ocorrências</h3>
+                    <style>
+                        .status-mini { display: flex; gap: 8px; }
+                        .status-mini-card { flex:1; border-radius:6px; text-align:center; padding:10px 6px; color:#fff; font-weight:700; }
+                        .status-mini-card .sm-pct { font-size:20px; display:block; line-height:1.2; }
+                        .status-mini-card .sm-label { font-size:10px; text-transform:uppercase; letter-spacing:0.3px; opacity:0.95; }
+                        .status-mini-card .sm-count { font-size:10px; opacity:0.85; }
+                        .status-mini-card.sm-red { background:#bf1e1e; }
+                        .status-mini-card.sm-amber { background:#a97000; }
+                        .status-mini-card.sm-green { background:#0a9b61; }
+                        .status-mini-card.sm-gray { background:#6c757d; }
+                    </style>
+                    <div class="status-mini" id="status-mini-cards">
+                        <div class="status-mini-card sm-gray"><span class="sm-pct">--</span><span class="sm-label">Não alocado</span></div>
+                        <div class="status-mini-card sm-red"><span class="sm-pct">--</span><span class="sm-label">Em combate</span></div>
+                        <div class="status-mini-card sm-amber"><span class="sm-pct">--</span><span class="sm-label">Em rescaldo</span></div>
+                        <div class="status-mini-card sm-green"><span class="sm-pct">--</span><span class="sm-label">Encerrado</span></div>
+                    </div>
+                </div>
+
+                <div class="widget-card" id="breadcrumb-filtro" style="flex:1;min-height:100px;display:flex;flex-direction:column;justify-content:center;">
+                    <h3 style="margin-bottom:10px;font-size:13px;">Localização do filtro</h3>
+                    <style>
+                        #breadcrumb-nav { display:flex;align-items:center;flex-wrap:wrap;gap:6px; }
+                        .bc-item { display:flex;flex-direction:column;align-items:center;background:#f1f5f9;border-radius:6px;padding:5px 12px;border:1px solid #e2e8f0; }
+                        .bc-label { font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px; }
+                        .bc-value { font-size:12px;color:#1e293b;font-weight:600;white-space:nowrap; }
+                        .bc-sep { color:#cbd5e1;font-size:18px;line-height:1; }
+                        .bc-empty { font-size:12px;color:#94a3b8;font-style:italic; }
+                    </style>
+                    <nav id="breadcrumb-nav">
+                        <span class="bc-empty">Nenhum filtro aplicado</span>
+                    </nav>
+                </div>
+                </div><!-- fim wrapper row1 -->
+
+            <div class="widget-card map-widget" style="grid-column:1;grid-row:2;">
                 <div class="map-title-row">
                     <h3>Mapa de alocação de recursos</h3>
                     <div class="map-alocacao-controls">
@@ -78,50 +113,22 @@
                 </div>
             </div>
 
-            <div style="display:flex;flex-direction:column;gap:12px;">
-                <div class="widget-card resource-widget" id="disponiveis">
-                    <div class="card-title-row">
-                        <h3>Recursos disponíveis</h3>
-                        <div class="view-toggles">
-                            <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
-                            <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
-                        </div>
-                    </div>
+            <div style="grid-column:2;grid-row:1;display:flex;align-items:stretch;">
+                <button id="btn-alocar-recursos" style="width:100%;height:100%;padding:10px 12px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;font-size:18px;font-weight:600;cursor:pointer;white-space:nowrap;">Alocar recursos</button>
+            </div>
 
-                    <div class="content-wrapper table-view" style="display: none;">
-                        <table class="resources-table">
-                            <thead>
-                                <tr><th>Tipo</th><th>Quantidade</th></tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-
-                    <div class="content-wrapper chart-view">
-                        <canvas class="donut-chart" width="110" height="110" style="flex-shrink: 0;"></canvas>
-                        <div class="donut-legend"></div>
-                    </div>
+            <div class="widget-card resource-widget" id="disponiveis" style="grid-column:2;grid-row:2;max-height:none;min-height:0;overflow-y:auto;">
+                <div class="card-title-row">
+                    <h3>Recursos disponíveis</h3>
                 </div>
 
-                <div class="widget-card" id="status-ocorrencias" style="min-height:100px;">
-                    <h3 style="margin-bottom:8px;font-size:13px;">Status das ocorrências</h3>
-                    <style>
-                        .status-mini { display: flex; gap: 8px; }
-                        .status-mini-card { flex:1; border-radius:6px; text-align:center; padding:10px 6px; color:#fff; font-weight:700; }
-                        .status-mini-card .sm-pct { font-size:20px; display:block; line-height:1.2; }
-                        .status-mini-card .sm-label { font-size:10px; text-transform:uppercase; letter-spacing:0.3px; opacity:0.95; }
-                        .status-mini-card .sm-count { font-size:10px; opacity:0.85; }
-                        .status-mini-card.sm-red { background:#bf1e1e; }
-                        .status-mini-card.sm-amber { background:#a97000; }
-                        .status-mini-card.sm-green { background:#0a9b61; }
-                        .status-mini-card.sm-grey { background:#6c757d; }
-                    </style>
-                    <div class="status-mini" id="status-mini-cards">
-                        <div class="status-mini-card sm-red"><span class="sm-pct">--</span><span class="sm-label">Em combate</span></div>
-                        <div class="status-mini-card sm-amber"><span class="sm-pct">--</span><span class="sm-label">Em rescaldo</span></div>
-                        <div class="status-mini-card sm-grey"><span class="sm-pct">--</span><span class="sm-label">Não alocado</span></div>
-                        <div class="status-mini-card sm-green"><span class="sm-pct">--</span><span class="sm-label">Encerrado</span></div>
-                    </div>
+                <div class="content-wrapper table-view">
+                    <table class="resources-table">
+                        <thead>
+                            <tr><th>Tipo</th><th>Quantidade</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -136,6 +143,94 @@
 </div> 
 
 <script>
+    // ── Breadcrumb de filtro ──────────────────────────────────────────────────
+    const _bcNiveis = [
+        { id: 'filtro-base',       label: 'Base' },
+        { id: 'filtro-nucleo',     label: 'Núcleo' },
+        { id: 'filtro-fazenda',    label: 'Fazenda' },
+        { id: 'filtro-up',         label: 'UP' },
+        { id: 'filtro-ocorrencia', label: 'Ocorrência' },
+    ];
+
+    function atualizarBreadcrumb() {
+        const nav = document.getElementById('breadcrumb-nav');
+        if (!nav) return;
+
+        const fBase   = (document.getElementById('filtro-base')?.value || '').trim();
+        const fNucleo = (document.getElementById('filtro-nucleo')?.value || '').trim();
+        const fFazenda= (document.getElementById('filtro-fazenda')?.value || '').trim();
+        const fUp     = (document.getElementById('filtro-up')?.value || '').trim();
+        const fOc     = (document.getElementById('filtro-ocorrencia')?.value || '').trim();
+
+        const ups = (typeof dadosAlocacao !== 'undefined' && dadosAlocacao && dadosAlocacao.unidadesProdutivas)
+            ? dadosAlocacao.unidadesProdutivas : [];
+
+        let base = fBase, nucleo = fNucleo, fazenda = fFazenda, up = fUp;
+
+        // Se ocorrência selecionada, extrair codigoUP para completar a hierarquia
+        // Formato do valor: "id:CODIGO (Severidade)" (datalist) ou "CODIGO (Severidade)" (digitado)
+        let ocLabel = fOc;
+        if (fOc) {
+            let codigoUP = null;
+            if (fOc.includes(':') && /^\d+:/.test(fOc)) {
+                const afterColon = fOc.substring(fOc.indexOf(':') + 1);
+                codigoUP = afterColon.split(' ')[0].trim();
+                ocLabel = afterColon; // exibir sem o prefixo "id:"
+            } else {
+                codigoUP = fOc.split(' ')[0].trim();
+            }
+            if (codigoUP && !up) up = codigoUP;
+        }
+
+        // Se UP conhecida (direta ou via ocorrência), inferir base/núcleo/fazenda
+        if (up) {
+            const upData = ups.find(u => u.codigo && u.codigo.toUpperCase() === up.toUpperCase());
+            if (upData) {
+                if (!base    && upData.base)    base    = upData.base;
+                if (!nucleo  && upData.nucleo)  nucleo  = upData.nucleo;
+                if (!fazenda && upData.fazenda) fazenda = upData.fazenda;
+            }
+        }
+
+        // Se fazenda selecionada mas base/núcleo ausentes, inferir via qualquer UP da fazenda
+        if (fFazenda && (!base || !nucleo)) {
+            const upData = ups.find(u => u.fazenda && u.fazenda.toUpperCase() === fFazenda.toUpperCase());
+            if (upData) {
+                if (!base   && upData.base)   base   = upData.base;
+                if (!nucleo && upData.nucleo) nucleo = upData.nucleo;
+            }
+        }
+
+        // Se núcleo selecionado mas base ausente, inferir via qualquer UP do núcleo
+        if (fNucleo && !base) {
+            const upData = ups.find(u => u.nucleo && u.nucleo.toUpperCase() === fNucleo.toUpperCase());
+            if (upData && upData.base) base = upData.base;
+        }
+
+        const niveis = [
+            { label: 'Base',       value: base },
+            { label: 'Núcleo',     value: nucleo },
+            { label: 'Fazenda',    value: fazenda },
+            { label: 'UP',         value: up },
+            { label: 'Ocorrência', value: ocLabel },
+        ].filter(n => n.value);
+
+        if (niveis.length === 0) {
+            nav.innerHTML = '<span class="bc-empty">Nenhum filtro aplicado</span>';
+            return;
+        }
+        nav.innerHTML = niveis.map((n, i) =>
+            (i > 0 ? '<span class="bc-sep">›</span>' : '') +
+            `<div class="bc-item"><span class="bc-label">${n.label}</span><span class="bc-value">${n.value}</span></div>`
+        ).join('');
+    }
+
+    _bcNiveis.forEach(n => {
+        const el = document.getElementById(n.id);
+        if (el) el.addEventListener('input', atualizarBreadcrumb);
+    });
+    // ─────────────────────────────────────────────────────────────────────────
+
     let leafletMap;
     let layerClusters, layerOcorrencias, layerRotas, layerRaio, layerUPs;
     let _upAtual = null;      // código da UP sendo visualizada
@@ -143,6 +238,7 @@
     let _filtroGen = 0;       // geração do filtro — cancela chamadas async antigas
     let _dadosFiltrados = null;    // cache da última resposta filtrada por ocorrência
     let _filtroOcIdCached = null;  // chave "ocorrenciaId:algoritmo" do cache
+    let _ocorrenciaFiltradaId = null; // ID numérico da ocorrência específica selecionada
     let _algoritmoAtual = 'ssp';
     const API_URL = 'http://localhost:8080/api/alocacao';
 
@@ -193,13 +289,15 @@
     const SUPABASE_URL = 'https://nnrqsxcbbfdfynfgoxxy.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ucnFzeGNiYmZkZnluZmdveHh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NjUxMjksImV4cCI6MjA4OTQ0MTEyOX0.-KoZ-Qdgz-agxmhKcCqAXrTPSoA71s3q81ocY5qnRHk';
 
-    function atualizarStatusOcorrencias() {
-        fetch(SUPABASE_URL + '/rest/v1/ocorrencias?select=status', {
+    function atualizarStatusOcorrencias(idsOcs) {
+        var url = SUPABASE_URL + '/rest/v1/ocorrencias?select=status';
+        if (idsOcs && idsOcs.length > 0) url += '&id=in.(' + idsOcs.join(',') + ')';
+        fetch(url, {
             headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
         })
         .then(function(res) { return res.json(); })
         .then(function(data) {
-            var contagem = { 'Em Combate': 0, 'Em Rescaldo': 0, 'Não Alocado': 0, 'Encerrado': 0 };
+            var contagem = { 'Em Combate': 0, 'Em Rescaldo': 0, 'Encerrado': 0, 'Não Alocado': 0 };
             data.forEach(function(r) {
                 var s = r.status === 'Em Supervisão' ? 'Em Rescaldo' : r.status;
                 contagem[s] = (contagem[s] || 0) + 1;
@@ -208,10 +306,10 @@
             var cards = document.getElementById('status-mini-cards');
             if (!cards) return;
             var items = [
-                { cls: 'sm-red',   label: 'Em combate',  count: contagem['Em Combate'] },
-                { cls: 'sm-amber', label: 'Em rescaldo',  count: contagem['Em Rescaldo'] },
-                { cls: 'sm-grey',  label: 'Não alocado', count: contagem['Não Alocado'] || 0 },
-                { cls: 'sm-green', label: 'Encerrado',    count: contagem['Encerrado'] }
+                { cls: 'sm-gray',  label: 'Não alocado',   count: contagem['Não Alocado'] },
+                { cls: 'sm-red',   label: 'Em combate',   count: contagem['Em Combate'] },
+                { cls: 'sm-amber', label: 'Em rescaldo',   count: contagem['Em Rescaldo'] },
+                { cls: 'sm-green', label: 'Encerrado',     count: contagem['Encerrado'] }
             ];
             cards.innerHTML = items.map(function(it) {
                 var pct = Math.round(100 * it.count / total);
@@ -654,8 +752,11 @@
             } else {
                 if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
             }
+            _ocorrenciaFiltradaId = null;
             atualizarLegenda({});
             atualizarRecursosDisponiveis(null);
+            atualizarStatusOcorrencias(null);
+            desenharGraficoSeveridade(null);
             mostrarStatus('Use os filtros para refinar a visualização.', 'info');
             return;
         }
@@ -727,8 +828,12 @@
         if (pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.2));
         else if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
 
+        _ocorrenciaFiltradaId = null;
         atualizarLegenda({});
         atualizarRecursosDisponiveis(temFiltroHierarquia ? codigosUPFiltradas : codigosFinais);
+        var idsOcsFiltradas = ocsFiltradas.map(function(oc) { return oc.id; });
+        atualizarStatusOcorrencias(idsOcsFiltradas);
+        desenharGraficoSeveridade(idsOcsFiltradas);
         mostrarStatus(ocsFiltradas.length + ' ocorrência(s) encontrada(s).', 'info');
     }
 
@@ -764,6 +869,7 @@
 
         // Quando há filtro por ID numérico de ocorrência, buscar dados específicos da API
         const ocIdNumerico = (filtroOc && /^\d+$/.test(filtroOc)) ? filtroOc : null;
+        _ocorrenciaFiltradaId = ocIdNumerico || null;
         let dados = dadosAlocacao;
         if (ocIdNumerico) {
             const cacheKey = ocIdNumerico + ':' + _algoritmoAtual;
@@ -1006,6 +1112,9 @@
         var upMap = {};
         upMap[codigoUP] = true;
         atualizarRecursosDisponiveis(upMap);
+        var idsOcsUP = ocsNaUP.map(function(o) { return o.id; });
+        atualizarStatusOcorrencias(idsOcsUP);
+        desenharGraficoSeveridade(idsOcsUP);
 
         // Status bar: alocado/demandado por tipo de recurso
         const labelSev = ocsNaUP.length > 1
@@ -1140,11 +1249,13 @@
         });
     });
 
-    function desenharGraficoSeveridade() {
+    function desenharGraficoSeveridade(idsOcs) {
         var canvas = document.getElementById('severity-line-chart');
         if (!canvas || !canvas.getContext) return;
 
-        fetch(SUPABASE_URL + '/rest/v1/ocorrencias?select=id,nivel,created_at,up:up_id(up)&order=created_at.asc', {
+        var url = SUPABASE_URL + '/rest/v1/ocorrencias?select=id,nivel,created_at,up:up_id(up)&order=created_at.asc';
+        if (idsOcs && idsOcs.length > 0) url += '&id=in.(' + idsOcs.join(',') + ')';
+        fetch(url, {
             headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
         })
         .then(function(res) { return res.json(); })
@@ -1265,6 +1376,41 @@
             });
         });
     }
+
+    // Handler do botão Alocar recursos
+    (function() {
+        var btn = document.getElementById('btn-alocar-recursos');
+        if (!btn) return;
+        btn.addEventListener('click', function() {
+            if (!_ocorrenciaFiltradaId) {
+                alert('Selecione uma ocorrência específica no filtro para alocar.');
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Alocando...';
+            fetch(SUPABASE_URL + '/rest/v1/ocorrencias?id=eq.' + _ocorrenciaFiltradaId, {
+                method: 'PATCH',
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': 'Bearer ' + SUPABASE_KEY,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=minimal'
+                },
+                body: JSON.stringify({ status: 'Em Combate' })
+            })
+            .then(function(res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                atualizarStatusOcorrencias([_ocorrenciaFiltradaId]);
+            })
+            .catch(function(e) {
+                alert('Erro ao alocar: ' + e.message);
+            })
+            .finally(function() {
+                btn.disabled = false;
+                btn.textContent = 'Alocar recursos';
+            });
+        });
+    })();
 
     // A página é injetada via innerHTML após o DOMContentLoaded do documento principal,
     // então o evento nunca dispara. Executamos diretamente.

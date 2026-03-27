@@ -11,6 +11,7 @@
         .status-badge.red { background-color: #dc3545; color: white; }
         .status-badge.amber { background-color: #ffc107; color: #000; }
         .status-badge.green { background-color: #28a745; color: white; }
+        .status-badge.grey { background-color: #6c757d; color: white; }
         
         .occ-details { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e5e5; }
         .algo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -98,11 +99,12 @@
     function statusClass(s) {
         if (s === 'Em Combate')    return 'red';
         if (s === 'Em Supervisão') return 'amber';
+        if (s === 'Não Alocado')   return 'grey';
         return 'green';
     }
 
     function applySelectColor(sel) {
-        sel.classList.remove('red','amber','green');
+        sel.classList.remove('red','amber','green','grey');
         sel.classList.add(statusClass(sel.value));
     }
 
@@ -152,6 +154,7 @@
                     '<button class="btn-view-more">Ver mais</button>' +
                     '<div class="status-select-wrapper">' +
                         '<select class="status-badge '+sc+' status-select">' +
+                            '<option value="Não Alocado"'+(status==='Não Alocado'?' selected':'')+'>Não Alocado</option>' +
                             '<option value="Em Combate"'+(status==='Em Combate'?' selected':'')+'>Em Combate</option>' +
                             '<option value="Em Supervisão"'+(status==='Em Supervisão'?' selected':'')+'>Em Supervisão</option>' +
                             '<option value="Encerrado"'+(status==='Encerrado'?' selected':'')+'>Encerrado</option>' +

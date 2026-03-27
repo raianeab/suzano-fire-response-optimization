@@ -2,216 +2,477 @@
     <style>
         .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
         .action-buttons { display: flex; gap: 12px; align-items: center; }
-        .btn-csv { background: #0a6cc4; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; }
-        .btn-csv:hover { background: #095ea8; }
-        .status-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
-        .status-card { border-radius: 8px; text-align: center; padding: 16px 12px; color: #fff; font-weight: 700; }
-        .status-card .percent { font-size: 24px; display: block; line-height: 1.2; }
-        .status-card .status-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.95; }
-        .status-card.red { background: #bf1e1e; }
-        .status-card.amber { background: #a97000; }
-        .status-card.green { background: #0a9b61; }
-        .status-badge.amber { background: #a97000; color: #fff; }
+
         .status-select-wrapper { position: relative; display: inline-block; }
-        .status-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; border: none; background: transparent; color: inherit; font: inherit; padding-right: 32px; cursor: pointer; }
+        .status-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; border: none; background: transparent; font: inherit; font-weight: 600; padding-right: 32px; cursor: pointer; }
         .status-select option { color: #000; }
         .status-select-wrapper::after { content: "▼"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; pointer-events: none; opacity: 0.9; }
+        
+        .status-badge.red { background-color: #dc3545; color: white; }
+        .status-badge.amber { background-color: #ffc107; color: #000; }
+        .status-badge.green { background-color: #28a745; color: white; }
+        .status-badge.grey { background-color: #6c757d; color: white; }
+        
+        .occ-details { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e5e5; }
+        .algo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 640px) { .algo-grid { grid-template-columns: 1fr; } }
+        .algo-block h4 { margin: 0 0 10px 0; font-size: 13px; font-weight: 600; color: #333; display: flex; align-items: center; gap: 6px; }
+        .algo-info-btn { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #0a6cc4; color: #fff; font-size: 10px; font-weight: 700; border: none; cursor: pointer; flex-shrink: 0; line-height: 1; padding: 0; }
+        .algo-info-btn:hover { background: #095ea8; }
+        .algo-info-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 1000; display: none; align-items: center; justify-content: center; }
+        .algo-info-overlay.open { display: flex; }
+        .algo-info-card { background: #fff; border-radius: 10px; width: 460px; max-width: 92vw; box-shadow: 0 10px 30px rgba(0,0,0,0.18); }
+        .algo-info-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #e2e8f0; }
+        .algo-info-header h3 { margin: 0; font-size: 14px; font-weight: 700; color: #1a1a2e; }
+        .algo-info-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #666; line-height: 1; padding: 0; }
+        .algo-info-body { padding: 16px 18px 20px; font-size: 13px; color: #444; line-height: 1.6; }
+        .algo-info-body p { margin: 0 0 10px 0; }
+        .algo-info-body p:last-child { margin-bottom: 0; }
+        .algo-table { width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+        .algo-table thead { background: #e8e8e8; }
+        .algo-table th, .algo-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        .algo-table tbody tr:last-child td { border-bottom: none; }
+        .algo-block-footer { margin-top: 8px; display: flex; justify-content: flex-end; }
+        .btn-view-more { background: #004691; color: white; border: none; padding: 9px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; }
     </style>
 
     <div class="action-bar">
-        <div class="action-buttons">
-            <button class="btn-pdf">Baixar Relatório PDF</button>
-            <button class="btn-csv">Exportar CSV</button>
-        </div>
+        <button class="btn-csv">Exportar CSV - Ocorrências</button>
         <span class="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
     </div>
 
     <div class="search-container">
-        <input type="text" placeholder="Digite aqui para pesquisar" class="search-input">
+        <input type="text" id="search-input" placeholder="Digite o número da ocorrência para pesquisar" class="search-input">
         <span class="search-icon">🔍</span>
     </div>
 
     <div class="filters-card">
         <p class="filter-label">Filtrar ocorrências por:</p>
         <div class="filter-row">
-            <select class="filter-select"><option>Núcleo</option></select>
-            <select class="filter-select"><option>Fazenda</option></select>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:12px; font-weight:500; color:#555;">Núcleo</label>
+                <select class="filter-select" id="filter-nucleo"><option value="">Núcleo da Ocorrência</option></select>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:12px; font-weight:500; color:#555;">Fazenda</label>
+                <select class="filter-select" id="filter-fazenda"><option value="">Fazenda da Ocorrência</option></select>
+            </div>
             <div class="period-container">
                 <label>Período:</label>
-                <input type="date" class="filter-select date-input">
+                <input type="date" class="filter-select date-input" id="filter-date-start">
                 <span>a</span>
-                <input type="date" class="filter-select date-input">
+                <input type="date" class="filter-select date-input" id="filter-date-end">
             </div>
         </div>
     </div>
 
-    <div class="status-summary">
-        <div class="status-card red">
-            <span class="percent">25%</span>
-            <span class="status-label">Em combate</span>
-        </div>
-        <div class="status-card amber">
-            <span class="percent">25%</span>
-            <span class="status-label">Em supervisão</span>
-        </div>
-        <div class="status-card green">
-            <span class="percent">50%</span>
-            <span class="status-label">Encerrado</span>
-        </div>
-    </div>
+    <div class="occurrence-list" id="occurrence-list"></div>
+</div>
 
-    <div class="occurrence-list">
-        <div class="occurrence-card">
-            <div class="occurrence-header">
-                <strong>Ocorrência 4</strong> | Fevereiro, 24 2026 | 17:23 | Aberta por Hamilton Silva
-            </div>
-            <div class="tag-row">
-                <span class="tag gray">UP49</span>
-                <span class="tag gray">Núcleo RJ</span>
-                <span class="tag gray">Fazenda Ovelha</span>
-                <span class="tag gray">Tipo Rasteiro</span>
-                <span class="tag gray">Nível Alto</span>
-                <span class="tag gray">Recursos necessários: 1 aeronave, 2 caminhões e 3 brigadistas</span>
-            </div>
-            <div class="status-row">
-                <div class="tag green-info">Recursos alocados: Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas).</div>
-                <div class="status-select-wrapper">
-                    <select class="status-badge red status-select">
-                        <option value="Em Combate" selected>Em Combate</option>
-                        <option value="Em Supervisão">Em Supervisão</option>
-                        <option value="Encerrado">Encerrado</option>
-                    </select>
-                </div>
-            </div>
+<div class="algo-info-overlay" id="algo-info-overlay">
+    <div class="algo-info-card">
+        <div class="algo-info-header">
+            <h3 id="algo-info-title"></h3>
+            <button class="algo-info-close" id="algo-info-close">&#x2715;</button>
         </div>
-
-        <div class="occurrence-card">
-            <div class="occurrence-header">
-                <strong>Ocorrência 3</strong> | Fevereiro, 24 2026 | 17:23 | Aberta por Cláudia Souza
-            </div>
-            <div class="tag-row">
-                <span class="tag gray">UP50</span>
-                <span class="tag gray">Núcleo MS</span>
-                <span class="tag gray">Fazenda Abelha</span>
-                <span class="tag gray">Tipo Rasteiro</span>
-                <span class="tag gray">Nível Alto</span>
-                <span class="tag gray">Recursos necessários: 1 aeronave, 2 caminhões e 3 brigadistas</span>
-            </div>
-            <div class="status-row">
-                <div class="tag green-info">Recursos alocados: Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas).</div>
-                <div class="status-select-wrapper">
-                    <select class="status-badge green status-select">
-                        <option value="Em Combate">Em Combate</option>
-                        <option value="Em Supervisão">Em Supervisão</option>
-                        <option value="Encerrado" selected>Encerrado</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <div class="occurrence-card">
-            <div class="occurrence-header">
-                <strong>Ocorrência 2</strong> | Fevereiro, 24 2026 | 17:23 | Aberta por Bruno Santos
-            </div>
-            <div class="tag-row">
-                <span class="tag gray">UP42</span>
-                <span class="tag gray">Núcleo SP</span>
-                <span class="tag gray">Fazenda Abelha</span>
-                <span class="tag gray">Tipo Rasteiro</span>
-                <span class="tag gray">Nível Alto</span>
-                <span class="tag gray">Recursos necessários: 1 aeronave, 2 caminhões e 3 brigadistas</span>
-            </div>
-            <div class="status-row">
-                <div class="tag green-info">Recursos alocados: Rastreador23 (1 aeronave) e Rastreador22 (2 caminhões e 3 brigadistas).</div>
-                <div class="status-select-wrapper">
-                    <select class="status-badge orange status-select">
-                        <option value="Em Combate">Em Combate</option>
-                        <option value="Em Supervisão" selected>Em Supervisão</option>
-                        <option value="Encerrado">Encerrado</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <div class="occurrence-card">
-            <div class="occurrence-header">
-                <strong>Ocorrência 1</strong> | Fevereiro, 23 2026 | 15:45 | Aberta por Ana Lima
-            </div>
-            <div class="tag-row">
-                <span class="tag gray">UP33</span>
-                <span class="tag gray">Núcleo MT</span>
-                <span class="tag gray">Fazenda Rio Azul</span>
-                <span class="tag gray">Tipo Aéreo</span>
-                <span class="tag gray">Nível Médio</span>
-                <span class="tag gray">Recursos necessários: 1 aeronave, 1 caminhão e 2 brigadistas</span>
-            </div>
-            <div class="status-row">
-                <div class="tag green-info">Recursos alocados: Rastreador12 (1 aeronave) e Rastreador05 (1 caminhão e 2 brigadistas).</div>
-                <div class="status-select-wrapper">
-                    <select class="status-badge green status-select">
-                        <option value="Em Combate">Em Combate</option>
-                        <option value="Em Supervisão">Em Supervisão</option>
-                        <option value="Encerrado" selected>Encerrado</option>
-                    </select>
-                </div>
-            </div>
-        </div>
+        <div class="algo-info-body" id="algo-info-body"></div>
     </div>
 </div>
 
 <script>
-    (function () {
-        var selects = document.querySelectorAll('.status-select');
+(function () {
+    var sb = window.supabaseClient;
+    var allOccs = [];
+    var alocMap  = {};
+    var cardMap  = {};
+    var allNucleos = [];
+    var allFazendas = [];
 
-        function applyStatusColor(selectEl) {
-            selectEl.classList.remove('red', 'amber', 'green');
-            var value = selectEl.value;
-            if (value === 'Em Combate') {
-                selectEl.classList.add('red');
-            } else if (value === 'Em Supervisão') {
-                selectEl.classList.add('amber');
-            } else if (value === 'Encerrado') {
-                selectEl.classList.add('green');
+    var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+    var ALGO_INFO = {
+        1: {
+            titulo: 'Algoritmo 1 — Sucessivos Caminhos Mais Curtos',
+            descricao: '<p><strong>Método:</strong> Fluxo de custo mínimo via Caminhos Mais Curtos Sucessivos (SSP — <em>Successive Shortest Path</em>).</p>' +
+                       '<p>A cada iteração, o algoritmo usa <strong>Dijkstra</strong> para encontrar o caminho de menor custo entre uma origem (rastreador/cluster) e um destino (UP). O máximo de fluxo possível é enviado por esse caminho, reduzindo a demanda pendente.</p>' +
+                       '<p>O processo se repete até que toda a demanda seja atendida ou os recursos se esgotem. O resultado é uma alocação ótima de custo mínimo garantida matematicamente.</p>'
+        },
+        2: {
+            titulo: 'Algoritmo 2 — Otimização Alternativa',
+            descricao: '<p><strong>Método:</strong> Fluxo de custo mínimo via Simplex de Rede (<em>Network Simplex</em>).</p>' +
+                       '<p>Opera diretamente sobre uma <strong>árvore geradora</strong> da rede de fluxo. A cada passo, realiza pivoteamentos — substituindo arestas na árvore — para reduzir o custo total até atingir a solução ótima.</p>' +
+                       '<p>É uma alternativa ao Algoritmo 1 com desempenho potencialmente superior em redes grandes e densas. Produz a mesma garantia de otimalidade, mas por uma rota computacional diferente, permitindo comparação entre as alocações geradas.</p>'
+        }
+    };
+
+    (function setupAlgoInfoModal() {
+        var overlay = document.getElementById('algo-info-overlay');
+        var closeBtn = document.getElementById('algo-info-close');
+        closeBtn.addEventListener('click', function() { overlay.classList.remove('open'); });
+        overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.classList.remove('open'); });
+    })();
+
+    function openAlgoInfo(num) {
+        var info = ALGO_INFO[num];
+        document.getElementById('algo-info-title').textContent = info.titulo;
+        document.getElementById('algo-info-body').innerHTML = info.descricao;
+        document.getElementById('algo-info-overlay').classList.add('open');
+    }
+
+    function formatDate(iso) {
+        if (!iso) return '—';
+        var d = new Date(iso);
+        return MESES[d.getMonth()] + ', ' + d.getDate() + ' ' + d.getFullYear() +
+               ' | ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    }
+
+    var RECURSOS_COLS = [
+        { col: 'avioes',            label: 'Aviões' },
+        { col: 'helicopteros',      label: 'Helicópteros' },
+        { col: 'veiculo_pipa_fixo', label: 'Veículo Pipa Fixo' },
+        { col: 'veiculo_4x2',       label: 'Veículo 4x2' },
+        { col: 'veiculo_4x4',       label: 'Veículo 4x4' }
+    ];
+
+    function rowToItems(row) {
+        if (!row) return [];
+        return RECURSOS_COLS.filter(function(c){ return row[c.col] != null && row[c.col] > 0; })
+                            .map(function(c){ return { recurso: c.label, quantidade: row[c.col] }; });
+    }
+
+    function escapeCSV(val) {
+        var s = String(val == null ? '' : val);
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) return '"' + s.replace(/"/g,'""') + '"';
+        return s;
+    }
+
+    function downloadCSV(filename, rows) {
+        var content = rows.map(function(r){ return r.map(escapeCSV).join(','); }).join('\n');
+        var blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function statusClass(s) {
+        if (s === 'Em Combate')    return 'red';
+        if (s === 'Em Supervisão') return 'amber';
+        if (s === 'Não Alocado')   return 'grey';
+        return 'green';
+    }
+
+    function applySelectColor(sel) {
+        sel.classList.remove('red','amber','green','grey');
+        sel.classList.add(statusClass(sel.value));
+    }
+
+    function buildAlgoTable(row) {
+        var items = rowToItems(row);
+        if (!items.length)
+            return '<p style="font-size:12px;color:#888;padding:8px 0;">Sem dados de alocação.</p>';
+        var trs = items.map(function(r){
+            return '<tr><td>' + r.recurso + '</td><td style="text-align:center">' + r.quantidade + '</td></tr>';
+        }).join('');
+        return '<table class="algo-table"><thead><tr><th>Recurso</th><th style="text-align:center">Qtd</th></tr></thead><tbody>' + trs + '</tbody></table>';
+    }
+
+    function buildCard(occ) {
+        var upCodigo   = occ.up ? occ.up.up : '—';
+        var fazendaNome = (occ.up && occ.up.fazenda) ? occ.up.fazenda.nome : '—';
+        var nucleoNome  = (occ.up && occ.up.fazenda && occ.up.fazenda.nucleo) ? occ.up.fazenda.nucleo.nome : '—';
+        var dateStr    = formatDate(occ.created_at);
+        var status     = occ.status || 'Em Combate';
+
+        var tagItems = [
+            upCodigo !== '—' ? 'Código UP: ' + upCodigo : null,
+            nucleoNome !== '—' ? 'Núcleo: ' + nucleoNome : null,
+            fazendaNome !== '—' ? 'Fazenda: ' + fazendaNome : null,
+            occ.tipo  ? 'Tipo da Ocorrência: ' + occ.tipo  : null,
+            occ.nivel ? 'Nível da Ocorrência: ' + occ.nivel : null
+        ].filter(Boolean);
+        var tagsHTML = tagItems.map(function(t){ return '<span class="tag gray">'+t+'</span>'; }).join('');
+
+        var algo1Row = (alocMap[occ.id] && alocMap[occ.id][1]) ? alocMap[occ.id][1] : null;
+        var algo2Row = (alocMap[occ.id] && alocMap[occ.id][2]) ? alocMap[occ.id][2] : null;
+        var allocRapido = rowToItems(algo1Row);
+        var alocadosStr = allocRapido.length
+            ? 'Recursos alocados: ' + allocRapido.map(function(a){ return a.quantidade+' '+a.recurso; }).join(', ')
+            : 'Sem alocação registrada';
+
+        var sc   = statusClass(status);
+        var card = document.createElement('div');
+        card.className = 'occurrence-card';
+
+        card.innerHTML =
+            '<div class="occurrence-header"><strong>Ocorrência #'+occ.id+'</strong> | '+dateStr+'</div>' +
+            '<div class="tag-row">'+tagsHTML+'</div>' +
+            '<div class="status-row">' +
+                '<div class="tag green-info">'+alocadosStr+'</div>' +
+                '<div style="display:flex;gap:8px;align-items:center;">' +
+                    '<button class="btn-view-more">Detalhes</button>' +
+                    '<div class="status-select-wrapper">' +
+                        '<select class="status-badge '+sc+' status-select">' +
+                            '<option value="Não Alocado"'+(status==='Não Alocado'?' selected':'')+'>Não Alocado</option>' +
+                            '<option value="Em Combate"'+(status==='Em Combate'?' selected':'')+'>Em Combate</option>' +
+                            '<option value="Em Supervisão"'+(status==='Em Supervisão'?' selected':'')+'>Em Supervisão</option>' +
+                            '<option value="Encerrado"'+(status==='Encerrado'?' selected':'')+'>Encerrado</option>' +
+                        '</select>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="occ-details">' +
+                '<div class="algo-grid">' +
+                    '<div class="algo-block">' +
+                        '<h4>Algoritmo 1 — Sucessivos Caminhos Mais Curtos<button class="algo-info-btn btn-algo-info-1" title="Sobre este algoritmo">i</button></h4>' +
+                        buildAlgoTable(algo1Row) +
+                        '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo1">Baixar CSV</button></div>' +
+                    '</div>' +
+                    '<div class="algo-block">' +
+                        '<h4>Algoritmo 2 — Otimização Alternativa<button class="algo-info-btn btn-algo-info-2" title="Sobre este algoritmo">i</button></h4>' +
+                        buildAlgoTable(algo2Row) +
+                        '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo2">Baixar CSV</button></div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+
+        var viewBtn = card.querySelector('.btn-view-more');
+        var details = card.querySelector('.occ-details');
+        viewBtn.addEventListener('click', function() {
+            var open = details.style.display === 'block';
+            details.style.display = open ? 'none' : 'block';
+            viewBtn.textContent = open ? 'Detalhes' : 'Ocultar';
+        });
+
+        card.querySelector('.btn-dl-algo1').addEventListener('click', function() {
+            var items = rowToItems(algo1Row);
+            downloadCSV('occ'+occ.id+'_algo1.csv',
+                [['Recurso','Qtd']].concat(items.map(function(a){ return [a.recurso, a.quantidade]; })));
+        });
+        card.querySelector('.btn-dl-algo2').addEventListener('click', function() {
+            var items = rowToItems(algo2Row);
+            downloadCSV('occ'+occ.id+'_algo2.csv',
+                [['Recurso','Qtd']].concat(items.map(function(a){ return [a.recurso, a.quantidade]; })));
+        });
+
+        card.querySelector('.btn-algo-info-1').addEventListener('click', function(e) { e.stopPropagation(); openAlgoInfo(1); });
+        card.querySelector('.btn-algo-info-2').addEventListener('click', function(e) { e.stopPropagation(); openAlgoInfo(2); });
+
+        var sel = card.querySelector('.status-select');
+        sel.addEventListener('change', async function() {
+            var novoStatus = sel.value;
+            var anterior   = sel.dataset.prev || occ.status || 'Em Combate';
+            sel.disabled   = true;
+
+            var res = await sb.from('ocorrencias').update({ status: novoStatus }).eq('id', occ.id);
+
+            sel.disabled = false;
+            if (res.error) {
+                alert('Erro ao atualizar status: ' + (res.error.message || JSON.stringify(res.error)));
+                sel.value = anterior;
+            } else {
+                sel.dataset.prev = novoStatus;
             }
+            applySelectColor(sel);
+        });
+        sel.dataset.prev = occ.status || 'Em Combate';
+
+        return card;
+    }
+
+    // ── Exportar CSV geral (todas as ocorrências, ambos algoritmos) ───
+    document.querySelector('.btn-csv').addEventListener('click', function() {
+        var header = ['ID','Data/Hora','UP','Núcleo','Fazenda','Tipo','Nível','Status','Qtd Solicitada','Algoritmo','Recurso','Qtd Alocada'];
+        var rows = [header];
+        allOccs.forEach(function(occ) {
+            if (cardMap[occ.id] && cardMap[occ.id].style.display === 'none') return;
+            var up  = occ.up ? occ.up.up : '';
+            var faz = (occ.up && occ.up.fazenda) ? occ.up.fazenda.nome : '';
+            var nuc = (occ.up && occ.up.fazenda && occ.up.fazenda.nucleo) ? occ.up.fazenda.nucleo.nome : '';
+            var dt  = formatDate(occ.created_at);
+            var qtdSelecionada = (occ['aviões']||0) + (occ['helicópteros']||0) + (occ['veículo pipa fixo']||0) + (occ['veículo 4x2']||0) + (occ['veículo 4x4']||0);
+            var base = [occ.id, dt, up, nuc, faz, occ.tipo, occ.nivel, occ.status||'', qtdSelecionada];
+            var items1 = rowToItems(alocMap[occ.id] && alocMap[occ.id][1]);
+            var items2 = rowToItems(alocMap[occ.id] && alocMap[occ.id][2]);
+            var allItems = items1.map(function(a){ return base.concat([1, a.recurso, a.quantidade]); })
+                          .concat(items2.map(function(a){ return base.concat([2, a.recurso, a.quantidade]); }));
+            if (allItems.length) {
+                allItems.forEach(function(r){ rows.push(r); });
+            } else {
+                rows.push(base.concat(['', '', '']));
+            }
+        });
+        downloadCSV('historico_ocorrencias.csv', rows);
+    });
+
+    function populateFazendaSelect(nucleoNome) {
+        var fazendaSel = document.getElementById('filter-fazenda');
+        var filtered = nucleoNome
+            ? allFazendas.filter(function(f) { return f._nucleoNome === nucleoNome; })
+            : allFazendas;
+        var prev = fazendaSel.value;
+        fazendaSel.innerHTML = '<option value="">Fazenda da Ocorrência</option>';
+        filtered.forEach(function(f) {
+            var o = document.createElement('option'); o.value = f.nome; o.textContent = f.nome;
+            fazendaSel.appendChild(o);
+        });
+        // keep previous selection if still valid
+        if (prev && filtered.some(function(f){ return f.nome === prev; })) fazendaSel.value = prev;
+    }
+
+    async function loadFilterOptions() {
+        var nucleoSel = document.getElementById('filter-nucleo');
+
+        var nucleoRes = await sb.from('nucleo').select('id, nome').order('nome');
+        allNucleos = (nucleoRes.data || []);
+        var nucleoById = {};
+        allNucleos.forEach(function(n){ nucleoById[n.id] = n.nome; });
+
+        nucleoSel.innerHTML = '<option value="">Núcleo da Ocorrência</option>';
+        allNucleos.forEach(function(n) {
+            var o = document.createElement('option'); o.value = n.nome; o.textContent = n.nome;
+            nucleoSel.appendChild(o);
+        });
+
+        var fazendaRes = await sb.from('fazenda').select('id, nome, nucleo_id').order('nome');
+        allFazendas = (fazendaRes.data || []).map(function(f) {
+            return { nome: f.nome, _nucleoNome: nucleoById[f.nucleo_id] || '' };
+        });
+
+        populateFazendaSelect('');
+
+        nucleoSel.addEventListener('change', function() {
+            populateFazendaSelect(nucleoSel.value);
+            applyFilters();
+        });
+    }
+
+    function applyFilters() {
+        var search    = document.getElementById('search-input').value.trim().toLowerCase();
+        var nucleo    = document.getElementById('filter-nucleo').value;
+        var fazenda   = document.getElementById('filter-fazenda').value;
+        var dateStart = document.getElementById('filter-date-start').value;
+        var dateEnd   = document.getElementById('filter-date-end').value;
+
+        allOccs.forEach(function(occ) {
+            var card = cardMap[occ.id]; if (!card) return;
+            var up  = occ.up ? occ.up.up : '';
+            var faz = (occ.up && occ.up.fazenda) ? occ.up.fazenda.nome : '';
+            var nuc = (occ.up && occ.up.fazenda && occ.up.fazenda.nucleo) ? occ.up.fazenda.nucleo.nome : '';
+            var iso = occ.created_at ? occ.created_at.split('T')[0] : '';
+            var show = true;
+            if (search) {
+                var text = (occ.id+' '+up+' '+nuc+' '+faz+' '+(occ.tipo||'')+' '+(occ.nivel||'')+' '+(occ.status||'')).toLowerCase();
+                if (text.indexOf(search) === -1) show = false;
+            }
+            if (nucleo  && nuc !== nucleo)   show = false;
+            if (fazenda && faz !== fazenda)  show = false;
+            if (dateStart && iso < dateStart) show = false;
+            if (dateEnd   && iso > dateEnd)   show = false;
+            card.style.display = show ? '' : 'none';
+        });
+    }
+
+    async function loadData() {
+        var list = document.getElementById('occurrence-list');
+        list.innerHTML = '<p style="color:#888;padding:12px;">Carregando ocorrências...</p>';
+
+        var occRes = await sb.from('ocorrencias')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (occRes.error || !occRes.data) {
+            list.innerHTML = '<p style="color:#c00;padding:12px;">Erro ao carregar ocorrências.</p>';
+            return;
         }
 
-        function updateStatusSummary() {
-            var counts = { red: 0, amber: 0, green: 0 };
-            selects.forEach(function (select) {
-                var value = select.value;
-                if (value === 'Em Combate') {
-                    counts.red += 1;
-                } else if (value === 'Em Supervisão') {
-                    counts.amber += 1;
-                } else if (value === 'Encerrado') {
-                    counts.green += 1;
+        // Load UP, fazenda and nucleo separately to avoid PostgREST nested join 400 error
+        var rawOccs = occRes.data;
+        var upIds  = rawOccs.map(function(o){ return o.up_id; }).filter(Boolean);
+        upIds = upIds.filter(function(v,i,a){ return a.indexOf(v) === i; });
+
+        var upMap = {}, fazMap = {}, nucMap = {};
+
+        if (upIds.length) {
+            var upRes = await sb.from('up').select('id, up, fazenda_id').in('id', upIds);
+            (upRes.data || []).forEach(function(u){ upMap[u.id] = u; });
+
+            var fazIds = (upRes.data || []).map(function(u){ return u.fazenda_id; }).filter(Boolean);
+            fazIds = fazIds.filter(function(v,i,a){ return a.indexOf(v) === i; });
+
+            if (fazIds.length) {
+                var fazRes = await sb.from('fazenda').select('id, nome, nucleo_id').in('id', fazIds);
+                (fazRes.data || []).forEach(function(f){ fazMap[f.id] = f; });
+
+                var nucIds = (fazRes.data || []).map(function(f){ return f.nucleo_id; }).filter(Boolean);
+                nucIds = nucIds.filter(function(v,i,a){ return a.indexOf(v) === i; });
+
+                if (nucIds.length) {
+                    var nucRes = await sb.from('nucleo').select('id, nome').in('id', nucIds);
+                    (nucRes.data || []).forEach(function(n){ nucMap[n.id] = n; });
                 }
-            });
-
-            var total = counts.red + counts.amber + counts.green;
-            var redCard = document.querySelector('.status-card.red .percent');
-            var amberCard = document.querySelector('.status-card.amber .percent');
-            var greenCard = document.querySelector('.status-card.green .percent');
-
-            function setPercent(el, count) {
-                if (!el) return;
-                var percent = total > 0 ? Math.round((count / total) * 100) : 0;
-                el.textContent = percent + '%';
             }
-
-            setPercent(redCard, counts.red);
-            setPercent(amberCard, counts.amber);
-            setPercent(greenCard, counts.green);
         }
 
-        selects.forEach(function (select) {
-            applyStatusColor(select);
-            select.addEventListener('change', function () {
-                applyStatusColor(select);
-                updateStatusSummary();
+        // Enrich each occurrence with nested up/fazenda/nucleo objects
+        allOccs = rawOccs.map(function(o) {
+            var upRow  = upMap[o.up_id]  || null;
+            var fazRow = upRow ? (fazMap[upRow.fazenda_id] || null) : null;
+            var nucRow = fazRow ? (nucMap[fazRow.nucleo_id] || null) : null;
+            return Object.assign({}, o, {
+                up: upRow ? {
+                    up: upRow.up,
+                    fazenda: fazRow ? {
+                        nome: fazRow.nome,
+                        nucleo: nucRow ? { nome: nucRow.nome } : null
+                    } : null
+                } : null
             });
         });
 
-        updateStatusSummary();
-    })();
+        if (allOccs.length) {
+            var ids = allOccs.map(function(o){ return o.id; });
+            var cols = 'ocorrencia_id, avioes, helicopteros, veiculo_pipa_fixo, veiculo_4x2, veiculo_4x4';
+
+            var alloc1Res = await sb.from('alocacao').select(cols).in('ocorrencia_id', ids);
+            (alloc1Res.data || []).forEach(function(a) {
+                if (!alocMap[a.ocorrencia_id]) alocMap[a.ocorrencia_id] = {};
+                alocMap[a.ocorrencia_id][1] = a;
+            });
+
+            var alloc2Res = await sb.from('alocacao2').select(cols).in('ocorrencia_id', ids);
+            console.log('[alocacao2] ids consultados:', ids);
+            console.log('[alocacao2] erro:', alloc2Res.error);
+            console.log('[alocacao2] dados:', alloc2Res.data);
+            (alloc2Res.data || []).forEach(function(a) {
+                if (!alocMap[a.ocorrencia_id]) alocMap[a.ocorrencia_id] = {};
+                alocMap[a.ocorrencia_id][2] = a;
+            });
+        }
+
+        list.innerHTML = '';
+        allOccs.forEach(function(occ) {
+            var card = buildCard(occ);
+            cardMap[occ.id] = card;
+            list.appendChild(card);
+        });
+
+        if (allOccs.length) {
+            var last = allOccs[0].created_at ? formatDate(allOccs[0].created_at) : '—';
+            var syncEl = document.querySelector('.last-sync');
+            if (syncEl) syncEl.textContent = 'Última atualização: ' + last;
+        }
+
+        applyFilters();
+    }
+
+    document.getElementById('search-input').addEventListener('input', applyFilters);
+    document.getElementById('filter-nucleo').addEventListener('change', applyFilters);
+    document.getElementById('filter-fazenda').addEventListener('change', applyFilters);
+    document.getElementById('filter-date-start').addEventListener('change', applyFilters);
+    document.getElementById('filter-date-end').addEventListener('change', applyFilters);
+
+
+    loadFilterOptions();
+    loadData();
+})();
 </script>

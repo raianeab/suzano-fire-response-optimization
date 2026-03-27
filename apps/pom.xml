@@ -16,6 +16,8 @@
     <modules>
         <module>dominio</module>
         <module>grafo_alg1</module>
+        <module>grafo_alg2</module> 
+        <module>routing</module>
     </modules>
 
     <properties>

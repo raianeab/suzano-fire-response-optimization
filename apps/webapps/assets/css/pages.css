@@ -818,6 +818,10 @@
     color: #059669;
 }
 
+.status-badge.grey {
+    color: #6c757d;
+}
+
 .arrow-down {
     font-size: 10px;
 }

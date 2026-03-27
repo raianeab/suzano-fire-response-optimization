@@ -99,6 +99,9 @@ public class AlocacaoHandler implements HttpHandler {
         long t1 = System.currentTimeMillis();
         LOG.info("[PERF] lerUnidadesProdutivas: " + (t1 - t0) + "ms");
         List<Rastreadores> rastreadores = supabase.lerRastreadores();
+        // Resetar disponibilidade — o cache retorna os mesmos objetos, que podem ter
+        // sido marcados como alocados por uma requisição anterior (ex: SSP antes do NS)
+        rastreadores.forEach(main.Rastreadores::liberar);
         long t2 = System.currentTimeMillis();
         LOG.info("[PERF] lerRastreadores: " + (t2 - t1) + "ms");
 

@@ -49,7 +49,7 @@ public class ApiServer {
     }
 
     static void carregarEnv() {
-        String[] candidatos = { ".env", "apps/.env", "../apps/.env" };
+        String[] candidatos = { ".env", "../.env", "apps/.env", "../apps/.env" };
         for (String caminho : candidatos) {
             File f = new File(caminho);
             if (!f.exists()) continue;

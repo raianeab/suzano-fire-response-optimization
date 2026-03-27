@@ -94,6 +94,7 @@
     function statusBadgeClass(s) {
         if (s === 'Em Combate')    return 'red';
         if (s === 'Em Supervisão') return 'orange';
+        if (s === 'Não Alocado')   return 'grey';
         return 'green';
     }
 
@@ -256,7 +257,7 @@
         list.innerHTML = '<p style="color:#888;padding:12px;">Carregando ocorrências...</p>';
 
         var occRes = await sb.from('ocorrencias')
-            .select('id, tipo, nivel, status, created_at, up_id, "aviões", "helicópteros", "veículo pipa fixo", "veículo 4x2", "veículo 4x4"')
+            .select('*')
             .order('created_at', { ascending: false });
 
         if (occRes.error || !occRes.data) {
@@ -319,6 +320,9 @@
             });
 
             var alloc2Res = await sb.from('alocacao2').select(cols).in('ocorrencia_id', ids);
+            console.log('[alocacao2] ids consultados:', ids);
+            console.log('[alocacao2] erro:', alloc2Res.error);
+            console.log('[alocacao2] dados:', alloc2Res.data);
             (alloc2Res.data || []).forEach(function(a) {
                 if (!alocMap[a.ocorrencia_id]) alocMap[a.ocorrencia_id] = {};
                 alocMap[a.ocorrencia_id][2] = a;
@@ -334,7 +338,8 @@
 
         if (allOccs.length) {
             var last = allOccs[0].created_at ? formatDate(allOccs[0].created_at) : '—';
-            document.getElementById('last-sync').textContent = 'Última atualização: ' + last;
+            var syncEl = document.getElementById('last-sync');
+            if (syncEl) syncEl.textContent = 'Última atualização: ' + last;
         }
 
         applyFilters();

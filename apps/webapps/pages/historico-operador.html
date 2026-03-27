@@ -58,6 +58,8 @@
     var allOccs = [];
     var alocMap  = {};
     var cardMap  = {};
+    var allNucleos = [];
+    var allFazendas = [];
 
     var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
@@ -262,7 +264,7 @@
         var nucleoSel = document.getElementById('filter-nucleo');
 
         var nucleoRes = await sb.from('nucleo').select('id, nome').order('nome');
-        allNucleos = nucleoRes.data || [];
+        allNucleos = (nucleoRes.data || []);
         var nucleoById = {};
         allNucleos.forEach(function(n){ nucleoById[n.id] = n.nome; });
 
@@ -316,7 +318,7 @@
         list.innerHTML = '<p style="color:#888;padding:12px;">Carregando ocorrências...</p>';
 
         var occRes = await sb.from('ocorrencias')
-            .select('id, tipo, nivel, status, created_at, up_id, "aviões", "helicópteros", "veículo pipa fixo", "veículo 4x2", "veículo 4x4"')
+            .select('*')
             .order('created_at', { ascending: false });
 
         if (occRes.error || !occRes.data) {
@@ -379,6 +381,9 @@
             });
 
             var alloc2Res = await sb.from('alocacao2').select(cols).in('ocorrencia_id', ids);
+            console.log('[alocacao2] ids consultados:', ids);
+            console.log('[alocacao2] erro:', alloc2Res.error);
+            console.log('[alocacao2] dados:', alloc2Res.data);
             (alloc2Res.data || []).forEach(function(a) {
                 if (!alocMap[a.ocorrencia_id]) alocMap[a.ocorrencia_id] = {};
                 alocMap[a.ocorrencia_id][2] = a;
@@ -394,7 +399,8 @@
 
         if (allOccs.length) {
             var last = allOccs[0].created_at ? formatDate(allOccs[0].created_at) : '—';
-            document.querySelector('.last-sync').textContent = 'Última atualização: ' + last;
+            var syncEl = document.querySelector('.last-sync');
+            if (syncEl) syncEl.textContent = 'Última atualização: ' + last;
         }
 
         applyFilters();

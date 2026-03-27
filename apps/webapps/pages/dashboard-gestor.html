@@ -114,10 +114,12 @@
                         .status-mini-card.sm-red { background:#bf1e1e; }
                         .status-mini-card.sm-amber { background:#a97000; }
                         .status-mini-card.sm-green { background:#0a9b61; }
+                        .status-mini-card.sm-grey { background:#6c757d; }
                     </style>
                     <div class="status-mini" id="status-mini-cards">
                         <div class="status-mini-card sm-red"><span class="sm-pct">--</span><span class="sm-label">Em combate</span></div>
                         <div class="status-mini-card sm-amber"><span class="sm-pct">--</span><span class="sm-label">Em rescaldo</span></div>
+                        <div class="status-mini-card sm-grey"><span class="sm-pct">--</span><span class="sm-label">Não alocado</span></div>
                         <div class="status-mini-card sm-green"><span class="sm-pct">--</span><span class="sm-label">Encerrado</span></div>
                     </div>
                 </div>
@@ -197,7 +199,7 @@
         })
         .then(function(res) { return res.json(); })
         .then(function(data) {
-            var contagem = { 'Em Combate': 0, 'Em Rescaldo': 0, 'Encerrado': 0 };
+            var contagem = { 'Em Combate': 0, 'Em Rescaldo': 0, 'Não Alocado': 0, 'Encerrado': 0 };
             data.forEach(function(r) {
                 var s = r.status === 'Em Supervisão' ? 'Em Rescaldo' : r.status;
                 contagem[s] = (contagem[s] || 0) + 1;
@@ -206,9 +208,10 @@
             var cards = document.getElementById('status-mini-cards');
             if (!cards) return;
             var items = [
-                { cls: 'sm-red', label: 'Em combate', count: contagem['Em Combate'] },
-                { cls: 'sm-amber', label: 'Em rescaldo', count: contagem['Em Rescaldo'] },
-                { cls: 'sm-green', label: 'Encerrado', count: contagem['Encerrado'] }
+                { cls: 'sm-red',   label: 'Em combate',  count: contagem['Em Combate'] },
+                { cls: 'sm-amber', label: 'Em rescaldo',  count: contagem['Em Rescaldo'] },
+                { cls: 'sm-grey',  label: 'Não alocado', count: contagem['Não Alocado'] || 0 },
+                { cls: 'sm-green', label: 'Encerrado',    count: contagem['Encerrado'] }
             ];
             cards.innerHTML = items.map(function(it) {
                 var pct = Math.round(100 * it.count / total);
@@ -466,6 +469,7 @@
     // Atualiza os datalists dos filtros seguintes com base nos filtros anteriores
     function atualizarDatalists() {
         if (!dadosAlocacao) return;
+        if (!document.getElementById('filtro-base')) return;
         var ups = dadosAlocacao.unidadesProdutivas || [];
         var ocs = dadosAlocacao.ocorrencias || [];
 

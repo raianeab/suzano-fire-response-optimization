@@ -202,11 +202,7 @@ public class SupabaseClient {
      * As demandas de recursos são lidas das colunas individuais (aviões, helicópteros, etc.).
      */
     public List<OcorrenciaIncendio> lerOcorrencias(List<UnidadeProdutiva> unidades) throws Exception {
-        boolean ocCacheValido = (System.currentTimeMillis() - cacheTimestampOcorrencias) < CACHE_TTL_MS;
-        if (ocCacheValido && cacheOcorrencias != null) {
-            LOG.info("[CACHE] Ocorrências servidas do cache (" + cacheOcorrencias.size() + ")");
-            return new ArrayList<>(cacheOcorrencias);
-        }
+        // Ocorrências são dinâmicas (novas são criadas constantemente) — sem cache
         String query = "ocorrencias?select=*&or=(status.neq.Encerrado,status.is.null)";
         String json = get(query);
         JsonArray rows = GSON.fromJson(json, JsonArray.class);
@@ -228,7 +224,10 @@ public class SupabaseClient {
                     ? row.get("up_id").getAsLong() : 0;
 
             UnidadeProdutiva up = upPorId.get(upId);
-            if (up == null) continue;
+            if (up == null) {
+                LOG.warning("[UP-NOT-FOUND] Ocorrência id=" + id + " tem up_id=" + upId + " que não existe na tabela de UPs — pulada");
+                continue;
+            }
 
             LocalDateTime dataHora = LocalDateTime.now();
             if (row.has("created_at") && !row.get("created_at").isJsonNull()) {
@@ -258,9 +257,7 @@ public class SupabaseClient {
             lista.add(oc);
         }
 
-        LOG.info("Carregadas " + lista.size() + " ocorrências ativas do Supabase");
-        cacheOcorrencias = lista;
-        cacheTimestampOcorrencias = System.currentTimeMillis();
+        LOG.info("Carregadas " + lista.size() + " ocorrências ativas do Supabase (total no banco: " + rows.size() + ")");
         return new ArrayList<>(lista);
     }
 
@@ -301,6 +298,10 @@ public class SupabaseClient {
         for (Map.Entry<Long, Map<String, Integer>> entOc : resultados.entrySet()) {
             JsonObject row = new JsonObject();
             row.addProperty("ocorrencia_id", entOc.getKey());
+            // All rows must have identical keys for PostgREST bulk upsert (PGRST102)
+            for (String coluna : TIPO_PARA_COLUNA_ALOC.values()) {
+                row.addProperty(coluna, 0);
+            }
             for (Map.Entry<String, Integer> entTipo : entOc.getValue().entrySet()) {
                 String coluna = TIPO_PARA_COLUNA_ALOC.get(entTipo.getKey());
                 if (coluna != null) row.addProperty(coluna, entTipo.getValue());
@@ -314,7 +315,7 @@ public class SupabaseClient {
 
     private void upsert(String tabela, String body) throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(baseUrl + "/rest/v1/" + tabela))
+                .uri(URI.create(baseUrl + "/rest/v1/" + tabela + "?on_conflict=ocorrencia_id"))
                 .header("apikey", apiKey)
                 .header("Authorization", "Bearer " + apiKey)
                 .header("Content-Type", "application/json")

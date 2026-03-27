@@ -218,10 +218,11 @@ h3 {
 
 .map-controls {
     position: absolute;
-    right: 10px;
+    left: 10px;
     display: flex;
     flex-direction: column;
     gap: 5px;
+    z-index: 1000;
 }
 
 .map-controls.top {
@@ -246,16 +247,16 @@ h3 {
 }
 
 .map-legend {
-    position: absolute;
-    bottom: 50px;
-    right: 10px;
-    max-width: 100px;
-    background: white;
-    padding: 8px;
-    border-radius: 6px;
-    font-size: 10px;
-    border: 1px solid #ddd;
-    overflow-wrap: break-word;
+    width: 175px;
+    max-height: 320px;
+    overflow-y: auto;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+    line-height: 1.5;
 }
 
 .card-title-row {

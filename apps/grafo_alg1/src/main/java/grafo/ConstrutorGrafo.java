@@ -1,103 +1,105 @@
 package grafo;
 
 import main.OcorrenciaIncendio;
-import main.Rastreadores;
-
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * Classe responsável por construir grafos a partir das informações
- * de rastreadores e ocorrências de incêndio.
+ * Constrói grafos de fluxo de custo mínimo para o SSP.
  *
- * Cada grafo representa a alocação de um tipo específico de recurso
- * entre rastreadores (origem) e ocorrências (destino).
+ * Cada aresta carrega dois valores de custo separados:
  *
- * A estrutura gerada pode ser utilizada posteriormente em algoritmos
- * de otimização de fluxo e custo mínimo para distribuição de recursos.
+ * - custoLogistico = dist × fatorSeveridade — usado pelo Dijkstra para
+ *   priorizar clusters mais próximos de ocorrências críticas. Alta=0.5,
+ *   Média=1.0, Baixa=2.0.
+ *
+ * - distanciaReal = distância Haversine pura em km — usada no output e
+ *   no cálculo do custo total reportado, comparável com o Network Simplex.
+ *
+ * O filtro de distância máxima por grupo usa a distância real para decidir
+ * se o cluster está dentro do raio configurado.
+ *
+ * Grupos de recurso:
+ * - "aereo":     Avião, Helicóptero
+ * - "terrestre": Veículo 4x4, Veículo 4x2, Veículo Pipa, Veículo Multi Uso
+ *
+ * @author G02
  */
 public class ConstrutorGrafo {
 
-    /**
-     * Constrói um conjunto de grafos, um para cada tipo de recurso necessário
-     * nas ocorrências de incêndio.
-     *
-     * @param rastreadores lista de rastreadores disponíveis
-     * @param ocorrencias lista de ocorrências de incêndio
-     * @return lista de grafos, onde cada grafo representa a distribuição
-     *         de um tipo específico de recurso
-     */
-    public List<Grafo> construirGrafos(List<Rastreadores> rastreadores,
+    public List<Grafo> construirGrafos(List<Cluster> clusters,
                                        List<OcorrenciaIncendio> ocorrencias) {
-
         List<Grafo> grafos = new ArrayList<>();
-        Set<String> tiposRecurso = new LinkedHashSet<>();
-
-        // Coleta todos os tipos de recursos necessários nas ocorrências
+        Set<String> tipos = new LinkedHashSet<>();
         for (OcorrenciaIncendio oc : ocorrencias)
-            tiposRecurso.addAll(oc.getRecursosNecessarios().keySet());
-
-        // Cria um grafo para cada tipo de recurso
-        for (String tipo : tiposRecurso) {
-            grafos.add(construirGrafoIndividual(rastreadores, ocorrencias, tipo));
-        }
-
+            tipos.addAll(oc.getRecursosNecessarios().keySet());
+        for (String tipo : tipos)
+            grafos.add(construirGrafoIndividual(clusters, ocorrencias, tipo, null));
         return grafos;
     }
 
-    /**
-     * Constrói um grafo individual para um tipo específico de recurso.
-     *
-     * O grafo possui:
-     * - Nós de origem: rastreadores ativos com disponibilidade do recurso
-     * - Nós de destino: ocorrências que demandam o recurso
-     * - Arestas: conexões entre rastreadores e ocorrências com custo logístico
-     *
-     * @param rastreadores lista de rastreadores disponíveis
-     * @param ocorrencias lista de ocorrências de incêndio
-     * @param tipoRecurso tipo de recurso considerado no grafo
-     * @return grafo construído para o tipo de recurso especificado
-     */
-    public Grafo construirGrafoIndividual(List<Rastreadores> rastreadores,
+    public Grafo construirGrafoIndividual(List<Cluster> clusters,
                                           List<OcorrenciaIncendio> ocorrencias,
                                           String tipoRecurso) {
+        return construirGrafoIndividual(clusters, ocorrencias, tipoRecurso, null);
+    }
 
+    /**
+     * Constrói um grafo individual para um tipo de recurso com filtro de
+     * distância máxima por grupo configurado pelo front-end.
+     *
+     * @param clusters               clusters formados pelo DBSCAN
+     * @param ocorrencias            ocorrências com ocorrência ativa
+     * @param tipoRecurso            tipo de recurso sendo alocado
+     * @param distanciaMaximaPorGrupo mapa "aereo"/"terrestre" → distância máxima em km
+     * @return grafo construído para o tipo de recurso
+     */
+    public Grafo construirGrafoIndividual(List<Cluster> clusters,
+                                          List<OcorrenciaIncendio> ocorrencias,
+                                          String tipoRecurso,
+                                          Map<String, Double> distanciaMaximaPorGrupo) {
         Grafo g = new Grafo();
 
-        // 1. Origem: Rastreadores com recursos disponíveis
-        for (Rastreadores r : rastreadores) {
-            if ("Ativo".equals(r.getStatus()) && r.getDisponibilidade(tipoRecurso) > 0)
-                g.adicionarNoOrigem(r.getId());
-        }
+        String grupo   = resolverGrupo(tipoRecurso);
+        double distMax = Double.MAX_VALUE;
+        if (distanciaMaximaPorGrupo != null && distanciaMaximaPorGrupo.containsKey(grupo))
+            distMax = distanciaMaximaPorGrupo.get(grupo);
 
-        // 2. Destino: Ocorrências com demanda pelo recurso
+        // 1. Nós de origem — clusters com disponibilidade > 0
+        for (Cluster c : clusters)
+            if (c.getDisponibilidade(tipoRecurso) > 0)
+                g.adicionarNoOrigem(c.getId());
+
+        // 2. Nós de destino — ocorrências com demanda pelo recurso
         for (OcorrenciaIncendio oc : ocorrencias) {
             int demanda = oc.getDemanda(tipoRecurso);
-            if (demanda > 0) {
-                // Limita a entrada no nó de destino à demanda exata
+            if (demanda > 0)
                 g.adicionarNoDestino(oc.getId(), demanda);
-            }
         }
 
-        // 3. Arestas: conexão entre rastreadores e ocorrências
-        for (Rastreadores r : rastreadores) {
-
-            if (!"Ativo".equals(r.getStatus()) || r.getDisponibilidade(tipoRecurso) <= 0)
-                continue;
+        // 3. Arestas — apenas dentro da distância máxima do grupo
+        for (Cluster c : clusters) {
+            int disp = c.getDisponibilidade(tipoRecurso);
+            if (disp <= 0) continue;
 
             for (OcorrenciaIncendio oc : ocorrencias) {
                 if (oc.getDemanda(tipoRecurso) <= 0) continue;
 
-                // Distância geográfica entre rastreador e ocorrência
-                double dist = calcularHaversine(
-                        r.getLatitude(), r.getLongitude(),
-                        oc.getLatitude(), oc.getLongitude()
-                );
+                double distReal = calcularHaversine(
+                        c.getCentroideLatitude(), c.getCentroideLongitude(),
+                        oc.getLatitude(), oc.getLongitude());
 
-                g.adicionarAresta(r.getId(), oc.getId(), dist, r.getDisponibilidade(tipoRecurso));
+                if (distReal > distMax) continue;
 
+                // custoLogistico = distReal × fator — Dijkstra usa este valor
+                // para priorizar ocorrências críticas.
+                // distReal é guardada separadamente para o output e custo total.
+                double custo = distReal * fatorSeveridade(oc.getSeveridade());
+
+                g.adicionarAresta(c.getId(), oc.getId(), custo, distReal, disp);
             }
         }
 
@@ -105,30 +107,43 @@ public class ConstrutorGrafo {
     }
 
     /**
-     * Calcula a distância geográfica entre dois pontos da Terra
-     * utilizando a fórmula de Haversine.
-     *
-     * A distância é retornada em quilômetros.
-     *
-     * @param lat1 latitude do primeiro ponto
-     * @param lon1 longitude do primeiro ponto
-     * @param lat2 latitude do segundo ponto
-     * @param lon2 longitude do segundo ponto
-     * @return distância entre os dois pontos em quilômetros
+     * Fator de prioridade por severidade aplicado ao custo do Dijkstra.
+     * Alta → custo reduzido. Baixa → custo aumentado.
      */
+    private double fatorSeveridade(String severidade) {
+        if (severidade == null) return 1.0;
+        switch (severidade) {
+            case "Alta":  return 0.5;
+            case "Média": return 1.0;
+            case "Baixa": return 2.0;
+            default:      return 1.0;
+        }
+    }
+
+    /**
+     * Resolve o grupo de recurso a partir do tipo.
+     * Tipos não mapeados caem em "terrestre" por default.
+     */
+    private String resolverGrupo(String tipoRecurso) {
+        if (tipoRecurso == null) return "terrestre";
+        switch (tipoRecurso) {
+            case "Avião":
+            case "Helicóptero":
+                return "aereo";
+            default:
+                return "terrestre";
+        }
+    }
+
     private double calcularHaversine(double lat1, double lon1,
                                      double lat2, double lon2) {
-
-        final int R = 6371; // Raio da Terra em km
-
+        final int R = 6371;
         double dLat = Math.toRadians(lat2 - lat1);
         double dLon = Math.toRadians(lon2 - lon1);
-
-        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                   Math.cos(Math.toRadians(lat1)) *
-                   Math.cos(Math.toRadians(lat2)) *
-                   Math.sin(dLon / 2) * Math.sin(dLon / 2);
-
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1))
+                * Math.cos(Math.toRadians(lat2))
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 }

@@ -4,132 +4,278 @@ import main.UnidadeProdutiva;
 import main.Rastreadores;
 import main.OcorrenciaIncendio;
 import java.time.LocalDateTime;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 
 /**
- * Classe principal responsável por iniciar e coordenar a execução
- * do sistema de alocação de recursos para combate a incêndios.
+ * Classe principal de validação do SSP (Shortest Path / algoritmo 1).
  *
- * Fluxo: Excel → Objetos de Domínio → Construção do Grafo → SSP → Relatório
- *
- * As ocorrências utilizadas na validação são fixas e reprodutíveis —
- * qualquer execução com os mesmos arquivos de entrada produz o mesmo resultado.
+ * Estrutura idêntica ao Main do grafo_alg2 (Network Simplex) para garantir
+ * comparação justa:
+ * - Mesmos 3 cenários de carga (10, 30 e 59 ocorrências)
+ * - Mesma seed (42), mesmos tipos de recurso, mesmo filtro de distância
+ * - Mesmo DBSCAN (raio=5 km, minPts=2) via classes do domínio
+ * - Mesmas faixas de demanda por cenário/tipo
+ * - Custo total impresso por tipo para comparação direta com o NS
  *
  * @author G02
  */
 public class Main {
 
-    /**
-     * Códigos das UPs utilizadas na validação documentada.
-     * Fixados para garantir reprodutibilidade do experimento.
-     */
-    private static final String[] CODIGOS_UPS_VALIDACAO = {
-            "C1CH", "T1CE", "T2AC", "T3BB", "T3BH", "T6A1", "T6CN", "T6CV", "T8BC", "T8BI"
+    private static final long     SEED        = 42L;
+    private static final String[] SEVERIDADES = {"Alta", "Média", "Baixa"};
+
+    private static final String[] UPS_CENARIO_1 = {
+            "C1CH", "T1CE", "T2AC", "T3BB", "T3BH",
+            "T6A1", "T6CN", "T6CV", "T8BC", "T8BI"
     };
+
+    private static final String[] UPS_CENARIO_2 = {
+            "C1CH", "C1CJ", "C1CK", "C1EL", "C1EM",
+            "T1CE", "T1CF", "T1CG", "T1CH", "T1CI",
+            "T2AC", "T2AD", "T2AE", "T2AF", "T2AG",
+            "T3BB", "T3BC", "T3BD", "T3BE", "T3BF",
+            "T3BH", "T3BI", "T3BJ", "T6A1", "T6A2",
+            "T6CN", "T6CV", "T8BC", "T8BI", "T8BJ"
+    };
+
+    private static final String[] UPS_CENARIO_3 = {
+            "C1CH", "C1CJ", "C1CK", "C1EL", "C1EM", "C1EN", "C1EO", "C1EP",
+            "T1CE", "T1CF", "T1CG", "T1CH", "T1CI", "T1CJ", "T1CK", "T1CL",
+            "T2AC", "T2AD", "T2AE", "T2AF", "T2AG", "T2AH", "T2AI", "T2AJ",
+            "T3BB", "T3BC", "T3BD", "T3BE", "T3BF", "T3BG", "T3BH", "T3BI",
+            "T6A1", "T6A2", "T6A3", "T6A4", "T6A5", "T6A6", "T6A7", "T6A8",
+            "T6CN", "T6CO", "T6CP", "T6CQ", "T6CV", "T6CW", "T6CX", "T6CY",
+            "T8BC", "T8BD", "T8BE", "T8BF", "T8BI", "T8BJ", "T8BK", "T8BL",
+            "T6A9", "T6B1", "T6B2", "T6B3"
+    };
+
+    private static final String[] TIPOS = {
+            "Avião", "Helicóptero",
+            "Veículo 4x4", "Veículo 4x2",
+            "Veículo Pipa", "Veículo Multi Uso"
+    };
+
+    // FAIXAS_DEMANDA[cenario][tipo] = {min, max} — idêntico ao alg2
+    private static final int[][][] FAIXAS_DEMANDA = {
+            { {8, 10}, {6, 8}, {10, 14}, {12, 16}, {16, 20}, {11, 14} },
+            { {2,  3}, {2, 3}, { 3,  5}, { 3,  5}, { 4,  6}, { 3,  5} },
+            { {1,  2}, {1, 2}, { 1,  2}, { 1,  2}, { 2,  3}, { 1,  2} }
+    };
+
+    private static final double DIST_AEREO     = 600.0;
+    private static final double DIST_TERRESTRE = 400.0;
 
     public static void main(String[] args) {
         try {
             LeitorDados leitor = new LeitorDados();
 
-            // 1. Leitura dos dados do Excel
-            List<UnidadeProdutiva> unidades = leitor.lerUnidadesProdutivas("data/Fazendas_MS_com_ID.xlsx");
+            List<UnidadeProdutiva> unidades    = leitor.lerUnidadesProdutivas("data/Fazendas_MS_com_ID.xlsx");
+            List<Rastreadores>     rastreadores = leitor.lerRastreadores("data/rastreadores.xlsx");
 
-            // 2. Mapas auxiliares para o relatório (ID → Nome legível)
-            Map<Long, String> mapaNomesRastreadores = new HashMap<>();
-            Map<Long, String> mapaNomesUPs = new HashMap<>();
+            Map<Long, String>         mapaNomes   = new HashMap<>();
+            Map<Long, String>         mapaCodigos = new HashMap<>();
+            Map<String, UnidadeProdutiva> upPorCodigo = new HashMap<>();
 
-            List<Rastreadores> rastreatoresRef = leitor.lerRastreadores("data/rastreadores.xlsx");
-            for (Rastreadores r : rastreatoresRef)
-                mapaNomesRastreadores.put(r.getId(), r.getNome());
-
-            for (UnidadeProdutiva up : unidades)
-                mapaNomesUPs.put(up.getId(), "UP: " + up.getCodigo());
-
-            // 3. Ocorrências fixas para validação reprodutível
-            List<OcorrenciaIncendio> ocorrencias = gerarOcorrenciasFixas(unidades);
-
-            String[] tiposParaProcessar = {"Avião", "Veículo 4x4", "Veículo 4x2"};
-            ConstrutorGrafo construtor = new ConstrutorGrafo();
-            long inicioTotal = System.currentTimeMillis();
-
-            for (String tipo : tiposParaProcessar) {
-
-                // Relê os rastreadores a cada tipo para garantir estoque independente por recurso
-                List<Rastreadores> rastreadores = leitor.lerRastreadores("data/rastreadores.xlsx");
-
-                int qtdNecessaria;
-                if (tipo.equals("Avião")) {
-                    qtdNecessaria = 5;
-                } else if (tipo.equals("Veículo 4x4")) {
-                    qtdNecessaria = 10;
-                } else {
-                    qtdNecessaria = 8;
-                }
-
-                // Define a demanda do tipo atual nas ocorrências
-                for (OcorrenciaIncendio oc : ocorrencias)
-                    oc.adicionarRecurso(tipo, qtdNecessaria);
-
-                System.out.println("\n--- Iniciando Alocação: " + tipo + " (demanda por UP: " + qtdNecessaria + ") ---");
-                long inicioCiclo = System.currentTimeMillis();
-
-                // 4. Constrói o grafo diretamente para o tipo atual —
-                // evita o problema de grafos.get(0) retornar o grafo de outro tipo
-                // quando as ocorrências acumulam múltiplos tipos de recurso
-                Grafo grafo = construtor.construirGrafoIndividual(rastreadores, ocorrencias, tipo);
-
-                // 5. Execução do SSP — minimiza custo logístico total
-                SSP ssp = new SSP();
-                ResultadoAlocacao resultado = ssp.executar(grafo, rastreadores, tipo);
-
-                // 6. Relatório com nomes legíveis
-                resultado.imprimirComNomes(tipo, mapaNomesRastreadores, mapaNomesUPs);
-
-                long fimCiclo = System.currentTimeMillis();
-                System.out.println("Tempo de execução (" + tipo + "): " + (fimCiclo - inicioCiclo) + " ms");
+            for (Rastreadores r : rastreadores)
+                mapaNomes.put(r.getId(), r.getNome());
+            for (UnidadeProdutiva up : unidades) {
+                mapaCodigos.put(up.getId(), up.getCodigo());
+                upPorCodigo.put(up.getCodigo(), up);
             }
 
-            long fimTotal = System.currentTimeMillis();
-            System.out.println("\nTempo total de execução: " + (fimTotal - inicioTotal) + " ms");
+            DBScan dbscan = new DBScan();
+            List<Cluster> clusters = dbscan.executar(rastreadores);
+
+            System.out.println("Clusters formados: " + clusters.size());
+            for (Cluster c : clusters)
+                System.out.printf("  Cluster %2d — %3d rastreador(es) | centroide: (%.4f, %.4f)%n",
+                        c.getId(), c.getRastreadores().size(),
+                        c.getCentroideLatitude(), c.getCentroideLongitude());
+
+            System.out.printf("%nFiltro: aereo=%.0f km | terrestre=%.0f km%n",
+                    DIST_AEREO, DIST_TERRESTRE);
+
+            Map<String, Double> distanciaMaxima = new HashMap<>();
+            distanciaMaxima.put("aereo",     DIST_AEREO);
+            distanciaMaxima.put("terrestre", DIST_TERRESTRE);
+
+            Map<String, Integer> estoquePorTipo = new LinkedHashMap<>();
+            for (String tipo : TIPOS)
+                estoquePorTipo.put(tipo, (int) rastreadores.stream()
+                        .filter(r -> r.atendeRecurso(tipo)).count());
+
+            System.out.println("\nEstoque por tipo:");
+            estoquePorTipo.forEach((t, q) -> System.out.printf("  %-20s: %d%n", t, q));
+
+            String[][] cenarioUPs = {UPS_CENARIO_1, UPS_CENARIO_2, UPS_CENARIO_3};
+            String[] nomesCenarios = {
+                    "CENARIO 1 — 10 ocorrencias, demanda alta",
+                    "CENARIO 2 — 30 ocorrencias, demanda media",
+                    "CENARIO 3 — 60 ocorrencias, demanda baixa (stress)"
+            };
+
+            ConstrutorGrafo construtor = new ConstrutorGrafo();
+
+            for (int c = 0; c < 3; c++) {
+                System.out.println("\n" + "=".repeat(90));
+                System.out.println("  " + nomesCenarios[c]);
+                System.out.println("=".repeat(90));
+
+                Random random = new Random(SEED);
+                List<OcorrenciaIncendio> ocorrencias = gerarOcorrencias(
+                        cenarioUPs[c], upPorCodigo, random);
+
+                if (ocorrencias.isEmpty()) {
+                    System.out.println("  Nenhuma UP encontrada."); continue;
+                }
+                System.out.println("  Ocorrencias: " + ocorrencias.size());
+
+                ocorrencias.sort(Comparator.comparingInt(oc -> {
+                    switch (oc.getSeveridade()) {
+                        case "Alta":  return 0;
+                        case "Média": return 1;
+                        default:      return 2;
+                    }
+                }));
+
+                Map<String, Map<Long, Integer>> demandasPorTipo = new LinkedHashMap<>();
+                for (int t = 0; t < TIPOS.length; t++) {
+                    int min = FAIXAS_DEMANDA[c][t][0], max = FAIXAS_DEMANDA[c][t][1];
+                    Map<Long, Integer> demandas = new LinkedHashMap<>();
+                    for (OcorrenciaIncendio oc : ocorrencias)
+                        demandas.put(oc.getId(), min + random.nextInt(max - min + 1));
+                    demandasPorTipo.put(TIPOS[t], demandas);
+                }
+
+                long inicioTotal = System.currentTimeMillis();
+
+                System.out.printf("%n  %-20s | %-8s | %-8s | %-10s | %-4s | %-7s | %-6s | %-12s | %s%n",
+                        "Recurso", "Estoque", "Alocado", "Demanda",
+                        "OK", "PARCIAL", "ALERTA", "Custo total", "Tempo");
+                System.out.println("  " + "-".repeat(90));
+
+                for (Map.Entry<String, Map<Long, Integer>> entrada : demandasPorTipo.entrySet()) {
+                    String             tipo    = entrada.getKey();
+                    Map<Long, Integer> demandas = entrada.getValue();
+
+                    for (OcorrenciaIncendio oc : ocorrencias) {
+                        oc.getRecursosNecessarios().clear();
+                        oc.adicionarRecurso(tipo, demandas.get(oc.getId()));
+                    }
+
+                    for (Cluster cl : clusters)
+                        cl.getRastreadores().forEach(r -> { if (!r.isDisponivel()) r.liberar(); });
+
+                    int  totalDemanda = demandas.values().stream().mapToInt(Integer::intValue).sum();
+                    long inicio       = System.currentTimeMillis();
+
+                    Grafo grafo = construtor.construirGrafoIndividual(
+                            clusters, ocorrencias, tipo, distanciaMaxima);
+                    SSP ssp = new SSP();
+                    ResultadoAlocacao resultado = ssp.executar(grafo, clusters, tipo);
+
+                    long tempo = System.currentTimeMillis() - inicio;
+
+                    double custoTotal = resultado.getCustoTotal();
+
+                    int ok      = resultado.getUPsAtendidas().size();
+                    int parcial = resultado.getUPsParcialmenteAtendidas().size();
+                    int alerta  = resultado.getUPsNaoAtendidas().size();
+                    int alocado = resultado.getAlocacoes().values().stream()
+                            .flatMap(m -> m.values().stream()).mapToInt(Integer::intValue).sum();
+
+                    System.out.printf("  %-20s | %-8d | %-8d | %-10d | %-4d | %-7d | %-6d | %-12.2f | %d ms%n",
+                            tipo, estoquePorTipo.get(tipo), alocado,
+                            totalDemanda, ok, parcial, alerta, custoTotal, tempo);
+
+                    if (c == 0)
+                        imprimirAlocacoes(resultado, tipo, mapaNomes, mapaCodigos);
+
+                    imprimirStatus(resultado, tipo, mapaCodigos);
+                }
+
+                System.out.printf("%n  Tempo total: %d ms%n",
+                        System.currentTimeMillis() - inicioTotal);
+            }
 
         } catch (Exception e) {
-            System.err.println("Erro na execução: " + e.getMessage());
+            System.err.println("Erro: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
-    /**
-     * Gera ocorrências fixas a partir de códigos de UP pré-definidos.
-     * Garante reprodutibilidade — o mesmo conjunto de ocorrências é usado
-     * em toda execução, permitindo validação e comparação de resultados.
-     *
-     * @param unidades lista de unidades produtivas disponíveis
-     * @return lista de ocorrências fixas para validação
-     */
-    private static List<OcorrenciaIncendio> gerarOcorrenciasFixas(List<UnidadeProdutiva> unidades) {
+    // -------------------------------------------------------------------------
+    // Impressão
+    // -------------------------------------------------------------------------
 
-        Map<String, UnidadeProdutiva> upPorCodigo = new HashMap<>();
-        for (UnidadeProdutiva up : unidades)
-            upPorCodigo.put(up.getCodigo(), up);
+    private static void imprimirAlocacoes(
+            ResultadoAlocacao resultado, String tipo,
+            Map<Long, String> mapaNomes, Map<Long, String> mapaCodigos) {
 
-        List<OcorrenciaIncendio> ocorrencias = new ArrayList<>();
-        for (String codigo : CODIGOS_UPS_VALIDACAO) {
-            UnidadeProdutiva up = upPorCodigo.get(codigo);
-            if (up == null) {
-                System.err.println("Aviso: UP com código '" + codigo + "' não encontrada no Excel.");
-                continue;
+        System.out.println("\n  Alocacoes — " + tipo + ":");
+        List<String> linhas = new ArrayList<>();
+        for (var eR : resultado.getAlocacoes().entrySet()) {
+            String nomeR = mapaNomes.getOrDefault(eR.getKey(), "#" + eR.getKey());
+            for (var eUP : eR.getValue().entrySet()) {
+                String codUP = mapaCodigos.getOrDefault(eUP.getKey(), "#" + eUP.getKey());
+                linhas.add(String.format("    %-20s -> %-8s | Qtd: %d",
+                        nomeR, codUP, eUP.getValue()));
             }
-            ocorrencias.add(new OcorrenciaIncendio(
-                    up.getId(),
-                    "Alta",
-                    "Florestal",
-                    "Ativo",
-                    LocalDateTime.of(2026, 3, 12, 10, 0),
-                    up.getLatitude(),
-                    up.getLongitude(),
-                    up
-            ));
         }
-        return ocorrencias;
+        Collections.sort(linhas);
+        linhas.forEach(System.out::println);
+        System.out.println();
+    }
+
+    private static void imprimirStatus(
+            ResultadoAlocacao resultado, String tipo,
+            Map<Long, String> mapaCodigos) {
+
+        List<Long> ok      = resultado.getUPsAtendidas();
+        List<Long> parcial = resultado.getUPsParcialmenteAtendidas();
+        List<Long> alerta  = resultado.getUPsNaoAtendidas();
+
+        System.out.println();
+        if (!ok.isEmpty()) {
+            System.out.println("  [OK]      " + tipo + " (" + ok.size() + "):");
+            ok.forEach(id -> System.out.println("    " + mapaCodigos.getOrDefault(id, "#" + id)));
+        }
+        if (!parcial.isEmpty()) {
+            System.out.println("  [PARCIAL] " + tipo + " (" + parcial.size() + "):");
+            parcial.forEach(id -> System.out.println("    "
+                    + mapaCodigos.getOrDefault(id, "#" + id) + " | faltaram: "
+                    + resultado.getDemandasNaoAtendidas().getOrDefault(id, 0)));
+        }
+        if (!alerta.isEmpty()) {
+            System.out.println("  [ALERTA]  " + tipo + " (" + alerta.size() + "):");
+            alerta.forEach(id -> System.out.println("    "
+                    + mapaCodigos.getOrDefault(id, "#" + id)));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Auxiliares
+    // -------------------------------------------------------------------------
+
+    private static List<OcorrenciaIncendio> gerarOcorrencias(
+            String[] codigos, Map<String, UnidadeProdutiva> upPorCodigo, Random random) {
+
+        List<OcorrenciaIncendio> lista = new ArrayList<>();
+        int naoEncontradas = 0;
+        for (String codigo : codigos) {
+            UnidadeProdutiva up = upPorCodigo.get(codigo);
+            if (up == null) { naoEncontradas++; continue; }
+            lista.add(new OcorrenciaIncendio(
+                    up.getId(), SEVERIDADES[random.nextInt(SEVERIDADES.length)],
+                    "Florestal", "Ativo",
+                    LocalDateTime.of(2026, 3, 19, 10, 0),
+                    up.getLatitude(), up.getLongitude(), up));
+        }
+        if (naoEncontradas > 0)
+            System.out.println("  Aviso: " + naoEncontradas + " UP(s) nao encontradas e ignoradas.");
+        return lista;
     }
 }

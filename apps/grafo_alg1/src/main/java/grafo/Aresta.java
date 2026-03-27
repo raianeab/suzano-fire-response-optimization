@@ -1,105 +1,88 @@
 package grafo;
 
 /**
- * Representa uma aresta em um grafo que conecta um rastreador a uma
- * unidade produtiva (UP). A aresta possui um custo logístico associado
- * e uma capacidade máxima de fluxo.
+ * Representa uma aresta em um grafo que conecta um cluster a uma
+ * unidade produtiva (UP).
  *
- * Essa estrutura pode ser utilizada em algoritmos de fluxo em rede
- * e otimização logística.
+ * O campo {@code custoLogistico} é usado pelo Dijkstra para decidir
+ * qual cluster escolher — pode incluir fatores de prioridade como o
+ * peso de severidade da ocorrência (dist × fatorSeveridade).
+ *
+ * O campo {@code distanciaReal} armazena a distância geográfica pura
+ * em km (Haversine sem fator), usada exclusivamente no output e no
+ * cálculo do custo total reportado — comparável diretamente com o NS.
  */
 public class Aresta {
 
-    private long rastreadorId;
-    private long upId;
-    private double custoLogistico;
-    private int capacidade;
-    private int fluxo;
+    private long   rastreadorId;
+    private long   upId;
+    private double custoLogistico; // dist * fatorSeveridade — usado pelo Dijkstra
+    private double distanciaReal;  // distância Haversine pura — usado no output
+    private int    capacidade;
+    private int    fluxo;
 
     /**
-     * Constrói uma nova aresta do grafo.
+     * Constrói uma aresta com custo ponderado e distância real separados.
      *
-     * @param rastreadorId identificador do rastreador (origem da aresta)
-     * @param upId identificador da unidade produtiva (destino da aresta)
-     * @param custoLogistico custo logístico associado ao transporte
-     * @param capacidade capacidade máxima de fluxo da aresta
+     * @param rastreadorId   id do cluster (nó de origem)
+     * @param upId           id da UP (nó de destino)
+     * @param custoLogistico custo usado pelo Dijkstra (dist × fatorSeveridade)
+     * @param distanciaReal  distância Haversine pura em km
+     * @param capacidade     capacidade máxima de fluxo
      */
-    public Aresta(long rastreadorId, long upId, double custoLogistico, int capacidade) {
-        this.rastreadorId = rastreadorId;
-        this.upId = upId;
+    public Aresta(long rastreadorId, long upId,
+                  double custoLogistico, double distanciaReal, int capacidade) {
+        this.rastreadorId  = rastreadorId;
+        this.upId          = upId;
         this.custoLogistico = custoLogistico;
-        this.capacidade = capacidade;
-        this.fluxo = 0;
+        this.distanciaReal  = distanciaReal;
+        this.capacidade    = capacidade;
+        this.fluxo         = 0;
     }
 
-    /**
-     * Retorna o identificador do rastreador associado à aresta.
-     *
-     * @return id do rastreador
-     */
+    /** @return id do cluster (origem) */
     public long getRastreadorId() {
         return rastreadorId;
     }
 
-    /**
-     * Retorna o identificador da unidade produtiva conectada à aresta.
-     *
-     * @return id da unidade produtiva
-     */
+    /** @return id da UP (destino) */
     public long getUpId() {
         return upId;
     }
 
-    /**
-     * Retorna o custo logístico associado a esta aresta.
-     *
-     * @return custo logístico
-     */
+    /** @return custo logístico ponderado — usado pelo Dijkstra */
     public double getCustoLogistico() {
         return custoLogistico;
     }
 
-    /**
-     * Retorna a capacidade máxima de fluxo da aresta.
-     *
-     * @return capacidade máxima
-     */
+    /** @return distância real em km — usado no output e custo total */
+    public double getDistanciaReal() {
+        return distanciaReal;
+    }
+
+    /** @return capacidade máxima de fluxo */
     public int getCapacidade() {
         return capacidade;
     }
 
-    /**
-     * Retorna o fluxo atual que está passando pela aresta.
-     *
-     * @return fluxo atual
-     */
+    /** @return fluxo atual */
     public int getFluxo() {
         return fluxo;
     }
 
-    /**
-     * Define o fluxo atual da aresta.
-     *
-     * @param fluxo novo valor de fluxo
-     */
+    /** @param fluxo novo valor de fluxo */
     public void setFluxo(int fluxo) {
         this.fluxo = fluxo;
     }
 
-    /**
-     * Calcula a capacidade residual da aresta.
-     * A capacidade residual representa quanto fluxo adicional
-     * ainda pode passar pela aresta.
-     *
-     * @return capacidade residual (capacidade - fluxo)
-     */
+    /** @return capacidade residual (capacidade - fluxo) */
     public int getCapacidadeResidual() {
         return capacidade - fluxo;
     }
 
     /**
-     * Atualiza a capacidade máxima da aresta.
-     * Usado pelo SSP para sincronizar o teto com o estoque atual do rastreador.
+     * Atualiza a capacidade máxima.
+     * Usado pelo SSP para sincronizar com o estoque atual do cluster.
      *
      * @param capacidade nova capacidade máxima
      */
@@ -107,4 +90,3 @@ public class Aresta {
         this.capacidade = capacidade;
     }
 }
-

@@ -1,6 +1,6 @@
 # Projeto Dominio
 
-Este é o projeto `dominio` do repositório, desenvolvido em Java 11, organizado com Maven e utilizando JUnit 4 para testes.  
+Este é o projeto `dominio` do repositório, desenvolvido em Java 17, organizado com Maven e utilizando JUnit 4 para testes.  
 
 O README descreve como configurar, compilar e gerar documentação e testes do projeto. O objetivo desse readme é descrever como rodar esse projeto no `Visual Studio Code`
 
@@ -10,7 +10,7 @@ O README descreve como configurar, compilar e gerar documentação e testes do p
 
 Antes de rodar o projeto, você precisa ter instalado em sua máquina:
 
-- **Java 11** (OpenJDK 11 ou Oracle JDK 11)
+- **Java 17** (OpenJDK 17 ou Oracle JDK 17)
 - **Apache Maven 3.6+**
 - Navegador de internet para abrir o Javadoc
 

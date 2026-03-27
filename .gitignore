@@ -11,3 +11,6 @@
 # Outros
 out/
 lib/
+
+# Variáveis de ambiente (nunca commitar)
+.env

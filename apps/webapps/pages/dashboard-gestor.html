@@ -1,9 +1,4 @@
 <div class="dashboard-viewport">
-    <div class="action-bar">
-        <button class="btn-pdf">Baixar Relatório PDF</button>
-        <button class="btn-csv">Exportar CSV</button>
-        <span class="last-sync" id="last-sync">Última atualização: Fevereiro, 19 2026 | 16:32:11</span>
-    </div>
 
     <div class="widgets-container" id="relatorio-conteudo" style="background: white; padding: 10px;">
         <style>
@@ -22,17 +17,79 @@
                 min-width: 0;
             }
         </style>
-        <div class="widget-row top">
-            
-            <div class="widget-card map-widget">
-                <h3>Mapa de focos de incêndio</h3>
+        <div class="widget-row top" style="display:grid;grid-template-columns:2fr auto;grid-template-rows:auto 1fr;row-gap:6px;column-gap:15px;">
+
+                <div style="display:flex;align-items:stretch;gap:12px;grid-column:1;grid-row:1;align-self:start;">
+                <div class="widget-card" id="status-ocorrencias" style="min-height:100px;">
+                    <h3 style="margin-bottom:8px;font-size:13px;">Status das ocorrências</h3>
+                    <style>
+                        .status-mini { display: flex; gap: 8px; }
+                        .status-mini-card { flex:1; border-radius:6px; text-align:center; padding:10px 6px; color:#fff; font-weight:700; }
+                        .status-mini-card .sm-pct { font-size:20px; display:block; line-height:1.2; }
+                        .status-mini-card .sm-label { font-size:10px; text-transform:uppercase; letter-spacing:0.3px; opacity:0.95; }
+                        .status-mini-card .sm-count { font-size:10px; opacity:0.85; }
+                        .status-mini-card.sm-red { background:#bf1e1e; }
+                        .status-mini-card.sm-amber { background:#a97000; }
+                        .status-mini-card.sm-green { background:#0a9b61; }
+                        .status-mini-card.sm-gray { background:#6c757d; }
+                    </style>
+                    <div class="status-mini" id="status-mini-cards">
+                        <div class="status-mini-card sm-gray"><span class="sm-pct">--</span><span class="sm-label">Não alocado</span></div>
+                        <div class="status-mini-card sm-red"><span class="sm-pct">--</span><span class="sm-label">Em combate</span></div>
+                        <div class="status-mini-card sm-amber"><span class="sm-pct">--</span><span class="sm-label">Em rescaldo</span></div>
+                        <div class="status-mini-card sm-green"><span class="sm-pct">--</span><span class="sm-label">Encerrado</span></div>
+                    </div>
+                </div>
+
+                <div class="widget-card" id="breadcrumb-filtro" style="flex:1;min-height:100px;display:flex;flex-direction:column;justify-content:center;">
+                    <h3 style="margin-bottom:10px;font-size:13px;">Localização do filtro</h3>
+                    <style>
+                        #breadcrumb-nav { display:flex;align-items:center;flex-wrap:wrap;gap:6px; }
+                        .bc-item { display:flex;flex-direction:column;align-items:center;background:#f1f5f9;border-radius:6px;padding:5px 12px;border:1px solid #e2e8f0; }
+                        .bc-label { font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px; }
+                        .bc-value { font-size:12px;color:#1e293b;font-weight:600;white-space:nowrap; }
+                        .bc-sep { color:#cbd5e1;font-size:18px;line-height:1; }
+                        .bc-empty { font-size:12px;color:#94a3b8;font-style:italic; }
+                    </style>
+                    <nav id="breadcrumb-nav">
+                        <span class="bc-empty">Nenhum filtro aplicado</span>
+                    </nav>
+                </div>
+                </div><!-- fim wrapper row1 -->
+
+            <div class="widget-card map-widget" style="grid-column:1;grid-row:2;">
+                <div class="map-title-row">
+                    <h3>Mapa de alocação de recursos</h3>
+                    <div class="map-alocacao-controls">
+                        <input id="filtro-base" type="search" list="dl-bases" placeholder="Base" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:110px;">
+                        <datalist id="dl-bases"></datalist>
+                        <input id="filtro-nucleo" type="search" list="dl-nucleos" placeholder="Núcleo" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:110px;">
+                        <datalist id="dl-nucleos"></datalist>
+                        <input id="filtro-fazenda" type="search" list="dl-fazendas" placeholder="Fazenda" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:120px;">
+                        <datalist id="dl-fazendas"></datalist>
+                        <input id="filtro-up" type="search" list="dl-ups" placeholder="UP" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:110px;">
+                        <datalist id="dl-ups"></datalist>
+                        <input id="filtro-ocorrencia" type="search" list="dl-ocorrencias" placeholder="Ocorrência" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:120px;">
+                        <datalist id="dl-ocorrencias"></datalist>
+                        <button id="btn-algoritmo" style="padding:4px 10px;border:1px solid #3b82f6;border-radius:4px;font-size:11px;background:#eff6ff;color:#1e40af;cursor:pointer;font-weight:600;white-space:nowrap;">Algoritmo 1</button>
+                        <span style="font-size:10px;color:#64748b;margin-left:4px;white-space:nowrap;">Raio:</span>
+                        <input id="filtro-raio-slider" type="range" min="10" max="1000" value="1000" step="10" style="width:90px;cursor:pointer;">
+                        <input id="filtro-raio-km" type="number" min="10" max="5000" value="1000" step="10" style="padding:4px 4px;border:1px solid #cbd5e1;border-radius:4px;font-size:11px;background:white;width:55px;text-align:center;">
+                        <span style="font-size:10px;color:#64748b;">km</span>
+                    </div>
+                </div>
                 <div class="map-container">
                     <style>
-                        .map-container { position: relative; min-height: 260px; }
-                        .map-live { width: 100%; height: 260px; margin-top: 8px; border-radius: 10px; overflow: hidden; background: #eef1f7; display: none; }
-                        .map-legend { pointer-events: none; }
-                        .map-fallback { position: absolute; top: 8px; left: 0; right: 0; bottom: 0; border-radius: 10px; overflow: hidden; display: block; background: #eef1f7; }
+                        .map-container { position: relative; min-height: 400px; }
+                        .map-live { width: 100%; height: 400px; margin-top: 8px; border-radius: 10px; overflow: hidden; background: #eef1f7; display: none; }
+                        /* .map-legend estilos definidos em dashboard.css */
+                        .map-fallback { position: absolute; top: 8px; left: 0; right: 0; height: 400px; border-radius: 10px; overflow: hidden; display: block; background: #eef1f7; }
                         .map-fallback iframe { width: 100%; height: 100%; border: 0; }
+                        .map-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 6px; }
+                        .map-alocacao-controls { display: flex; gap: 6px; align-items: center; }
+                        .map-alocacao-controls select { padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 11px; background: white; }
+
+                        .map-status-bar { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 1000; background: rgba(255,255,255,0.92); padding: 4px 12px; border-radius: 6px; font-size: 11px; color: #334155; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: none; }
                     </style>
                     <div class="map-controls top">
                         <button class="map-btn">⛶</button>
@@ -41,172 +98,250 @@
                         <button class="map-btn zoom-in">+</button>
                         <button class="map-btn zoom-out">−</button>
                     </div>
-                    <div id="live-map" class="map-live" aria-label="Mapa de incêndios"></div>
+                    <div id="map-status-bar" class="map-status-bar"></div>
+                    <div id="live-map" class="map-live" aria-label="Mapa de alocação"></div>
                     <div id="map-fallback" class="map-fallback"><iframe title="Mapa" src="https://www.openstreetmap.org/export/embed.html?bbox=-52.98%2C-28.08%2C-42.77%2C-9.97&layer=mapnik"></iframe></div>
-                    <div class="map-legend">
-                        <div><span class="sq red"></span> Alto</div>
-                        <div><span class="sq orange"></span> Médio</div>
-                        <div><span class="sq yellow"></span> Baixo</div>
+                    <div class="map-legend" id="map-legend">
+                        <div><span class="sq" style="background:#3b82f6"></span>Cluster</div>
+                        <div><span class="sq red"></span>Severidade Alta</div>
+                        <div><span class="sq orange"></span>Severidade Média</div>
+                        <div><span class="sq yellow"></span>Severidade Baixa</div>
+                        <div><span class="sq" style="background:#94a3b8"></span>UP sem ocorrência</div>
+                        <div id="legenda-tipos"></div>
+                        <div id="legenda-offroad" style="display:none;border-top:1px solid #eee;margin-top:4px;padding-top:4px"><span style="display:inline-block;width:18px;height:1.5px;background:repeating-linear-gradient(90deg,#94a3b8 0,#94a3b8 4px,transparent 4px,transparent 8px);margin-right:5px;vertical-align:middle;"></span><span style="font-size:10px;color:#64748b">Trecho off-road</span></div>
                     </div>
                 </div>
             </div>
 
-            <div class="widget-card resource-widget" id="alocados">
+            <div style="grid-column:2;grid-row:1;display:flex;align-items:stretch;">
+                <button id="btn-alocar-recursos" style="width:100%;height:100%;padding:10px 12px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;font-size:18px;font-weight:600;cursor:pointer;white-space:nowrap;">Alocar recursos</button>
+            </div>
+
+            <div class="widget-card resource-widget" id="disponiveis" style="grid-column:2;grid-row:2;max-height:none;min-height:0;overflow-y:auto;">
                 <div class="card-title-row">
-                    <h3>Recursos alocados</h3>
-                    <div class="view-toggles">
-                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
-                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
-                    </div>
+                    <h3>Recursos disponíveis</h3>
                 </div>
-                
+
                 <div class="content-wrapper table-view">
                     <table class="resources-table">
                         <thead>
                             <tr><th>Tipo</th><th>Quantidade</th></tr>
                         </thead>
-                        <tbody>
-                            <tr><td>Avião</td><td>10</td></tr>
-                            <tr><td>Helicóptero</td><td>5</td></tr>
-                            <tr><td>Brigadista fixo</td><td>2</td></tr>
-                            <tr><td>Brigadista spot</td><td>7</td></tr>
-                            <tr><td>Veículo pipa fixo</td><td>4</td></tr>
-                        </tbody>
+                        <tbody></tbody>
                     </table>
                 </div>
-
-                <div class="content-wrapper chart-view" style="display: none;">
-                    <canvas class="donut-chart" width="110" height="110" style="flex-shrink: 0;"></canvas>
-                    <div class="donut-legend"></div> 
-                </div>
             </div>
+        </div>
 
-            <div class="widget-card resource-widget" id="disponiveis">
-                <div class="card-title-row">
-                    <h3>Recursos disponíveis</h3>
-                    <div class="view-toggles">
-                        <button class="toggle-btn" data-view="table"><img src="./assets/images/Table-View.svg" alt="Tabela"></button>
-                        <button class="toggle-btn" data-view="chart"><img src="./assets/images/Doughnut-Chart.svg" alt="Gráfico"></button>
-                    </div>
-                </div>
-
-                <div class="content-wrapper table-view" style="display: none;">
-                    <table class="resources-table">
-                        <thead>
-                            <tr><th>Tipo</th><th>Quantidade</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Avião</td><td>2</td></tr>
-                            <tr><td>Helicóptero</td><td>1</td></tr>
-                            <tr><td>Brigadista fixo</td><td>8</td></tr>
-                            <tr><td>Brigadista spot</td><td>12</td></tr>
-                            <tr><td>Veículo pipa fixo</td><td>5</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="content-wrapper chart-view">
-                    <canvas class="donut-chart" width="110" height="110" style="flex-shrink: 0;"></canvas>
-                    <div class="donut-legend"></div> 
-                </div>
-            </div>
-        </div> 
-        
         <div class="widget-row bottom" style="flex: none; min-height: 320px; margin-bottom: 20px;">
             <div class="widget-card full-width" style="height: 100%;">
-                <h3>Distribuição de severidade dos incêndios</h3>
-                
-                <style>
-                    .severity-chart-container {
-                        display: flex; height: 230px; margin-top: 20px; padding-bottom: 25px;
-                    }
-                    .y-axis {
-                        display: flex; flex-direction: column; justify-content: space-between;
-                        padding-right: 15px; padding-bottom: 0; font-size: 11px; color: #64748b; font-weight: 500;
-                    }
-                    .bar-chart {
-                        flex: 1; display: flex; align-items: flex-end; justify-content: space-between;
-                        border-left: 2px solid #cbd5e1; border-bottom: 2px solid #cbd5e1;
-                        position: relative; padding: 0 10px; margin: 0;
-                    }
-                    .bar-chart::before { display: none !important; }
-                    .bar-col {
-                        flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;
-                        height: 100%; justify-content: flex-end;
-                    }
-                    .bar { width: 65% !important; border-radius: 4px 4px 0 0 !important; min-height: 4px; cursor: pointer; transition: box-shadow 0.12s ease, filter 0.12s ease, background-color 0.12s ease; }
-                    .bar.r { background: #ef4444; }
-                    .bar.o { background: #f97316; }
-                    .bar.y { background: #facc15; }
-                    .bar-col label {
-                        position: absolute; bottom: -25px; font-size: 10px; color: #64748b;
-                        width: 100%; text-align: center; transform: none !important;
-                    }
-                    .bar { position: relative; }
-                    .bar::after {
-                        content: attr(data-value);
-                        position: absolute;
-                        bottom: 100%;
-                        left: 50%;
-                        transform: translate(-50%, -6px);
-                        background: rgba(255,255,255,0.9);
-                        color: #0f172a;
-                        padding: 4px 8px;
-                        border-radius: 6px;
-                        border: 1px solid #cbd5e1;
-                        box-shadow: 0 4px 12px rgba(15,23,42,0.08);
-                        font-size: 11px;
-                        font-weight: 600;
-                        opacity: 0;
-                        pointer-events: none;
-                        transition: opacity 0.12s ease, transform 0.12s ease;
-                        white-space: nowrap;
-                    }
-                    .bar:hover::after {
-                        opacity: 1;
-                        transform: translate(-50%, -10px);
-                    }
-                    .bar.selected {
-                        box-shadow: 0 0 0 3px rgba(14,165,233,0.9), 0 0 0 7px rgba(14,165,233,0.25);
-                        outline: 2px solid rgba(14,165,233,0.9);
-                        outline-offset: 2px;
-                        filter: brightness(1.05);
-                        background: #0ea5e9 !important;
-                    }
-                </style>
-
-                <div class="severity-chart-container">
-                    <div class="y-axis">
-                        <span>Alto</span>
-                        <span>Médio</span>
-                        <span>Baixo</span>
-                    </div>
-                    <div class="bar-chart">
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 95%; background:#ef4444;"></div><label>UP1</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 20%; background:#facc15;"></div><label>UP2</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 35%; background:#facc15;"></div><label>UP3</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP4</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 55%; background:#f97316;"></div><label>UP5</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 65%; background:#f97316;"></div><label>UP6</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 50%; background:#f97316;"></div><label>UP10</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 100%; background:#ef4444;"></div><label>UP15</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 25%; background:#facc15;"></div><label>UP16</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 30%; background:#facc15;"></div><label>UP17</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 90%; background:#ef4444;"></div><label>UP20</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 80%; background:#ef4444;"></div><label>UP21</label></div>
-                        <div class="bar-col"><div class="bar r" data-color="#ef4444" style="height: 85%; background:#ef4444;"></div><label>UP22</label></div>
-                        <div class="bar-col"><div class="bar y" data-color="#facc15" style="height: 15%; background:#facc15;"></div><label>UP30</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 60%; background:#f97316;"></div><label>UP31</label></div>
-                        <div class="bar-col"><div class="bar o" data-color="#f97316" style="height: 70%; background:#f97316;"></div><label>UP32</label></div>
-                    </div>
-                </div>
+                <h3>Severidade das ocorrências por UP</h3>
+                <canvas id="severity-line-chart" width="700" height="230" style="width:100%;height:230px;margin-top:12px;"></canvas>
             </div>
         </div>
     </div> 
 </div> 
 
 <script>
+    // ── Breadcrumb de filtro ──────────────────────────────────────────────────
+    const _bcNiveis = [
+        { id: 'filtro-base',       label: 'Base' },
+        { id: 'filtro-nucleo',     label: 'Núcleo' },
+        { id: 'filtro-fazenda',    label: 'Fazenda' },
+        { id: 'filtro-up',         label: 'UP' },
+        { id: 'filtro-ocorrencia', label: 'Ocorrência' },
+    ];
+
+    function atualizarBreadcrumb() {
+        const nav = document.getElementById('breadcrumb-nav');
+        if (!nav) return;
+
+        const fBase   = (document.getElementById('filtro-base')?.value || '').trim();
+        const fNucleo = (document.getElementById('filtro-nucleo')?.value || '').trim();
+        const fFazenda= (document.getElementById('filtro-fazenda')?.value || '').trim();
+        const fUp     = (document.getElementById('filtro-up')?.value || '').trim();
+        const fOc     = (document.getElementById('filtro-ocorrencia')?.value || '').trim();
+
+        const ups = (typeof dadosAlocacao !== 'undefined' && dadosAlocacao && dadosAlocacao.unidadesProdutivas)
+            ? dadosAlocacao.unidadesProdutivas : [];
+
+        let base = fBase, nucleo = fNucleo, fazenda = fFazenda, up = fUp;
+
+        // Se ocorrência selecionada, extrair codigoUP para completar a hierarquia
+        // Formato do valor: "id:CODIGO (Severidade)" (datalist) ou "CODIGO (Severidade)" (digitado)
+        let ocLabel = fOc;
+        if (fOc) {
+            let codigoUP = null;
+            if (fOc.includes(':') && /^\d+:/.test(fOc)) {
+                const afterColon = fOc.substring(fOc.indexOf(':') + 1);
+                codigoUP = afterColon.split(' ')[0].trim();
+                ocLabel = afterColon; // exibir sem o prefixo "id:"
+            } else {
+                codigoUP = fOc.split(' ')[0].trim();
+            }
+            if (codigoUP && !up) up = codigoUP;
+        }
+
+        // Se UP conhecida (direta ou via ocorrência), inferir base/núcleo/fazenda
+        if (up) {
+            const upData = ups.find(u => u.codigo && u.codigo.toUpperCase() === up.toUpperCase());
+            if (upData) {
+                if (!base    && upData.base)    base    = upData.base;
+                if (!nucleo  && upData.nucleo)  nucleo  = upData.nucleo;
+                if (!fazenda && upData.fazenda) fazenda = upData.fazenda;
+            }
+        }
+
+        // Se fazenda selecionada mas base/núcleo ausentes, inferir via qualquer UP da fazenda
+        if (fFazenda && (!base || !nucleo)) {
+            const upData = ups.find(u => u.fazenda && u.fazenda.toUpperCase() === fFazenda.toUpperCase());
+            if (upData) {
+                if (!base   && upData.base)   base   = upData.base;
+                if (!nucleo && upData.nucleo) nucleo = upData.nucleo;
+            }
+        }
+
+        // Se núcleo selecionado mas base ausente, inferir via qualquer UP do núcleo
+        if (fNucleo && !base) {
+            const upData = ups.find(u => u.nucleo && u.nucleo.toUpperCase() === fNucleo.toUpperCase());
+            if (upData && upData.base) base = upData.base;
+        }
+
+        const niveis = [
+            { label: 'Base',       value: base },
+            { label: 'Núcleo',     value: nucleo },
+            { label: 'Fazenda',    value: fazenda },
+            { label: 'UP',         value: up },
+            { label: 'Ocorrência', value: ocLabel },
+        ].filter(n => n.value);
+
+        if (niveis.length === 0) {
+            nav.innerHTML = '<span class="bc-empty">Nenhum filtro aplicado</span>';
+            return;
+        }
+        nav.innerHTML = niveis.map((n, i) =>
+            (i > 0 ? '<span class="bc-sep">›</span>' : '') +
+            `<div class="bc-item"><span class="bc-label">${n.label}</span><span class="bc-value">${n.value}</span></div>`
+        ).join('');
+    }
+
+    _bcNiveis.forEach(n => {
+        const el = document.getElementById(n.id);
+        if (el) el.addEventListener('input', atualizarBreadcrumb);
+    });
+    // ─────────────────────────────────────────────────────────────────────────
+
     let leafletMap;
+    let layerClusters, layerOcorrencias, layerRotas, layerRaio, layerUPs;
+    let _upAtual = null;      // código da UP sendo visualizada
+    let _filtroOcAtual = null; // filtro de ocorrência ativo (ex: "C1AA (Alta)")
+    let _filtroGen = 0;       // geração do filtro — cancela chamadas async antigas
+    let _dadosFiltrados = null;    // cache da última resposta filtrada por ocorrência
+    let _filtroOcIdCached = null;  // chave "ocorrenciaId:algoritmo" do cache
+    let _ocorrenciaFiltradaId = null; // ID numérico da ocorrência específica selecionada
+    let _algoritmoAtual = 'ssp';
+    const API_URL = 'http://localhost:8080/api/alocacao';
+
+    function trocarAlgoritmo() {
+        _algoritmoAtual = _algoritmoAtual === 'ssp' ? 'ns' : 'ssp';
+        var btn = document.getElementById('btn-algoritmo');
+        if (btn) {
+            btn.textContent = _algoritmoAtual === 'ssp' ? 'Algoritmo 1' : 'Algoritmo 2';
+            btn.style.background = _algoritmoAtual === 'ssp' ? '#eff6ff' : '#f0fdf4';
+            btn.style.borderColor = _algoritmoAtual === 'ssp' ? '#3b82f6' : '#22c55e';
+            btn.style.color = _algoritmoAtual === 'ssp' ? '#1e40af' : '#166534';
+        }
+        carregarAlocacao();
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+        var R = 6371;
+        var dLat = (lat2 - lat1) * Math.PI / 180;
+        var dLon = (lon2 - lon1) * Math.PI / 180;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    const CORES_SEVERIDADE = {
+        'Alta': '#ef4444',
+        'Média': '#f97316',
+        'Baixa': '#eab308'
+    };
+
+    const CORES_TIPO = {
+        'Avião':             '#7c3aed',
+        'Helicóptero':       '#2563eb',
+        'Veículo 4x4':       '#059669',
+        'Veículo 4x2':       '#d97706',
+        'Veículo Pipa':      '#dc2626',
+        'Veículo Pipa Fixo': '#dc2626',
+        'Veículo Pipa Spot': '#be185d',
+        'Brigadista Fixo':   '#0891b2',
+        'Brigadista Spot':   '#4f46e5',
+        'Caminhão':          '#78716c',
+        'Carro':             '#65a30d'
+    };
+
+    let dadosAlocacao = null;
+
+    const SUPABASE_URL = 'https://nnrqsxcbbfdfynfgoxxy.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ucnFzeGNiYmZkZnluZmdveHh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NjUxMjksImV4cCI6MjA4OTQ0MTEyOX0.-KoZ-Qdgz-agxmhKcCqAXrTPSoA71s3q81ocY5qnRHk';
+
+    function atualizarStatusOcorrencias(idsOcs) {
+        var url = SUPABASE_URL + '/rest/v1/ocorrencias?select=status';
+        if (idsOcs && idsOcs.length > 0) url += '&id=in.(' + idsOcs.join(',') + ')';
+        fetch(url, {
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            var contagem = { 'Em Combate': 0, 'Em Rescaldo': 0, 'Encerrado': 0, 'Não Alocado': 0 };
+            data.forEach(function(r) {
+                var s = r.status === 'Em Supervisão' ? 'Em Rescaldo' : r.status;
+                contagem[s] = (contagem[s] || 0) + 1;
+            });
+            var total = data.length || 1;
+            var cards = document.getElementById('status-mini-cards');
+            if (!cards) return;
+            var items = [
+                { cls: 'sm-gray',  label: 'Não alocado',   count: contagem['Não Alocado'] },
+                { cls: 'sm-red',   label: 'Em combate',   count: contagem['Em Combate'] },
+                { cls: 'sm-amber', label: 'Em rescaldo',   count: contagem['Em Rescaldo'] },
+                { cls: 'sm-green', label: 'Encerrado',     count: contagem['Encerrado'] }
+            ];
+            cards.innerHTML = items.map(function(it) {
+                var pct = Math.round(100 * it.count / total);
+                return '<div class="status-mini-card ' + it.cls + '">' +
+                    '<span class="sm-pct">' + pct + '%</span>' +
+                    '<span class="sm-count">(' + it.count + '/' + total + ')</span>' +
+                    '<span class="sm-label">' + it.label + '</span></div>';
+            }).join('');
+        })
+        .catch(function() {});
+    }
+
+    const OSRM_BASE = 'http://router.project-osrm.org/route/v1/driving';
+    const _osrmCache = {};
+
+    function fetchOsrmGeometry(lat1, lon1, lat2, lon2) {
+        var key = lat1.toFixed(4) + ',' + lon1.toFixed(4) + '>' + lat2.toFixed(4) + ',' + lon2.toFixed(4);
+        if (_osrmCache[key]) return Promise.resolve(_osrmCache[key]);
+        const url = OSRM_BASE + '/' +
+            lon1.toFixed(6) + ',' + lat1.toFixed(6) + ';' +
+            lon2.toFixed(6) + ',' + lat2.toFixed(6) +
+            '?overview=full&geometries=geojson';
+        return fetch(url)
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(data) {
+                if (!data || data.code !== 'Ok' || !data.routes || !data.routes.length) return null;
+                var coords = data.routes[0].geometry.coordinates.map(function(c) { return [c[1], c[0]]; });
+                _osrmCache[key] = coords;
+                return coords;
+            })
+            .catch(function() { return null; });
+    }
 
     function ensureLeaflet(callback) {
         if (window.L) { callback(); return; }
@@ -216,7 +351,7 @@
             css.id = 'leaflet-css';
             css.rel = 'stylesheet';
             css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-            css.integrity = 'sha256-o9N1j7kR2Ym6W74M651S01C2+B0VIeod5pzEFbJi3u0=';
+            css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
             css.crossOrigin = '';
             document.head.appendChild(css);
         }
@@ -227,7 +362,7 @@
         const script = document.createElement('script');
         script.id = 'leaflet-js';
         script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-        script.integrity = 'sha256-oH+m3H7C5I6Jq0JEpJrWUEyM54f9I6H0gqf+AAZf0XQ=';
+        script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
         script.crossOrigin = '';
         script.onload = () => callback();
         script.onerror = () => {
@@ -255,11 +390,11 @@
             if (fallbackEl) fallbackEl.style.display = 'none';
         }
 
-        leafletMap = L.map(mapEl).setView([-15.78, -47.93], 4); // Brasil
+        leafletMap = L.map(mapEl).setView([-20.5, -54.5], 6);
         let tileUrl = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png';
         let tileOptions = {
             maxZoom: 19,
-            attribution: '© OpenStreetMap, © CARTO'
+            attribution: '&copy; OpenStreetMap, &copy; CARTO'
         };
 
         function addLayer(url, opts) {
@@ -273,22 +408,26 @@
             addLayer(tileUrl, tileOptions);
         } catch (e) {
             tileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-            tileOptions = { maxZoom: 19, attribution: '© Esri, HERE, Garmin' };
+            tileOptions = { maxZoom: 19, attribution: '&copy; Esri, HERE, Garmin' };
             addLayer(tileUrl, tileOptions);
         }
         L.control.scale().addTo(leafletMap);
 
-        const mockPoints = [
-            { lat: -15.78, lng: -47.93, label: 'Brasília' },
-            { lat: -23.55, lng: -46.63, label: 'SP' },
-            { lat: -19.92, lng: -43.94, label: 'BH' }
-        ];
-        try {
-            mockPoints.forEach(p => L.marker([p.lat, p.lng]).addTo(leafletMap).bindPopup(p.label));
-            showLeafletMap();
-        } catch (e) {
-            showFallbackMap();
-        }
+        layerRaio = L.layerGroup().addTo(leafletMap);
+        layerClusters = L.layerGroup().addTo(leafletMap);
+        layerOcorrencias = L.layerGroup().addTo(leafletMap);
+        layerRotas = L.layerGroup().addTo(leafletMap);
+
+        // Registra a legenda como controle do Leaflet (garante z-index e posição corretos)
+        const legendControl = L.control({ position: 'bottomright' });
+        legendControl.onAdd = function() {
+            const el = document.getElementById('map-legend');
+            L.DomEvent.disableClickPropagation(el);
+            return el;
+        };
+        legendControl.addTo(leafletMap);
+
+        showLeafletMap();
 
         const zoomInBtn = document.querySelector('.map-btn.zoom-in');
         const zoomOutBtn = document.querySelector('.map-btn.zoom-out');
@@ -296,7 +435,7 @@
 
         if (zoomInBtn) zoomInBtn.addEventListener('click', () => leafletMap && leafletMap.zoomIn());
         if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => leafletMap && leafletMap.zoomOut());
-        if (resetBtn) resetBtn.addEventListener('click', () => leafletMap && leafletMap.setView([-15.78, -47.93], 4));
+        if (resetBtn) resetBtn.addEventListener('click', () => leafletMap && leafletMap.fitBounds([[-24.5, -58], [-17, -50]]));
 
         setTimeout(() => {
             if (leafletMap && leafletMap.invalidateSize) {
@@ -304,8 +443,734 @@
             } else {
                 showFallbackMap();
             }
-        }, 200);
+        }, 300);
         window.addEventListener('resize', () => leafletMap && leafletMap.invalidateSize());
+    }
+
+    function mostrarStatus(msg, tipo) {
+        const bar = document.getElementById('map-status-bar');
+        if (!bar) return;
+        bar.textContent = msg;
+        bar.style.display = msg ? 'block' : 'none';
+        bar.style.borderColor = tipo === 'erro' ? '#ef4444' : '#e2e8f0';
+        bar.style.color = tipo === 'erro' ? '#ef4444' : '#334155';
+    }
+
+    function limparCamadas() {
+        if (layerRaio) layerRaio.clearLayers();
+        if (layerClusters) layerClusters.clearLayers();
+        if (layerOcorrencias) layerOcorrencias.clearLayers();
+        if (layerRotas) layerRotas.clearLayers();
+        if (layerUPs) layerUPs.clearLayers();
+    }
+
+    function renderizarClusters(clusters) {
+        layerClusters.clearLayers();
+        clusters.forEach(c => {
+            const circle = L.circleMarker([c.latitude, c.longitude], {
+                radius: 10,
+                fillColor: '#3b82f6',
+                color: '#1e40af',
+                weight: 2,
+                fillOpacity: 0.7
+            });
+            const rastList = c.rastreadores.map(r =>
+                '<li>' + r.nome + ' (' + r.tipo + ')</li>'
+            ).join('');
+            circle.bindPopup(
+                '<b>Cluster ' + c.id + '</b><br>' +
+                c.numRastreadores + ' rastreadores' +
+                '<ul style="margin:4px 0;padding-left:16px;font-size:11px;">' + rastList + '</ul>'
+            );
+            layerClusters.addLayer(circle);
+        });
+    }
+
+    function renderizarOcorrencias(ocorrencias) {
+        layerOcorrencias.clearLayers();
+        var ocsPorUP = {};
+        ocorrencias.forEach(function(oc) {
+            if (!ocsPorUP[oc.codigoUP]) ocsPorUP[oc.codigoUP] = [];
+            ocsPorUP[oc.codigoUP].push(oc);
+        });
+        var ordem = { 'Alta': 0, 'Média': 1, 'Baixa': 2 };
+        Object.values(ocsPorUP).forEach(function(ocsGrupo) {
+            ocsGrupo.sort(function(a, b) { return (ordem[a.severidade] || 3) - (ordem[b.severidade] || 3); });
+            var corPrincipal = CORES_SEVERIDADE[ocsGrupo[0].severidade] || '#6b7280';
+            var ref = ocsGrupo[0];
+
+            var popupHtml = '<b>UP ' + ref.codigoUP + '</b> — ' + ocsGrupo.length + ' ocorrência(s)<hr style="margin:4px 0">';
+            ocsGrupo.forEach(function(oc) {
+                var cor = CORES_SEVERIDADE[oc.severidade] || '#6b7280';
+                var demStr = oc.demandas ? Object.entries(oc.demandas).map(function(e) {
+                    return e[0] + ': ' + e[1];
+                }).join(', ') : '';
+                popupHtml += '<div style="margin-bottom:6px">' +
+                    '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + cor + ';margin-right:4px"></span>' +
+                    '<b style="color:' + cor + '">' + oc.severidade + '</b>' +
+                    (demStr ? '<br><span style="font-size:10px;color:#64748b;margin-left:12px">' + demStr + '</span>' : '') +
+                    '</div>';
+            });
+
+            var circle = L.circleMarker([ref.latitude, ref.longitude], {
+                radius: 8 + (ocsGrupo.length > 1 ? 3 : 0), fillColor: corPrincipal, color: '#fff', weight: 2, fillOpacity: 0.85
+            });
+            circle.bindPopup(popupHtml);
+            layerOcorrencias.addLayer(circle);
+        });
+    }
+
+    function renderizarUPs(unidadesProdutivas, ocorrencias) {
+        if (!layerUPs) {
+            layerUPs = L.layerGroup().addTo(leafletMap);
+        }
+        layerUPs.clearLayers();
+
+        // Mapa de severidade por código UP
+        const sevMap = {};
+        ocorrencias.forEach(function(oc) {
+            sevMap[oc.codigoUP] = oc.severidade;
+        });
+
+        unidadesProdutivas.forEach(function(up) {
+            const sev = sevMap[up.codigo];
+            // Pular UPs com ocorrências — renderizarOcorrencias cuida delas
+            if (sev) return;
+            const cor = '#94a3b8';
+            const radius = 4;
+            const opacity = 0.5;
+
+            const circle = L.circleMarker([up.latitude, up.longitude], {
+                radius: radius, fillColor: cor, color: '#fff', weight: 1, fillOpacity: opacity
+            });
+
+            let popupContent = '<b>UP ' + up.codigo + '</b>';
+            if (up.fazenda) popupContent += '<br>Fazenda: ' + up.fazenda;
+            if (up.nucleo) popupContent += '<br>Núcleo: ' + up.nucleo;
+            if (up.base) popupContent += '<br>Base: ' + up.base;
+            circle.bindPopup(popupContent);
+            layerUPs.addLayer(circle);
+        });
+    }
+
+    var _filtrosBound = false;
+
+    function preencherDatalist(id, valores) {
+        var dl = document.getElementById(id);
+        if (!dl) return;
+        dl.innerHTML = Object.keys(valores).sort().map(function(v) {
+            var label = typeof valores[v] === 'string' ? valores[v] : v;
+            return '<option value="' + v + '">' + label + '</option>';
+        }).join('');
+    }
+
+    // Atualiza os datalists dos filtros seguintes com base nos filtros anteriores
+    function atualizarDatalists() {
+        if (!dadosAlocacao) return;
+        if (!document.getElementById('filtro-base')) return;
+        var ups = dadosAlocacao.unidadesProdutivas || [];
+        var ocs = dadosAlocacao.ocorrencias || [];
+
+        var fBase = (document.getElementById('filtro-base').value || '').trim();
+        var fNucleo = (document.getElementById('filtro-nucleo').value || '').trim();
+        var fFazenda = (document.getElementById('filtro-fazenda').value || '').trim();
+        var fUp = (document.getElementById('filtro-up').value || '').trim();
+
+        // Filtro cumulativo: cada nível filtra as UPs para os próximos
+        var afterBase = fBase ? ups.filter(function(up) { return up.base && up.base.toUpperCase() === fBase.toUpperCase(); }) : ups;
+        var afterNucleo = fNucleo ? afterBase.filter(function(up) { return up.nucleo && up.nucleo.toUpperCase() === fNucleo.toUpperCase(); }) : afterBase;
+        var afterFazenda = fFazenda ? afterNucleo.filter(function(up) { return up.fazenda && up.fazenda.toUpperCase() === fFazenda.toUpperCase(); }) : afterNucleo;
+        var afterUp = fUp ? afterFazenda.filter(function(up) { return up.codigo && up.codigo.toUpperCase() === fUp.toUpperCase(); }) : afterFazenda;
+
+        // Nucleos: filtrado por base
+        var nucleos = {};
+        afterBase.forEach(function(up) { if (up.nucleo) nucleos[up.nucleo] = true; });
+        preencherDatalist('dl-nucleos', nucleos);
+
+        // Fazendas: filtrado por base + núcleo
+        var fazendas = {};
+        afterNucleo.forEach(function(up) { if (up.fazenda) fazendas[up.fazenda] = true; });
+        preencherDatalist('dl-fazendas', fazendas);
+
+        // UPs: filtrado por base + núcleo + fazenda
+        var upCodigos = {};
+        afterFazenda.forEach(function(up) { if (up.codigo) upCodigos[up.codigo] = true; });
+        preencherDatalist('dl-ups', upCodigos);
+
+        // Ocorrências: filtrado por base + núcleo + fazenda + UP
+        // Valor = "id:CODIGO (Severidade)" para garantir unicidade; display = "CODIGO (Severidade)"
+        var codigosFiltrados = {};
+        afterUp.forEach(function(up) { codigosFiltrados[up.codigo] = true; });
+        var ocLabels = {};
+        ocs.forEach(function(oc) {
+            if (Object.keys(codigosFiltrados).length === 0 || codigosFiltrados[oc.codigoUP]) {
+                var chave = oc.id + ':' + oc.codigoUP + ' (' + oc.severidade + ')';
+                var label = oc.codigoUP + ' (' + oc.severidade + ')';
+                ocLabels[chave] = label;
+            }
+        });
+        preencherDatalist('dl-ocorrencias', ocLabels);
+    }
+
+    function popularFiltros(unidadesProdutivas, ocorrencias) {
+        var ups = unidadesProdutivas || [];
+
+        // Bases: sempre todas
+        var bases = {};
+        ups.forEach(function(up) { if (up.base) bases[up.base] = true; });
+        preencherDatalist('dl-bases', bases);
+
+        // Preencher os demais com tudo inicialmente
+        atualizarDatalists();
+
+        if (!_filtrosBound) {
+            _filtrosBound = true;
+            var ids = ['filtro-base', 'filtro-nucleo', 'filtro-fazenda', 'filtro-up', 'filtro-ocorrencia'];
+            ids.forEach(function(id) {
+                var el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('change', function() {
+                    atualizarDatalists();
+                    aplicarFiltros();
+                });
+                el.addEventListener('input', function() {
+                    if (!el.value.trim()) { atualizarDatalists(); aplicarFiltros(); }
+                });
+                el.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') { e.preventDefault(); atualizarDatalists(); aplicarFiltros(); }
+                    if (e.key === 'Escape') { el.value = ''; atualizarDatalists(); aplicarFiltros(); }
+                });
+            });
+
+            // Botão de trocar algoritmo
+            var btnAlg = document.getElementById('btn-algoritmo');
+            if (btnAlg) btnAlg.addEventListener('click', trocarAlgoritmo);
+
+            // Slider de raio: sincronizar slider ↔ input e atualizar mapa em tempo real
+            var slider = document.getElementById('filtro-raio-slider');
+            var kmInput = document.getElementById('filtro-raio-km');
+            if (slider && kmInput) {
+                slider.addEventListener('input', function() {
+                    kmInput.value = slider.value;
+                    if (_upAtual) filtrarPorUP(_upAtual, _filtroOcAtual);
+                });
+                kmInput.addEventListener('change', function() {
+                    var v = Math.max(10, Math.min(5000, parseInt(kmInput.value) || 1000));
+                    kmInput.value = v;
+                    slider.value = Math.min(v, parseInt(slider.max));
+                    if (_upAtual) filtrarPorUP(_upAtual, _filtroOcAtual);
+                });
+            }
+        }
+    }
+
+    function matchFiltro(valor, filtro) {
+        if (!filtro) return true;
+        if (!valor) return false;
+        return valor.toUpperCase() === filtro.toUpperCase();
+    }
+
+    function zerarRecursosDisponiveis() {
+        var widget = document.getElementById('disponiveis');
+        if (!widget) return;
+        var tbody = widget.querySelector('.resources-table tbody');
+        if (tbody) tbody.innerHTML = '';
+        var canvas = widget.querySelector('.donut-chart');
+        if (canvas && canvas.getContext) {
+            var ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) / 2, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) / 2 * 0.55, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+        var legend = widget.querySelector('.donut-legend');
+        if (legend) legend.innerHTML = '<span style="color:#94a3b8;font-size:11px">Calculando...</span>';
+    }
+
+    // codigosUP: null → todos, objeto com UPs → filtrar por rotas
+    function atualizarRecursosDisponiveis(codigosUP) {
+        var widget = document.getElementById('disponiveis');
+        if (!widget || !dadosAlocacao) return;
+        var tbody = widget.querySelector('.resources-table tbody');
+        if (!tbody) return;
+
+        var contagem = {};
+
+        if (codigosUP) {
+            // Filtrado: contar rastreadores dos clusters com rotas para as UPs
+            var clusterIds = new Set();
+            (dadosAlocacao.alocacoesPorTipo || []).forEach(function(tipoData) {
+                (tipoData.rotas || []).forEach(function(rota) {
+                    if (codigosUP[rota.codigoUP]) clusterIds.add(rota.clusterId);
+                });
+            });
+            (dadosAlocacao.clusters || []).forEach(function(c) {
+                if (!clusterIds.has(c.id)) return;
+                (c.rastreadores || []).forEach(function(r) {
+                    contagem[r.tipo] = (contagem[r.tipo] || 0) + 1;
+                });
+            });
+        } else {
+            // Sem filtro: contar todos os rastreadores
+            (dadosAlocacao.clusters || []).forEach(function(c) {
+                (c.rastreadores || []).forEach(function(r) {
+                    contagem[r.tipo] = (contagem[r.tipo] || 0) + 1;
+                });
+            });
+        }
+
+        var html = '';
+        Object.entries(contagem).sort(function(a, b) { return b[1] - a[1]; }).forEach(function(e) {
+            html += '<tr><td>' + e[0] + '</td><td>' + e[1] + '</td></tr>';
+        });
+        tbody.innerHTML = html;
+        updateCharts();
+    }
+
+    function aplicarFiltros() {
+        if (!dadosAlocacao) return;
+        var fBase = (document.getElementById('filtro-base').value || '').trim();
+        var fNucleo = (document.getElementById('filtro-nucleo').value || '').trim();
+        var fFazenda = (document.getElementById('filtro-fazenda').value || '').trim();
+        var fUp = (document.getElementById('filtro-up').value || '').trim();
+        var fOc = (document.getElementById('filtro-ocorrencia').value || '').trim();
+
+        var temFiltro = fBase || fNucleo || fFazenda || fUp || fOc;
+        if (!temFiltro) {
+            limparCamadas();
+            renderizarClusters(dadosAlocacao.clusters || []);
+            renderizarOcorrencias(dadosAlocacao.ocorrencias || []);
+            if (dadosAlocacao.unidadesProdutivas) {
+                renderizarUPs(dadosAlocacao.unidadesProdutivas, dadosAlocacao.ocorrencias || []);
+                var pts = dadosAlocacao.unidadesProdutivas.map(function(up) { return [up.latitude, up.longitude]; });
+                if (leafletMap && pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.1));
+            } else {
+                if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+            }
+            _ocorrenciaFiltradaId = null;
+            atualizarLegenda({});
+            atualizarRecursosDisponiveis(null);
+            atualizarStatusOcorrencias(null);
+            desenharGraficoSeveridade(null);
+            mostrarStatus('Use os filtros para refinar a visualização.', 'info');
+            return;
+        }
+
+        // 1. Filtrar UPs pela hierarquia (base, núcleo, fazenda, código)
+        var temFiltroHierarquia = fBase || fNucleo || fFazenda || fUp;
+        var ups = dadosAlocacao.unidadesProdutivas || [];
+        var codigosUPFiltradas = {};
+        var upsFiltradas = [];
+
+        if (temFiltroHierarquia) {
+            ups.forEach(function(up) {
+                if (!matchFiltro(up.base, fBase)) return;
+                if (!matchFiltro(up.nucleo, fNucleo)) return;
+                if (!matchFiltro(up.fazenda, fFazenda)) return;
+                if (!matchFiltro(up.codigo, fUp)) return;
+                codigosUPFiltradas[up.codigo] = true;
+                upsFiltradas.push(up);
+            });
+        }
+
+        // 2. Filtrar ocorrências
+        // O valor do filtro pode ser "id:CODIGO (Severidade)" (datalist) ou só o label (digitado)
+        var fOcId = null;
+        if (fOc && fOc.includes(':')) {
+            var colonIdx = fOc.indexOf(':');
+            var prefix = fOc.substring(0, colonIdx);
+            if (/^\d+$/.test(prefix)) {
+                fOcId = prefix; // ID numérico extraído
+            }
+        }
+        var ocsFiltradas = (dadosAlocacao.ocorrencias || []).filter(function(oc) {
+            // Se tem filtro de hierarquia, a ocorrência deve pertencer a uma UP filtrada
+            if (temFiltroHierarquia && !codigosUPFiltradas[oc.codigoUP]) return false;
+            // Filtro de ocorrência: match por ID (se disponível) ou por label
+            if (fOc) {
+                if (fOcId) {
+                    if (oc.id.toString() !== fOcId) return false;
+                } else {
+                    var ocLabel = oc.codigoUP + ' (' + oc.severidade + ')';
+                    if (ocLabel.toUpperCase() !== fOc.toUpperCase()) return false;
+                }
+            }
+            return true;
+        });
+
+        var codigosFinais = {};
+        ocsFiltradas.forEach(function(oc) { codigosFinais[oc.codigoUP] = true; });
+        var listaCodigosFinais = Object.keys(codigosFinais);
+
+        // Só mostrar rotas quando uma ocorrência específica é selecionada
+        if (fOc && listaCodigosFinais.length === 1) {
+            filtrarPorUP(listaCodigosFinais[0], fOcId || fOc);
+            return;
+        }
+
+        // Mostrar ocorrências da(s) UP(s) filtrada(s), sem rotas
+        limparCamadas();
+        renderizarClusters(dadosAlocacao.clusters || []);
+
+        if (upsFiltradas.length > 0) {
+            renderizarUPs(upsFiltradas, ocsFiltradas);
+        }
+
+        renderizarOcorrencias(ocsFiltradas);
+
+        var pts = ocsFiltradas.map(function(oc) { return [oc.latitude, oc.longitude]; });
+        upsFiltradas.forEach(function(up) { if (up.latitude && up.longitude) pts.push([up.latitude, up.longitude]); });
+        if (pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.2));
+        else if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+
+        _ocorrenciaFiltradaId = null;
+        atualizarLegenda({});
+        atualizarRecursosDisponiveis(temFiltroHierarquia ? codigosUPFiltradas : codigosFinais);
+        var idsOcsFiltradas = ocsFiltradas.map(function(oc) { return oc.id; });
+        atualizarStatusOcorrencias(idsOcsFiltradas);
+        desenharGraficoSeveridade(idsOcsFiltradas);
+        mostrarStatus(ocsFiltradas.length + ' ocorrência(s) encontrada(s).', 'info');
+    }
+
+    // resumo: { tipoRecurso → { cor, alocado, demanda, clusters: Set } }
+    function atualizarLegenda(resumo) {
+        const el = document.getElementById('legenda-tipos');
+        const elOffroad = document.getElementById('legenda-offroad');
+        if (!el) return;
+
+        const temTerrestres = Object.keys(resumo).some(function(t) { return t !== 'Avião' && t !== 'Helicóptero'; });
+
+        const sep = Object.keys(resumo).length > 0
+            ? '<div style="border-top:1px solid #eee;margin:4px 0"></div>'
+            : '';
+
+        el.innerHTML = sep + Object.entries(resumo).map(function(entry) {
+            const tipo = entry[0], info = entry[1];
+            return '<div style="margin-bottom:3px">' +
+                '<span style="display:inline-block;width:18px;height:2.5px;background:' + info.cor +
+                ';border-radius:2px;margin-right:5px;vertical-align:middle;"></span>' +
+                '<span style="font-size:11px;color:#334155">' + tipo + '</span>' +
+                '</div>';
+        }).join('');
+
+        if (elOffroad) elOffroad.style.display = temTerrestres ? 'block' : 'none';
+    }
+
+    window.filtrarPorUP = async function(codigoUP, filtroOc) {
+        if (!dadosAlocacao) return;
+        _upAtual = codigoUP;
+        _filtroOcAtual = filtroOc || null;
+        const gen = ++_filtroGen; // incrementa geração para cancelar chamadas anteriores
+
+        // Quando há filtro por ID numérico de ocorrência, buscar dados específicos da API
+        const ocIdNumerico = (filtroOc && /^\d+$/.test(filtroOc)) ? filtroOc : null;
+        _ocorrenciaFiltradaId = ocIdNumerico || null;
+        let dados = dadosAlocacao;
+        if (ocIdNumerico) {
+            const cacheKey = ocIdNumerico + ':' + _algoritmoAtual;
+            if (_filtroOcIdCached !== cacheKey || !_dadosFiltrados) {
+                mostrarStatus('Calculando alocação para ocorrência ' + ocIdNumerico + '...', 'info');
+                try {
+                    const res = await fetch(API_URL + '?algoritmo=' + _algoritmoAtual + '&ocorrencia_id=' + ocIdNumerico);
+                    if (gen !== _filtroGen) return;
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const json = await res.json();
+                    if (gen !== _filtroGen) return;
+                    if (json.erro) throw new Error(json.erro);
+                    _dadosFiltrados = json;
+                    _filtroOcIdCached = cacheKey;
+                } catch(e) {
+                    mostrarStatus('Erro ao calcular: ' + e.message, 'error');
+                    return;
+                }
+            }
+            dados = _dadosFiltrados;
+        }
+
+        if (!codigoUP) {
+            limparCamadas();
+            renderizarClusters(dadosAlocacao.clusters || []);
+            renderizarOcorrencias(dadosAlocacao.ocorrencias || []);
+            if (dadosAlocacao.unidadesProdutivas) {
+                renderizarUPs(dadosAlocacao.unidadesProdutivas, dadosAlocacao.ocorrencias || []);
+                const pts = dadosAlocacao.unidadesProdutivas.map(function(up) { return [up.latitude, up.longitude]; });
+                if (leafletMap && pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.1));
+            } else {
+                if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+            }
+            atualizarLegenda({});
+            mostrarStatus('Selecione uma UP para ver as rotas.', 'info');
+            return;
+        }
+        limparCamadas();
+        if (!ocIdNumerico) mostrarStatus('Carregando rotas para ' + codigoUP + '...', 'info');
+
+        const raioKm = parseFloat(document.getElementById('filtro-raio-km').value) || 1000;
+
+        const clustersIds = new Set();
+        const resumo = {};
+
+        // Com dados filtrados por ocorrência, todos os dados já são para a ocorrência certa
+        const ocsNaUP = dados.ocorrencias.filter(function(o) {
+            if (o.codigoUP !== codigoUP) return false;
+            if (!ocIdNumerico && filtroOc) {
+                var label = o.codigoUP + ' (' + o.severidade + ')';
+                return label.toUpperCase() === filtroOc.toUpperCase();
+            }
+            return true;
+        });
+        const oc = ocsNaUP[0] || null;
+
+        const demandasTotais = {};
+        ocsNaUP.forEach(function(o) {
+            if (!o.demandas) return;
+            Object.entries(o.demandas).forEach(function(e) {
+                demandasTotais[e[0]] = (demandasTotais[e[0]] || 0) + e[1];
+            });
+        });
+
+        // Desenhar círculo de raio no mapa
+        if (oc && layerRaio) {
+            L.circle([oc.latitude, oc.longitude], {
+                radius: raioKm * 1000,
+                color: '#64748b', weight: 1.5, dashArray: '6,4',
+                fillColor: '#94a3b8', fillOpacity: 0.06
+            }).addTo(layerRaio);
+        }
+
+        const TIPOS_AEREOS = new Set(['Avião', 'Helicóptero']);
+        const rotasAgrupadas = {};
+
+        dados.alocacoesPorTipo.forEach(function(tipoData) {
+            const rotasUP = tipoData.rotas.filter(function(r) { return r.codigoUP === codigoUP; });
+            if (!rotasUP.length) return;
+
+            const tipo = tipoData.tipoRecurso;
+            const cor = CORES_TIPO[tipo] || '#004AAD';
+            const demanda = demandasTotais[tipo] || 0;
+            const categoria = TIPOS_AEREOS.has(tipo) ? 'aereo' : 'terrestre';
+
+            if (!resumo[tipo]) resumo[tipo] = { cor, alocado: 0, demanda, clusters: new Set() };
+
+            rotasUP.forEach(function(rota) {
+                // Filtro de raio: verificar distância cluster→UP
+                var dist = haversineKm(rota.origem.latitude, rota.origem.longitude,
+                                       rota.destino.latitude, rota.destino.longitude);
+                if (dist > raioKm) return;
+
+                clustersIds.add(rota.clusterId);
+                resumo[tipo].alocado += rota.quantidade;
+                resumo[tipo].clusters.add(rota.clusterId);
+
+                const chave = rota.clusterId + ':' + categoria;
+                if (!rotasAgrupadas[chave]) {
+                    const segInfo = (rota.segmentos || []).map(function(seg) {
+                        let osrmPromise = null;
+                        if (seg.tipo === 'on-road' && seg.coordenadas.length === 2) {
+                            const lat1 = seg.coordenadas[0][0], lon1 = seg.coordenadas[0][1];
+                            const lat2 = seg.coordenadas[1][0], lon2 = seg.coordenadas[1][1];
+                            osrmPromise = fetchOsrmGeometry(lat1, lon1, lat2, lon2);
+                        }
+                        return { seg, osrmPromise };
+                    });
+                    rotasAgrupadas[chave] = { recursos: [], rota: rota, segInfo: segInfo, severidade: rota.severidade, clusterId: rota.clusterId, categoria: categoria, distKm: dist };
+                }
+                rotasAgrupadas[chave].recursos.push({ tipo: tipo, cor: cor, qty: rota.quantidade });
+            });
+        });
+
+        // Aguarda todas as fetches OSRM antes de desenhar
+        const todosPlanos = Object.values(rotasAgrupadas);
+        await Promise.all(todosPlanos.flatMap(function(p) {
+            return p.segInfo.map(function(s) { return s.osrmPromise || Promise.resolve(null); });
+        }));
+
+        // Se outra chamada mais recente já iniciou, aborta esta
+        if (gen !== _filtroGen) return;
+
+        // Desenhar UMA polyline por (cluster + categoria) com popup combinado
+        for (const chave of Object.keys(rotasAgrupadas)) {
+            const grupo = rotasAgrupadas[chave];
+            const labelCat = grupo.categoria === 'aereo' ? 'Aéreo' : 'Terrestre';
+            const recursosHtml = grupo.recursos.map(function(r) {
+                return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
+                    r.cor + ';margin-right:4px"></span><b>' + r.tipo + '</b>: ' + r.qty +
+                    ' unidade' + (r.qty !== 1 ? 's' : '');
+            }).join('<br>');
+            const distLabel = grupo.distKm !== undefined ? Math.round(grupo.distKm) + ' km' : '';
+            const popup =
+                '<b>Cluster ' + grupo.clusterId + ' → UP ' + codigoUP + '</b>' +
+                ' <span style="font-size:10px;color:#64748b">(' + labelCat + (distLabel ? ' · ' + distLabel : '') + ')</span><br>' +
+                '<span style="color:' + (CORES_SEVERIDADE[grupo.severidade] || '#555') + '">' +
+                'Severidade: ' + grupo.severidade + '</span>' +
+                '<hr style="margin:4px 0">' + recursosHtml;
+
+            const corPrincipal = grupo.recursos.sort(function(a, b) { return b.qty - a.qty; })[0].cor;
+
+            for (const { seg, osrmPromise } of grupo.segInfo) {
+                let latlngs;
+                if (osrmPromise) {
+                    const osrmCoords = await osrmPromise;
+                    latlngs = (osrmCoords && osrmCoords.length > 2)
+                        ? osrmCoords
+                        : seg.coordenadas.map(function(c) { return [c[0], c[1]]; });
+                } else {
+                    latlngs = seg.coordenadas.map(function(c) { return [c[0], c[1]]; });
+                }
+                const isOffRoad = seg.tipo === 'off-road';
+                L.polyline(latlngs, {
+                    color: isOffRoad ? '#94a3b8' : corPrincipal,
+                    weight: isOffRoad ? 1.5 : 3,
+                    dashArray: isOffRoad ? '5,5' : null,
+                    opacity: isOffRoad ? 0.6 : 0.9
+                }).bindPopup(popup).addTo(layerRotas);
+            }
+        }
+
+        // Clusters com rotas para esta UP
+        dados.clusters
+            .filter(function(c) { return clustersIds.has(c.id); })
+            .forEach(function(c) {
+                const tiposNoCluster = Object.entries(resumo)
+                    .filter(function(e) { return e[1].clusters.has(c.id); })
+                    .map(function(e) {
+                        return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
+                            e[1].cor + ';margin-right:3px"></span>' + e[0];
+                    }).join('<br>');
+                const rastList = c.rastreadores.map(function(r) {
+                    return '<li>' + r.nome + ' (' + r.tipo + ')</li>';
+                }).join('');
+                const circle = L.circleMarker([c.latitude, c.longitude], {
+                    radius: 10, fillColor: '#3b82f6', color: '#1e40af', weight: 2, fillOpacity: 0.7
+                });
+                circle.bindPopup(
+                    '<b>Cluster ' + c.id + '</b> (' + c.numRastreadores + ' rastreadores)<br>' +
+                    '<hr style="margin:4px 0">' + tiposNoCluster +
+                    '<ul style="margin:4px 0;padding-left:16px;font-size:10px">' + rastList + '</ul>'
+                );
+                layerClusters.addLayer(circle);
+            });
+
+        // Ocorrência selecionada com resumo de atendimento
+        if (oc) {
+            const corSev = CORES_SEVERIDADE[oc.severidade] || '#6b7280';
+
+            // Demandas por ocorrência (só os números, sem misturar alocação)
+            const ocsComDemanda = ocsNaUP.filter(function(o) { return o.demandas && Object.keys(o.demandas).length > 0; });
+            const ocDemandasStr = ocsComDemanda.map(function(o) {
+                const sevColor = CORES_SEVERIDADE[o.severidade] || '#555';
+                const demsStr = Object.entries(o.demandas).map(function(e) {
+                    const tipo = e[0], demanda = e[1];
+                    const cor = CORES_TIPO[tipo] || '#004AAD';
+                    return '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + cor + ';margin-right:4px"></span>' +
+                        tipo + ': ' + demanda + ' un.';
+                }).join('<br>');
+                return '<span style="color:' + sevColor + ';font-weight:600">[' + o.severidade + ']</span><br>' + demsStr;
+            }).join('<hr style="margin:4px 0">');
+
+            // Alocação total UP vs demanda total UP (denominadores consistentes)
+            const alocacaoStr = Object.entries(demandasTotais).map(function(e) {
+                const tipo = e[0], demTotal = e[1];
+                const cor = CORES_TIPO[tipo] || '#004AAD';
+                const alocado = resumo[tipo] ? resumo[tipo].alocado : 0;
+                const pct = demTotal > 0 ? Math.round(100 * alocado / demTotal) : 100;
+                const corPct = pct >= 100 ? '#16a34a' : pct >= 50 ? '#d97706' : '#dc2626';
+                return '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + cor + ';margin-right:4px"></span>' +
+                    tipo + ': ' + alocado + '/' + demTotal +
+                    ' <span style="color:' + corPct + ';font-weight:600">(' + pct + '%)</span>';
+            }).join('<br>');
+
+            const labelOcs = ocsComDemanda.length > 1
+                ? ' <span style="color:#64748b;font-size:10px">(' + ocsComDemanda.length + ' ocorrências)</span>'
+                : ' <span style="color:' + corSev + ';font-weight:600">' + oc.severidade + '</span>';
+            const circle = L.circleMarker([oc.latitude, oc.longitude], {
+                radius: 12, fillColor: corSev, color: '#fff', weight: 2, fillOpacity: 0.95
+            });
+            circle.bindPopup(
+                '<b>UP ' + oc.codigoUP + '</b>' + labelOcs + '<br>' +
+                '<hr style="margin:4px 0"><b style="font-size:10px">Demandas:</b><br>' + ocDemandasStr +
+                (alocacaoStr ? '<hr style="margin:4px 0"><b style="font-size:10px">Alocado:</b><br>' + alocacaoStr : '')
+            );
+            layerOcorrencias.addLayer(circle);
+        }
+
+        // Zoom
+        const pts = dados.clusters
+            .filter(function(c) { return clustersIds.has(c.id); })
+            .map(function(c) { return [c.latitude, c.longitude]; });
+        if (oc) pts.push([oc.latitude, oc.longitude]);
+        if (pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.2));
+
+        atualizarLegenda(resumo);
+
+        // Atualizar recursos disponíveis para esta UP
+        var upMap = {};
+        upMap[codigoUP] = true;
+        atualizarRecursosDisponiveis(upMap);
+        var idsOcsUP = ocsNaUP.map(function(o) { return o.id; });
+        atualizarStatusOcorrencias(idsOcsUP);
+        desenharGraficoSeveridade(idsOcsUP);
+
+        // Status bar: alocado/demandado por tipo de recurso
+        const labelSev = ocsNaUP.length > 1
+            ? ocsNaUP.length + ' ocorrências'
+            : (oc ? oc.severidade : '');
+        const demParts = Object.entries(demandasTotais).map(function(e) {
+            const tipo = e[0], dem = e[1];
+            const aloc = resumo[tipo] ? resumo[tipo].alocado : 0;
+            return tipo + ': ' + aloc + '/' + dem;
+        });
+        mostrarStatus(codigoUP + ' (' + labelSev + ')' + (demParts.length ? ' — ' + demParts.join(' · ') : ''), 'info');
+    };
+
+    function carregarAlocacao() {
+        if (!leafletMap) return;
+        mostrarStatus('Calculando alocação...', 'info');
+        zerarRecursosDisponiveis();
+
+        fetch(API_URL + '?algoritmo=' + _algoritmoAtual, { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+        .then(function(res) {
+            if (!res.ok) throw new Error('Erro HTTP ' + res.status);
+            return res.json();
+        })
+        .then(function(data) {
+            if (data.erro) throw new Error(data.erro);
+            dadosAlocacao = data;
+            _dadosFiltrados = null;
+            _filtroOcIdCached = null;
+            popularFiltros(data.unidadesProdutivas || [], data.ocorrencias || []);
+
+            // Se há filtros ativos, reaplicá-los em vez de mostrar tudo
+            var ids = ['filtro-base', 'filtro-nucleo', 'filtro-fazenda', 'filtro-up', 'filtro-ocorrencia'];
+            var temFiltro = ids.some(function(id) {
+                var el = document.getElementById(id);
+                return el && el.value.trim();
+            });
+            if (temFiltro) {
+                aplicarFiltros();
+            } else {
+                renderizarClusters(data.clusters || []);
+                renderizarOcorrencias(data.ocorrencias || []);
+                if (data.unidadesProdutivas && data.unidadesProdutivas.length > 0) {
+                    renderizarUPs(data.unidadesProdutivas, data.ocorrencias || []);
+                    const pts = data.unidadesProdutivas.map(function(up) { return [up.latitude, up.longitude]; });
+                    if (leafletMap && pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.1));
+                } else {
+                    if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
+                }
+                atualizarRecursosDisponiveis(null);
+                mostrarStatus('Use os filtros para refinar a visualização.', 'info');
+            }
+        })
+        .catch(function(err) {
+            console.error('Erro na alocação:', err);
+            mostrarStatus('Erro ao carregar: ' + err.message, 'erro');
+        });
     }
 
     function updateCharts() {
@@ -326,7 +1191,7 @@
                 total += value;
             });
 
-            const colors = ['#004AAD', '#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd'];
+            const fallbackColors = ['#7c3aed', '#2563eb', '#059669', '#d97706', '#dc2626', '#be185d', '#0891b2', '#4f46e5', '#78716c', '#65a30d'];
             let legendHtml = '';
 
             if (total > 0 && canvas.getContext) {
@@ -340,7 +1205,7 @@
                 let anguloInicial = -0.5 * Math.PI;
                 data.forEach((item, index) => {
                     const anguloFatia = (item.value / total) * 2 * Math.PI;
-                    const cor = colors[index % colors.length];
+                    const cor = CORES_TIPO[item.label] || fallbackColors[index % fallbackColors.length];
 
                     ctx.fillStyle = cor;
                     ctx.beginPath();
@@ -384,129 +1249,176 @@
         });
     });
 
-    document.querySelector('.btn-pdf').addEventListener('click', function() {
-        const elementoRelatorio = document.getElementById('relatorio-conteudo');
-        
-        const mapWidget = elementoRelatorio.querySelector('.map-widget');
-        const bottomRow = elementoRelatorio.querySelector('.widget-row.bottom');
-        const topRow = elementoRelatorio.querySelector('.widget-row.top');
-        const resourceWidgets = elementoRelatorio.querySelectorAll('.resource-widget');
-        
-        const originais = {
-            container: elementoRelatorio.getAttribute('style') || '',
-            topRow: topRow ? topRow.getAttribute('style') || '' : '',
-            map: mapWidget ? mapWidget.getAttribute('style') || '' : '',
-            bottom: bottomRow ? bottomRow.getAttribute('style') || '' : ''
-        };
+    function desenharGraficoSeveridade(idsOcs) {
+        var canvas = document.getElementById('severity-line-chart');
+        if (!canvas || !canvas.getContext) return;
 
-        resourceWidgets.forEach(w => {
-            w.dataset.origStyle = w.getAttribute('style') || '';
-            const tv = w.querySelector('.table-view');
-            const cv = w.querySelector('.chart-view');
-            if(tv) tv.style.display = 'none';
-            if(cv) cv.style.display = 'flex';
-            
-            w.style.flex = '0 0 45%'; 
-            w.style.maxWidth = '45%';
-        });
-        updateCharts();
-
-        if (mapWidget) mapWidget.style.display = 'none';
-        if (bottomRow) bottomRow.style.display = 'none';
-        
-        if (topRow) {
-            topRow.style.justifyContent = 'center';
-            topRow.style.gap = '40px'; 
-        }
-
-        elementoRelatorio.style.width = '1000px';
-        elementoRelatorio.style.minWidth = '1000px';
-        elementoRelatorio.style.backgroundColor = '#ffffff';
-        elementoRelatorio.style.padding = '40px'; 
-        elementoRelatorio.style.display = 'flex';
-        elementoRelatorio.style.flexDirection = 'column';
-
-        const gerarRelatorio = function() {
-            const opcoes = {
-                margin:       10, 
-                filename:     'Relatorio_Recursos_Apagrafo.pdf',
-                image:        { type: 'jpeg', quality: 1 },
-                html2canvas:  { 
-                    scale: 2, 
-                    useCORS: true, 
-                    windowWidth: 1000 
-                }, 
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
-            };
-
-            html2pdf().set(opcoes).from(elementoRelatorio).save().then(() => {
-                elementoRelatorio.setAttribute('style', originais.container);
-                if (topRow) topRow.setAttribute('style', originais.topRow);
-                if (mapWidget) mapWidget.setAttribute('style', originais.map);
-                if (bottomRow) bottomRow.setAttribute('style', originais.bottom);
-                resourceWidgets.forEach(w => {
-                    w.setAttribute('style', w.dataset.origStyle);
-                });
+        var url = SUPABASE_URL + '/rest/v1/ocorrencias?select=id,nivel,created_at,up:up_id(up)&order=created_at.asc';
+        if (idsOcs && idsOcs.length > 0) url += '&id=in.(' + idsOcs.join(',') + ')';
+        fetch(url, {
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            var sevValor = { 'Alto': 3, 'Medio': 2, 'Médio': 2, 'Baixo': 1, 'Alta': 3, 'Média': 2, 'Baixa': 1 };
+            var sevLabel = { 3: 'Alta', 2: 'Média', 1: 'Baixa' };
+            var pontos = [];
+            data.forEach(function(r) {
+                var v = sevValor[r.nivel] || 0;
+                if (v === 0) return;
+                var upCode = r.up && r.up.up ? r.up.up : ('ID' + r.id);
+                var dt = r.created_at ? new Date(r.created_at) : null;
+                var dtLabel = dt ? (dt.getDate() + '/' + (dt.getMonth() + 1)) : '';
+                pontos.push({ codigo: upCode, valor: v, severidade: sevLabel[v], data: dtLabel });
             });
-        };
+            if (pontos.length === 0) return;
 
-        if (typeof window.html2pdf !== 'undefined') {
-            gerarRelatorio();
-        } else {
-            const script = document.createElement('script');
-            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-            script.onload = gerarRelatorio;
-            script.onerror = () => alert("Erro ao carregar a biblioteca de PDF.");
-            document.head.appendChild(script);
-        }
-    });
+            var ctx = canvas.getContext('2d');
+            var dpr = window.devicePixelRatio || 1;
+            var w = canvas.clientWidth;
+            var h = canvas.clientHeight;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.scale(dpr, dpr);
 
-    function hydrateSeverityTooltips() {
-        const levelMap = { r: 'Alto', o: 'Médio', y: 'Baixo' };
-        document.querySelectorAll('.bar-chart .bar').forEach(bar => {
-            const h = bar.style.height || bar.getAttribute('data-height') || '';
-            const clean = h.trim();
-            const displayHeight = clean ? (clean.endsWith('%') ? clean : `${clean}%`) : '';
-            const levelKey = ['r','o','y'].find(k => bar.classList.contains(k));
-            const levelText = levelMap[levelKey] || '';
-            const label = levelText && displayHeight ? `${levelText} • ${displayHeight}` : (levelText || displayHeight || '');
-            if (label) bar.setAttribute('data-value', label);
+            var padL = 60, padR = 20, padT = 20, padB = 50;
+            var chartW = w - padL - padR;
+            var chartH = h - padT - padB;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Gridlines e labels do eixo Y
+            var niveis = [
+                { v: 1, label: 'Baixa', cor: '#facc15' },
+                { v: 2, label: 'Média', cor: '#f97316' },
+                { v: 3, label: 'Alta', cor: '#ef4444' }
+            ];
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            niveis.forEach(function(n) {
+                var y = padT + chartH - ((n.v - 0.5) / 3) * chartH;
+                ctx.fillStyle = n.cor;
+                ctx.fillText(n.label, padL - 10, y);
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(padL + chartW, y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            });
+
+            // Eixos
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, padT + chartH);
+            ctx.lineTo(padL + chartW, padT + chartH);
+            ctx.stroke();
+
+            // Posições dos pontos
+            var step = pontos.length > 1 ? chartW / (pontos.length - 1) : chartW / 2;
+            var coords = pontos.map(function(p, i) {
+                var x = padL + (pontos.length > 1 ? i * step : chartW / 2);
+                var y = padT + chartH - ((p.valor - 0.5) / 3) * chartH;
+                return { x: x, y: y, ponto: p };
+            });
+
+            // Área preenchida com gradiente
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, padT + chartH);
+            coords.forEach(function(c) { ctx.lineTo(c.x, c.y); });
+            ctx.lineTo(coords[coords.length - 1].x, padT + chartH);
+            ctx.closePath();
+            var grad = ctx.createLinearGradient(0, padT, 0, padT + chartH);
+            grad.addColorStop(0, 'rgba(239,68,68,0.15)');
+            grad.addColorStop(0.5, 'rgba(249,115,22,0.08)');
+            grad.addColorStop(1, 'rgba(250,204,21,0.03)');
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Linha
+            ctx.beginPath();
+            coords.forEach(function(c, i) {
+                if (i === 0) ctx.moveTo(c.x, c.y);
+                else ctx.lineTo(c.x, c.y);
+            });
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Pontos e labels do eixo X
+            var coresSev = { 'Alta': '#ef4444', 'Média': '#f97316', 'Baixa': '#facc15' };
+            coords.forEach(function(c) {
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, 5, 0, 2 * Math.PI);
+                ctx.fillStyle = coresSev[c.ponto.severidade] || '#6b7280';
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Label: UP (data)
+                ctx.save();
+                ctx.translate(c.x, padT + chartH + 8);
+                ctx.rotate(-Math.PI / 4);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '9px sans-serif';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'top';
+                ctx.fillText(c.ponto.codigo + (c.ponto.data ? ' ' + c.ponto.data : ''), 0, 0);
+                ctx.restore();
+            });
         });
     }
 
-    function attachBarSelection() {
-        const bars = Array.from(document.querySelectorAll('.bar-chart .bar'));
-        bars.forEach(bar => {
-            bar.setAttribute('role', 'button');
-            bar.setAttribute('tabindex', '0');
-
-            const cs = window.getComputedStyle(bar);
-            const baseColor = bar.dataset.color || bar.dataset.origBg || cs.backgroundColor || '';
-            bar.dataset.origBg = baseColor;
-            if (baseColor) {
-                bar.style.setProperty('background-color', baseColor, 'important');
+    // Handler do botão Alocar recursos
+    (function() {
+        var btn = document.getElementById('btn-alocar-recursos');
+        if (!btn) return;
+        btn.addEventListener('click', function() {
+            if (!_ocorrenciaFiltradaId) {
+                alert('Selecione uma ocorrência específica no filtro para alocar.');
+                return;
             }
-
-            function toggleBar() {
-                const isSelected = bar.classList.toggle('selected');
-                const targetColor = isSelected ? '#0ea5e9' : (bar.dataset.origBg || cs.backgroundColor);
-                bar.style.setProperty('background-color', targetColor, 'important');
-            }
-
-            bar.addEventListener('click', toggleBar);
-            bar.addEventListener('keydown', e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    toggleBar();
-                }
+            btn.disabled = true;
+            btn.textContent = 'Alocando...';
+            fetch(SUPABASE_URL + '/rest/v1/ocorrencias?id=eq.' + _ocorrenciaFiltradaId, {
+                method: 'PATCH',
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': 'Bearer ' + SUPABASE_KEY,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=minimal'
+                },
+                body: JSON.stringify({ status: 'Em Combate' })
+            })
+            .then(function(res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                atualizarStatusOcorrencias([_ocorrenciaFiltradaId]);
+            })
+            .catch(function(e) {
+                alert('Erro ao alocar: ' + e.message);
+            })
+            .finally(function() {
+                btn.disabled = false;
+                btn.textContent = 'Alocar recursos';
             });
         });
-    }
+    })();
 
-    document.addEventListener('DOMContentLoaded', () => {
-        updateCharts();
-        hydrateSeverityTooltips();
-        attachBarSelection();
-        ensureLeaflet(initLiveMap);
+    // A página é injetada via innerHTML após o DOMContentLoaded do documento principal,
+    // então o evento nunca dispara. Executamos diretamente.
+    updateCharts();
+    atualizarStatusOcorrencias();
+    desenharGraficoSeveridade();
+    ensureLeaflet(function() {
+        initLiveMap();
+        carregarAlocacao();
     });
 </script>

@@ -30,6 +30,9 @@ public class SSP {
 
     private final Dijkstra dijkstra;
 
+    /**
+     * Cria uma instância do SSP com o algoritmo de Dijkstra interno.
+     */
     public SSP() {
         this.dijkstra = new Dijkstra();
     }

@@ -30,6 +30,14 @@ import java.util.Set;
  */
 public class ConstrutorGrafo {
 
+    /**
+     * Constrói um grafo individual para cada tipo de recurso presente
+     * nas ocorrências fornecidas.
+     *
+     * @param clusters    clusters formados pelo DBSCAN
+     * @param ocorrencias lista de ocorrências ativas com demanda de recursos
+     * @return lista de grafos, um por tipo de recurso detectado
+     */
     public List<Grafo> construirGrafos(List<Cluster> clusters,
                                        List<OcorrenciaIncendio> ocorrencias) {
         List<Grafo> grafos = new ArrayList<>();
@@ -41,6 +49,15 @@ public class ConstrutorGrafo {
         return grafos;
     }
 
+    /**
+     * Constrói um grafo individual para o tipo de recurso informado,
+     * sem limite de distância máxima.
+     *
+     * @param clusters    clusters formados pelo DBSCAN
+     * @param ocorrencias lista de ocorrências com demanda pelo recurso
+     * @param tipoRecurso tipo de recurso sendo alocado
+     * @return grafo construído para o tipo de recurso
+     */
     public Grafo construirGrafoIndividual(List<Cluster> clusters,
                                           List<OcorrenciaIncendio> ocorrencias,
                                           String tipoRecurso) {
@@ -109,6 +126,9 @@ public class ConstrutorGrafo {
     /**
      * Fator de prioridade por severidade aplicado ao custo do Dijkstra.
      * Alta → custo reduzido. Baixa → custo aumentado.
+     *
+     * @param severidade nível de severidade da ocorrência ("Alta", "Média" ou "Baixa")
+     * @return fator multiplicador (0.5 para Alta, 1.0 para Média, 2.0 para Baixa)
      */
     private double fatorSeveridade(String severidade) {
         if (severidade == null) return 1.0;
@@ -123,6 +143,9 @@ public class ConstrutorGrafo {
     /**
      * Resolve o grupo de recurso a partir do tipo.
      * Tipos não mapeados caem em "terrestre" por default.
+     *
+     * @param tipoRecurso tipo de recurso (ex: "Avião", "Helicóptero", "Veículo 4x4")
+     * @return grupo ao qual pertence o tipo ("aereo" ou "terrestre")
      */
     private String resolverGrupo(String tipoRecurso) {
         if (tipoRecurso == null) return "terrestre";
@@ -135,6 +158,15 @@ public class ConstrutorGrafo {
         }
     }
 
+    /**
+     * Calcula a distância em km entre dois pontos geográficos usando a fórmula de Haversine.
+     *
+     * @param lat1 latitude do primeiro ponto em graus decimais
+     * @param lon1 longitude do primeiro ponto em graus decimais
+     * @param lat2 latitude do segundo ponto em graus decimais
+     * @param lon2 longitude do segundo ponto em graus decimais
+     * @return distância em quilômetros
+     */
     private double calcularHaversine(double lat1, double lon1,
                                      double lat2, double lon2) {
         final int R = 6371;

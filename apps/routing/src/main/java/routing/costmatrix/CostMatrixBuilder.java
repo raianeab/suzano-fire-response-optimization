@@ -28,11 +28,22 @@ public class CostMatrixBuilder {
     private final IRoutingStrategy strategy;
     private final RoutingCache cache;
 
+    /**
+     * Cria o builder instanciando a estratégia de routing a partir das configurações.
+     *
+     * @param config configurações do módulo de routing
+     */
     public CostMatrixBuilder(RoutingConfig config) {
         this.cache = new RoutingCache();
         this.strategy = RoutingStrategyFactory.criar(config, cache);
     }
 
+    /**
+     * Cria o builder com uma estratégia de routing já instanciada.
+     * Útil para injeção de dependência e testes.
+     *
+     * @param strategy estratégia de cálculo de custo a ser utilizada
+     */
     public CostMatrixBuilder(IRoutingStrategy strategy) {
         this.strategy = strategy;
         this.cache = new RoutingCache();

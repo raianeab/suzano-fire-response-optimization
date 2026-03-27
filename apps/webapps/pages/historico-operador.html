@@ -127,11 +127,11 @@
     }
 
     var RECURSOS_COLS = [
-        { col: 'avioes',            label: 'Aviões' },
-        { col: 'helicopteros',      label: 'Helicópteros' },
-        { col: 'veiculo_pipa_fixo', label: 'Veículo Pipa Fixo' },
-        { col: 'veiculo_4x2',       label: 'Veículo 4x2' },
-        { col: 'veiculo_4x4',       label: 'Veículo 4x4' }
+        { col: 'avioes',            label: 'Aviões',           occCol: 'aviões' },
+        { col: 'helicopteros',      label: 'Helicópteros',     occCol: 'helicópteros' },
+        { col: 'veiculo_pipa_fixo', label: 'Veículo Pipa Fixo',occCol: 'veículo pipa fixo' },
+        { col: 'veiculo_4x2',       label: 'Veículo 4x2',      occCol: 'veículo 4x2' },
+        { col: 'veiculo_4x4',       label: 'Veículo 4x4',      occCol: 'veículo 4x4' }
     ];
 
     function rowToItems(row) {
@@ -166,14 +166,16 @@
         sel.classList.add(statusClass(sel.value));
     }
 
-    function buildAlgoTable(row) {
+    function buildAlgoTable(row, occ) {
         var items = rowToItems(row);
         if (!items.length)
             return '<p style="font-size:12px;color:#888;padding:8px 0;">Sem dados de alocação.</p>';
         var trs = items.map(function(r){
-            return '<tr><td>' + r.recurso + '</td><td style="text-align:center">' + r.quantidade + '</td></tr>';
+            var colDef = RECURSOS_COLS.find(function(c){ return c.label === r.recurso; });
+            var qtdReq = (occ && colDef && occ[colDef.occCol] != null) ? occ[colDef.occCol] : '—';
+            return '<tr><td>' + r.recurso + '</td><td style="text-align:center">' + r.quantidade + '</td><td style="text-align:center">' + qtdReq + '</td></tr>';
         }).join('');
-        return '<table class="algo-table"><thead><tr><th>Recurso</th><th style="text-align:center">Qtd</th></tr></thead><tbody>' + trs + '</tbody></table>';
+        return '<table class="algo-table"><thead><tr><th>Recurso</th><th style="text-align:center">Qtd Alocada</th><th style="text-align:center">Qtd Requisitada</th></tr></thead><tbody>' + trs + '</tbody></table>';
     }
 
     function buildCard(occ) {
@@ -224,12 +226,12 @@
                 '<div class="algo-grid">' +
                     '<div class="algo-block">' +
                         '<h4>Algoritmo 1 — Sucessivos Caminhos Mais Curtos<button class="algo-info-btn btn-algo-info-1" title="Sobre este algoritmo">i</button></h4>' +
-                        buildAlgoTable(algo1Row) +
+                        buildAlgoTable(algo1Row, occ) +
                         '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo1">Baixar CSV</button></div>' +
                     '</div>' +
                     '<div class="algo-block">' +
                         '<h4>Algoritmo 2 — Otimização Alternativa<button class="algo-info-btn btn-algo-info-2" title="Sobre este algoritmo">i</button></h4>' +
-                        buildAlgoTable(algo2Row) +
+                        buildAlgoTable(algo2Row, occ) +
                         '<div class="algo-block-footer"><button class="btn-csv-sm btn-dl-algo2">Baixar CSV</button></div>' +
                     '</div>' +
                 '</div>' +
@@ -436,16 +438,25 @@
             var alloc1Res = await sb.from('alocacao').select(cols).in('ocorrencia_id', ids);
             (alloc1Res.data || []).forEach(function(a) {
                 if (!alocMap[a.ocorrencia_id]) alocMap[a.ocorrencia_id] = {};
-                alocMap[a.ocorrencia_id][1] = a;
+                if (!alocMap[a.ocorrencia_id][1]) alocMap[a.ocorrencia_id][1] = { ocorrencia_id: a.ocorrencia_id, avioes: 0, helicopteros: 0, veiculo_pipa_fixo: 0, veiculo_4x2: 0, veiculo_4x4: 0 };
+                var acc = alocMap[a.ocorrencia_id][1];
+                acc.avioes += (a.avioes || 0);
+                acc.helicopteros += (a.helicopteros || 0);
+                acc.veiculo_pipa_fixo += (a.veiculo_pipa_fixo || 0);
+                acc.veiculo_4x2 += (a.veiculo_4x2 || 0);
+                acc.veiculo_4x4 += (a.veiculo_4x4 || 0);
             });
 
             var alloc2Res = await sb.from('alocacao2').select(cols).in('ocorrencia_id', ids);
-            console.log('[alocacao2] ids consultados:', ids);
-            console.log('[alocacao2] erro:', alloc2Res.error);
-            console.log('[alocacao2] dados:', alloc2Res.data);
             (alloc2Res.data || []).forEach(function(a) {
                 if (!alocMap[a.ocorrencia_id]) alocMap[a.ocorrencia_id] = {};
-                alocMap[a.ocorrencia_id][2] = a;
+                if (!alocMap[a.ocorrencia_id][2]) alocMap[a.ocorrencia_id][2] = { ocorrencia_id: a.ocorrencia_id, avioes: 0, helicopteros: 0, veiculo_pipa_fixo: 0, veiculo_4x2: 0, veiculo_4x4: 0 };
+                var acc = alocMap[a.ocorrencia_id][2];
+                acc.avioes += (a.avioes || 0);
+                acc.helicopteros += (a.helicopteros || 0);
+                acc.veiculo_pipa_fixo += (a.veiculo_pipa_fixo || 0);
+                acc.veiculo_4x2 += (a.veiculo_4x2 || 0);
+                acc.veiculo_4x4 += (a.veiculo_4x4 || 0);
             });
         }
 

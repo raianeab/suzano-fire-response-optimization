@@ -32,6 +32,11 @@ public class DirectionsService {
     private final HttpClient httpClient;
     private final Map<String, DirectionsResult> cache = new HashMap<>();
 
+    /**
+     * Cria o serviço de direções com o cliente ORS e um HttpClient para fallback OSRM.
+     *
+     * @param client cliente HTTP configurado para a API ORS
+     */
     public DirectionsService(OpenRouteServiceClient client) {
         this.client = client;
         this.httpClient = HttpClient.newBuilder()
@@ -47,14 +52,26 @@ public class DirectionsService {
         private final double distanceMeters;
         private final double durationSeconds;
 
+        /**
+         * Cria um resultado de direções com geometria e métricas da rota.
+         *
+         * @param polyline        lista de coordenadas que formam a geometria da rota
+         * @param distanceMeters  distância total da rota em metros
+         * @param durationSeconds duração estimada da rota em segundos
+         */
         public DirectionsResult(List<Coordenada> polyline, double distanceMeters, double durationSeconds) {
             this.polyline = polyline;
             this.distanceMeters = distanceMeters;
             this.durationSeconds = durationSeconds;
         }
 
+        /** @return lista de coordenadas que compõem a geometria da rota */
         public List<Coordenada> getPolyline() { return polyline; }
+
+        /** @return distância total da rota em metros */
         public double getDistanceMeters() { return distanceMeters; }
+
+        /** @return duração estimada da rota em segundos */
         public double getDurationSeconds() { return durationSeconds; }
     }
 
@@ -81,6 +98,14 @@ public class DirectionsService {
         return result;
     }
 
+    /**
+     * Consulta a geometria da rota entre dois pontos diretamente via API ORS Directions.
+     *
+     * @param origem  coordenada de origem
+     * @param destino coordenada de destino
+     * @return resultado com polyline, distância e duração
+     * @throws OrsApiException se a API ORS não retornar rota válida
+     */
     private DirectionsResult consultarORS(Coordenada origem, Coordenada destino)
             throws OrsApiException {
 
@@ -107,6 +132,14 @@ public class DirectionsService {
                 summary.get("duration").getAsDouble());
     }
 
+    /**
+     * Consulta a geometria da rota via OSRM público como fallback quando ORS falha.
+     *
+     * @param origem  coordenada de origem
+     * @param destino coordenada de destino
+     * @return resultado com polyline, distância e duração
+     * @throws OrsApiException se o OSRM também falhar
+     */
     private DirectionsResult consultarOSRM(Coordenada origem, Coordenada destino)
             throws OrsApiException {
 

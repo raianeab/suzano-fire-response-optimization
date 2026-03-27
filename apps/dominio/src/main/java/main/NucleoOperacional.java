@@ -62,6 +62,11 @@ public class NucleoOperacional {
         return status;
     }
 
+    /**
+     * Retorna a base operacional à qual este núcleo pertence.
+     *
+     * @return base operacional associada
+     */
     public BaseOperacional getBase()
     {
         return base;
@@ -86,6 +91,11 @@ public class NucleoOperacional {
         this.status = status;
     }
 
+    /**
+     * Define a base operacional à qual este núcleo pertence.
+     *
+     * @param base nova base operacional
+     */
     public void setBase(BaseOperacional base)
     {
         this.base = base;

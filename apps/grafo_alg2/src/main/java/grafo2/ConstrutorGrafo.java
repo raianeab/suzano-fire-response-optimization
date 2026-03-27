@@ -28,12 +28,33 @@ import java.util.Map;
  */
 public class ConstrutorGrafo {
 
+    /**
+     * Constrói um grafo individual para o tipo de recurso informado,
+     * sem limite de distância máxima.
+     *
+     * @param clusters    clusters formados pelo DBSCAN
+     * @param ocorrencias lista de ocorrências com demanda pelo recurso
+     * @param tipoRecurso tipo de recurso sendo alocado
+     * @return grafo balanceado pronto para o Network Simplex
+     */
     public Grafo construirGrafoIndividual(List<Cluster> clusters,
                                           List<OcorrenciaIncendio> ocorrencias,
                                           String tipoRecurso) {
         return construirGrafoIndividual(clusters, ocorrencias, tipoRecurso, null);
     }
 
+    /**
+     * Constrói um grafo individual para o tipo de recurso com filtro de distância máxima
+     * por grupo. Aplica fator de severidade ao custo das arestas e balanceia o grafo
+     * adicionando nós artificiais quando oferta ≠ demanda.
+     *
+     * @param clusters                clusters formados pelo DBSCAN
+     * @param ocorrencias             lista de ocorrências com demanda pelo recurso
+     * @param tipoRecurso             tipo de recurso sendo alocado
+     * @param distanciaMaximaPorGrupo mapa "aereo"/"terrestre" → distância máxima em km,
+     *                                ou null para sem filtro
+     * @return grafo balanceado pronto para o Network Simplex
+     */
     public Grafo construirGrafoIndividual(List<Cluster> clusters,
                                           List<OcorrenciaIncendio> ocorrencias,
                                           String tipoRecurso,
@@ -124,12 +145,26 @@ public class ConstrutorGrafo {
     // Auxiliares
     // -------------------------------------------------------------------------
 
+    /**
+     * Gera um id para o nó de balanceamento que não colide com ids de origem/destino.
+     *
+     * @param g      grafo em construção
+     * @param offset valor base adicionado ao maior id existente para evitar colisão
+     * @return id único para o nó de balanceamento
+     */
     private long gerarIdBalanceamento(Grafo g, long offset) {
         long maxOrigem  = g.getNosOrigem().stream().mapToLong(No::getId).max().orElse(0);
         long maxDestino = g.getNosDestino().stream().mapToLong(No::getId).max().orElse(0);
         return Math.max(maxOrigem, maxDestino) + offset;
     }
 
+    /**
+     * Resolve o grupo de recurso ("aereo" ou "terrestre") a partir do tipo.
+     *
+     * @param tipoRecurso tipo de recurso (ex: "Avião", "Veículo 4x4")
+     * @return grupo ao qual pertence o tipo
+     * @throws IllegalArgumentException se o tipo não for reconhecido
+     */
     private String resolverGrupo(String tipoRecurso) {
         switch (tipoRecurso) {
             case "Avião":
@@ -146,6 +181,15 @@ public class ConstrutorGrafo {
         }
     }
 
+    /**
+     * Calcula a distância em km entre dois pontos geográficos usando a fórmula de Haversine.
+     *
+     * @param lat1 latitude do primeiro ponto em graus decimais
+     * @param lon1 longitude do primeiro ponto em graus decimais
+     * @param lat2 latitude do segundo ponto em graus decimais
+     * @param lon2 longitude do segundo ponto em graus decimais
+     * @return distância em quilômetros
+     */
     private double calcularHaversine(double lat1, double lon1,
                                      double lat2, double lon2) {
         final int R = 6371;

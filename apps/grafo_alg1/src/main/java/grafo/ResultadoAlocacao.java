@@ -31,21 +31,50 @@ public class ResultadoAlocacao {
     // Registro
     // -------------------------------------------------------------------------
 
+    /**
+     * Registra a demanda original de uma UP antes do início da alocação.
+     * Necessário para classificar o atendimento ao final.
+     *
+     * @param upId           id da unidade produtiva
+     * @param demandaOriginal quantidade total de recursos solicitados
+     */
     public void registrarDemandaOriginal(Long upId, int demandaOriginal) {
         demandasOriginais.put(upId, demandaOriginal);
     }
 
+    /**
+     * Registra a quantidade de recursos que não foram alocados para uma UP.
+     * Apenas registra se a quantidade for positiva.
+     *
+     * @param upId               id da unidade produtiva
+     * @param quantidadeFaltante quantidade de recursos não atendidos
+     */
     public void registrarDemandaNaoAtendida(Long upId, int quantidadeFaltante) {
         if (quantidadeFaltante > 0)
             demandasNaoAtendidas.put(upId, quantidadeFaltante);
     }
 
+    /**
+     * Registra uma alocação de recursos de um rastreador/cluster para uma UP.
+     * Acumula a quantidade se já houver uma alocação prévia entre o mesmo par.
+     *
+     * @param rastreadorId id do rastreador ou cluster de origem
+     * @param upId         id da unidade produtiva de destino
+     * @param quantidade   quantidade de recursos alocados
+     */
     public void adicionarAlocacao(Long rastreadorId, Long upId, int quantidade) {
         if (quantidade > 0)
             alocacoes.computeIfAbsent(rastreadorId, k -> new HashMap<>())
                     .merge(upId, quantidade, Integer::sum);
     }
 
+    /**
+     * Registra a distância entre um rastreador/cluster e uma UP.
+     *
+     * @param rId  id do rastreador ou cluster
+     * @param upId id da unidade produtiva
+     * @param dist distância em km entre o par
+     */
     public void registrarDistancia(Long rId, Long upId, double dist) {
         distancias.put(rId + "-" + upId, dist);
     }
@@ -82,15 +111,32 @@ public class ResultadoAlocacao {
         return total;
     }
 
+    /**
+     * Retorna a quantidade alocada de um rastreador para uma UP.
+     *
+     * @param rastreadorId id do rastreador ou cluster
+     * @param upId         id da unidade produtiva
+     * @return quantidade alocada, ou 0 se não houver alocação
+     */
     public int getQuantidadeAlocada(Long rastreadorId, Long upId) {
         return alocacoes.getOrDefault(rastreadorId, Collections.emptyMap())
                 .getOrDefault(upId, 0);
     }
 
+    /**
+     * Retorna o mapa completo de alocações: rastreadorId → (upId → quantidade).
+     *
+     * @return mapa de alocações realizadas
+     */
     public Map<Long, Map<Long, Integer>> getAlocacoes() {
         return alocacoes;
     }
 
+    /**
+     * Retorna o mapa de demandas não atendidas: upId → quantidade faltante.
+     *
+     * @return mapa imutável de demandas não atendidas
+     */
     public Map<Long, Integer> getDemandasNaoAtendidas() {
         return Collections.unmodifiableMap(demandasNaoAtendidas);
     }

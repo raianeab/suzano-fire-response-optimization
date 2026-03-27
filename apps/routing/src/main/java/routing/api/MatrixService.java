@@ -20,6 +20,12 @@ public class MatrixService {
     private final OpenRouteServiceClient client;
     private final RoutingConfig config;
 
+    /**
+     * Cria o serviço de matriz de distâncias com o cliente ORS e configurações.
+     *
+     * @param client cliente HTTP configurado para a API ORS
+     * @param config configurações do módulo de routing (inclui limite de pontos)
+     */
     public MatrixService(OpenRouteServiceClient client, RoutingConfig config) {
         this.client = client;
         this.config = config;
@@ -32,12 +38,21 @@ public class MatrixService {
         private final double[][] distances; // metros
         private final double[][] durations; // segundos
 
+        /**
+         * Cria o resultado da matriz com as matrizes de distância e duração.
+         *
+         * @param distances matriz de distâncias em metros [origens][destinos]
+         * @param durations matriz de durações em segundos [origens][destinos]
+         */
         public MatrixResult(double[][] distances, double[][] durations) {
             this.distances = distances;
             this.durations = durations;
         }
 
+        /** @return matriz de distâncias em metros [origens][destinos] */
         public double[][] getDistances() { return distances; }
+
+        /** @return matriz de durações em segundos [origens][destinos] */
         public double[][] getDurations() { return durations; }
     }
 
@@ -63,6 +78,15 @@ public class MatrixService {
         return calcularDireto(origens, destinos);
     }
 
+    /**
+     * Realiza a consulta direta à API ORS Matrix com todas as origens e destinos
+     * em uma única requisição.
+     *
+     * @param origens  coordenadas das origens
+     * @param destinos coordenadas dos destinos
+     * @return resultado com matrizes de distância e duração
+     * @throws OrsApiException se a API falhar
+     */
     private MatrixResult calcularDireto(List<Coordenada> origens, List<Coordenada> destinos)
             throws OrsApiException {
 
@@ -112,7 +136,13 @@ public class MatrixService {
     }
 
     /**
-     * Divide a consulta em sub-matrizes quando há mais de 50 pontos.
+     * Divide a consulta em sub-matrizes quando o total de pontos excede o limite da API.
+     * Itera em lotes de origens e destinos, montando a matriz final por concatenação.
+     *
+     * @param origens  coordenadas das origens
+     * @param destinos coordenadas dos destinos
+     * @return resultado com matrizes de distância e duração consolidadas
+     * @throws OrsApiException se alguma sub-consulta falhar
      */
     private MatrixResult calcularComBatching(List<Coordenada> origens, List<Coordenada> destinos)
             throws OrsApiException {
@@ -145,6 +175,12 @@ public class MatrixService {
         return new MatrixResult(allDistances, allDurations);
     }
 
+    /**
+     * Converte um JsonArray bidimensional da resposta ORS em uma matriz double[][].
+     *
+     * @param matrixJson array JSON contendo as linhas da matriz
+     * @return matriz double[][] com os valores da resposta
+     */
     private double[][] parseMatrix(JsonArray matrixJson) {
         int rows = matrixJson.size();
         double[][] matrix = new double[rows][];

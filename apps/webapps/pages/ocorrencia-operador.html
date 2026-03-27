@@ -214,7 +214,7 @@
                 const categoria = resType.value;
                 resItem.disabled = false;
                 resItem.style.background = 'white';
-                resItem.innerHTML = '<option value="" selected disabled>Recurso</option>';
+                resItem.innerHTML = '<option value="" selected disabled>Nome do Recurso</option>';
                 recursos[categoria].forEach(r => {
                     const opt = document.createElement('option');
                     opt.value = r.col;
@@ -306,7 +306,7 @@
                     up_id: data.upId,
                     tipo: data.tipo,
                     nivel: data.nivel,
-                    status: 'Em Combate',
+                    status: 'Não Alocado',
                     ...resourceCols
                 });
 

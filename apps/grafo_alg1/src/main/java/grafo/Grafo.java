@@ -22,6 +22,9 @@ public class Grafo {
     private final List<No>      nosDestino;
     private final Map<Long, No> nosporId;
 
+    /**
+     * Cria um grafo vazio sem nós nem arestas.
+     */
     public Grafo() {
         this.nosOrigem  = new ArrayList<>();
         this.nosDestino = new ArrayList<>();

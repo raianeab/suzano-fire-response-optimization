@@ -23,6 +23,12 @@ public class ApiServer {
     private final HttpServer server;
     private final ExecutorService executor;
 
+    /**
+     * Cria o servidor HTTP na porta especificada e registra o endpoint de alocação.
+     *
+     * @param port porta TCP em que o servidor irá escutar
+     * @throws IOException se não for possível abrir o socket na porta informada
+     */
     public ApiServer(int port) throws IOException {
         server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/api/alocacao", new AlocacaoHandler());
@@ -35,6 +41,9 @@ public class ApiServer {
         server.setExecutor(executor);
     }
 
+    /**
+     * Inicia o servidor HTTP e começa a aceitar requisições.
+     */
     public void start() {
         server.start();
         LOG.info("API Server iniciado na porta " + server.getAddress().getPort());
@@ -42,12 +51,21 @@ public class ApiServer {
         System.out.println("Endpoint: GET/POST http://localhost:" + server.getAddress().getPort() + "/api/alocacao");
     }
 
+    /**
+     * Para o servidor HTTP graciosamente, aguardando até 2 segundos
+     * para as requisições em andamento serem concluídas.
+     */
     public void stop() {
         server.stop(2);
         executor.shutdownNow();
         LOG.info("API Server parado.");
     }
 
+    /**
+     * Carrega variáveis de ambiente a partir de um arquivo {@code .env} localizado
+     * em caminhos candidatos relativos ao diretório atual. Variáveis já definidas
+     * no ambiente do sistema não são sobrescritas.
+     */
     static void carregarEnv() {
         String[] candidatos = { ".env", "../.env", "apps/.env", "../apps/.env" };
         for (String caminho : candidatos) {
@@ -73,6 +91,12 @@ public class ApiServer {
         }
     }
 
+    /**
+     * Ponto de entrada da aplicação. Carrega o arquivo {@code .env}, instancia
+     * e inicia o servidor, registrando um shutdown hook para encerramento limpo.
+     *
+     * @param args argumentos opcionais: {@code args[0]} define a porta (padrão: 8080)
+     */
     public static void main(String[] args) {
         carregarEnv();
         try {

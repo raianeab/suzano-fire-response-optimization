@@ -22,6 +22,11 @@ public class OpenRouteServiceClient {
     private final RoutingConfig config;
     private final HttpClient httpClient;
 
+    /**
+     * Cria o cliente HTTP configurado com timeout e URL base da API ORS.
+     *
+     * @param config configurações do módulo de routing
+     */
     public OpenRouteServiceClient(RoutingConfig config) {
         this.config = config;
         this.httpClient = HttpClient.newBuilder()
@@ -85,8 +90,11 @@ public class OpenRouteServiceClient {
     }
 
     /**
-     * Monta o caminho do endpoint com o profile configurado.
-     * Ex: "/snap/" + "driving-car" → "/snap/driving-car"
+     * Monta o caminho do endpoint concatenando a base com o profile configurado.
+     * Ex: {@code endpointComProfile("/snap")} → {@code "/snap/driving-car"}
+     *
+     * @param base prefixo do endpoint (ex: "/snap", "/directions", "/matrix")
+     * @return caminho completo do endpoint com o profile de roteamento
      */
     public String endpointComProfile(String base) {
         return base + "/" + config.getOrsProfile();

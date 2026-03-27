@@ -22,12 +22,24 @@ public class InicializadorRede {
     /** Arestas de conexão dos nós de balanceamento — NÃO indicam infactibilidade. */
     private final List<Aresta> arestasBalanceamento;
 
+    /**
+     * Cria o inicializador para o grafo fornecido.
+     *
+     * @param grafo grafo de fluxo de custo mínimo a ser inicializado
+     */
     public InicializadorRede(Grafo grafo) {
         this.grafo = grafo;
         this.arestasArtificiais  = new ArrayList<>();
         this.arestasBalanceamento = new ArrayList<>();
     }
 
+    /**
+     * Gera a solução básica inicial viável usando Big-M: conecta todas as origens
+     * e destinos ao nó artificial com arestas de custo BIG_M e fluxo pré-definido,
+     * garantindo factibilidade inicial para o Network Simplex.
+     *
+     * @return árvore geradora básica inicializada com potenciais calculados
+     */
     public ArvoreBase inicializar() {
 
         // 1. Descobre o maior ID entre todos os nós existentes (incluindo balanceamento)
@@ -120,14 +132,27 @@ public class InicializadorRede {
         return false;
     }
 
+    /**
+     * Gera um id único para o nó artificial, garantindo que não colida
+     * com nenhum id já existente no grafo.
+     *
+     * @return id para o nó artificial (max id existente + 1)
+     */
     private long gerarIdArtificial() {
         long maxId = 0;
         for (No n : grafo.getTodosNos()) maxId = Math.max(maxId, n.getId());
         return maxId + 1;
     }
 
+    /** @return nó artificial criado para a inicialização Big-M */
     public No getNoArtificial() { return noArtificial; }
 
+    /**
+     * Retorna todas as arestas artificiais criadas durante a inicialização,
+     * incluindo as de balanceamento.
+     *
+     * @return lista de arestas artificiais e de balanceamento
+     */
     public List<Aresta> getArestasArtificiais() {
         List<Aresta> todas = new ArrayList<>(arestasArtificiais);
         todas.addAll(arestasBalanceamento);

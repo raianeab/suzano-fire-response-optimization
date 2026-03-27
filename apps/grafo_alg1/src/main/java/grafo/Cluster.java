@@ -103,8 +103,15 @@ public class Cluster {
                 r.liberar();
     }
 
+    /** @return identificador único do cluster */
     public long getId() { return id; }
+
+    /** @return latitude do centroide geográfico do cluster */
     public double getCentroideLatitude() { return centroideLatitude; }
+
+    /** @return longitude do centroide geográfico do cluster */
     public double getCentroideLongitude() { return centroideLongitude; }
+
+    /** @return lista de rastreadores pertencentes ao cluster */
     public List<Rastreadores> getRastreadores() { return rastreadores; }
 }

@@ -11,12 +11,21 @@ public class Coordenada {
     private final double latitude;
     private final double longitude;
 
+    /**
+     * Cria uma coordenada geográfica imutável.
+     *
+     * @param latitude  latitude em graus decimais
+     * @param longitude longitude em graus decimais
+     */
     public Coordenada(double latitude, double longitude) {
         this.latitude = latitude;
         this.longitude = longitude;
     }
 
+    /** @return latitude em graus decimais */
     public double getLatitude() { return latitude; }
+
+    /** @return longitude em graus decimais */
     public double getLongitude() { return longitude; }
 
     /**
@@ -40,6 +49,12 @@ public class Coordenada {
         return String.format("%.5f,%.5f", latitude, longitude);
     }
 
+    /**
+     * Compara duas coordenadas por igualdade exata de latitude e longitude.
+     *
+     * @param o objeto a comparar
+     * @return true se ambas as coordenadas forem iguais
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -48,11 +63,21 @@ public class Coordenada {
                 && Double.compare(c.longitude, longitude) == 0;
     }
 
+    /**
+     * Retorna o hash code baseado em latitude e longitude.
+     *
+     * @return hash code da coordenada
+     */
     @Override
     public int hashCode() {
         return Objects.hash(latitude, longitude);
     }
 
+    /**
+     * Retorna a coordenada no formato "(latitude, longitude)".
+     *
+     * @return representação textual da coordenada
+     */
     @Override
     public String toString() {
         return String.format("(%f, %f)", latitude, longitude);

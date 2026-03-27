@@ -18,10 +18,20 @@ public class NetworkSimplex {
     private final Grafo grafo;
     private boolean debug = false;
 
+    /**
+     * Cria uma instância do Network Simplex para o grafo fornecido.
+     *
+     * @param grafo grafo de fluxo de custo mínimo a ser resolvido
+     */
     public NetworkSimplex(Grafo grafo) {
         this.grafo = grafo;
     }
 
+    /**
+     * Habilita ou desabilita a impressão de log de cada iteração.
+     *
+     * @param debug true para ativar logs de depuração
+     */
     public void setDebug(boolean debug) {
         this.debug = debug;
     }
@@ -30,6 +40,12 @@ public class NetworkSimplex {
     // Método principal
     // =========================================================================
 
+    /**
+     * Executa o algoritmo Network Simplex e retorna o resultado da alocação.
+     * Itera até convergência ou até atingir o limite máximo de iterações.
+     *
+     * @return resultado contendo status, custo total, alocação e número de iterações
+     */
     public ResultadoNetworkSimplex resolver() {
 
         InicializadorRede inicializador = new InicializadorRede(grafo);
@@ -109,6 +125,13 @@ public class NetworkSimplex {
     // Seleção da aresta entrante — Regra de Dantzig
     // =========================================================================
 
+    /**
+     * Seleciona a aresta entrante usando a Regra de Dantzig:
+     * escolhe a aresta não-básica com maior violação do custo reduzido.
+     *
+     * @param arvore estrutura atual da árvore geradora básica
+     * @return aresta com maior violação de otimalidade, ou null se ótimo
+     */
     private Aresta selecionarArestaEntrante(ArvoreBase arvore) {
         Aresta melhor = null;
         double maiorViolacao = EPS;

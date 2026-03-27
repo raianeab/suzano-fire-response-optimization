@@ -15,7 +15,7 @@
         .algo-table th, .algo-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #ddd; }
         .algo-table tbody tr:last-child td { border-bottom: none; }
         .algo-block-footer { margin-top: 8px; display: flex; justify-content: flex-end; }
-        .btn-view-more { background: #004691; color: white; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .btn-view-more { background: #004691; color: white; border: none; padding: 9px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; }
     </style>
 
     <div class="action-bar">
@@ -26,15 +26,21 @@
     </div>
 
     <div class="search-container">
-        <input type="text" id="search-input" placeholder="Digite aqui para pesquisar" class="search-input">
+        <input type="text" id="search-input" placeholder="Digite o número da ocorrência para pesquisar" class="search-input">
         <span class="search-icon">🔍</span>
     </div>
 
     <div class="filters-card">
         <p class="filter-label">Filtrar ocorrências por:</p>
         <div class="filter-row">
-            <select class="filter-select" id="filter-nucleo"><option value="">Núcleo</option></select>
-            <select class="filter-select" id="filter-fazenda"><option value="">Fazenda</option></select>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:12px; font-weight:500; color:#555;">Núcleo</label>
+                <select class="filter-select" id="filter-nucleo"><option value="">Núcleo da Ocorrência</option></select>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:12px; font-weight:500; color:#555;">Fazenda</label>
+                <select class="filter-select" id="filter-fazenda"><option value="">Fazenda da Ocorrência</option></select>
+            </div>
             <div class="period-container">
                 <label>Período:</label>
                 <input type="date" class="filter-select date-input" id="filter-date-start">
@@ -115,11 +121,11 @@
         var status      = occ.status || 'Em Combate';
 
         var tagItems = [
-            upCodigo !== '—' ? upCodigo : null,
-            nucleoNome !== '—' ? 'Núcleo ' + nucleoNome : null,
-            fazendaNome !== '—' ? 'Fazenda ' + fazendaNome : null,
-            occ.tipo  ? 'Tipo ' + occ.tipo  : null,
-            occ.nivel ? 'Nível ' + occ.nivel : null
+            upCodigo !== '—' ? 'Código UP: ' + upCodigo : null,
+            nucleoNome !== '—' ? 'Núcleo: ' + nucleoNome : null,
+            fazendaNome !== '—' ? 'Fazenda: ' + fazendaNome : null,
+            occ.tipo  ? 'Tipo da Ocorrência: ' + occ.tipo  : null,
+            occ.nivel ? 'Nível da Ocorrência: ' + occ.nivel : null
         ].filter(Boolean);
         var tagsHTML = tagItems.map(function(t){ return '<span class="tag gray">'+t+'</span>'; }).join('');
 
@@ -140,7 +146,7 @@
             '<div class="status-row">' +
                 '<div class="tag green-info">'+alocadosStr+'</div>' +
                 '<div style="display:flex;gap:8px;align-items:center;">' +
-                    '<button class="btn-view-more">Ver mais</button>' +
+                    '<button class="btn-view-more">Detalhes</button>' +
                     '<div class="status-badge '+bc+'">'+status+' <span class="arrow-down"></span></div>' +
                 '</div>' +
             '</div>' +
@@ -164,7 +170,7 @@
         viewBtn.addEventListener('click', function() {
             var open = details.style.display === 'block';
             details.style.display = open ? 'none' : 'block';
-            viewBtn.textContent = open ? 'Ver mais' : 'Ver menos';
+            viewBtn.textContent = open ? 'Detalhes' : 'Ocultar';
         });
 
         card.querySelector('.btn-dl-algo1').addEventListener('click', function() {
@@ -190,7 +196,7 @@
             ? allFazendas.filter(function(f) { return f._nucleoNome === nucleoNome; })
             : allFazendas;
         var prev = fazendaSel.value;
-        fazendaSel.innerHTML = '<option value="">Fazenda</option>';
+        fazendaSel.innerHTML = '<option value="">Fazenda da Ocorrência</option>';
         filtered.forEach(function(f) {
             var o = document.createElement('option'); o.value = f.nome; o.textContent = f.nome;
             fazendaSel.appendChild(o);
@@ -206,7 +212,7 @@
         var nucleoById = {};
         allNucleos.forEach(function(n){ nucleoById[n.id] = n.nome; });
 
-        nucleoSel.innerHTML = '<option value="">Núcleo</option>';
+        nucleoSel.innerHTML = '<option value="">Núcleo da Ocorrência</option>';
         allNucleos.forEach(function(n) {
             var o = document.createElement('option'); o.value = n.nome; o.textContent = n.nome;
             nucleoSel.appendChild(o);

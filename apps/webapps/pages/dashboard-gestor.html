@@ -241,6 +241,7 @@
     let _filtroGen = 0;       // geração do filtro — cancela chamadas async antigas
     let _dadosFiltrados = null;    // cache da última resposta filtrada por ocorrência
     let _filtroOcIdCached = null;  // chave "ocorrenciaId:algoritmo" do cache
+    let _ocorrenciaFiltradaId = null; // ID numérico da ocorrência específica selecionada
     let _algoritmoAtual = 'ssp';
     const API_URL = 'http://localhost:8080/api/alocacao';
 
@@ -753,6 +754,7 @@
             } else {
                 if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
             }
+            _ocorrenciaFiltradaId = null;
             atualizarLegenda({});
             atualizarRecursosDisponiveis(null);
             atualizarStatusOcorrencias(null);
@@ -828,6 +830,7 @@
         if (pts.length > 0) leafletMap.fitBounds(L.latLngBounds(pts).pad(0.2));
         else if (leafletMap) leafletMap.fitBounds([[-24.5, -58], [-17, -50]]);
 
+        _ocorrenciaFiltradaId = null;
         atualizarLegenda({});
         atualizarRecursosDisponiveis(temFiltroHierarquia ? codigosUPFiltradas : codigosFinais);
         var idsOcsFiltradas = ocsFiltradas.map(function(oc) { return oc.id; });
@@ -868,6 +871,7 @@
 
         // Quando há filtro por ID numérico de ocorrência, buscar dados específicos da API
         const ocIdNumerico = (filtroOc && /^\d+$/.test(filtroOc)) ? filtroOc : null;
+        _ocorrenciaFiltradaId = ocIdNumerico || null;
         let dados = dadosAlocacao;
         if (ocIdNumerico) {
             const cacheKey = ocIdNumerico + ':' + _algoritmoAtual;
@@ -1374,6 +1378,41 @@
             });
         });
     }
+
+    // Handler do botão Alocar recursos
+    (function() {
+        var btn = document.getElementById('btn-alocar-recursos');
+        if (!btn) return;
+        btn.addEventListener('click', function() {
+            if (!_ocorrenciaFiltradaId) {
+                alert('Selecione uma ocorrência específica no filtro para alocar.');
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Alocando...';
+            fetch(SUPABASE_URL + '/rest/v1/ocorrencias?id=eq.' + _ocorrenciaFiltradaId, {
+                method: 'PATCH',
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': 'Bearer ' + SUPABASE_KEY,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=minimal'
+                },
+                body: JSON.stringify({ status: 'Em Combate' })
+            })
+            .then(function(res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                atualizarStatusOcorrencias([_ocorrenciaFiltradaId]);
+            })
+            .catch(function(e) {
+                alert('Erro ao alocar: ' + e.message);
+            })
+            .finally(function() {
+                btn.disabled = false;
+                btn.textContent = 'Alocar recursos';
+            });
+        });
+    })();
 
     // A página é injetada via innerHTML após o DOMContentLoaded do documento principal,
     // então o evento nunca dispara. Executamos diretamente.

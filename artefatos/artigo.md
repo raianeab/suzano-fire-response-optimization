@@ -216,6 +216,16 @@ A validação com a equipe operacional da Suzano permitirá avaliar a coerência
 
 ---
 
+## Conclusão
+
+O presente trabalho demonstrou que é possível estruturar computacionalmente um problema de alta complexidade operacional — a alocação de recursos de combate a incêndios florestais em larga escala — por meio de modelos matemáticos consolidados. A aplicação dos algoritmos Successive Shortest Paths e Network Simplex mostrou que decisões que antes dependiam exclusivamente de experiência e análise manual podem ser apoiadas por sistemas capazes de processar múltiplas variáveis simultaneamente e produzir respostas em tempo real, dentro de um contexto em que a velocidade de mobilização é diretamente relacionada à contenção do dano.
+
+Os dois algoritmos validados apresentaram comportamentos distintos e complementares, o que os torna adequados para propósitos diferentes dentro da operação. O SSP se mostrou mais rápido e previsível na priorização de ocorrências críticas, enquanto o NS produziu alocações de menor custo logístico total e maior aproveitamento dos recursos disponíveis. Essa diferença não indica superioridade de um sobre o outro, mas sim que a escolha do algoritmo pode ser orientada pelo contexto da operação — resposta imediata a emergências ou planejamento global de distribuição de recursos.
+
+Por fim, o sistema desenvolvido representa uma contribuição prática para o problema da Suzano, oferecendo uma base computacional que pode ser integrada ao fluxo operacional real à medida que dados de localização mais precisos se tornem disponíveis. A validação com as equipes do parceiro é o próximo passo natural para refinar os parâmetros do modelo e avaliar sua aderência às práticas operacionais vigentes, consolidando o sistema como ferramenta efetiva de apoio à tomada de decisão no combate a incêndios.
+
+---
+
 ## Referências Bibliográficas
 
 ESTER, M. et al. A density-based algorithm for discovering clusters in large spatial databases with noise. In: PROCEEDINGS OF THE 2ND INTERNATIONAL CONFERENCE ON KNOWLEDGE DISCOVERY AND DATA MINING (KDD-96), 1996, Portland. Anais... AAAI Press, 1996. p. 226-231.

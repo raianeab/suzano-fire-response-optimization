@@ -2,9 +2,9 @@
 
 ## 1. Introdução
 
-&emsp;Este documento apresenta uma análise de corretude do algoritmo (), utilizado para ()).
+## 1. Introdução
 
-&emsp;A análise será conduzida por meio da definição de um **invariante de laço** e da aplicação do método de **indução**, garantindo que o algoritmo produz uma solução correta ao final de sua execução.
+&emsp;Este documento apresenta uma análise de corretude dos algoritmos **Network Simplex** e **Dijkstra aplicado no Successive Shortest Path (SSP)**. A análise será conduzida por meio da definição de um **invariante de laço** e da aplicação do método de **indução**, garantindo que ambos os algoritmos produzem uma solução correta ao final de suas execuções.
 
 ---
 

@@ -34,14 +34,22 @@ Assim, o objetivo deste artigo é desenvolver uma modelagem capaz de apoiar a to
 
 ## Materiais e Métodos
 
-A metodologia foi organizada em quatro etapas: (i) definição do problema e modelagem matemática, (ii) escolha dos algoritmos de otimização, (iii) desenvolvimento computacional e (iv) validação dos resultados.
+Nesta seção, são descritos os materiais e métodos empregados na construção da solução proposta. A organização foi estruturada em duas partes principais:
+
+(i) infraestrutura e recursos técnicos utilizados no desenvolvimento, compreendendo as ferramentas computacionais, o ambiente de programação, o banco de dados e os instrumentos de apoio empregados na implementação do sistema;
+
+(ii) procedimentos metodológicos adotados, incluindo a formulação matemática do problema de alocação de recursos como um modelo de fluxo em rede de custo mínimo, sua implementação algorítmica, a integração ao sistema computacional e a estratégia de validação por meio de cenários simulados e análise de desempenho.
 
 ### Materiais
+Os materiais utilizados concentram-se em ferramentas computacionais e bases de dados necessárias para o desenvolvimento e teste do modelo matemático e do sistema implementado. Entre os principais recursos empregados, destacam-se:
+- **Visual Studio Code:** IDE utilizada para o desenvolvimento e organização do sistema em linguagem Java, permitindo versionamento, testes e estruturação modular do código;
+- **Java (OpenJDK 11.0.28 – Temurin 11.0.28+6, 64-Bit Server VM):** linguagem escolhida para implementação da solução computacional, utilizada na modelagem dos algoritmos, estruturas de dados e regras de negócio do sistema;
+- **Neo4j:** banco de dados, não relacional, orientado a grafos utilizado para modelagem e armazenamento das relações entre bases, focos de incêndio e recursos operacionais, permitindo consultas estruturadas sobre conexões e caminhos na rede;
+- **Dados e informações:** Disponibilizadas pela empresa parceira (Suzano), incluindo coordenadas geográficas das Bases Florestais e Unidades de Produção, malha viária de acesso, recursos disponíveis (caminhões-pipa, brigadistas e aeronaves), Incremento Médio Anual de madeira (IMA), variáveis ambientais e registros de incêndios.
 
-- **Visual Studio Code:** IDE utilizada para o desenvolvimento em Java
-- **Java (OpenJDK 11.0.28 – Temurin 11.0.28+6):** linguagem de implementação
-- **Neo4j:** banco de dados orientado a grafos para armazenamento das relações entre bases, focos e recursos
-- **Dados do parceiro (Suzano):** coordenadas das Bases Florestais e Unidades de Produção, recursos disponíveis (veículos e aeronaves), IMA e registros de incêndios. Os dados de localização individual de cada rastreador não estavam disponíveis e foram gerados sinteticamente pelo grupo
+
+Esses recursos possibilitam a modelagem, a implementação, execução de testes e a análise dos resultados obtidos.
+
 
 ### Métodos
 

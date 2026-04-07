@@ -53,9 +53,35 @@ Esses recursos possibilitam a modelagem, a implementação, execução de testes
 
 ### Métodos
 
+A metodologia adotada neste trabalho foi concebida com o objetivo de estruturar a solução de um problema real de tomada de decisão operacional enfrentado pela empresa parceira. O método foi organizado em quatro etapas principais: (i) definição do problema e modelagem matemática, (ii) escolha e fundamentação dos algoritmos de otimização, (iii) desenvolvimento computacional e (iv) validação preliminar dos resultados.
+
+A construção metodológica foi guiada por critérios clássicos da Pesquisa Operacional e da Teoria dos Grafos, priorizando soluções bem fundamentadas teoricamente, interpretáveis e comparáveis, antes da adoção de abordagens mais complexas ou heurísticas.
+
+
 #### Definição do Problema e Abordagem Matemática
 
-O problema foi traduzido para um **modelo de Fluxo de Custo Mínimo em redes**, no qual a alocação é representada como fluxo de múltiplas origens (clusters de rastreadores) para múltiplos destinos (UPs com ocorrência ativa). Cada rastreador representa uma unidade indivisível de um tipo específico de recurso. Os rastreadores geograficamente próximos são agrupados em clusters pelo DBSCAN antes da construção do grafo — o cluster atua como nó de origem com capacidade igual à soma dos rastreadores disponíveis do tipo. A priorização é incorporada pela ordenação por severidade (Alta, Média, Baixa) e por um fator multiplicativo no custo das arestas: Alta=0,5×, Média=1,0×, Baixa=2,0×. Um filtro de distância máxima configurável pelo operador, separado por grupo de recurso (aéreo: 600 km; terrestre: 400 km), impede alocações operacionalmente inviáveis.
+A empresa parceira enfrenta um desafio recorrente na tomada de decisão sobre qual base operacional deve responder a um foco de incêndio florestal. Cada ocorrência pode ser atendida por caminhões, aeronaves ou ambos, não havendo a obrigatoriedade de que uma única base seja responsável pelo combate. A decisão ideal depende de fatores como a intensidade do incêndio, a localização geográfica, a acessibilidade da área e o risco de propagação.
+
+O problema foi traduzido para um **modelo de Fluxo de Custo Mínimo em redes**, no qual a alocação é representada como fluxo de múltiplas origens (clusters de rastreadores) para múltiplos destinos (UPs com ocorrência ativa). Cada rastreador representa uma unidade indivisível de um tipo específico de recurso. Os rastreadores geograficamente próximos são agrupados em clusters pelo DBSCAN antes da construção do grafo — o cluster atua como nó de origem com capacidade igual à soma dos rastreadores disponíveis do tipo. A priorização é incorporada pela ordenação por severidade (Alta, Média, Baixa) e por um fator multiplicativo no custo das arestas: Alta=0,5×, Média=1,0×, Baixa=2,0×. Um filtro de distância máxima configurável pelo operador, separado por grupo de recurso (aéreo: 600 km; terrestre: 400 km), impede alocações operacionalmente inviáveis. Já a resposta dada pelos algoritmos classifica cada ocorrência em OK, PARCIAL ou ALERTA, sendo essa classificação referente à quantidade de recursos recebidos por aquela ocorrência. A classificação é OK quando 100% da demanda foi atendida, PARCIAL quando ela recebeu recursos em parte, e ALERTA quando nenhum recurso foi alocado.
+
+
+A modelagem foi estruturada sobre um grafo bipartido direcionado, no qual cada aresta representa uma rota potencial entre um cluster e uma UP, carregando um custo logístico agregado. Esse custo reflete aspectos operacionais reais, como tempo de deslocamento e distância geográfica, todos devidamente normalizados para permitir a comparação entre alternativas.
+
+A priorização das UPs foi incorporada ao modelo por meio de um índice de criticidade atribuido pelo operador.Priorizando matematicamente o atendimento de UPs mais críticas quando os recursos disponíveis são insuficientes para cobrir todas as ocorrências simultaneamente.
+
+A função objetivo do modelo equilibra, portanto, dois aspectos centrais da tomada de decisão: a minimização do custo logístico total das alocações realizadas e a minimização do déficit de atendimento ponderado pela prioridade das UPs. Esse equilíbrio é controlado por um parâmetro de ponderação, permitindo ajustar o comportamento do modelo conforme a estratégia operacional desejada.
+
+Do ponto de vista conceitual, a formulação atende a critérios importantes definidos para o trabalho: trata-se de um **problema de custo mínimo**, modelado como **fluxo em rede**, sem o uso de variáveis binárias. Todas as decisões são representadas por variáveis de fluxo inteiras, cuja integralidade é garantida teoricamente pelo Teorema da Integralidade de Fluxo, dado que capacidades e demandas são discretas.
+
+Os detalhes formais da modelagem matemática — incluindo a definição completa de conjuntos, variáveis, parâmetros, função objetivo e restrições — estão apresentados em `modelagem_matematica.md`.
+
+
+**Representação em Grafo do Problema**
+
+A representação em grafo desempenha um papel central na metodologia adotada. O problema é modelado como um grafo bipartido direcionado, no qual os nós de um lado representam as bases operacionais e os nós do outro representam as UPs com foco de incêndio ativo. As arestas conectam todas as combinações possíveis entre bases e UPs, refletindo a possibilidade de envio de recursos por diferentes rotas.
+
+Essa estrutura gráfica não apenas facilita a visualização do problema, como também viabiliza a aplicação direta de algoritmos clássicos de otimização em redes, garantindo coerência entre a modelagem matemática e a estratégia de resolução.
+
 
 <br>
 <div align="center">

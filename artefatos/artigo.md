@@ -1,3 +1,5 @@
+
+
 # Apagrafo: Otimização no Combate a Incêndios
 
 **Autores:**
@@ -14,7 +16,7 @@
 
 ## Resumo
 
-Este artigo apresenta um sistema computacional para apoio à decisão na alocação de recursos de combate a incêndios florestais nas operações da Suzano, empresa com mais de 2,2 milhões de hectares de área florestal distribuídos em 11 estados brasileiros. O problema é modelado como Fluxo de Custo Mínimo em grafo bipartido direcionado, com clusters de rastreadores, sendo cada rastreador referente a um unico recurso, e um cluster um conjunto desses recursos. formados pelo DBSCAN como origens e Unidades Produtivas com ocorrência ativa como destinos. Dois algoritmos clássicos foram implementados e comparados: o Successive Shortest Paths (SSP), que processa ocorrências em ordem de severidade com fluxo em bloco por cluster, e o Network Simplex (NS), que resolve a alocação globalmente em uma única execução por tipo de recurso. O sistema cobre seis tipos de recurso — Avião, Helicóptero, Veículo 4x4, Veículo 4x2, Veículo Pipa e Veículo Multi Uso — e foi validado com 541 rastreadores mockados e dados reais de UPs do parceiro em três cenários de carga distintos. O SSP executa em 59–104 ms e o NS em 89–280 ms; o NS aloca entre 3,7% e 11,3% mais recursos e produz soluções de menor custo logístico total. Ambos os algoritmos classificam cada ocorrência em OK, PARCIAL ou ALERTA e são viáveis para uso em tempo real.
+Este artigo apresenta um sistema computacional para apoio à decisão na alocação de recursos de combate a incêndios florestais nas operações da Suzano, empresa com mais de 2,2 milhões de hectares de área florestal distribuídos em 11 estados brasileiros. O problema é modelado como Fluxo de Custo Mínimo em grafo bipartido direcionado, com clusters de rastreadores, sendo cada rastreador referente a um unico recurso, e um cluster um conjunto desses recursos. formados pelo DBSCAN como origens e Unidades Produtivas com ocorrência ativa como destinos. Dois algoritmos clássicos foram implementados e comparados: o Successive Shortest Paths (SSP), que processa ocorrências em ordem de severidade com fluxo em bloco por cluster, e o Network Simplex (NS), que resolve a alocação globalmente em uma única execução por tipo de recurso. O sistema cobre seis tipos de recurso — Avião, Helicóptero, Veículo 4x4, Veículo 4x2, Veículo Pipa e Veículo Multi Uso — e foi validado com 541 rastreadores mockados e dados reais de UPs do parceiro em três cenários de carga distintos. O NS aloca até 2,5% mais recursos que o SSP nos cenários de maior e menor carga, com custo logístico total semelhante ou superior ao SSP. Ambos os algoritmos classificam cada ocorrência em OK, PARCIAL ou ALERTA e são viáveis para uso em tempo real.
 
 ---
 
@@ -313,58 +315,82 @@ Três cenários de carga foram executados com filtro aereo=600 km e terrestre=40
 
 | Recurso | Aloc SSP | Aloc NS | Custo SSP (km) | Custo NS (km) | OK SSP | OK NS | PARC SSP | PARC NS | ALERT SSP | ALERT NS |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Avião | 54 | 54 | 24.054 | 18.200 | 1 | 5 | 9 | 1 | 0 | 4 |
-| Helicóptero | 45 | 45 | 19.268 | 15.267 | 4 | 6 | 6 | 1 | 0 | 3 |
-| Veículo 4x4 | 56 | 64 | 20.296 | 20.582 | 3 | 4 | 5 | 3 | 2 | 3 |
-| Veículo 4x2 | 73 | 82 | 28.952 | 27.117 | 2 | 4 | 5 | 3 | 3 | 3 |
-| Veículo Pipa | 96 | 96 | 32.226 | 29.988 | 2 | 3 | 5 | 4 | 3 | 3 |
-| Veículo Multi Uso | 62 | 75 | 23.013 | 24.964 | 2 | 4 | 5 | 3 | 3 | 3 |
-| **Total** | **386** | **416** | **147.809** | **136.118** | **14** | **26** | **35** | **15** | **11** | **19** |
-| **Tempo** | | | **104 ms** | **155 ms** | | | | | | |
+| Avião | 50 | 54 | 21.616 | 24.738 | 4 | 6 | 3 | 0 | 3 | 4 |
+| Helicóptero | 44 | 45 | 19.052 | 18.912 | 6 | 6 | 0 | 1 | 4 | 3 |
+| Veículo 4x4 | 34 | 34 | 10.535 | 10.963 | 1 | 2 | 3 | 2 | 6 | 6 |
+| Veículo 4x2 | 31 | 31 | 9.354 | 9.612 | 2 | 2 | 2 | 2 | 6 | 6 |
+| Veículo Pipa | 53 | 53 | 16.563 | 17.657 | 2 | 2 | 2 | 2 | 6 | 6 |
+| Veículo Multi Uso | 31 | 31 | 9.358 | 9.786 | 1 | 1 | 2 | 2 | 7 | 7 |
+| **Total** | **243** | **248** | **86.478** | **91.668** | **16** | **19** | **12** | **9** | **32** | **32** |
 
 **Tabela 2 — Cenário 2: 30 ocorrências, demanda média**
 
 | Recurso | Aloc SSP | Aloc NS | Custo SSP (km) | Custo NS (km) | OK SSP | OK NS | PARC SSP | PARC NS | ALERT SSP | ALERT NS |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Avião | 54 | 54 | 22.551 | 16.941 | 20 | 21 | 6 | 1 | 4 | 8 |
-| Helicóptero | 45 | 45 | 18.209 | 14.391 | 16 | 19 | 6 | 0 | 8 | 11 |
-| Veículo 4x4 | 61 | 64 | 19.820 | 19.613 | 13 | 17 | 7 | 2 | 10 | 11 |
-| Veículo 4x2 | 75 | 82 | 27.538 | 26.195 | 16 | 20 | 7 | 1 | 7 | 9 |
-| Veículo Pipa | 96 | 96 | 30.600 | 27.950 | 16 | 18 | 6 | 1 | 8 | 11 |
-| Veículo Multi Uso | 70 | 75 | 22.524 | 24.160 | 13 | 18 | 7 | 2 | 10 | 10 |
-| **Total** | **401** | **416** | **141.242** | **129.250** | **94** | **113** | **39** | **7** | **47** | **60** |
-| **Tempo** | | | **59 ms** | **89 ms** | | | | | | |
+| Avião | 54 | 54 | 22.647 | 22.863 | 20 | 21 | 3 | 1 | 7 | 8 |
+| Helicóptero | 45 | 45 | 18.809 | 18.439 | 19 | 19 | 1 | 1 | 10 | 10 |
+| Veículo 4x4 | 39 | 39 | 12.715 | 13.050 | 10 | 10 | 2 | 1 | 18 | 19 |
+| Veículo 4x2 | 35 | 35 | 11.234 | 11.024 | 8 | 8 | 2 | 2 | 20 | 20 |
+| Veículo Pipa | 58 | 58 | 19.067 | 19.514 | 11 | 11 | 1 | 0 | 18 | 19 |
+| Veículo Multi Uso | 35 | 35 | 11.713 | 11.354 | 7 | 8 | 3 | 1 | 20 | 21 |
+| **Total** | **266** | **266** | **96.185** | **96.244** | **75** | **77** | **12** | **6** | **93** | **97** |
 
 **Tabela 3 — Cenário 3: 59 ocorrências, demanda baixa (stress)**
 
 | Recurso | Aloc SSP | Aloc NS | Custo SSP (km) | Custo NS (km) | OK SSP | OK NS | PARC SSP | PARC NS | ALERT SSP | ALERT NS |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Avião | 54 | 54 | 18.561 | 17.070 | 37 | 37 | 3 | 0 | 19 | 22 |
-| Helicóptero | 45 | 45 | 13.008 | 14.708 | 31 | 32 | 2 | 0 | 26 | 27 |
-| Veículo 4x4 | 51 | 58 | 14.088 | 16.981 | 33 | 40 | 5 | 0 | 21 | 19 |
-| Veículo 4x2 | 64 | 75 | 19.683 | 23.797 | 40 | 45 | 0 | 1 | 19 | 13 |
-| Veículo Pipa | 83 | 94 | 21.185 | 27.924 | 33 | 39 | 2 | 1 | 24 | 19 |
-| Veículo Multi Uso | 58 | 69 | 17.354 | 21.608 | 35 | 43 | 3 | 0 | 21 | 16 |
-| **Total** | **355** | **395** | **103.879** | **122.088** | **209** | **236** | **15** | **2** | **130** | **116** |
-| **Tempo** | | | **86 ms** | **280 ms** | | | | | | |
+| Avião | 50 | 54 | 20.644 | 22.632 | 33 | 37 | 2 | 0 | 24 | 22 |
+| Helicóptero | 43 | 45 | 18.179 | 18.552 | 29 | 32 | 2 | 0 | 28 | 27 |
+| Veículo 4x4 | 34 | 34 | 11.220 | 11.066 | 24 | 24 | 0 | 0 | 35 | 35 |
+| Veículo 4x2 | 31 | 31 | 9.975 | 9.896 | 19 | 19 | 1 | 0 | 39 | 40 |
+| Veículo Pipa | 53 | 53 | 17.461 | 17.476 | 21 | 21 | 2 | 1 | 36 | 37 |
+| Veículo Multi Uso | 31 | 31 | 10.026 | 10.216 | 19 | 19 | 1 | 1 | 39 | 39 |
+| **Total** | **242** | **248** | **87.505** | **89.838** | **145** | **152** | **8** | **2** | **201** | **200** |
 
 ### Exemplo de Alocação — Avião, Cenário 1, SSP
 
 ```
 Rastreador 001  ->  T2AC  | Qtd: 1
-Rastreador 002  ->  T6A1  | Qtd: 5
-Rastreador 003  ->  T6CV  | Qtd: 4
-Rastreador 005  ->  T6CN  | Qtd: 4
-Rastreador 007  ->  T3BH  | Qtd: 5
-Rastreador 008  ->  T8BC  | Qtd: 4
-Rastreador 009  ->  C1CH  | Qtd: 6
-Rastreador 010  ->  T1CE  | Qtd: 10
-Rastreador 010  ->  T3BH  | Qtd: 2
-Rastreador 011  ->  T3BB  | Qtd: 7
-Rastreador 012  ->  T8BI  | Qtd: 4
+Rastreador 002  ->  T2AC  | Qtd: 5
+Rastreador 003  ->  T8BC  | Qtd: 4
+Rastreador 004  ->  T2AC  | Qtd: 2
+Rastreador 005  ->  T6A1  | Qtd: 3
+Rastreador 005  ->  T8BC  | Qtd: 1
+Rastreador 007  ->  T6A1  | Qtd: 5
+Rastreador 008  ->  T3BB  | Qtd: 4
+Rastreador 009  ->  C1CH  | Qtd: 2
+Rastreador 009  ->  T3BB  | Qtd: 4
+Rastreador 010  ->  T1CE  | Qtd: 4
+Rastreador 010  ->  T3BH  | Qtd: 8
+Rastreador 011  ->  T1CE  | Qtd: 6
+Rastreador 011  ->  T2AC  | Qtd: 1
 ```
 
-Cada linha representa um cluster identificado pelo rastreador representativo do tipo. T3BH foi atendida por dois clusters distintos (007 com 5 e 010 com 2), demonstrando a complementação automática quando nenhum cluster tem capacidade suficiente sozinho.
+Cada linha representa um cluster identificado pelo rastreador representativo do tipo. T2AC foi atendida por quatro clusters distintos (001, 002, 004 e 011), demonstrando a complementação automática quando nenhum cluster tem capacidade suficiente sozinho.
+
+### Exemplo de Alocação — Avião, Cenário 1, NS
+
+```
+Rastreador 001       -> T2AC     | Qtd: 1
+Rastreador 029       -> T8BC     | Qtd: 5
+Rastreador 079       -> T1CE     | Qtd: 4
+Rastreador 117       -> T2AC     | Qtd: 2
+Rastreador 153       -> T1CE     | Qtd: 2
+Rastreador 153       -> T6A1     | Qtd: 2
+Rastreador 250       -> T6A1     | Qtd: 4
+Rastreador 250       -> T8BC     | Qtd: 1
+Rastreador 301       -> T1CE     | Qtd: 4
+Rastreador 333       -> T3BH     | Qtd: 4
+Rastreador 333       -> T6A1     | Qtd: 2
+Rastreador 389       -> T2AC     | Qtd: 7
+Rastreador 389       -> T3BB     | Qtd: 1
+Rastreador 389       -> T8BC     | Qtd: 4
+Rastreador 448       -> T3BB     | Qtd: 7
+Rastreador 448       -> T6A1     | Qtd: 6
+Rastreador 522       -> T3BH     | Qtd: 4
+```
+
+O NS distribui os recursos globalmente em uma única execução, resolvendo todas as alocações simultaneamente. O mesmo cenário (Avião, Cenário 1) resulta em 54 unidades alocadas pelo NS contra 50 pelo SSP, com o NS eliminando atendimentos parciais (0 PARCIAL vs 3 no SSP). A diferença nas alocações individuais por cluster reflete a otimização global do NS frente à seleção iterativa do SSP.
 
 ---
 
@@ -380,13 +406,13 @@ O filtro excluiu clusters além de 400 km para recursos terrestres, gerando ALER
 
 ### Comparação entre SSP e Network Simplex
 
-Os resultados demonstram que ambos os algoritmos são viáveis em tempo real — SSP em 59–104 ms e NS em 89–280 ms — mas com características complementares.
+Os resultados demonstram que ambos os algoritmos são viáveis para uso operacional, mas com características complementares.
 
-O NS aloca consistentemente mais recursos (+7,8% no C1, +3,7% no C2, +11,3% no C3) e converte mais PARCIAIs em OKs (C1: 35 PARC SSP vs 15 PARC NS; C2: 39 vs 7). Isso ocorre porque o NS distribui toda a oferta disponível de forma globalmente ótima, enquanto o SSP é guloso e pode consumir um cluster inteiro em uma UP prioritária, deixando outras sem recurso. O custo logístico total do NS é menor nos cenários 1 e 2 para a maioria dos tipos, confirmando que o NS encontra soluções de menor custo — esperado, dado que garante o ótimo global.
+O NS aloca marginalmente mais recursos que o SSP nos cenários de maior e menor demanda — +5 unidades no Cenário 1 (+2,1%) e +6 no Cenário 3 (+2,5%) — mantendo alocação idêntica no Cenário 2. Essa diferença se deve ao fato de o NS distribuir toda a oferta disponível de forma globalmente ótima em uma única execução, podendo alocar recursos residuais que o SSP deixa sem uso. Em compensação, o NS converte mais PARCIAIs em OKs: no Cenário 1, são 9 PARCIAL no NS contra 12 no SSP; no Cenário 3, apenas 2 PARCIAL no NS contra 8 no SSP.
 
-O SSP, por outro lado, garante prioridade por severidade de forma explícita e absoluta — processa Alta antes de Média e Baixa, garantindo que ocorrências críticas sejam atendidas primeiro pelo cluster mais próximo. O NS implementa essa prioridade via fator multiplicativo no custo das arestas, o que constitui uma forte tendência mas não uma garantia absoluta quando distâncias muito diferentes estão envolvidas. Esse resultado é consistente com Wei et al. (2023), que demonstra que o SSP garante ótimo global dado o conjunto de prioridades definidas.
+Quanto ao custo logístico total, o SSP apresenta custo igual ou inferior ao NS em todos os cenários — 86.478 km vs 91.668 km no Cenário 1, praticamente idênticos no Cenário 2 (96.185 vs 96.244 km), e 87.505 vs 89.838 km no Cenário 3. Esse comportamento, aparentemente contraintuitivo dado que o NS garante ótimo global de fluxo de custo mínimo, decorre do fator de severidade: ambos os algoritmos usam custo logístico ponderado internamente (dist × fator), mas o custo reportado usa distância real. O SSP, ao selecionar iterativamente a aresta de menor custo ponderado global, tende a concentrar alocações em ocorrências de alta severidade (custo artificialmente reduzido), que frequentemente estão mais próximas dos clusters, resultando em menor distância real acumulada.
 
-O SSP é também mais previsível e mais rápido — 1,5× a 3× menor tempo de execução — tornando-o mais adequado para resposta imediata em situações de emergência. O NS é mais adequado para planejamento global onde o custo logístico total deve ser minimizado.
+Ambos os algoritmos implementam a prioridade por severidade pelo mesmo mecanismo: o custo de cada aresta é multiplicado por um fator (Alta=0,5×, Média=1,0×, Baixa=2,0×), tornando ocorrências críticas artificialmente "mais próximas" e, portanto, preferidas na seleção de menor custo. O SSP seleciona globalmente a aresta de menor custo ponderado a cada iteração — não processa ocorrências em sequência explícita por severidade — e o NS minimiza o custo total ponderado globalmente em uma única execução. A diferença está na abrangência: o SSP decide um par cluster–UP por vez, enquanto o NS decide todas as alocações simultaneamente. Esse resultado é consistente com Wei et al. (2023), que demonstra que o SSP garante ótimo global dado o conjunto de custos definidos.
 
 ### Limitações e Trabalhos Futuros
 
@@ -400,7 +426,7 @@ A validação com a equipe operacional da Suzano permitirá avaliar a coerência
 
 O presente trabalho demonstrou que é possível estruturar computacionalmente um problema de alta complexidade operacional — a alocação de recursos de combate a incêndios florestais em larga escala — por meio de modelos matemáticos consolidados. A aplicação dos algoritmos Successive Shortest Paths e Network Simplex mostrou que decisões que antes dependiam exclusivamente de experiência e análise manual podem ser apoiadas por sistemas capazes de processar múltiplas variáveis simultaneamente e produzir respostas em tempo real, dentro de um contexto em que a velocidade de mobilização é diretamente relacionada à contenção do dano.
 
-Os dois algoritmos validados apresentaram comportamentos distintos e complementares, o que os torna adequados para propósitos diferentes dentro da operação. O SSP se mostrou mais rápido e previsível na priorização de ocorrências críticas, enquanto o NS produziu alocações de menor custo logístico total e maior aproveitamento dos recursos disponíveis. Essa diferença não indica superioridade de um sobre o outro, mas sim que a escolha do algoritmo pode ser orientada pelo contexto da operação — resposta imediata a emergências ou planejamento global de distribuição de recursos.
+Os dois algoritmos validados apresentaram comportamentos distintos e complementares, o que os torna adequados para propósitos diferentes dentro da operação. O SSP se mostrou mais previsível na priorização de ocorrências críticas e produziu menor custo logístico total reportado, enquanto o NS maximizou marginalmente o aproveitamento dos recursos disponíveis e reduziu o número de atendimentos parciais. Essa diferença não indica superioridade de um sobre o outro, mas sim que a escolha do algoritmo pode ser orientada pelo contexto da operação — garantia de prioridade absoluta por severidade ou maximização global da cobertura de recursos.
 
 Por fim, o sistema desenvolvido representa uma contribuição prática para o problema da Suzano, oferecendo uma base computacional que pode ser integrada ao fluxo operacional real à medida que dados de localização mais precisos se tornem disponíveis. A validação com as equipes do parceiro é o próximo passo natural para refinar os parâmetros do modelo e avaliar sua aderência às práticas operacionais vigentes, consolidando o sistema como ferramenta efetiva de apoio à tomada de decisão no combate a incêndios.
 

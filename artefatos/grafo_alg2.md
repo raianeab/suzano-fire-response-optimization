@@ -227,37 +227,39 @@ Execução com 541 rastreadores sintéticos, 12 clusters, filtro aereo=600 km e 
 
 | Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
 |---|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 91 | 5 | 1 | 4 | 18.200 | 48 ms |
-| Helicóptero | 50 | 45 | 70 | 6 | 1 | 3 | 15.267 | 10 ms |
-| Veículo 4x4 | 88 | 64 | 117 | 4 | 3 | 3 | 20.582 | 4 ms |
-| Veículo 4x2 | 101 | 82 | 140 | 4 | 3 | 3 | 27.117 | 1 ms |
-| Veículo Pipa | 137 | 96 | 178 | 3 | 4 | 3 | 29.988 | 9 ms |
-| Veículo Multi Uso | 99 | 75 | 126 | 4 | 3 | 3 | 24.964 | 1 ms |
-| **Total** | **541** | **416** | **722** | **26** | **15** | **19** | — | **155 ms** |
+| Avião | 66 | 54 | 91 | 6 | 0 | 4 | 24.737,99 | 52 ms |
+| Helicóptero | 50 | 45 | 70 | 6 | 1 | 3 | 18.912,31 | 13 ms |
+| Veículo 4x4 | 88 | 34 | 117 | 2 | 2 | 6 | 10.962,79 | 4 ms |
+| Veículo 4x2 | 101 | 31 | 140 | 2 | 2 | 6 | 9.612,18 | 2 ms |
+| Veículo Pipa | 137 | 53 | 178 | 2 | 2 | 6 | 17.656,99 | 0 ms |
+| Veículo Multi Uso | 99 | 31 | 126 | 1 | 2 | 7 | 9.786,39 | 2 ms |
+| **Total** | **541** | **248** | **722** | **19** | **9** | **32** | — | **127 ms** |
+
+> **Nota:** T6CV, T6CN e T8BI ficam em ALERTA para todos os tipos de recurso — estão fora do raio de alcance (>600 km aéreo, >400 km terrestre) de qualquer cluster.
 
 **Tabela 2 — Cenário 2: 30 ocorrências, demanda média por UP**
 
 | Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
 |---|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 74 | 21 | 1 | 8 | 16.941 | 9 ms |
-| Helicóptero | 50 | 45 | 73 | 19 | 0 | 11 | 14.391 | 11 ms |
-| Veículo 4x4 | 88 | 64 | 113 | 17 | 2 | 11 | 19.613 | 6 ms |
-| Veículo 4x2 | 101 | 82 | 126 | 20 | 1 | 9 | 26.195 | 5 ms |
-| Veículo Pipa | 137 | 96 | 151 | 18 | 1 | 11 | 27.950 | 6 ms |
-| Veículo Multi Uso | 99 | 75 | 121 | 18 | 2 | 10 | 24.160 | 5 ms |
-| **Total** | **541** | **416** | **658** | **113** | **7** | **60** | — | **89 ms** |
+| Avião | 66 | 54 | 74 | 21 | 1 | 8 | 22.862,84 | 11 ms |
+| Helicóptero | 50 | 45 | 73 | 19 | 1 | 10 | 18.438,59 | 10 ms |
+| Veículo 4x4 | 88 | 39 | 113 | 10 | 1 | 19 | 13.049,88 | 3 ms |
+| Veículo 4x2 | 101 | 35 | 126 | 8 | 2 | 20 | 11.023,56 | 4 ms |
+| Veículo Pipa | 137 | 58 | 151 | 11 | 0 | 19 | 19.513,74 | 2 ms |
+| Veículo Multi Uso | 99 | 35 | 121 | 8 | 1 | 21 | 11.353,80 | 2 ms |
+| **Total** | **541** | **266** | **658** | **77** | **6** | **97** | — | **40 ms** |
 
 **Tabela 3 — Cenário 3: 59 ocorrências, demanda baixa (stress)**
 
 | Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
 |---|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 85 | 37 | 0 | 22 | 17.070 | 28 ms |
-| Helicóptero | 50 | 45 | 87 | 32 | 0 | 27 | 14.708 | 33 ms |
-| Veículo 4x4 | 88 | 58 | 90 | 40 | 0 | 19 | 16.981 | 30 ms |
-| Veículo 4x2 | 101 | 75 | 96 | 45 | 1 | 13 | 23.797 | 52 ms |
-| Veículo Pipa | 137 | 94 | 143 | 39 | 1 | 19 | 27.924 | 47 ms |
-| Veículo Multi Uso | 99 | 69 | 95 | 43 | 0 | 16 | 21.608 | 25 ms |
-| **Total** | **541** | **395** | **596** | **236** | **2** | **116** | — | **280 ms** |
+| Avião | 66 | 54 | 85 | 37 | 0 | 22 | 22.631,64 | 25 ms |
+| Helicóptero | 50 | 45 | 87 | 32 | 0 | 27 | 18.552,37 | 18 ms |
+| Veículo 4x4 | 88 | 34 | 90 | 24 | 0 | 35 | 11.066,26 | 6 ms |
+| Veículo 4x2 | 101 | 31 | 96 | 19 | 0 | 40 | 9.896,09 | 5 ms |
+| Veículo Pipa | 137 | 53 | 143 | 21 | 1 | 37 | 17.476,45 | 5 ms |
+| Veículo Multi Uso | 99 | 31 | 95 | 19 | 1 | 39 | 10.215,63 | 5 ms |
+| **Total** | **541** | **248** | **596** | **152** | **2** | **200** | — | **74 ms** |
 
 **Classificação de atendimento para o front-end:**
 
@@ -271,19 +273,20 @@ Execução com 541 rastreadores sintéticos, 12 clusters, filtro aereo=600 km e 
 
 ```
 Rastreador 001       -> T2AC     | Qtd: 1
-Rastreador 029       -> C1CH     | Qtd: 5
+Rastreador 029       -> T8BC     | Qtd: 5
 Rastreador 079       -> T1CE     | Qtd: 4
-Rastreador 117       -> T2AC     | Qtd: 1
-Rastreador 117       -> T8BC     | Qtd: 1
-Rastreador 153       -> T1CE     | Qtd: 1
-Rastreador 153       -> T3BH     | Qtd: 3
-Rastreador 250       -> T1CE     | Qtd: 5
-Rastreador 301       -> T2AC     | Qtd: 2
-Rastreador 301       -> T6A1     | Qtd: 2
-Rastreador 333       -> T2AC     | Qtd: 6
-Rastreador 389       -> C1CH     | Qtd: 3
-Rastreador 389       -> T8BC     | Qtd: 9
-Rastreador 448       -> T3BH     | Qtd: 1
+Rastreador 117       -> T2AC     | Qtd: 2
+Rastreador 153       -> T1CE     | Qtd: 2
+Rastreador 153       -> T6A1     | Qtd: 2
+Rastreador 250       -> T6A1     | Qtd: 4
+Rastreador 250       -> T8BC     | Qtd: 1
+Rastreador 301       -> T1CE     | Qtd: 4
+Rastreador 333       -> T3BH     | Qtd: 4
+Rastreador 333       -> T6A1     | Qtd: 2
+Rastreador 389       -> T2AC     | Qtd: 7
+Rastreador 389       -> T3BB     | Qtd: 1
+Rastreador 389       -> T8BC     | Qtd: 4
+Rastreador 448       -> T3BB     | Qtd: 7
 Rastreador 448       -> T6A1     | Qtd: 6
 Rastreador 522       -> T3BH     | Qtd: 4
 ```
@@ -302,7 +305,7 @@ Cada linha identifica o cluster pelo rastreador representativo — mesmo padrão
 |---|---|---|---|
 | Ocorrências (U) | 10 | 30 | 59 |
 | Clusters (C) | 12 | 12 | 12 |
-| Tempo total | 155 ms | 89 ms | 280 ms |
+| Tempo total | 127 ms | 40 ms | 74 ms |
 
 O Cenário 3 foi o mais lento porque o maior número de ocorrências aumenta o tamanho do grafo e o número de pivôs necessários. O Cenário 1, apesar de ter menos ocorrências, tem demanda alta por UP exigindo mais pivôs por par cluster–UP.
 

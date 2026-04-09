@@ -16,15 +16,11 @@ import java.util.Set;
  * - Arestas conectam clusters e UPs com custo = distância do centroide
  *   e capacidade = quantidade disponível do tipo no cluster
  *
- * O cluster é a unidade de alocação — equivalente ao rastreador no
- * modelo anterior. Em cada iteração, o SSP envia o máximo possível
- * entre a capacidade residual do cluster e a demanda restante da UP,
- * em vez de 1 unidade por vez. Se o cluster não cobre toda a demanda,
- * o próximo cluster mais próximo complementa na iteração seguinte.
- *
- * O output registra um rastreador representativo do cluster (o primeiro
- * disponível do tipo) como identificador da alocação, com a quantidade
- * total enviada por aquele cluster para aquela UP.
+ * A cada iteração, o SSP seleciona a aresta de menor custo logístico
+ * em todo o grafo (entre todos os pares cluster-UP com capacidade e
+ * demanda disponíveis) e envia o máximo possível por aquela aresta.
+ * Isso garante que cada augmentação usa o caminho globalmente mais
+ * barato, evitando a armadilha gulosa de otimizar destino a destino.
  */
 public class SSP {
 
@@ -58,63 +54,53 @@ public class SSP {
             resultado.registrarDemandaOriginal(destino.getId(), destino.getDemanda());
 
         while (g.temDemandaInsatisfeita()) {
-            boolean enviouFluxo = false;
 
-            for (No destino : g.getNosDestino()) {
-                if (destino.getDemanda() <= 0)
-                    continue;
+            // Busca a aresta de menor custo global entre todos os pares
+            // (cluster, UP) com capacidade residual e demanda pendente
+            Aresta aresta = dijkstra.menorCaminho(g);
+            if (aresta == null)
+                break;
 
-                Aresta aresta = dijkstra.menorCaminho(g, destino.getId());
-                if (aresta == null)
-                    continue;
-                if (aresta.getCapacidadeResidual() <= 0)
-                    continue;
+            No destino = g.getNoPorId(aresta.getUpId());
+            if (destino == null)
+                break;
 
-                Cluster cluster = clusterPorId.get(aresta.getRastreadorId());
-                if (cluster == null)
-                    continue;
+            Cluster cluster = clusterPorId.get(aresta.getRastreadorId());
+            if (cluster == null)
+                break;
 
-                // Fluxo em bloco: envia o máximo possível entre
-                // capacidade residual do cluster e demanda restante da UP
-                int fluxo = Math.min(aresta.getCapacidadeResidual(), destino.getDemanda());
+            // Pega um rastreador representativo do cluster para o output
+            Rastreadores representante = cluster.getRastreadores().stream()
+                    .filter(r -> r.isDisponivel() && r.atendeRecurso(tipoRecurso))
+                    .findFirst()
+                    .orElse(null);
+            if (representante == null)
+                break;
 
-                // Pega um rastreador representativo do cluster para o output
-                // (qualquer um disponível do tipo — usado só como identificador)
-                Rastreadores representante = cluster.getRastreadores().stream()
-                        .filter(r -> r.isDisponivel() && r.atendeRecurso(tipoRecurso))
-                        .findFirst()
-                        .orElse(null);
-                if (representante == null)
-                    continue;
+            // Fluxo em bloco: envia o máximo possível entre
+            // capacidade residual do cluster e demanda restante da UP
+            int fluxo = Math.min(aresta.getCapacidadeResidual(), destino.getDemanda());
 
-                aresta.setFluxo(aresta.getFluxo() + fluxo);
-                destino.setDemanda(destino.getDemanda() - fluxo);
+            aresta.setFluxo(aresta.getFluxo() + fluxo);
+            destino.setDemanda(destino.getDemanda() - fluxo);
 
-                // Marca os rastreadores alocados internamente no cluster
-                // para controle de disponibilidade
-                int marcados = 0;
-                for (Rastreadores r : cluster.getRastreadores()) {
-                    if (marcados >= fluxo) break;
-                    if (r.isDisponivel() && r.atendeRecurso(tipoRecurso)) {
-                        r.alocar();
-                        marcados++;
-                    }
+            // Marca os rastreadores alocados internamente no cluster
+            // para controle de disponibilidade
+            int marcados = 0;
+            for (Rastreadores r : cluster.getRastreadores()) {
+                if (marcados >= fluxo) break;
+                if (r.isDisponivel() && r.atendeRecurso(tipoRecurso)) {
+                    r.alocar();
+                    marcados++;
                 }
-
-                sincronizarCapacidadeArestas(g, cluster.getId(),
-                        cluster.getDisponibilidade(tipoRecurso));
-
-                // Registra o representante com a quantidade total do bloco
-                // Registra pelo ID do cluster — facilita comparação com NS
-                resultado.adicionarAlocacao(cluster.getId(), destino.getId(), fluxo);
-                resultado.registrarDistancia(cluster.getId(), destino.getId(),
-                        aresta.getCustoLogistico());
-
-                enviouFluxo = true;
             }
 
-            if (!enviouFluxo)
-                break;
+            sincronizarCapacidadeArestas(g, cluster.getId(),
+                    cluster.getDisponibilidade(tipoRecurso));
+
+            resultado.adicionarAlocacao(cluster.getId(), destino.getId(), fluxo);
+            resultado.registrarDistancia(cluster.getId(), destino.getId(),
+                    aresta.getDistanciaReal());
         }
 
         // Registra demandas restantes para classificação
@@ -141,13 +127,11 @@ public class SSP {
 
     /**
      * Libera os rastreadores alocados quando uma ocorrência é encerrada.
-     * Identifica os clusters pelos IDs dos representantes registrados no resultado.
      *
      * @param resultado resultado da alocação encerrada
      * @param clusters lista de clusters
      */
     public void liberarRastreadores(ResultadoAlocacao resultado, List<Cluster> clusters) {
-        // Alocações agora registradas por clusterId — libera diretamente pelo ID
         Set<Long> clusterIds = resultado.getAlocacoes().keySet();
         for (Cluster c : clusters)
             if (clusterIds.contains(c.getId()))

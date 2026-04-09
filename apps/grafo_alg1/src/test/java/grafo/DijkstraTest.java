@@ -19,7 +19,7 @@ public class DijkstraTest {
         g.adicionarAresta(2L, 10L, 0.2, 0.0, 3);
 
         Dijkstra dijkstra = new Dijkstra();
-        Aresta melhor = dijkstra.menorCaminho(g, 10L);
+        Aresta melhor = dijkstra.menorCaminho(g);
 
         assertNotNull(melhor);
         assertEquals(2L, (long) melhor.getRastreadorId());
@@ -36,7 +36,7 @@ public class DijkstraTest {
         g.adicionarAresta(1L, 10L, 0.5, 0.0, 0);
 
         Dijkstra dijkstra = new Dijkstra();
-        Aresta melhor = dijkstra.menorCaminho(g, 10L);
+        Aresta melhor = dijkstra.menorCaminho(g);
 
         assertNull(melhor);
     }
@@ -48,7 +48,7 @@ public class DijkstraTest {
         g.adicionarNoDestino(10L, 2);
 
         Dijkstra dijkstra = new Dijkstra();
-        Aresta melhor = dijkstra.menorCaminho(g, 10L);
+        Aresta melhor = dijkstra.menorCaminho(g);
 
         assertNull(melhor);
     }

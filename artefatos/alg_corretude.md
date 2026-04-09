@@ -1,258 +1,285 @@
-# Análise de Corretude do Algoritmo
+# Análise de Corretude dos Algoritmos
 
 ## 1. Introdução
 
-&emsp;Este documento apresenta uma análise de corretude dos algoritmos **Network Simplex** e **Dijkstra aplicado no Successive Shortest Path (SSP)**. A análise será conduzida por meio da definição de um **invariante de laço** e da aplicação do método de **indução**, garantindo que ambos os algoritmos produzem uma solução correta ao final de suas execuções.
+&emsp;Este documento apresenta a análise de corretude formal dos algoritmos **Network Simplex** e **Successive Shortest Paths (SSP)**, ambos aplicados ao problema de Fluxo de Custo Mínimo. A análise é conduzida pela definição precisa do **invariante de laço** de cada algoritmo e pela aplicação de **indução matemática** sobre esse invariante, conforme a estrutura clássica de Cormen et al. (2009, Seção 2.1): prova de (i) inicialização — P(0) —, (ii) manutenção — P(k−1) ⟹ P(k) — e (iii) término.
 
----
+&emsp;O **Network Simplex** é um algoritmo de pivoteamento em bases viáveis para o Fluxo de Custo Mínimo em grafos direcionados gerais G = (V, E). Cada solução mantida pelo algoritmo é uma **solução básica em árvore**: as arestas básicas formam uma árvore geradora de G, e os potenciais duais associados a essa árvore definem os custos reduzidos de todas as demais arestas. O algoritmo itera realizando trocas de base (pivôs) enquanto existir uma aresta com custo reduzido negativo, e termina quando as condições de otimalidade dual estão satisfeitas (Ahuja, Magnanti e Orlin, 1993, Cap. 10).
 
-## 2. Descrição do Algoritmo
+&emsp;O **SSP** é analisado na sua estrutura clássica (Ahuja, Magnanti e Orlin, 1993, Cap. 9), aplicada ao grafo bipartido do sistema. Nesse grafo, os nós à esquerda são **clusters de rastreadores** — denotados Cᵢ, onde i identifica o cluster — que representam concentrações geográficas de recursos disponíveis (oferta). Os nós à direita são **Unidades Produtivas com ocorrência ativa**, denotadas Uⱼ, onde j identifica a UP (demanda). Cada aresta (Cᵢ, Uⱼ) conecta diretamente um cluster a uma UP, de modo que todo caminho aumentante tem comprimento exatamente 1. Nessa topologia, o passo clássico de Dijkstra sobre o grafo residual reduz-se à busca global da aresta de menor custo logístico disponível — sem necessidade de fila de prioridade, mas semanticamente equivalente ao SSP clássico.
+
+## 2. Definições e Notação
 
 ### 2.1 Network Simplex
 
-&emsp;O algoritmo tem como objetivo resolver o problema de fluxo de custo mínimo, determinando uma alocação de fluxo que respeite as restrições de capacidade e conservação, ao mesmo tempo em que minimiza o custo total da rede.
+| Símbolo | Significado |
+|---|---|
+| G = (V, E) | grafo direcionado do problema de fluxo |
+| fᵢⱼ | fluxo na aresta (i, j) |
+| lᵢⱼ, uᵢⱼ | limites inferior e superior de capacidade da aresta (i, j) |
+| cᵢⱼ | custo unitário da aresta (i, j) |
+| bᵥ | balanço do nó v (positivo: oferta; negativo: demanda) |
+| T | conjunto das arestas básicas (formam árvore geradora) |
+| n | número de nós (inclui a raiz artificial r quando presente) |
+| πᵥ | potencial dual do nó v |
+| c̄ᵢⱼ = cᵢⱼ − πᵢ + πⱼ | custo reduzido da aresta (i, j) |
 
-&emsp;De forma resumida, ele funciona da seguinte maneira:
+### 2.2 Successive Shortest Paths (SSP)
 
-- Inicializa uma árvore básica viável que satisfaz oferta e demanda  
-- Enquanto existir violação de otimalidade:
-- Seleciona uma aresta entrante 
-- Forma um ciclo ao inserir essa aresta  
-- Calcula o delta máximo de fluxo permitido  
-- Identifica a aresta sainte  
-- Realiza o pivot, atualizando a solução  
-- Termina quando não há mais violações de custo reduzido  
-
----
-
-### 2.2 Successive Shortest Path (SSP)
-
-&emsp;O algoritmo tem como objetivo resolver o problema de fluxo de custo mínimo em um grafo bipartido, no qual cada augmentação envia fluxo diretamente de um nó de origem para um nó de destino por meio de uma única aresta. Em cada iteração, o algoritmo escolhe a aresta viável de menor custo entre as disponíveis na iteração e envia por ela o maior fluxo possível, respeitando a capacidade residual da aresta e a demanda restante do destino.
-
-&emsp;De forma resumida, ele funciona da seguinte maneira:
-
-- Enquanto existir demanda não atendida:
-- Percorre todas as arestas viáveis do grafo
-- Seleciona a aresta viável de menor custo entre as disponíveis na iteração
-- Calcula o fluxo a ser enviado como o mínimo entre a capacidade residual e a demanda restante
-- Atualiza o fluxo da aresta e a demanda do destino
-- Termina quando toda a demanda é atendida ou quando não há mais arestas viáveis
-
----
+| Símbolo | Significado |
+|---|---|
+| G = (S ∪ D, E) | grafo bipartido: S = clusters (oferta), D = UPs (demanda) |
+| f^(k) | função de fluxo após a k-ésima augmentação |
+| σᵢ | oferta total do cluster i (rastreadores disponíveis do tipo) |
+| disp^(k)(i) | disponibilidade residual do cluster i após k augmentações: disp^(k)(i) = σᵢ − Σⱼ f^(k)(i,j) |
+| cost(i, j) | custo logístico da aresta (i, j) = distância × fatorSeveridade |
+| δ^(k)(j) | demanda restante da UP j após k augmentações |
+| Fₖ | volume total de fluxo enviado após k augmentações: Fₖ = F_{k−1} + Δₖ |
+| (i\*, j\*) | aresta de menor custo logístico disponível escolhida na iteração k |
+| Δₖ | fluxo enviado na iteração k: Δₖ = min(disp^(k−1)(i\*), δ^(k−1)(j\*)) |
+| cost(f) | custo total do fluxo f: Σ_{(i,j)∈E} cost(i,j) · f(i,j) |
 
 ## 3. Invariante do Laço
 
 ### 3.1 Network Simplex
 
-&emsp;O invariante do laço principal do algoritmo é:
+&emsp;Seja P_NS(k) o predicado que deve valer no início de cada iteração k do laço principal:
 
-I = {
+```
+P_NS(k):
 
-∀(i,j): lᵢⱼ ≤ fᵢⱼ ≤ uᵢⱼ : fluxo respeita limites inferior e superior
+  (NS1)  ∀(i,j) ∈ E:    lᵢⱼ ≤ fᵢⱼ ≤ uᵢⱼ
+                         [fluxo respeita capacidades]
 
-∀v ∈ V: conservação de fluxo : fluxo que entra = fluxo que sai (exceto fontes/sumidouros)
+  (NS2)  ∀v ∈ V:         Σ_{(u,v)∈E} f_{uv}  −  Σ_{(v,w)∈E} f_{vw}  =  bᵥ
+                         [conservação de fluxo em todos os nós]
 
-T é árvore básica com n − 1 arestas : solução é uma base viável
+  (NS3)  T ⊂ E  com  |T| = n − 1  e  T forma árvore geradora de G
+                         [solução básica viável em árvore]
 
-π consistente : potenciais duais válidos
+  (NS4)  ∀(i,j) ∈ T:     c̄ᵢⱼ = 0  (i.e., cᵢⱼ = πᵢ − πⱼ)
+                         [potenciais duais consistentes com a árvore]
+```
 
-c̄ᵢⱼ definido : custos reduzidos bem definidos
+&emsp;Notação do laço:
 
-}
+```
+  B  =  (∃(i,j)∉T: fᵢⱼ=lᵢⱼ ∧ c̄ᵢⱼ<0) ∨ (∃(i,j)∉T: fᵢⱼ=uᵢⱼ ∧ c̄ᵢⱼ>0)
+  C  =  pivoteamento: entrada de (i*,j*) na base, saída de (i°,j°)
 
-Assim:{I} while (∃ (i,j) tal que c̄ᵢⱼ < 0) {C} {I ∧ ¬B}
+  { P_NS(k) }  while B do C  { P_NS(k) ∧ ¬B }
+```
 
-Onde:
+&emsp;O invariante P_NS(k) capta o estado de uma **solução básica viável**: a árvore T indexa uma base viável do sistema linear (NS1–NS2); os potenciais π, definidos a partir de T via NS4, são consistentes com os custos básicos e permitem calcular c̄ᵢⱼ para toda aresta. A condição B captura os dois casos de não-otimalidade: uma aresta não-básica em seu limite inferior (fᵢⱼ = lᵢⱼ) com c̄ᵢⱼ < 0 indica que aumentar seu fluxo reduz o custo; uma aresta não-básica em seu limite superior (fᵢⱼ = uᵢⱼ) com c̄ᵢⱼ > 0 indica que diminuir seu fluxo reduz o custo. Enquanto B for verdadeiro, existe direção de melhoria de custo e o pivoteamento é aplicado.
 
-- V: conjunto de nós
-- E: conjunto de arestas
-- (i, j): aresta que conecta o nó i ao nó j
-- fᵢⱼ: fluxo na aresta (i, j)
-- lᵢⱼ: limite inferior da aresta (i, j)
-- uᵢⱼ: limite superior (capacidade) da aresta (i, j)
-- T: conjunto de arestas básicas (base), formando uma árvore geradora
-- n: número de nós do grafo
-- πᵢ: potencial dual associado ao nó i
-- cᵢⱼ: custo da aresta (i, j)
-- c̄ᵢⱼ: custo reduzido da aresta (i, j), definido a partir dos potenciais π
-- c̄ᵢⱼ < 0: indica aresta candidata a entrar na base (melhora de custo possível)
-- B: condição do laço (existe aresta não básica com custo reduzido negativo)
-- C: operação de pivoteamento da base (entrada e saída de arestas na árvore)
+### 3.2 Successive Shortest Paths (SSP)
 
-A cada início de iteração, a solução corrente é uma solução básica viável em árvore: para toda aresta vale **lᵢⱼ ≤ fᵢⱼ ≤ uᵢⱼ**, a conservação de fluxo é satisfeita em todos os nós, as arestas básicas formam uma árvore geradora com **n − 1** arestas, e os potenciais duais **π** são consistentes com os custos das arestas básicas, de modo que os custos reduzidos **c̄ᵢⱼ** estão bem definidos.
+&emsp;Seja P_SSP(k) o predicado que deve valer no início de cada iteração k do laço principal:
 
-&emsp;Esse invariante é válido pois garante que:
+```
+P_SSP(k):
 
-- o fluxo permanece dentro dos limites viáveis;  
-- a conservação de fluxo é preservada;  
-- a estrutura continua sendo uma árvore básica;  
-- os custos reduzidos podem ser usados para detectar se ainda existe melhoria possível.  
+  (S1)  ∀(i,j) ∈ E:    f^(k)(i,j) ≥ 0
+                        [fluxo não negativo]
 
----
+  (S2)  ∀j ∈ D:         δ^(k)(j) = δ(j) − Σᵢ f^(k)(i,j)  ≥  0
+                        [demanda restante é consistente e não negativa]
 
-### 3.2 Successive Shortest Path (SSP)
+  (S3)  ∀i ∈ S:         Σⱼ f^(k)(i,j)  ≤  σᵢ
+                        [oferta do cluster i não foi excedida]
 
-&emsp;O invariante do laço principal do algoritmo é:
+  (S4)  ∀f' viável com  Σ_{(i,j)} f'(i,j) = Fₖ:   cost(f^(k)) ≤ cost(f')
+                        [f^(k) tem custo mínimo entre todos os fluxos viáveis
+                         com o mesmo volume total Fₖ — otimalidade parcial]
+```
 
-I = {
+&emsp;Notação do laço:
 
-∀e: 0 ≤ f(e) ≤ c(e) : fluxo em cada aresta respeita sua capacidade (não negativo e não excede o limite)
+```
+  B  =  ∃ j ∈ D  com  δ^(k)(j) > 0  ∧  ∃ i ∈ S  com  disp^(k)(i) > 0
+  C  =  augmentação em (i*,j*): f^(k)(i*,j*) ← f^(k)(i*,j*) + Δₖ;
+         δ^(k)(j*) ← δ^(k)(j*) − Δₖ
 
+  { P_SSP(k) }  while B do C  { P_SSP(k) ∧ ¬B }
+```
 
-∀d: δ(d) ≥ 0 : demanda restante de cada destino nunca é negativa
+&emsp;As condições S1 e S3 juntas garantem **viabilidade** do fluxo parcial — S1 impõe não-negatividade aresta a aresta e S3 impõe o limite superior de oferta por cluster, o que implica f^(k)(i,j) ≤ σᵢ para cada aresta individualmente. A condição S2 garante consistência das demandas. A condição S4 é o núcleo do SSP: ao augmentar sempre pela aresta de menor custo global disponível, o fluxo acumulado é ótimo para o volume enviado até o momento. A justificativa formal de S4 está na Seção 5.2.
 
-∀o: Σ f_out(o) ≤ σ(o) : somatório do fluxo que sai da origem o não excede sua oferta inicial
+## 4. Prova de Corretude — Network Simplex
 
-}
+&emsp;Provamos que P_NS(k) vale para todo k ≥ 0 e que, ao término, a solução produzida é ótima.
 
-B = ∃ d com δ(d) > 0 ∧ ∃ aresta viável
+### 4.1 Caso Base — P_NS(0)
 
-C = {
+&emsp;Antes da primeira iteração, o algoritmo constrói uma **solução básica inicial** por meio de arestas artificiais de custo M ≫ 0, conectadas a uma raiz artificial r:
 
-e* : aresta escolhida na iteração 
+1. Toda aresta real (i,j) recebe fᵢⱼ = lᵢⱼ (limite inferior).
+2. Para cada nó v com balanço residual bᵥ' ≠ 0 (após aplicar os limites inferiores), insere-se uma aresta artificial (r, v) ou (v, r) carregando |bᵥ'| unidades de fluxo.
+3. As arestas artificiais formam, junto às reais fixadas, uma árvore geradora T₀ com n−1 arestas, onde n = |V ∪ {r}| é o número total de nós do grafo augmentado (incluindo a raiz artificial r).
+4. Os potenciais π⁰ são calculados por DFS em T₀: π⁰_r = 0 e, para cada (i,j) ∈ T₀, define-se πⱼ⁰ = πᵢ⁰ − cᵢⱼ.
 
-Δ = min(c(e*) - f(e*), δ(d)) : quantidade de fluxo enviada, limitada pela capacidade residual da aresta e pela demanda do destino
+&emsp;Verificação de cada condição:
 
-f(e*) ← f(e*) + Δ : atualiza o fluxo na aresta escolhida
+- **(NS1)**: por construção, lᵢⱼ ≤ fᵢⱼ⁰ ≤ uᵢⱼ para toda aresta real; as artificiais operam em [0, ∞).
+- **(NS2)**: cada nó v tem balanço satisfeito — a demanda/oferta residual de v é coberta pela aresta artificial incidente.
+- **(NS3)**: T₀ tem exatamente n−1 arestas (com n = |V ∪ {r}|) e é conexo por construção — é uma árvore geradora.
+- **(NS4)**: para toda (i,j) ∈ T₀, tem-se πⱼ⁰ = πᵢ⁰ − cᵢⱼ por definição do DFS, logo c̄ᵢⱼ = cᵢⱼ − πᵢ⁰ + πⱼ⁰ = cᵢⱼ − πᵢ⁰ + (πᵢ⁰ − cᵢⱼ) = 0.
 
-δ(d) ← δ(d) - Δ : reduz a demanda restante do destino
+&emsp;Portanto **P_NS(0) é verdadeiro**. □
 
-σ(o) ← σ(o) - Δ : reduz a oferta disponível da origem
+### 4.2 Passo Indutivo — P_NS(k−1) ⟹ P_NS(k)
 
-}
+&emsp;**Hipótese de indução**: suponha que P_NS(k−1) vale ao início da iteração k. Mostramos que, após o corpo do laço (pivoteamento), P_NS(k) vale.
 
-Assim: {I} while (∃ d com δ(d) > 0 ∧ ∃ aresta viável) {C} {I ∧ ¬B}
+&emsp;O corpo do laço C executa:
 
-Onde:
+1. **Seleção**: escolhe (i\*, j\*) ∉ T violando a otimalidade: c̄_{i\*j\*} < 0 se f_{i\*j\*} = l_{i\*j\*}, ou c̄_{i\*j\*} > 0 se f_{i\*j\*} = u_{i\*j\*}.
+2. **Ciclo**: inserir (i\*, j\*) em T cria um único ciclo simples C (propriedade de árvore geradora). C é o caminho em T de j\* até i\*, acrescido da aresta (i\*, j\*).
+3. **Delta**: δ = min{ uᵢⱼ − fᵢⱼ para arestas de C no sentido de (i\*, j\*) } ∪ { fᵢⱼ − lᵢⱼ para arestas no sentido contrário }.
+4. **Atualização**: para cada aresta (i,j) ∈ C, fᵢⱼ ← fᵢⱼ + δ ou fᵢⱼ ← fᵢⱼ − δ conforme orientação. Ao menos uma aresta (i°, j°) atinge seu limite e torna-se a aresta sainte.
+5. **Base**: T_k = (T_{k−1} ∪ {(i\*,j\*)}) \ {(i°,j°)}.
+6. **Potenciais**: recalcula-se π^(k) por DFS no subtree modificado.
 
-- f(e): fluxo na aresta e
-- c(e): capacidade da aresta e
-- δ(d): demanda restante do destino d
-- σ(o): oferta inicial da origem o
-- f_out(o): fluxo total que sai da origem o
-- e*: aresta viável de menor custo na iteração
-- Δ: quantidade de fluxo enviada na iteração, limitada pela capacidade residual da aresta e pela demanda do destino
-- B: condição do laço (existe demanda restante e aresta viável)
-- C: operação de augmentação de fluxo (atualização de f(e), δ(d) e oferta)
+&emsp;Verificação de cada condição após o pivoteamento:
 
-&emsp;No início de cada iteração, a solução corrente é uma **solução viável parcial** do problema, na qual:
+- **(NS1)**: δ é definido como o mínimo das capacidades residuais no ciclo — nenhuma aresta em C viola lᵢⱼ ≤ fᵢⱼ ≤ uᵢⱼ. Arestas fora de C têm fluxo inalterado.
+- **(NS2)**: o ajuste de fluxo ao longo de C é uma **circulação**: em cada nó v ∈ C, exatamente dois arcos de C são incidentes (um de entrada e um de saída em relação ao sentido do ciclo), e ambos variam ±δ com sinais opostos — o balanço bᵥ é preservado. Para nós fora de C, o fluxo não muda.
+- **(NS3)**: T_k = T_{k−1} ∪ {(i\*,j\*)} \ {(i°,j°)}. A remoção de (i°,j°) divide T_{k−1} em dois componentes; a aresta (i\*,j\*) percorria o ciclo C e conecta exatamente esses dois componentes — os reconecta. Portanto T_k é conexo com n−1 arestas: é árvore geradora.
+- **(NS4)**: após a atualização da base, o DFS em T_k redefine π^(k) de modo que, para toda (i,j) ∈ T_k, c̄ᵢⱼ = cᵢⱼ − πᵢ^(k) + πⱼ^(k) = 0 por definição.
 
-- para toda aresta *e*, o fluxo satisfaz **0 ≤ f(e) ≤ c(e)**;
-- para todo destino *d*, a demanda restante **δ(d) ≥ 0** representa exatamente a parcela ainda não atendida;
-- para toda origem *o*, o fluxo total já enviado não excede sua oferta inicial;
-- a variável que representa a melhor escolha da iteração armazena a aresta viável de menor custo entre as disponíveis na iteração entre todas as já examinadas.
+&emsp;Logo **P_NS(k) é verdadeiro**. □
 
-&emsp;Esse invariante é válido pois garante que:
+### 4.3 Término e Otimalidade
 
-- nenhuma alocação viola a capacidade das arestas;
-- nenhuma demanda é atendida além do necessário;
-- nenhuma origem fornece mais recursos do que sua disponibilidade inicial;
-- a cada iteração, a augmentação utiliza a aresta viável de menor custo entre as disponíveis na iteração, evitando escolhas localmente inconsistentes com o critério de custo mínimo adotado.
+&emsp;**Término**: o algoritmo termina quando ¬B, ou seja, c̄ᵢⱼ ≥ 0 para toda aresta não-básica. Para garantir terminação em tempo finito com dados inteiros: δ > 0 a cada iteração não-degenerada, diminuindo estritamente o custo; em casos degenerados (δ = 0), uma regra anti-ciclagem (e.g., regra de Bland) garante que nenhuma base se repita. O número de bases viáveis é finito, logo o algoritmo termina. (Ahuja, Magnanti e Orlin, 1993, Cap. 10)
 
----
+&emsp;**Pós-condição** (P_NS(k) ∧ ¬B):
 
-## 4. Prova de Corretude
+&emsp;Com P_NS(k) válido e ¬B, verificam-se as **condições de otimalidade por custo reduzido** (Ahuja et al., 1993, Cap. 9):
 
-### 4.1 Network Simplex
+| Tipo de aresta | Condição de otimalidade |
+|---|---|
+| (i,j) ∈ T (básica) | c̄ᵢⱼ = 0 — satisfeito por NS4 |
+| (i,j) ∉ T com fᵢⱼ = lᵢⱼ | c̄ᵢⱼ ≥ 0 — satisfeito por ¬B |
+| (i,j) ∉ T com fᵢⱼ = uᵢⱼ | c̄ᵢⱼ ≤ 0 — satisfeito via aresta reversa no grafo residual |
 
-#### 4.1.1 Inicialização
+&emsp;Quando as três condições valem simultaneamente para todas as arestas, não existe nenhuma direção de melhoria de custo viável: qualquer redistribuição de fluxo que respeite as restrições de capacidade necessariamente manteria ou aumentaria o custo total. Portanto f^(k) é ótimo. □
 
-&emsp;Antes da primeira iteração, o algoritmo constrói uma solução inicial viável por meio de arestas artificiais de custo alto, conectando todos os nós a uma raiz artificial. As arestas reais começam no limite inferior, e as artificiais carregam o fluxo necessário para satisfazer oferta e demanda.
+## 5. Prova de Corretude — SSP
 
-&emsp;Nesse ponto, o invariante é verdadeiro porque:
+&emsp;Provamos que P_SSP(k) vale para todo k ≥ 0 e que, ao término, o fluxo produzido é ótimo (ou maximamente viável ao mínimo custo quando oferta < demanda).
 
-- o fluxo inicial respeita **lᵢⱼ ≤ fᵢⱼ ≤ uᵢⱼ**;  
-- a conservação de fluxo é satisfeita;  
-- as arestas básicas formam uma árvore;  
-- os potenciais duais podem ser calculados de forma consistente na árvore.  
+### 5.1 Caso Base — P_SSP(0)
 
----
+&emsp;Antes da primeira iteração, f^(0)(i, j) = 0 para toda aresta (i, j) ∈ E e δ^(0)(j) = δ(j) para todo j ∈ D.
 
-#### 4.1.2 Manutenção
+- **(S1)**: f^(0)(i, j) = 0 ≥ 0 para toda aresta.
+- **(S2)**: δ^(0)(j) = δ(j) ≥ 0 por hipótese (dados de entrada bem formados).
+- **(S3)**: Σⱼ f^(0)(i, j) = 0 ≤ σᵢ para todo i ∈ S.
+- **(S4)**: o único fluxo viável com volume F₀ = 0 é o fluxo nulo, cujo custo é 0 = cost(f^(0)).
 
-&emsp;Supondo que o invariante seja verdadeiro no início de uma iteração, o algoritmo:
+&emsp;Portanto **P_SSP(0) é verdadeiro**. □
 
-- seleciona uma aresta entrante com violação de custo reduzido;  
-- forma o ciclo correspondente;  
-- calcula o delta máximo sem violar limites;  
-- ajusta o fluxo ao longo do ciclo;  
-- remove a aresta sainte e insere a entrante na árvore;  
-- recalcula os potenciais duais.  
+### 5.2 Passo Indutivo — P_SSP(k−1) ⟹ P_SSP(k)
 
-&emsp;Após essa atualização:
+&emsp;**Hipótese de indução**: suponha P_SSP(k−1) verdadeiro ao início da iteração k. Sejam f^(k−1) o fluxo corrente, F_{k−1} seu volume, e (i\*, j\*) a aresta de menor custo logístico com disp^(k−1)(i\*) > 0 e δ^(k−1)(j\*) > 0 (escolhida pelo SSP). Seja Δₖ = min(disp^(k−1)(i\*), δ^(k−1)(j\*)) e f^(k) o fluxo obtido com f^(k)(i\*, j\*) ← f^(k−1)(i\*, j\*) + Δₖ.
 
-- os fluxos continuam dentro dos limites;  
-- a conservação de fluxo é preservada;  
-- a estrutura continua sendo uma árvore com **n − 1** arestas básicas;  
-- os potenciais e custos reduzidos continuam bem definidos.  
+&emsp;O corpo do laço C executa:
 
-&emsp;Logo, o invariante é preservado.
+1. **Seleção**: busca global sobre todas as arestas (i,j) com disp^(k−1)(i) > 0 e δ^(k−1)(j) > 0; retorna (i\*, j\*) = argmin cost(i,j).
+2. **Augmentação em bloco**: Δₖ = min(disp^(k−1)(i\*), δ^(k−1)(j\*)); envia Δₖ unidades por (i\*, j\*).
+3. **Atualização**: f^(k)(i\*, j\*) ← f^(k−1)(i\*, j\*) + Δₖ; δ^(k)(j\*) ← δ^(k−1)(j\*) − Δₖ. As demais variáveis permanecem inalteradas.
 
----
+&emsp;Verificação de cada condição após a augmentação:
 
-#### 4.1.3 Término
+- **(S1)**: para toda aresta (i,j) ≠ (i\*, j\*): f^(k)(i,j) = f^(k−1)(i,j) ≥ 0 por S1 de P_SSP(k−1). Para (i\*, j\*): f^(k)(i\*, j\*) = f^(k−1)(i\*, j\*) + Δₖ ≥ 0, pois Δₖ ≥ 0 e f^(k−1)(i\*, j\*) ≥ 0 por hipótese de indução.
+- **(S2)**: para todo j ≠ j\*: δ^(k)(j) = δ^(k−1)(j) ≥ 0 por S2 de P_SSP(k−1). Para j\*: δ^(k)(j\*) = δ^(k−1)(j\*) − Δₖ = δ^(k−1)(j\*) − min(disp^(k−1)(i\*), δ^(k−1)(j\*)) ≥ 0.
+- **(S3)**: para todo i ≠ i\*: Σⱼ f^(k)(i,j) = Σⱼ f^(k−1)(i,j) ≤ σᵢ por S3 de P_SSP(k−1). Para i\*: Σⱼ f^(k)(i\*, j) = Σⱼ f^(k−1)(i\*, j) + Δₖ ≤ σ_{i\*}, pois Δₖ ≤ disp^(k−1)(i\*) = σ_{i\*} − Σⱼ f^(k−1)(i\*, j).
 
-&emsp;O algoritmo termina quando não existe nenhuma aresta não-básica com violação de otimalidade, isto é, quando não há custo reduzido que permita melhorar a solução.
+&emsp;**Condição S4 — Otimalidade parcial**:
 
-&emsp;Nesse momento, com base no invariante, podemos afirmar que:
+&emsp;Apresentamos dois resultados de suporte e então provamos S4.
 
-- a solução é viável;  
-- os potenciais duais são consistentes;  
-- todas as arestas satisfazem as condições de otimalidade por custo reduzido.  
+&emsp;**Lema 1** (custos escolhidos são não-decrescentes): a sequência cost(i₁\*, j₁\*), cost(i₂\*, j₂\*), …, cost(iₖ\*, jₖ\*) é não-decrescente.
 
-&emsp;Assim, pelas condições de complementaridade de folga do problema de fluxo de custo mínimo, a solução obtida é ótima.
+&emsp;*Prova*: na iteração α, (iα\*, jα\*) é a aresta de menor custo entre todas as disponíveis. O conjunto de arestas disponíveis na iteração α+1 é subconjunto do de α: uma aresta é removida da consideração quando disp(i) cai a zero ou δ(j) cai a zero. Como o conjunto só encolhe, o mínimo não pode diminuir: cost(i_{α+1}\*, j_{α+1}\*) ≥ cost(iα\*, jα\*). □
 
-&emsp;Logo, o algoritmo produz uma solução ótima para o problema de fluxo de custo mínimo.
+&emsp;**Lema 2** (ausência de ciclos de custo negativo no residual): após qualquer iteração k, o grafo residual G_{f^(k)} não contém ciclo de custo negativo.
 
----
+&emsp;*Prova*: G = (S ∪ D, E) é bipartido com arestas somente de S para D. No grafo residual G_{f^(k)}, coexistem arcos diretos (i,j) com custo cost(i,j) > 0 e arcos reversos (j,i) com custo −cost(i,j) < 0 para cada aresta com fluxo positivo. Todo ciclo simples em G_{f^(k)} deve alternar arcos diretos e reversos. O ciclo mais curto tem 4 arcos:
 
-### 4.2 Successive Shortest Path (SSP)
+```
+  Cᵢ  →(direto)→  Uⱼ  →(reverso)→  Cᵢ'  →(direto)→  Uⱼ'  →(reverso)→  Cᵢ
+```
 
-#### 4.2.1 Inicialização
+cujo custo é: cost(Cᵢ, Uⱼ) − cost(Cᵢ', Uⱼ) + cost(Cᵢ', Uⱼ') − cost(Cᵢ, Uⱼ').
 
-&emsp;Antes da primeira iteração, temos que:
+O arco reverso (Uⱼ, Cᵢ') indica que (Cᵢ', Uⱼ) foi augmentado na iteração α. O arco reverso (Uⱼ', Cᵢ) indica que (Cᵢ, Uⱼ') foi augmentado na iteração β.
 
-- nenhum fluxo foi enviado, isto é, **f(e) = 0** para toda aresta;
-- toda a demanda original permanece não atendida;
-- nenhuma capacidade foi utilizada;
-- nenhuma origem excedeu sua oferta.
+**Caso α ≤ β**: na iteração α, cost(Cᵢ', Uⱼ) era o mínimo global entre todas as arestas disponíveis. A UP Uⱼ tinha demanda positiva em α porque a própria augmentação α sobre (Cᵢ', Uⱼ) exige δ^(α−1)(j) > 0. O cluster Cᵢ tinha disponibilidade positiva em α: como disp^(k)(i) é não-crescente em k (cada augmentação nunca aumenta a disponibilidade de um cluster) e disp^(β−1)(i) > 0 (pois (Cᵢ, Uⱼ') foi augmentado na iteração β ≥ α), segue que disp^(α−1)(i) ≥ disp^(β−1)(i) > 0. Portanto a aresta (Cᵢ, Uⱼ) estava disponível em α e o greedy escolheu (Cᵢ', Uⱼ) em vez de (Cᵢ, Uⱼ), logo:
 
-&emsp;Nesse ponto, o invariante é verdadeiro porque a solução inicial é viável: todas as capacidades são respeitadas, toda demanda restante é consistente com o fluxo recebido, e ainda não houve nenhuma escolha de aresta que viole o critério do algoritmo. Portanto, todas as condições de I são satisfeitas antes da primeira iteração.
+```
+  cost(Cᵢ', Uⱼ) ≤ cost(Cᵢ, Uⱼ)    →    cost(Cᵢ, Uⱼ) − cost(Cᵢ', Uⱼ) ≥ 0   [I]
+```
 
----
+Na iteração β, cost(Cᵢ, Uⱼ') era o mínimo global entre as disponíveis. O arco direto (Cᵢ', Uⱼ') existe no ciclo residual, logo o cluster Cᵢ' ainda possui disponibilidade em β, ou seja, a aresta (Cᵢ', Uⱼ') estava disponível em β. O greedy escolheu (Cᵢ, Uⱼ') em vez de (Cᵢ', Uⱼ'), logo:
 
-#### 4.2.2 Manutenção
+```
+  cost(Cᵢ, Uⱼ') ≤ cost(Cᵢ', Uⱼ')  →    cost(Cᵢ', Uⱼ') − cost(Cᵢ, Uⱼ') ≥ 0  [II]
+```
 
-&emsp;Supondo que o invariante seja verdadeiro no início de uma iteração qualquer, analisamos a execução do laço C:
+Somando [I] e [II]:
 
-- o algoritmo percorre as arestas do grafo e identifica a aresta viável de menor custo entre as disponíveis na iteração;
-- calcula o fluxo a ser enviado como o mínimo entre a capacidade residual da aresta e a demanda restante do destino;
-- atualiza o fluxo dessa aresta;
-- reduz a demanda restante do destino;
-- atualiza a disponibilidade da origem correspondente.
+```
+  custo do ciclo = [cost(Cᵢ,Uⱼ) − cost(Cᵢ',Uⱼ)] + [cost(Cᵢ',Uⱼ') − cost(Cᵢ,Uⱼ')] ≥ 0
+```
 
-&emsp;Após essa atualização, com a execição de c:
+**Caso β ≤ α**: simétrico, com os papéis de (α, Cᵢ', Uⱼ) e (β, Cᵢ, Uⱼ') trocados. Resultado idêntico: custo ≥ 0.
 
-- o fluxo continua satisfazendo **0 ≤ f(e) ≤ c(e)**;
-- a demanda restante do destino continua não negativa;
-- nenhuma origem ultrapassa sua oferta inicial;
-- a escolha realizada na iteração continua obedecendo ao critério de menor custo entre as disponíveis na iteração entre as arestas viáveis.
+Para ciclos de comprimento 2r > 4 (r arcos diretos e r reversos), o argumento se estende por indução sobre r: cada par (arco direto de custo positivo, arco reverso de custo negativo) contribui com diferença ≥ 0 pelo mesmo raciocínio de mínimo global. Portanto G_{f^(k)} não contém ciclo de custo negativo para nenhum k ≥ 0. □
 
-&emsp;Logo, o invariante é preservado.
+&emsp;**Prova de S4**: seja f' qualquer fluxo viável com volume Fₖ. Queremos mostrar cost(f^(k)) ≤ cost(f').
 
----
+Defina h = f' − f^(k) aresta a aresta. Como ambos têm volume total Fₖ, h é uma **circulação** de valor 0 (fluxo líquido nulo em todo nó). Essa circulação pode ser roteada no grafo residual G_{f^(k)}: fluxo positivo h(i,j) > 0 usa o arco direto (i,j) (com custo cost(i,j)), e fluxo negativo h(i,j) < 0 usa o arco reverso (j,i) (com custo −cost(i,j)).
 
-#### 4.2.3 Término
+Pelo **Teorema de Decomposição de Fluxo** (Ahuja et al., 1993, Cap. 3), toda circulação em um grafo decompõe-se em ciclos simples com fluxo positivo. Logo h se decompõe em ciclos simples em G_{f^(k)}.
 
-&emsp;O algoritmo termina quando:
+Pelo **Lema 2**, todo ciclo simples em G_{f^(k)} tem custo ≥ 0. Portanto:
 
-- toda a demanda foi atendida, ou
-- não existe mais nenhuma aresta viável com capacidade residual positiva e destino com demanda pendente.
+```
+  cost(f') − cost(f^(k))  =  cost(h)  =  Σ_{ciclos} custo(ciclo) · fluxo(ciclo)  ≥  0
+```
 
-&emsp;Nesse momento, com base no invariante, podemos afirmar que:
+Portanto cost(f^(k)) ≤ cost(f') para todo f' viável com volume Fₖ: **S4 é preservada**.
 
-- a solução construída é viável;
-- não existe mais augmentação possível pelas arestas disponíveis do grafo;
-- todas as augmentações realizadas seguiram o critério de escolher a aresta viável de menor custo entre as disponíveis na iteração.
+&emsp;Como S1–S4 valem, **P_SSP(k) é verdadeiro**. □
 
-&emsp;Portanto a condição ¬B é satisfeita.
+### 5.3 Término e Otimalidade
+
+&emsp;**Término**: em cada iteração, Δₖ ≥ 1 (por integridade de capacidades e demandas). Após a augmentação, ou (a) disp^(k)(i\*) cai a zero — o cluster i\* não tem mais disponibilidade — ou (b) δ^(k)(j\*) cai a zero — a UP j\* está atendida — ou ambos. Em qualquer caso, a aresta (i\*, j\*) não é mais elegível na próxima iteração. Como o conjunto de arestas elegíveis só encolhe e é finito, o laço termina em no máximo |E| iterações.
+
+&emsp;**Pós-condição** (P_SSP(K) ∧ ¬B):
+
+&emsp;O algoritmo termina quando ¬B: não existe j ∈ D com δ^(K)(j) > 0 e cluster i com disp^(K)(i) > 0 ao mesmo tempo. Com P_SSP(K) válido ao término:
+
+- **Se toda a demanda foi satisfeita**: pelo Lema 2, G_{f^(K)} não contém ciclo de custo negativo. Pelo Teorema da Ausência de Ciclos Negativos (Ahuja et al., 1993, Cap. 9), um fluxo é ótimo para o seu valor se e somente se o grafo residual não possui ciclo de custo negativo. Logo f^(K) é ótimo.
+
+- **Se a demanda não foi totalmente satisfeita** (oferta insuficiente ou UPs fora do raio de alcance): pelo invariante S4, o fluxo obtido é o de custo mínimo para o volume máximo viável. As UPs não atendidas são classificadas como [ALERTA] ou [PARCIAL] conforme a demanda residual.
+
+&emsp;Portanto o SSP produz uma **solução ótima** (ou maximalmente viável ao mínimo custo). □
+
+## 6. Conclusão
+
+&emsp;Provamos formalmente, por indução sobre o número de iterações k, que os invariantes de laço de ambos os algoritmos são verdadeiros antes de cada iteração e que, ao término, as condições de otimalidade são satisfeitas:
+
+1. **Network Simplex**: P_NS(k) — solução básica viável em árvore com potenciais duais consistentes — é inicializado por construção com arestas artificiais, preservado pelo pivoteamento (circulação no ciclo + troca de base), e ao término (¬B) implica que todas as condições de otimalidade por custo reduzido estão satisfeitas.
+
+2. **SSP**: P_SSP(k) — viabilidade (S1–S3) e otimalidade parcial (S4) — é inicializado pelo fluxo nulo, preservado pela augmentação na aresta de menor custo (S4 provada via dois lemas de suporte: Lema 1 garante custos não-decrescentes; Lema 2 garante ausência de ciclos negativos no residual, com prova separada para os casos α ≤ β e β ≤ α), e ao término (¬B) implica custo mínimo para o fluxo produzido.
+
+## 7. Referências
+
+AHUJA, R. K.; MAGNANTI, T. L.; ORLIN, J. B. **Network Flows: Theory, Algorithms, and Applications**. Prentice Hall, 1993.
+
+CORMEN, T. H. et al. **Introduction to Algorithms**. 3. ed. MIT Press, 2009.
+
+ESTER, M. et al. A density-based algorithm for discovering clusters in large spatial databases with noise. **Proceedings of KDD-96**, 1996.

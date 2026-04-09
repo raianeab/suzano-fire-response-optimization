@@ -138,39 +138,34 @@ Esta seção apresenta a análise dos dados coletados.
 ### 🔵 TC-01 — Visualização
 
 **Análise:**  
-> _[...]_
-
-**Principal achado:**  
-> _[...]_
+- Percebemos que o fluxo ainda está com algumas ressalvas que devemos considerar, mas nada que atrapalhe o decorrer usual da tela pelos operadores. Os usuários conseguem entender bem o caminho para chegar até a informação de como o algoritmo retorna e identificou com clareza que o "i" mostra como o algoritmo em funciona.
+- Entedemos também que a ressalvas em questões de design que devemos considerar com relação aos cards, sendo observado que a opção de colocar "Em Combate" por seu vermelho contráriava o verde que fica no card dizendo a respeito dos recursos alocados, isso demonstra que o UX design dessa página deve ser revisto, e talvez, refeito.
 
 **Resultado:**  
-> ☐ Sim ☐ Parcial ☐ Não  
+&emsp; Podemos deduzir de forma clara que o teste foi um sucesso, conseguindo provar que o fluxo é existente e está bem estabelecido.
 
 ---
 
 ### 🟡 TC-02 — Conteúdo
 
 **Análise:**  
-> _[...]_
-
-**Principal achado:**  
-> _[...]_
+- O conteúdo da página de rastreadores, está claro e segue o fluxo esperado pelos usuários, mostrando estar visualmente congruente com o que é esperado. Fica claro para o usuário como ele deve entender as múltiplas informações entregues na tabela de rastreadores e o que os dados delas querem repassar.
+- Além disso, conta com o entendimento rápido pelo usuário sobre o botão de editar presente em cada linha e qual é sua funcionalidade, apenas observando a página.
 
 **Resultado:**  
-> ☐ Sim ☐ Parcial ☐ Não  
+&emsp; Com isso, podemos concluir que o teste mostra a eficacia em passar a informação de maneira adequada e rápida, considerando as visões entregues durante o teste. 
 
 ---
 
 ### 🟢 TC-03 — Tarefa
 
 **Análise:**  
-> _[...]_
-
-**Principal achado:**  
-> _[...]_
+- Apresentou certa dificuldade na execução inicial do teste, não compreendendo o fluxo inicial para o andar o teste, mesmo após ser exposto sobre o contexto que ele estava inserido. Ainda sim, entendeu para qual opção das telas deveria seguir.
+- Após essa dificuldade mostrou entender rápido sobre como deveria executar a tarefa em questão, mostrando o quão intuitivo a página de criar ocorrência está para o usuário. Nela ele conseguiu executar as tarefas e entender as opções presentes e como elas influenciavam as ocorrência.
+- Compreendeu também como verificar se a ocorrência adicionada, realmente foi enviada ao banco olhando além do fluxo esperado.
 
 **Resultado:**  
-> ☐ Sim ☐ Parcial ☐ Não  
+&emsp; Nesse teste mostrou certa dificuldade para ser concluido, porém, ainda foi executado com sucesso, mostrou que o fluxo ainda pode ser elhorado no início, contudo, considera-se executado com sucesso todas as etapas e esclarecendo dúvidas com relação ao fluxo e ao UX design.
 
 ---
 
@@ -184,7 +179,7 @@ Esta seção apresenta recomendações com base nos testes.
 
 | Problema | Solução | Prioridade |
 |----------|--------|-----------|
-| | | |
+| Chegar no card e clicar em "detalhes" e aí sim ver o "i" | Tornar mais intuitivo que "detalhes" é com relação ao recurso e o "i" ser para os algoritmos de forma clara | Baixa |
 
 ---
 
@@ -192,7 +187,7 @@ Esta seção apresenta recomendações com base nos testes.
 
 | Problema | Solução | Prioridade |
 |----------|--------|-----------|
-| | | |
+| Tabela é muito grande e meio agressiva visualmente | Tentar táticas de demosntração diferentes, tentado usar cores, ou outras maneiras mais eficiente | Média |
 
 ---
 
@@ -200,7 +195,8 @@ Esta seção apresenta recomendações com base nos testes.
 
 | Problema | Solução | Prioridade |
 |----------|--------|-----------|
-| | | |
+| Dificuldade clara com fluxo inicial de qual tela deve escolher | Deixar espécifico que a tela denominada "ocorrências" serve para criar uma e não rever ou editar | Média |
+|Letras muito pequenas na criação das ocorrências | Aumentar de forma que fique mais clara e usar cores mais destacaveis | Baixa |
 
 ---
 

@@ -87,14 +87,14 @@ Esta seção apresenta os dados coletados durante os testes.
 
 | Etapa | Pergunta | Resultado |
 |------|----------|-----------|
-| 1 | O que chama sua atenção? | |
-| 2 | Entende a alocação? | |
-| 3 | Percebe método? | |
-| 4 | Encontrou botão "i"? | ☐ Sim ☐ Não |
-| 5 | Explicou algoritmos? | |
-| - | Abriu pop-up? | ☐ Sim ☐ Não |
-| - | Diferenciou algoritmos? | ☐ Sim ☐ Parcial ☐ Não |
-| - | Observações | |
+| 1 | O que chama sua atenção? | Conseguiu entender todos que os dados cards, achou confusa a aba de alteração de estado de card. |
+| 2 | Entende a alocação? | Entendeu que estava alocado, ressaltou que ficou confuso a opção de colocar em combate, ou encerrado. |
+| 3 | Percebe método? | Conseguiu, com certo, nível de dificuldade, achar a opção onde estava o botão em questão e entnedeu o que ele queria dizer, conseguindo fazer a identificação dos algoritmos. |
+| 4 | Encontrou botão "i"? | ☑ Sim ☐ Não |
+| 5 | Explicou algoritmos? | Conseguiu explicar de acordo com as informações fornecidas no "i" |
+| - | Abriu pop-up? | ☑ Sim ☐ Não |
+| - | Diferenciou algoritmos? | ☐ Sim ☑ Parcial ☐ Não |
+| - | Observações | Entendeu todo fluxo que deveria ter seguido, e executou bem para visualizar o "i" e achar as informações, destacou o tópico de que a opção de definir em que estado está a ocorrência estava meio confuso com o verde que msotrava que recursos haviam sido alocados. |
 
 ---
 
@@ -102,14 +102,14 @@ Esta seção apresenta os dados coletados durante os testes.
 
 | Etapa | Pergunta | Resultado |
 |------|----------|-----------|
-| 1 | O que é essa tela? | |
-| 2 | Entende a tabela? | |
-| 3 | Explica para leigo? | |
-| 4 | Percebe ação? | |
-| - | Entendeu propósito? | ☐ Sim ☐ Não |
-| - | Compreendeu dados? | ☐ Sim ☐ Parcial ☐ Não |
-| - | Percebeu edição? | ☐ Sim ☐ Não |
-| - | Observações | |
+| 1 | O que é essa tela? | Compreendeu o intuito da tela sem nenhuma orientação, nem mesmo a padrão do teste. |
+| 2 | Entende a tabela? | Demorou a entender, mas conseguiu perceber que os rastreadores são cada uma das linhas da tabela. |
+| 3 | Explica para leigo? | Conseguiu explicar bem toda a tabela e seu fluxo, demosntrando ter entendido toda essa dinâmica da tela em questão. |
+| 4 | Percebe ação de editar rastreador? | Percebeu com rapidez e entendeu de imediato para que servia aquele botão. |
+| - | Entendeu propósito? | ☑ Sim ☐ Não |
+| - | Compreendeu dados? | ☑ Sim ☐ Parcial ☐ Não |
+| - | Percebeu edição? | ☑ Sim ☐ Não |
+| - | Observações | Entendeu todo objetivo da tela e conseguiu executar os testes de forma clara e rapída, conseguindo compreender os dados e funcionalidades presentes. |
 
 ---
 
@@ -117,15 +117,15 @@ Esta seção apresenta os dados coletados durante os testes.
 
 | Etapa | Pergunta | Resultado |
 |------|----------|-----------|
-| 1 | O que faria? | |
-| 2 | Onde registraria? | |
-| 3 | Entende a página? | |
-| 4 | Entende botão? | |
-| 5 | Criou ocorrência? | |
-| - | Encontrou funcionalidade? | ☐ Sim ☐ Não |
-| - | Completou tarefa? | ☐ Sim ☐ Não |
-| - | Tempo | |
-| - | Observações | |
+| 1 | O que faria? | Apresentou dificuldade de entender onde deveria clicar, "É aqui?" perguntou enquanto apontava para opção de "Historico de Rastreadores". Além disso, ressaltou não entender bem para onde deveria seguir. |
+| 2 | Onde registraria? | Consegiu com facilidade adicionar os dados necessários para criar a ocorrência. Ademais, destacou que compreendeu tudo dessa parte de criação. |
+| 3 | Entende a página? | Compreendeu com rapidez toda a página de criar ocorrências, disse quemostoru clareza, porém ressaltou letras e espaços pequenos. |
+| 4 | Entende botão? | Entendeu bem como funcionava todos botões presentes nas páginas. |
+| 5 | Criou ocorrência? | Conseguiu criar a ocorrência com excêlencia. |
+| - | Encontrou funcionalidade? | ☑ Sim ☐ Não |
+| - | Completou tarefa? | ☑ Sim ☐ Não |
+| - | Tempo | 12:36 min |
+| - | Observações | Fez toda a tarefa de forma eficiente, apresentou dificuldade no ínicio e demorou a entender o fluxo de tela e ações que deveria tomar. |
 
 ---
 

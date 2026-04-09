@@ -99,15 +99,10 @@
 
 &emsp;Em cada iteração:
 
-<<<<<<< HEAD
-- O que acontece na iteração
-- Como os valores são atualizados
-=======
 - Uma aresta entrante com custo reduzido negativo é escolhida  
 - Um ciclo é formado  
 - O fluxo é ajustado respeitando capacidades  
-- Uma aresta sainte é removida  
->>>>>>> 0234e12f601bb17b7fed07e13ddb657a371867ec
+- Uma aresta sainte é removida
 
 &emsp;Assim:
 

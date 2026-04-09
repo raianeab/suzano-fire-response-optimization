@@ -260,14 +260,83 @@ python -m http.server 5500 --directory webapps
 
 ### Execução pelo VS Code
 
-O VS Code pode executar cada aplicação diretamente pelo botão **Run** (ou `F5`). Os arquivos de configuração já estão incluídos no repositório em `apps/.vscode/`.
+O VS Code pode executar cada aplicação diretamente pelo botão **Run** (ou `F5`). Crie os arquivos abaixo dentro de `apps/.vscode/`:
+
+#### `apps/.vscode/tasks.json`
+
+```json
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "mvn: install todos os módulos",
+            "type": "shell",
+            "command": "mvn install -DskipTests",
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": "build",
+            "presentation": { "reveal": "always", "panel": "shared" },
+            "problemMatcher": "$javac"
+        },
+        {
+            "label": "mvn: install grafo_alg1",
+            "type": "shell",
+            "command": "mvn install -pl dominio,grafo_alg1 -am -DskipTests",
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": "build",
+            "presentation": { "reveal": "always", "panel": "shared" },
+            "problemMatcher": "$javac"
+        },
+        {
+            "label": "mvn: install grafo_alg2",
+            "type": "shell",
+            "command": "mvn install -pl dominio,grafo_alg2 -am -DskipTests",
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": "build",
+            "presentation": { "reveal": "always", "panel": "shared" },
+            "problemMatcher": "$javac"
+        }
+    ]
+}
+```
+
+#### `apps/.vscode/launch.json`
+
+```json
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Algoritmo 1 (SSP)",
+            "request": "launch",
+            "mainClass": "grafo.Main",
+            "projectName": "grafo_alg1",
+            "cwd": "${workspaceFolder}/grafo_alg1",
+            "preLaunchTask": "mvn: install grafo_alg1"
+        },
+        {
+            "type": "java",
+            "name": "Algoritmo 2 (Network Simplex)",
+            "request": "launch",
+            "mainClass": "grafo2.Main",
+            "projectName": "grafo_alg2",
+            "cwd": "${workspaceFolder}/grafo_alg2",
+            "preLaunchTask": "mvn: install grafo_alg2"
+        },
+        {
+            "type": "java",
+            "name": "Routing API Server",
+            "request": "launch",
+            "mainClass": "routing.server.ApiServer",
+            "projectName": "routing",
+            "cwd": "${workspaceFolder}/routing",
+            "preLaunchTask": "mvn: install todos os módulos"
+        }
+    ]
+}
+```
 
 Abra a pasta `apps/` como workspace no VS Code, selecione a configuração desejada no menu **Run and Debug** e pressione `F5`.
-
-Configurações disponíveis:
-- **Algoritmo 1 (SSP)** — executa `grafo_alg1` standalone com dados do Excel
-- **Algoritmo 2 (Network Simplex)** — executa `grafo_alg2` standalone com dados do Excel
-- **Routing API Server** — sobe o servidor backend na porta 8080
 
 Para abrir com o front, use a extensão, Open Live Server, ao clicar no index.html
 

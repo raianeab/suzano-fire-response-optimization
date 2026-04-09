@@ -1,6 +1,6 @@
 package grafo2;
 
-import main.OcorrenciaIncendio;
+import dominio.OcorrenciaIncendio;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,4 +1,4 @@
-package main;
+package dominio;
 
 /**
  * Classe abstrata que representa um Recurso genérico do sistema.

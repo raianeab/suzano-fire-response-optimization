@@ -14,3 +14,8 @@ lib/
 
 # Variáveis de ambiente (nunca commitar)
 .env
+!.env.example
+
+# Dados sensíveis do parceiro (não versionar)
+Fazendas_MS_com_ID.xlsx
+.~lock.*.xlsx#

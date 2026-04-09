@@ -1,9 +1,9 @@
 package test;
 
-import main.NucleoOperacional;
+import dominio.NucleoOperacional;
 import org.junit.Test;
 import static org.junit.Assert.*;
-import main.BaseOperacional;
+import dominio.BaseOperacional;
 public class NucleoOperacionalTest {
 
     @Test

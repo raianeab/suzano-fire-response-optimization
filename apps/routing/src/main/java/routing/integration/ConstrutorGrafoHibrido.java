@@ -2,7 +2,7 @@ package routing.integration;
 
 import grafo.Cluster;
 import grafo.Grafo;
-import main.OcorrenciaIncendio;
+import dominio.OcorrenciaIncendio;
 import routing.config.RoutingConfig;
 import routing.costmatrix.CostMatrixBuilder;
 import routing.costmatrix.CostMatrixResult;

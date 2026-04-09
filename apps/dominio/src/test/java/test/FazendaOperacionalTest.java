@@ -1,10 +1,10 @@
 package test;
 
-import main.FazendaOperacional;
+import dominio.FazendaOperacional;
 import org.junit.Test;
 import static org.junit.Assert.*;
-import main.NucleoOperacional;
-import main.BaseOperacional;
+import dominio.NucleoOperacional;
+import dominio.BaseOperacional;
 
 public class FazendaOperacionalTest {
 

@@ -1,6 +1,6 @@
 package test;
 
-import main.Equipe;
+import dominio.Equipe;
 import org.junit.Test;
 import static org.junit.Assert.*;
 

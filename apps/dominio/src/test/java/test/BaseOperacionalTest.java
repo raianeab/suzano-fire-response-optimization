@@ -1,6 +1,6 @@
 package test;
 
-import main.BaseOperacional;
+import dominio.BaseOperacional;
 import org.junit.Test;
 import static org.junit.Assert.*;
 

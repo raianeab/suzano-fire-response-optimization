@@ -1,6 +1,6 @@
 package grafo;
 
-import main.*;
+import dominio.*;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 

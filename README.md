@@ -49,6 +49,26 @@
 
 ### Instruções para Uso
 
+Para configurar o ambiente de desenvolvimento e executar o projeto localmente, siga os passos abaixo:
+
+**Pré-requisitos:** Java JDK 17, Maven 3.8+, Python 3.x
+
+```bash
+# 1. Clone o repositório
+git clone <url-do-repositorio>
+cd g02
+
+# 2. Configure as credenciais
+cp apps/.env.example apps/.env
+# Edite apps/.env com as credenciais do Supabase e OpenRouteService
+
+# 3. Execute a aplicação
+cd apps
+./start.sh        # Linux/macOS
+start.bat         # Windows (duplo clique ou via terminal)
+```
+
+> Instruções detalhadas de instalação, configuração e execução estão em [apps/README.md](apps/README.md).
 
 - [dominio](apps/dominio/README.md) - Módulo de domínio com código, testes e documentação.
 - [grafo_alg1](apps/grafo_alg1/README.md) - Módulo do algorítmo 1 com código, testes e documentação.
@@ -60,7 +80,7 @@
 - Sprint 2: Concretização do problema, Aperfeiçoamento da modelagem, Esboço inicial do front-end, Estruturação do artigo.
 - Sprint 3: Estruturação do Grafo, Estruturação do Algoritmo, Front-end da aplicação, Artigo versão 2).
 - Sprint 4: Artigo (versão 3), Front-end com Algoritmo, Comparação ente Algoritmos, Estruturação do Algoritmo 2.
-- Sprint 5: 
+- Sprint 5: Artigo completo, Análise da corretude, Registros de testes de usabilidade, Refinamento da aplicação e do repositório, Apresentação Final.
 
 
 
@@ -68,28 +88,49 @@
 
 Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 
-- <b>assets</b>: aqui estão os arquivos relacionados a parte gráfica do projeto, ou seja, as imagens e vídeos que os representam (O logo do grupo pode ser adicionado nesta pasta).
-
-- <b>Artefatos</b>: aqui estão todos os documentos do projeto, incluindo o manual de instruções (se aplicável). Há também uma pasta denominada <b>outros</b> onde estão presentes outros documentos complementares.
-
-- <b>apps</b>: Todo o código fonte criado para o desenvolvimento do projeto, incluindo firmware, notebooks, backend e frontend, se aplicáveis.
-
 - <b>README.md</b>: arquivo que serve como guia e explicação geral sobre o projeto (o mesmo que você está lendo agora).
+
+- <b>.gitignore</b>: define os arquivos e pastas ignorados pelo controle de versão.
+
+- <b>inteli.png</b> e <b>SUZANO.jpeg</b>: logos do Inteli e da empresa parceira Suzano.
+
+- <b>artefatos/</b>: contém todos os documentos do projeto — artigo, modelagem matemática, documentação de algoritmos, protótipos de frontend, entendimento de negócio e UX.
+
+- <b>apps/</b>: todo o código fonte do projeto, organizado em submódulos (dominio, grafo_alg1, grafo_alg2, routing, webapps).
 
 
 
 ## 🗃 Histórico de lançamentos
 
-* 0.5.0 - 13/02/2025
-    * 
-* 0.4.0 - 27/02/2025
-    * 
-* 0.3.0 - 13/03/2025
-    * 
-* 0.2.0 - 27/03/2025
-    * 
-* 0.1.0 - 12/02/2025
-    *
+* 0.5.0 - 10/04/2026
+    * Artigo completo (versão final)
+    * Análise da corretude dos algoritmos
+    * Registros dos testes de usabilidade
+    * Refinamento da aplicação e do repositório
+    * Apresentação Final
+
+* 0.4.0 - 27/03/2026
+    * Algoritmo 2 (Network Simplex) e análise de complexidade
+    * Aplicação integrada (front-end com execução dos algoritmos)
+    * Artigo (versão 3)
+    * Repositório de código (Sprint 4)
+
+* 0.3.0 - 13/03/2026
+    * Estrutura do grafo e implementação do Algoritmo 1 (SSP)
+    * Front-end da aplicação (dashboards gestor e operador, cadastro de ocorrências)
+    * Artigo (versão 2)
+    * Repositório de código (Sprint 3)
+
+* 0.2.0 - 27/02/2026
+    * Refinamento da modelagem matemática e da representação do problema em grafos
+    * Protótipo do front-end
+    * Artigo (versão 1)
+    * Repositório de código (Sprint 2)
+
+* 0.1.0 - 13/02/2026
+    * Entendimento de Negócio e Entendimento da Experiência do Usuário
+    * Classes de domínio do problema
+    * Modelagem matemática e representação do problema em grafos
 
 ## 📋 Licença/License
 
@@ -110,5 +151,7 @@ INTELI,
 is licensed under 
 <a href="https://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">
 Creative Commons Attribution 4.0 International
+<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1" alt="CC">
+<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1" alt="BY">
 </a>
 </p>

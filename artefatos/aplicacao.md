@@ -121,7 +121,48 @@ sudo ln -sfn $(brew --prefix)/opt/openjdk@17/libexec/openjdk.jdk /Library/Java/J
 
 ---
 
-## 4. Procedimento de Execução
+## 4. Configuração do Projeto
+
+### Baixar o código
+
+Se você recebeu o projeto como `.zip`, extraia em qualquer pasta. Para clonar via Git:
+
+```bash
+git clone https://git.inteli.edu.br/graduacao/2026-1a/t15/g02.git
+```
+
+### Arquivo de credenciais (`.env`)
+
+O projeto inclui um `.env.example` com o formato necessário. Crie o arquivo real a partir do template:
+
+```bash
+cp apps/.env.example apps/.env
+```
+
+Edite `apps/.env` com os valores corretos:
+
+```
+SUPABASE_URL=https://<seu-projeto>.supabase.co
+SUPABASE_KEY=<sua-chave-anonima-do-supabase>
+ORS_API_KEY=<chave-da-api-openrouteservice>
+```
+
+### Como obter as credenciais
+
+**Supabase (banco de dados):**
+1. Acesse [https://supabase.com](https://supabase.com) e faça login
+2. Abra o projeto do grupo → **Settings → API**
+3. Copie a *Project URL* para `SUPABASE_URL` e a chave *anon / public* para `SUPABASE_KEY`
+
+**OpenRouteService — cálculo de rotas (opcional):**
+1. Crie uma conta gratuita em [https://openrouteservice.org/](https://openrouteservice.org/)
+2. Gere uma API Key e coloque em `ORS_API_KEY`
+
+> Se `ORS_API_KEY` ficar vazio, o sistema usa automaticamente a estratégia euclidiana corrigida (Haversine), sem necessidade de conta externa.
+
+---
+
+## 5. Procedimento de Execução
 
 ### Forma rápida (recomendada)
 
@@ -151,6 +192,41 @@ Para parar: `Ctrl+C` no terminal (Linux/macOS) ou feche as janelas abertas (Wind
 
 ---
 
+### Forma manual (passo a passo)
+
+Se o script não funcionar, execute cada parte separadamente.
+
+**Passo 1 — Compilar o projeto**
+
+```bash
+cd apps
+mvn install -DskipTests
+```
+
+Aguarde `BUILD SUCCESS`.
+
+**Passo 2 — Iniciar o backend**
+
+```bash
+mvn -f routing/pom.xml exec:java -Dexec.mainClass="routing.server.ApiServer" -Dexec.classpathScope="compile"
+```
+
+Aguarde a mensagem de servidor pronto na porta **8080**. Mantenha o terminal aberto.
+
+**Passo 3 — Iniciar o frontend** (em outro terminal, dentro de `apps/`)
+
+Linux/macOS:
+```bash
+python3 -m http.server 5500 --directory webapps
+```
+
+Windows:
+```bash
+python -m http.server 5500 --directory webapps
+```
+
+---
+
 ### Execução pelo VS Code
 
 Esta é a forma mais prática de rodar o projeto durante o desenvolvimento, sem precisar de terminal.
@@ -171,6 +247,84 @@ O VS Code compila o módulo e sobe o servidor na porta **8080** automaticamente.
 
 > **Requisitos**: extensões [Extension Pack for Java](https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack) e [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) instaladas no VS Code.
 
+#### Configuração do workspace (opcional — para rodar via Run and Debug)
+
+Crie os arquivos abaixo dentro de `apps/.vscode/` para habilitar o menu **Run and Debug** (`F5`):
+
+**`apps/.vscode/tasks.json`**
+```json
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "mvn: install todos os módulos",
+            "type": "shell",
+            "command": "mvn install -DskipTests",
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": "build",
+            "presentation": { "reveal": "always", "panel": "shared" },
+            "problemMatcher": "$javac"
+        },
+        {
+            "label": "mvn: install grafo_alg1",
+            "type": "shell",
+            "command": "mvn install -pl dominio,grafo_alg1 -am -DskipTests",
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": "build",
+            "presentation": { "reveal": "always", "panel": "shared" },
+            "problemMatcher": "$javac"
+        },
+        {
+            "label": "mvn: install grafo_alg2",
+            "type": "shell",
+            "command": "mvn install -pl dominio,grafo_alg2 -am -DskipTests",
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": "build",
+            "presentation": { "reveal": "always", "panel": "shared" },
+            "problemMatcher": "$javac"
+        }
+    ]
+}
+```
+
+**`apps/.vscode/launch.json`**
+```json
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Algoritmo 1 (SSP)",
+            "request": "launch",
+            "mainClass": "grafo.Main",
+            "projectName": "grafo_alg1",
+            "cwd": "${workspaceFolder}/grafo_alg1",
+            "preLaunchTask": "mvn: install grafo_alg1"
+        },
+        {
+            "type": "java",
+            "name": "Algoritmo 2 (Network Simplex)",
+            "request": "launch",
+            "mainClass": "grafo2.Main",
+            "projectName": "grafo_alg2",
+            "cwd": "${workspaceFolder}/grafo_alg2",
+            "preLaunchTask": "mvn: install grafo_alg2"
+        },
+        {
+            "type": "java",
+            "name": "Routing API Server",
+            "request": "launch",
+            "mainClass": "routing.server.ApiServer",
+            "projectName": "routing",
+            "cwd": "${workspaceFolder}/routing",
+            "preLaunchTask": "mvn: install todos os módulos"
+        }
+    ]
+}
+```
+
+Abra a pasta `apps/` como workspace no VS Code, selecione a configuração desejada em **Run and Debug** e pressione `F5`.
+
 ---
 
 ### Acessando o sistema
@@ -180,7 +334,7 @@ O VS Code compila o módulo e sobe o servidor na porta **8080** automaticamente.
 
 ---
 
-## 5. Evidências de Funcionamento
+## 6. Evidências de Funcionamento
 
 ### Dashboard do Gestor
 
@@ -232,7 +386,7 @@ Demonstração da atualização em tempo real do mapa após o registro de uma no
 
 ---
 
-## 6. Solução de Problemas Comuns
+## 7. Solução de Problemas Comuns
 
 | Problema | Causa provável | Solução |
 |---|---|---|
@@ -242,3 +396,67 @@ Demonstração da atualização em tempo real do mapa após o registro de uma no
 | Compilação falha | Versão errada do Java | Verificar `java -version`; deve ser Java 17 |
 | Mapa não carrega | Backend não está rodando | Verificar se o terminal do backend está aberto e sem erros |
 | Porta já em uso | Processo anterior ainda ativo | Linux: `lsof -i :8080` e `kill PID`; Windows: `netstat -ano \| findstr :8080` e `taskkill /PID <n> /F` |
+| Mapa sem rotas / ocorrências | Banco sem dados ativos | Verificar se há ocorrências ativas no Supabase; conferir console do navegador (F12) |
+
+---
+
+## 8. Dados
+
+### Sobre os arquivos de dados
+
+O projeto usa dois tipos de dados dependendo do modo de execução:
+
+| Arquivo | Origem | Versionado? | Usado por |
+|---|---|---|---|
+| `data/rastreadores.xlsx` | Sintético (gerado pelo grupo) | ✅ Sim | `grafo_alg1` e `grafo_alg2` standalone |
+| `data/Fazendas_MS_com_ID.xlsx` | Dados reais do parceiro Suzano | ❌ Não (dado sensível) | `grafo_alg1` e `grafo_alg2` standalone |
+
+> **A aplicação web completa** (executada via `start.sh` / `start.bat`) lê os dados diretamente do **Supabase**, não dos arquivos Excel. O Excel só é necessário para rodar os módulos `grafo_alg1` e `grafo_alg2` de forma isolada (standalone).
+
+### Se você quer rodar a aplicação web completa
+
+Configure o Supabase conforme descrito na seção [Configuração do Projeto](#4-configuração-do-projeto) e execute via `start.sh` ou `start.bat`. Nenhum arquivo Excel é necessário.
+
+### Se você quer rodar os algoritmos de forma standalone
+
+Os módulos `grafo_alg1` e `grafo_alg2` possuem um `Main.java` que lê dados do Excel para testes isolados.
+
+**Com acesso aos dados do parceiro (Suzano):** coloque os arquivos em:
+```
+apps/grafo_alg1/data/Fazendas_MS_com_ID.xlsx
+apps/grafo_alg2/data/Fazendas_MS_com_ID.xlsx
+```
+
+**Sem acesso aos dados do parceiro:** crie um arquivo sintético `Fazendas_MS_com_ID.xlsx` nas mesmas pastas com as colunas abaixo (primeira aba):
+
+| Coluna | Conteúdo |
+|---|---|
+| 0 | Código UP |
+| 1 | ID (número) |
+| 2 | Nome da Fazenda |
+| 3 | Área (ha) |
+| 4 | Nome do Núcleo |
+| 5 | Longitude (X) |
+| 6 | Latitude (Y) |
+| 7 | Estado/Base |
+
+O arquivo `rastreadores.xlsx` já está incluído no repositório com dados sintéticos e não precisa ser substituído.
+
+---
+
+## 9. Fluxo de Dados
+
+```
+Navegador (frontend :5500)
+    │
+    ├── Login/dados ──────────→ Supabase (banco de dados na nuvem)
+    │
+    └── Mapa/alocação ────────→ Backend Java (:8080)
+                                    │
+                                    ├── Lê dados ──────────→ Supabase (UPs, rastreadores, ocorrências)
+                                    ├── Calcula rotas ─────→ OpenRouteService API (custos rodoviários)
+                                    ├── Agrupa recursos ───→ DBSCAN (clustering geográfico)
+                                    └── Otimiza alocação ──→ SSP ou Network Simplex
+                                            │
+                                            └── JSON com rotas e alocações ──→ Frontend renderiza no mapa
+```

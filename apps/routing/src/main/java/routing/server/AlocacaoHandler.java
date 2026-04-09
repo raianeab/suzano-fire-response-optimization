@@ -73,13 +73,15 @@ public class AlocacaoHandler implements HttpHandler {
             exchange.sendResponseHeaders(200, responseBytes.length);
             try (OutputStream os = exchange.getResponseBody()) { os.write(responseBytes); }
 
-        } catch (Exception e) {
+        } catch (Throwable e) {
             LOG.log(Level.SEVERE, "Erro ao processar alocação", e);
             JsonObject error = new JsonObject();
-            error.addProperty("erro", e.getMessage());
+            error.addProperty("erro", e.getClass().getSimpleName() + ": " + e.getMessage());
             byte[] errBytes = GSON.toJson(error).getBytes(StandardCharsets.UTF_8);
-            exchange.sendResponseHeaders(500, errBytes.length);
-            try (OutputStream os = exchange.getResponseBody()) { os.write(errBytes); }
+            try {
+                exchange.sendResponseHeaders(500, errBytes.length);
+                try (OutputStream os = exchange.getResponseBody()) { os.write(errBytes); }
+            } catch (Exception ignored) {}
         }
     }
 
@@ -458,9 +460,9 @@ public class AlocacaoHandler implements HttpHandler {
                 && !matrizCustos.getSnapMap().isEmpty();
 
         if (temSnap) {
-            String keyOrig = String.format("%.5f,%.5f",
+            String keyOrig = String.format(java.util.Locale.ROOT, "%.5f,%.5f",
                     cluster.getCentroideLatitude(), cluster.getCentroideLongitude());
-            String keyDest = String.format("%.5f,%.5f",
+            String keyDest = String.format(java.util.Locale.ROOT, "%.5f,%.5f",
                     oc.getLatitude(), oc.getLongitude());
 
             var snapOrig = matrizCustos.getSnapMap().get(keyOrig);

@@ -5,9 +5,9 @@ title G02 - Backend + Frontend
 set FRONTEND_PORT=5500
 set API_PORT=8080
 
-:: --- 1. Compilar o projeto Maven ---
+:: --- 1. Compilar e instalar o projeto Maven ---
 echo Compilando o projeto...
-call mvn -f "%~dp0pom.xml" compile -q
+call mvn -f "%~dp0pom.xml" install -DskipTests -q
 if %ERRORLEVEL% neq 0 (
     echo Erro na compilacao. Corrija os erros acima e tente novamente.
     pause
@@ -17,7 +17,7 @@ echo Compilacao concluida.
 
 :: --- 2. Iniciar o backend (API) ---
 echo Iniciando API na porta %API_PORT%...
-start "G02-API" cmd /c "mvn -f "%~dp0routing\pom.xml" exec:java -Dexec.mainClass="routing.server.ApiServer" -Dexec.classpathScope="compile""
+start "G02-API" cmd /c "mvn -f "%~dp0routing\pom.xml" exec:java -Dexec.mainClass="routing.server.ApiServer" -Dexec.jvmArgs="-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8""
 
 :: Aguardar a API subir
 echo Aguardando API ficar disponivel...

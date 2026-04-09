@@ -8,9 +8,9 @@ import com.sun.net.httpserver.HttpHandler;
 import grafo.*;
 import grafo2.NetworkSimplex;
 import grafo2.ResultadoNetworkSimplex;
-import main.OcorrenciaIncendio;
-import main.Rastreadores;
-import main.UnidadeProdutiva;
+import dominio.OcorrenciaIncendio;
+import dominio.Rastreadores;
+import dominio.UnidadeProdutiva;
 import routing.config.RoutingConfig;
 import routing.costmatrix.CostMatrixBuilder;
 import routing.costmatrix.CostMatrixResult;
@@ -101,7 +101,7 @@ public class AlocacaoHandler implements HttpHandler {
         List<Rastreadores> rastreadores = supabase.lerRastreadores();
         // Resetar disponibilidade — o cache retorna os mesmos objetos, que podem ter
         // sido marcados como alocados por uma requisição anterior (ex: SSP antes do NS)
-        rastreadores.forEach(main.Rastreadores::liberar);
+        rastreadores.forEach(dominio.Rastreadores::liberar);
         long t2 = System.currentTimeMillis();
         LOG.info("[PERF] lerRastreadores: " + (t2 - t1) + "ms");
 

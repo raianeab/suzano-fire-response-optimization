@@ -1,4 +1,4 @@
-package main;
+package dominio;
 
 /**
  * Classe que representa um Veículo Terrestre utilizado em operações.

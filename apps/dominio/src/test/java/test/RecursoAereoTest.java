@@ -1,7 +1,7 @@
 package test;
 
-import main.RecursoAereo;
-import main.Recurso;
+import dominio.RecursoAereo;
+import dominio.Recurso;
 import org.junit.Test;
 import static org.junit.Assert.*;
 

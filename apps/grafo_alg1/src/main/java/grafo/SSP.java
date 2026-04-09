@@ -1,6 +1,6 @@
 package grafo;
 
-import main.Rastreadores;
+import dominio.Rastreadores;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;

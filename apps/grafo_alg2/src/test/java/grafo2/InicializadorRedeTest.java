@@ -1,6 +1,6 @@
 package grafo2;
 
-import main.*;
+import dominio.*;
 import org.junit.Test;
 
 import java.time.LocalDateTime;

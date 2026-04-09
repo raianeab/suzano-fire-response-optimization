@@ -135,20 +135,41 @@ Se você recebeu o projeto como um `.zip`, extraia-o em qualquer pasta.
 
 Se for clonar do Git:
 ```bash
-git clone <url-do-repositorio>
+git clone https://git.inteli.edu.br/graduacao/2026-1a/t15/g02.git
 ```
 
 ### 2. Arquivo de configuração (.env)
 
-O projeto já vem com um arquivo `.env` na pasta `apps/` com as credenciais do banco de dados e APIs. **Não é necessário alterar nada** para uso normal.
+O projeto inclui um arquivo `.env.example` com o formato necessário. Você precisa criar o arquivo `.env` real com as credenciais:
 
-Caso precise recriar, o arquivo `.env` deve ficar em `apps/.env` com o seguinte formato:
+```bash
+cp apps/.env.example apps/.env
+```
+
+Depois edite `apps/.env` com os valores corretos:
 
 ```
+SUPABASE_URL=https://<seu-projeto>.supabase.co
+SUPABASE_KEY=<sua-chave-anonima-do-supabase>
 ORS_API_KEY=<chave-da-api-openrouteservice>
-SUPABASE_URL=<url-do-projeto-supabase>
-SUPABASE_KEY=<chave-anonima-do-supabase>
 ```
+
+#### Como obter as credenciais
+
+**Supabase (banco de dados):**
+1. Acesse [https://supabase.com](https://supabase.com) e faça login
+2. Abra o projeto do grupo
+3. Vá em **Settings → API**
+4. Copie a **Project URL** para `SUPABASE_URL`
+5. Copie a chave **anon / public** para `SUPABASE_KEY`
+
+> Se você **não tem acesso ao projeto Supabase**, consulte a seção [Dados](#dados) abaixo.
+
+**OpenRouteService (cálculo de rotas — opcional):**
+1. Crie uma conta gratuita em [https://openrouteservice.org/](https://openrouteservice.org/)
+2. Gere uma API Key e coloque em `ORS_API_KEY`
+
+> Se `ORS_API_KEY` ficar vazio, o sistema usa automaticamente a estratégia euclidiana corrigida (Haversine), sem necessidade de conta externa.
 
 ---
 
@@ -239,83 +260,14 @@ python -m http.server 5500 --directory webapps
 
 ### Execução pelo VS Code
 
-O VS Code pode executar cada aplicação diretamente pelo botão **Run** (ou `F5`), mas os arquivos de configuração não são versionados (`.vscode/` está no `.gitignore`). Crie-os manualmente dentro de `apps/.vscode/`.
+O VS Code pode executar cada aplicação diretamente pelo botão **Run** (ou `F5`). Os arquivos de configuração já estão incluídos no repositório em `apps/.vscode/`.
 
-#### `apps/.vscode/tasks.json`
+Abra a pasta `apps/` como workspace no VS Code, selecione a configuração desejada no menu **Run and Debug** e pressione `F5`.
 
-```json
-{
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "mvn: install todos os módulos",
-            "type": "shell",
-            "command": "mvn install -DskipTests",
-            "options": { "cwd": "${workspaceFolder}" },
-            "group": "build",
-            "presentation": { "reveal": "always", "panel": "shared" },
-            "problemMatcher": "$javac"
-        },
-        {
-            "label": "mvn: install grafo_alg1",
-            "type": "shell",
-            "command": "mvn install -pl dominio,grafo_alg1 -am -DskipTests",
-            "options": { "cwd": "${workspaceFolder}" },
-            "group": "build",
-            "presentation": { "reveal": "always", "panel": "shared" },
-            "problemMatcher": "$javac"
-        },
-        {
-            "label": "mvn: install grafo_alg2",
-            "type": "shell",
-            "command": "mvn install -pl dominio,grafo_alg2 -am -DskipTests",
-            "options": { "cwd": "${workspaceFolder}" },
-            "group": "build",
-            "presentation": { "reveal": "always", "panel": "shared" },
-            "problemMatcher": "$javac"
-        }
-    ]
-}
-```
-
-#### `apps/.vscode/launch.json`
-
-```json
-{
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "type": "java",
-            "name": "Algoritmo 1 (SSP)",
-            "request": "launch",
-            "mainClass": "grafo.Main",
-            "projectName": "grafo_alg1",
-            "cwd": "${workspaceFolder}/grafo_alg1",
-            "preLaunchTask": "mvn: install grafo_alg1"
-        },
-        {
-            "type": "java",
-            "name": "Algoritmo 2 (Network Simplex)",
-            "request": "launch",
-            "mainClass": "grafo2.Main",
-            "projectName": "grafo_alg2",
-            "cwd": "${workspaceFolder}/grafo_alg2",
-            "preLaunchTask": "mvn: install grafo_alg2"
-        },
-        {
-            "type": "java",
-            "name": "Routing API Server",
-            "request": "launch",
-            "mainClass": "routing.server.ApiServer",
-            "projectName": "routing",
-            "cwd": "${workspaceFolder}/routing",
-            "preLaunchTask": "mvn: install todos os módulos"
-        }
-    ]
-}
-```
-
-Com esses arquivos criados, abra a pasta `apps/` como workspace no VS Code, selecione a configuração desejada no menu **Run and Debug** e pressione `F5`.
+Configurações disponíveis:
+- **Algoritmo 1 (SSP)** — executa `grafo_alg1` standalone com dados do Excel
+- **Algoritmo 2 (Network Simplex)** — executa `grafo_alg2` standalone com dados do Excel
+- **Routing API Server** — sobe o servidor backend na porta 8080
 
 Para abrir com o front, use a extensão, Open Live Server, ao clicar no index.html
 
@@ -406,17 +358,70 @@ taskkill /PID <numero> /F
 
 ---
 
+## Dados
+
+### Sobre os arquivos de dados
+
+O projeto usa dois tipos de dados dependendo do modo de execução:
+
+| Arquivo | Origem | Versionado? | Usado por |
+|---|---|---|---|
+| `data/rastreadores.xlsx` | Sintético (gerado pelo grupo) | ✅ Sim | grafo_alg1 e grafo_alg2 standalone |
+| `data/Fazendas_MS_com_ID.xlsx` | Dados reais do parceiro Suzano | ❌ Não (dado sensível) | grafo_alg1 e grafo_alg2 standalone |
+
+> **A aplicação web completa** (executada via `start.sh` / `start.bat`) **lê os dados diretamente do Supabase**, não dos arquivos Excel. O Excel só é necessário para rodar os módulos `grafo_alg1` e `grafo_alg2` de forma isolada (standalone).
+
+---
+
+### Se você quer rodar a aplicação web completa
+
+Configure o Supabase conforme descrito na seção [Configuração do projeto](#configuração-do-projeto) acima e execute via `start.sh` ou `start.bat`. Não é necessário nenhum arquivo Excel.
+
+---
+
+### Se você quer rodar os algoritmos de forma standalone
+
+Os módulos `grafo_alg1` e `grafo_alg2` possuem um `Main.java` que lê dados do Excel para testes isolados dos algoritmos.
+
+**Se você tem acesso aos dados do parceiro (Suzano):**
+
+Coloque os arquivos recebidos nas pastas:
+```
+apps/grafo_alg1/data/Fazendas_MS_com_ID.xlsx
+apps/grafo_alg2/data/Fazendas_MS_com_ID.xlsx
+```
+
+**Se você não tem acesso aos dados do parceiro:**
+
+Crie um arquivo `Fazendas_MS_com_ID.xlsx` com dados sintéticos nas mesmas pastas. O arquivo deve conter as seguintes colunas na primeira aba:
+
+| Coluna | Conteúdo |
+|---|---|
+| 0 | Código UP |
+| 1 | ID (número) |
+| 2 | Nome da Fazenda |
+| 3 | Área (ha) |
+| 4 | Nome do Núcleo |
+| 5 | Longitude (X) |
+| 6 | Latitude (Y) |
+| 7 | Estado/Base |
+
+O arquivo `rastreadores.xlsx` já está incluído no repositório com dados sintéticos e não precisa ser substituído.
+
+---
+
 ## Estrutura do projeto
 
 ```
 apps/
-├── .env                  # Credenciais (Supabase, OpenRouteService)
+├── .env                  # Credenciais (Supabase, OpenRouteService) — não versionado
+├── .env.example          # Template do arquivo de credenciais
 ├── start.sh              # Script de inicialização (Linux/macOS)
 ├── start.bat             # Script de inicialização (Windows)
 ├── pom.xml               # Configuração Maven (projeto pai)
 │
 ├── dominio/              # Entidades do domínio (Java)
-│   └── src/main/java/main/
+│   └── src/main/java/dominio/
 │       ├── OcorrenciaIncendio.java
 │       ├── Rastreadores.java
 │       ├── UnidadeProdutiva.java

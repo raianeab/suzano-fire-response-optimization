@@ -1,6 +1,6 @@
 package test;
 
-import main.Recurso;
+import dominio.Recurso;
 import org.junit.Test;
 import static org.junit.Assert.*;
 

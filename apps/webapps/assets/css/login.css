@@ -124,3 +124,26 @@ body {
     background: url('../images/cadeado.svg') no-repeat center center;
     background-size: contain;
 }
+
+/* ---- RESPONSIVIDADE ---- */
+@media (max-width: 480px) {
+    .login-container {
+        padding: 20px 16px;
+        width: 100%;
+    }
+
+    .login-form {
+        width: 100%;
+        max-width: 320px;
+    }
+
+    .logo h1 {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 360px) {
+    .login-form {
+        width: 100%;
+    }
+}

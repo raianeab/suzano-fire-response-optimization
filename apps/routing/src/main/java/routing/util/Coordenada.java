@@ -1,5 +1,6 @@
 package routing.util;
 
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -46,7 +47,7 @@ public class Coordenada {
      * Arredonda para 5 casas decimais (precisão ~1m), útil para chaves de cache.
      */
     public String cacheKey() {
-        return String.format("%.5f,%.5f", latitude, longitude);
+        return String.format(Locale.ROOT, "%.5f,%.5f", latitude, longitude);
     }
 
     /**

@@ -1,11 +1,3 @@
-## NOTA
-
-**Nota sobre o algoritmo SSP**
-
-O algoritmo SSP apresenta, em seu estado atual, uma implementação que ainda requer ajustes para atingir o comportamento esperado. Como a versão corrigida não estará disponível para esta sprint, optou-se por realizar as comparações com a implementação atual, a fim de não comprometer o andamento do trabalho.
-Por esse motivo, os resultados apresentados nas comparações entre algoritmos podem exibir diferenças expressivas em relação aos demais, uma vez que o SSP ainda não converge corretamente para a solução final. Esses valores devem ser interpretados com cautela e não refletem o desempenho real esperado do algoritmo.
-A correção está prevista para a sprint 5, momento em que as comparações poderão ser refeitas com resultados mais precisos e confiáveis.
-
 # Algoritmos de Fluxo de Custo Mínimo: SSP e Network Simplex
 
 Este documento descreve os dois algoritmos implementados para resolver o problema de alocação de recursos de combate a incêndios florestais no território da Suzano, apresenta os ajustes realizados com suas justificativas, compara os resultados obtidos e analisa a complexidade computacional de cada um com base na literatura e nas adaptações realizadas.
@@ -21,7 +13,7 @@ Ambos resolvem o mesmo problema: **Fluxo de Custo Mínimo** em um grafo bipartid
 
 ### 1.1 SSP: Successive Shortest Paths
 
-O SSP resolve o Fluxo de Custo Mínimo iterativamente, sempre escolhendo o caminho de menor custo disponível. A cada iteração, para cada UP com demanda pendente, o Dijkstra encontra o cluster mais próximo com capacidade residual positiva e envia o máximo possível em um único bloco `min(capacidade, demanda)`. As UPs são processadas em ordem de severidade (Alta → Média → Baixa). Se um cluster não cobre toda a demanda, o próximo mais próximo complementa na iteração seguinte.
+O SSP resolve o Fluxo de Custo Mínimo iterativamente. A cada iteração, o Dijkstra busca a aresta de menor custo logístico em **todo o grafo** — entre todos os pares (cluster, UP) com capacidade residual e demanda pendente simultaneamente — e envia o máximo possível em um único bloco `min(capacidade, demanda)`. A prioridade por severidade é implementada via fator multiplicador no custo das arestas (Alta=0,5×, Média=1,0×, Baixa=2,0×), tornando UPs críticas artificialmente mais baratas. Se um cluster não cobre toda a demanda, o próximo mais barato globalmente complementa na iteração seguinte.
 
 ### 1.2 Network Simplex
 
@@ -106,69 +98,67 @@ Os dois foram executados com **input idêntico**: mesmos clusters (DBSCAN raio=5
 
 | Recurso | Aloc SSP | Aloc NS | Custo SSP (km) | Custo NS (km) | OK SSP | OK NS | PARC SSP | PARC NS | ALERT SSP | ALERT NS |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Avião | 54 | 54 | 24.054 | 18.200 | 1 | 5 | 9 | 1 | 0 | 4 |
-| Helicóptero | 45 | 45 | 19.268 | 15.267 | 4 | 6 | 6 | 1 | 0 | 3 |
-| Veículo 4x4 | 56 | 64 | 20.296 | 20.582 | 3 | 4 | 5 | 3 | 2 | 3 |
-| Veículo 4x2 | 73 | 82 | 28.952 | 27.117 | 2 | 4 | 5 | 3 | 3 | 3 |
-| Veículo Pipa | 96 | 96 | 32.226 | 29.988 | 2 | 3 | 5 | 4 | 3 | 3 |
-| Veículo Multi Uso | 62 | 75 | 23.013 | 24.964 | 2 | 4 | 5 | 3 | 3 | 3 |
-| **Total** | **386** | **416** | **147.809** | **136.118** | **14** | **26** | **35** | **15** | **11** | **19** |
-| **Tempo** | | | **104 ms** | **155 ms** | | | | | | |
+| Avião | 50 | 54 | 21.616 | 24.738 | 4 | 6 | 3 | 0 | 3 | 4 |
+| Helicóptero | 44 | 45 | 19.052 | 18.912 | 6 | 6 | 0 | 1 | 4 | 3 |
+| Veículo 4x4 | 34 | 34 | 10.535 | 10.963 | 1 | 2 | 3 | 2 | 6 | 6 |
+| Veículo 4x2 | 31 | 31 | 9.354 | 9.612 | 2 | 2 | 2 | 2 | 6 | 6 |
+| Veículo Pipa | 53 | 53 | 16.563 | 17.657 | 2 | 2 | 2 | 2 | 6 | 6 |
+| Veículo Multi Uso | 31 | 31 | 9.358 | 9.786 | 1 | 1 | 2 | 2 | 7 | 7 |
+| **Total** | **243** | **248** | **86.478** | **91.668** | **16** | **19** | **12** | **9** | **32** | **32** |
+| **Tempo** | | | **57 ms** | **127 ms** | | | | | | |
 
 **Cenário 2: 30 ocorrências, demanda média**
 
 | Recurso | Aloc SSP | Aloc NS | Custo SSP (km) | Custo NS (km) | OK SSP | OK NS | PARC SSP | PARC NS | ALERT SSP | ALERT NS |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Avião | 54 | 54 | 22.551 | 16.941 | 20 | 21 | 6 | 1 | 4 | 8 |
-| Helicóptero | 45 | 45 | 18.209 | 14.391 | 16 | 19 | 6 | 0 | 8 | 11 |
-| Veículo 4x4 | 61 | 64 | 19.820 | 19.613 | 13 | 17 | 7 | 2 | 10 | 11 |
-| Veículo 4x2 | 75 | 82 | 27.538 | 26.195 | 16 | 20 | 7 | 1 | 7 | 9 |
-| Veículo Pipa | 96 | 96 | 30.600 | 27.950 | 16 | 18 | 6 | 1 | 8 | 11 |
-| Veículo Multi Uso | 70 | 75 | 22.524 | 24.160 | 13 | 18 | 7 | 2 | 10 | 10 |
-| **Total** | **401** | **416** | **141.242** | **129.250** | **94** | **113** | **39** | **7** | **47** | **60** |
-| **Tempo** | | | **59 ms** | **89 ms** | | | | | | |
+| Avião | 54 | 54 | 22.647 | 22.863 | 20 | 21 | 3 | 1 | 7 | 8 |
+| Helicóptero | 45 | 45 | 18.809 | 18.439 | 19 | 19 | 1 | 1 | 10 | 10 |
+| Veículo 4x4 | 39 | 39 | 12.715 | 13.050 | 10 | 10 | 2 | 1 | 18 | 19 |
+| Veículo 4x2 | 35 | 35 | 11.234 | 11.024 | 8 | 8 | 2 | 2 | 20 | 20 |
+| Veículo Pipa | 58 | 58 | 19.067 | 19.514 | 11 | 11 | 1 | 0 | 18 | 19 |
+| Veículo Multi Uso | 35 | 35 | 11.713 | 11.354 | 7 | 8 | 3 | 1 | 20 | 21 |
+| **Total** | **266** | **266** | **96.185** | **96.244** | **75** | **77** | **12** | **6** | **93** | **97** |
+| **Tempo** | | | **< 1 ms** | **40 ms** | | | | | | |
 
 **Cenário 3: 59 ocorrências, demanda baixa**
 
 | Recurso | Aloc SSP | Aloc NS | Custo SSP (km) | Custo NS (km) | OK SSP | OK NS | PARC SSP | PARC NS | ALERT SSP | ALERT NS |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Avião | 54 | 54 | 18.561 | 17.070 | 37 | 37 | 3 | 0 | 19 | 22 |
-| Helicóptero | 45 | 45 | 13.008 | 14.708 | 31 | 32 | 2 | 0 | 26 | 27 |
-| Veículo 4x4 | 51 | 58 | 14.088 | 16.981 | 33 | 40 | 5 | 0 | 21 | 19 |
-| Veículo 4x2 | 64 | 75 | 19.683 | 23.797 | 40 | 45 | 0 | 1 | 19 | 13 |
-| Veículo Pipa | 83 | 94 | 21.185 | 27.924 | 33 | 39 | 2 | 1 | 24 | 19 |
-| Veículo Multi Uso | 58 | 69 | 17.354 | 21.608 | 35 | 43 | 3 | 0 | 21 | 16 |
-| **Total** | **355** | **395** | **103.879** | **122.088** | **209** | **236** | **15** | **2** | **130** | **116** |
-| **Tempo** | | | **86 ms** | **280 ms** | | | | | | |
+| Avião | 50 | 54 | 20.644 | 22.632 | 33 | 37 | 2 | 0 | 24 | 22 |
+| Helicóptero | 43 | 45 | 18.179 | 18.552 | 29 | 32 | 2 | 0 | 28 | 27 |
+| Veículo 4x4 | 34 | 34 | 11.220 | 11.066 | 24 | 24 | 0 | 0 | 35 | 35 |
+| Veículo 4x2 | 31 | 31 | 9.975 | 9.896 | 19 | 19 | 1 | 0 | 39 | 40 |
+| Veículo Pipa | 53 | 53 | 17.461 | 17.476 | 21 | 21 | 2 | 1 | 36 | 37 |
+| Veículo Multi Uso | 31 | 31 | 10.026 | 10.216 | 19 | 19 | 1 | 1 | 39 | 39 |
+| **Total** | **242** | **248** | **87.505** | **89.838** | **145** | **152** | **8** | **2** | **201** | **200** |
+| **Tempo** | | | **20 ms** | **74 ms** | | | | | | |
 
 
 ## 4. Diferenças entre os algoritmos e por quê
 
 ### 4.1 Quantidade alocada
 
-O NS aloca consistentemente mais recursos (+7,8% C1, +3,7% C2, +11,3% C3). O SSP é **guloso**, em cenários de escassez, pode consumir um cluster inteiro em uma UP prioritária, deixando UPs seguintes sem recurso mesmo que uma distribuição global pudesse atender ambas. O NS, sendo **global**, distribui toda a oferta de forma ótima entre todas as UPs, utilizando o estoque com mais eficiência.
+O NS aloca ligeiramente mais recursos que o SSP em C1 (+2,1%) e C3 (+2,5%). No C2, os dois alocam **exatamente o mesmo total** (266 cada). A diferença está exclusivamente nos recursos aéreos (Avião e Helicóptero): o SSP greedy pode comprometer capacidade de um cluster com uma UP de Alta severidade (aparentemente mais barata devido ao fator ×0,5), impedindo que aquela capacidade seja usada para servir completamente UPs que o NS, por otimização global, serve integralmente. Os recursos terrestres são **idênticos** em todos os três cenários.
 
 ### 4.2 Custo logístico total
 
-O custo total do NS é menor nos cenários 1 e 2 para a maioria dos tipos, confirma que o NS encontra soluções de menor custo, esperado pois garante o ótimo global. No cenário 3, o NS apresenta custo maior em alguns tipos porque está alocando mais recursos para mais UPs, incluindo UPs mais distantes que o SSP não alcançou.
+O custo total do SSP é consistentemente **menor ou igual** ao do NS em todos os cenários. Isso acontece porque o NS serve 4–6 unidades a mais de recursos aéreos em C1 e C3, alocando-as a UPs mais distantes que o SSP não alcançou. O NS minimiza o custo dado que serve o máximo de demanda; quando serve mais UPs distantes, o custo cresce. No C2, onde os dois alocam a mesma quantidade, os custos são praticamente idênticos (diferença < 0,1%).
 
 ### 4.3 UPs com status OK e PARCIAL
 
-O NS converte muito mais PARCIAIs em OKs (C1: 35 PARC SSP vs 15 PARC NS; C2: 39 vs 7). A distribuição global do NS aproveita melhor o estoque disponível, atendendo completamente UPs que o SSP só atendia parcialmente.
+O NS converte mais PARCIAIs em OKs em todos os cenários (C1: 12→9 PARC, C2: 12→6, C3: 8→2). A distribuição global do NS aproveita melhor o estoque disponível, completando atendimentos parciais. O SSP greedy às vezes divide recursos entre UPs de forma subótima, deixando algumas PARCIAL quando seria possível servir uma delas completamente.
 
 ### 4.4 UPs com status ALERTA
 
-O SSP gera menos ALERTAs nos cenários 1 e 2. O SSP concentra recursos nas UPs mais próximas e de maior severidade, algumas UPs ficam PARCIAL em vez de ALERTA. O NS distribui o estoque entre mais UPs, podendo deixar algumas em ALERTA que o SSP teria atendido parcialmente. No cenário 3, o NS reverte esse efeito e gera menos ALERTAs (116 vs 130).
+O número de ALERTAs é **praticamente igual** entre os algoritmos após a correção das coordenadas. C1: idêntico (32 cada). C2: SSP=93 vs NS=97. C3: SSP=201 vs NS=200. As pequenas diferenças refletem os casos em que o NS serve uma UP adicional (que o SSP deixa em ALERTA) usando recursos aéreos extras.
 
 ### 4.5 Prioridade por severidade
 
-O SSP prioriza severidade de forma **explícita e garantida**, processa Alta antes de Média e Baixa. Uma UP de Alta sempre recebe recursos antes de qualquer Baixa, independente da distância.
-
-O NS prioriza severidade de forma **implícita via custo**, o fator 0,5× para Alta torna essas UPs mais baratas e preferidas. Mas em casos onde a UP de Alta está muito distante e a de Baixa muito próxima, o NS pode alocar para a Baixa se o custo total for menor mesmo com o fator. A prioridade é uma forte tendência, não garantia absoluta.
+Ambos os algoritmos usam **o mesmo mecanismo** de priorização por severidade: fator multiplicador no custo das arestas (Alta=0,5×, Média=1,0×, Baixa=2,0×). UPs de Alta severidade ficam artificialmente mais baratas, sendo preferidas pelo Dijkstra/NS. A prioridade é uma forte tendência, não garantia absoluta — em casos onde a UP de Alta está muito distante e a de Baixa muito próxima, o custo ponderado pode ainda favorecer a Baixa.
 
 ### 4.6 Tempo de execução
 
-O SSP é 1,5× a 3× mais rápido. O Dijkstra simplificado do SSP é O(C) por chamada. O NS faz recálculo de potenciais O(C+U) e seleção de entrante O(C×U) a cada pivô. Na escala do problema (C=12, U≤59), ambos respondem em tempo real.
+O SSP é **2× a 4× mais rápido** que o NS. O Dijkstra simplificado do SSP é O(C) por chamada. O NS faz recálculo de potenciais O(C+U) e seleção de entrante O(C×U) a cada pivô. Na escala do problema (C=12, U≤59), ambos respondem em tempo real (< 130 ms no pior caso).
 
 
 ## 5. Análise de Complexidade
@@ -346,7 +336,7 @@ Com T=6, C=12, U=59: $O(6 \times 144 \times 3.481) = O(3.007.584)$
 | Melhor caso total | $\Omega(T \times U \times C)$ | $\Omega(T \times (C + U))$ |
 | Pior caso total | $O(T \times U \times C^2)$ | $O(T \times C^2 \times U^2)$ |
 | Garantia de otimalidade | Não — aproximação gulosa | Sim — ótimo global |
-| Tempo médio observado | 83 ms | 175 ms |
+| Tempo médio observado | ~26 ms | ~80 ms |
 
 **O SSP tem pior caso assintoticamente melhor** $O(U \times C^2)$ vs $O(C^2 \times U^2)$ por tipo. A diferença é um fator U no expoente. Isso acontece porque o Dijkstra simplificado do SSP é O(C) por chamada, a busca linear em C clusters é mais barata que a seleção de entrante O(C×U) do NS, que precisa avaliar todas as arestas não básicas.
 
@@ -365,7 +355,7 @@ Com T=6, C=12, U=59: $O(6 \times 144 \times 3.481) = O(3.007.584)$
 
 ### 5.7 Por que os tempos observados ficam bem abaixo do pior caso
 
-Para ambos os algoritmos, os tempos observados (59–280 ms) estão muito abaixo do pior caso teórico por dois motivos:
+Para ambos os algoritmos, os tempos observados (< 1–127 ms) estão muito abaixo do pior caso teórico por dois motivos:
 
 **Esparsidade do grafo:** o filtro de distância elimina muitas arestas, na prática, cada UP está dentro do raio de apenas 3 a 8 dos 12 clusters, não de todos os 12. Isso reduz E consideravelmente abaixo de C×U.
 

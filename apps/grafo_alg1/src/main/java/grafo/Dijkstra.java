@@ -1,30 +1,30 @@
 package grafo;
 
 /**
- * Implementação simplificada de busca de menor custo entre
- * nós de origem e um nó de destino dentro de um grafo.
+ * Implementação de busca do menor custo global entre todos os
+ * pares (origem, destino) de um grafo bipartido.
  *
- * A classe percorre todas as arestas que partem dos nós de origem
- * e seleciona aquela que possui o menor custo logístico até o
- * destino especificado, desde que exista capacidade residual.
+ * Em cada chamada, percorre todas as arestas do grafo e retorna
+ * aquela com o menor custo logístico, desde que tenha capacidade
+ * residual e que o destino ainda possua demanda não satisfeita.
  *
- * Essa abordagem é inspirada no princípio do algoritmo de Dijkstra,
- * porém não executa o algoritmo completo de caminhos mínimos em grafos.
+ * Essa abordagem implementa corretamente o princípio do SSP:
+ * a cada iteração, o caminho aumentante escolhido é o de menor
+ * custo global, não o de menor custo por destino individualmente.
  */
 public class Dijkstra {
 
     /**
-     * Encontra a aresta de menor custo logístico que conecta
-     * algum nó de origem ao destino especificado.
+     * Encontra a aresta de menor custo logístico em todo o grafo,
+     * considerando todos os pares (origem, destino) simultaneamente.
      *
-     * Apenas arestas com capacidade residual positiva são consideradas.
+     * Apenas arestas com capacidade residual positiva e cujo destino
+     * ainda possua demanda não satisfeita são consideradas.
      *
      * @param g grafo contendo os nós e arestas
-     * @param destinoId identificador do nó de destino
-     * @return a aresta de menor custo que leva ao destino,
-     *         ou {@code null} caso nenhuma aresta válida seja encontrada
+     * @return a aresta de menor custo global, ou {@code null} se não houver
      */
-    public Aresta menorCaminho(Grafo g, long destinoId) {
+    public Aresta menorCaminho(Grafo g) {
 
         Aresta melhor = null;
         double menorCusto = Double.MAX_VALUE;
@@ -35,15 +35,16 @@ public class Dijkstra {
             // Analisa todas as arestas que saem do nó
             for (Aresta aresta : origem.getArestas()) {
 
-                // Verifica se a aresta leva ao destino desejado
-                if (aresta.getUpId() != destinoId)
-                    continue;
-
                 // Ignora arestas sem capacidade residual
                 if (aresta.getCapacidadeResidual() <= 0)
                     continue;
 
-                // Atualiza a melhor aresta encontrada
+                // Ignora se o destino já está satisfeito
+                No destino = g.getNoPorId(aresta.getUpId());
+                if (destino == null || destino.getDemanda() <= 0)
+                    continue;
+
+                // Atualiza a melhor aresta encontrada globalmente
                 if (aresta.getCustoLogistico() < menorCusto) {
                     menorCusto = aresta.getCustoLogistico();
                     melhor = aresta;

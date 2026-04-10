@@ -157,3 +157,27 @@ body {
     color: #1b4f8a;
     font-weight: 600;
 }
+
+/* ---- RESPONSIVIDADE ---- */
+@media (max-width: 480px) {
+    .container {
+        width: 100%;
+        max-width: 340px;
+        padding: 0 16px;
+    }
+
+    .role-buttons {
+        gap: 8px;
+    }
+
+    .btn-role {
+        flex: 1;
+        padding: 8px 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .container {
+        width: 100%;
+    }
+}

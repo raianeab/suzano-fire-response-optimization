@@ -1,6 +1,6 @@
 package grafo2;
 
-import main.*;
+import dominio.*;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
@@ -89,7 +89,7 @@ public class LeitorDados {
                             nomeFazenda, f -> new FazendaOperacional(f, "Ativa", nucleo)
                     );
 
-                    unidades.add(new UnidadeProdutiva(idUp, codigoUp, area, x, y, fazenda));
+                    unidades.add(new UnidadeProdutiva(idUp, codigoUp, area, y, x, fazenda));
 
                 } catch (Exception e) {
                     System.err.println("Erro ao processar a linha " + (i + 1) + " (Fazendas): " + e.getMessage());
@@ -152,7 +152,7 @@ public class LeitorDados {
 
                     String tipoRecurso = formatter.formatCellValue(row.getCell(4)).trim();
 
-                    rastreadores.add(new Rastreadores(id, nome, x, y, tipoRecurso));
+                    rastreadores.add(new Rastreadores(id, nome, y, x, tipoRecurso));
 
                 } catch (Exception e) {
                     System.err.println("Erro na linha " + (i + 1) + " (Rastreadores): " + e.getMessage());

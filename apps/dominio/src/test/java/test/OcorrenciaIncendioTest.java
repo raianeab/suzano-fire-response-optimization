@@ -1,10 +1,10 @@
 package test;
 
-import main.BaseOperacional;
-import main.FazendaOperacional;
-import main.NucleoOperacional;
-import main.OcorrenciaIncendio;
-import main.UnidadeProdutiva;
+import dominio.BaseOperacional;
+import dominio.FazendaOperacional;
+import dominio.NucleoOperacional;
+import dominio.OcorrenciaIncendio;
+import dominio.UnidadeProdutiva;
 import org.junit.Test;
 
 import java.time.LocalDateTime;

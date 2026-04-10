@@ -1,6 +1,6 @@
 package grafo;
 
-import main.OcorrenciaIncendio;
+import dominio.OcorrenciaIncendio;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;

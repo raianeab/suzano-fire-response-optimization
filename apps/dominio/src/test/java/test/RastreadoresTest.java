@@ -1,6 +1,6 @@
 package test;
 
-import main.Rastreadores;
+import dominio.Rastreadores;
 import org.junit.Test;
 import static org.junit.Assert.*;
 

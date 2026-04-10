@@ -1,8 +1,8 @@
 package grafo2;
 
-import main.UnidadeProdutiva;
-import main.Rastreadores;
-import main.OcorrenciaIncendio;
+import dominio.UnidadeProdutiva;
+import dominio.Rastreadores;
+import dominio.OcorrenciaIncendio;
 import java.time.LocalDateTime;
 import java.util.*;
 

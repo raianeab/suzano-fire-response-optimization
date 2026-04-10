@@ -1,4 +1,4 @@
-package main;
+package dominio;
 
 /**
  * Classe que representa um Equipamento utilizado na base operacional.

@@ -1,7 +1,7 @@
 package test;
 
-import main.VeiculoTerrestre;
-import main.Recurso;
+import dominio.VeiculoTerrestre;
+import dominio.Recurso;
 import org.junit.Test;
 import static org.junit.Assert.*;
 

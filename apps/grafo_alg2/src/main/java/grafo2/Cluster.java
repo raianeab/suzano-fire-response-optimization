@@ -1,6 +1,6 @@
 package grafo2;
 
-import main.Rastreadores;
+import dominio.Rastreadores;
 import java.util.ArrayList;
 import java.util.List;
 

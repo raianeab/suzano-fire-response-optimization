@@ -1,4 +1,4 @@
-package main;
+package dominio;
 
 /**
  * Classe que representa um Rastreador instalado em um veículo ou equipamento.

@@ -1,6 +1,6 @@
 package grafo2;
 
-import main.UnidadeProdutiva;
+import dominio.UnidadeProdutiva;
 import java.util.*;
 
 /**

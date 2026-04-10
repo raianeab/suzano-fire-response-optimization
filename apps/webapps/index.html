@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard - Prevenção de Incêndios Florestais</title>
 
+<link rel="icon" type="image/png" href="./assets/images/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,6 +15,7 @@
 <link rel="stylesheet" href="./assets/css/main.css">
 <link rel="stylesheet" href="./assets/css/components.css">
 <link rel="stylesheet" href="./assets/css/pages.css">
+<link rel="stylesheet" href="./assets/css/responsive.css">
 </head>
 
 <body>
@@ -21,6 +23,8 @@
 <div class="app-container">
 
 <aside id="sidebar-container"></aside>
+
+<div id="sidebar-overlay"></div>
 
 <div class="main-wrapper">
 
@@ -33,6 +37,59 @@
 </div>
 
 <script>
+
+function setupMobileNav(){
+    const hamburger = document.getElementById('hamburger-btn');
+    const overlay = document.getElementById('sidebar-overlay');
+    const sidebarContainer = document.getElementById('sidebar-container');
+
+    function getSidebar(){
+        return sidebarContainer.querySelector('.sidebar');
+    }
+
+    function openSidebar(){
+        const sidebar = getSidebar();
+        if(!sidebar) return;
+        sidebar.classList.add('sidebar-open');
+        overlay.classList.add('active');
+        if(hamburger) hamburger.classList.add('open');
+    }
+
+    function closeSidebar(){
+        const sidebar = getSidebar();
+        if(!sidebar) return;
+        sidebar.classList.remove('sidebar-open');
+        overlay.classList.remove('active');
+        if(hamburger) hamburger.classList.remove('open');
+    }
+
+    if(hamburger){
+        hamburger.addEventListener('click', function(){
+            const sidebar = getSidebar();
+            if(sidebar && sidebar.classList.contains('sidebar-open')){
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+    }
+
+    if(overlay){
+        overlay.addEventListener('click', closeSidebar);
+    }
+
+    // Botão X dentro da sidebar
+    sidebarContainer.addEventListener('click', function(e){
+        if(e.target.id === 'sidebar-close-btn' || e.target.closest('#sidebar-close-area')){
+            closeSidebar();
+            return;
+        }
+        // Fechar sidebar ao clicar em item de nav no mobile
+        if(window.innerWidth <= 768 && e.target.closest('.nav-item')){
+            closeSidebar();
+        }
+    });
+}
 
 async function initializeApp(){
 
@@ -73,6 +130,8 @@ const headerResponse = await fetch('./components/header.html');
 if(headerResponse.ok){
 
 document.getElementById('header-container').innerHTML = await headerResponse.text();
+
+setupMobileNav();
 
 function updateDateTime(){
 

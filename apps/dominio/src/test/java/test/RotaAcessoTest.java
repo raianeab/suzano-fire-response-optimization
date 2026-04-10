@@ -1,6 +1,6 @@
 package test;
 
-import main.RotaAcesso;
+import dominio.RotaAcesso;
 import org.junit.Test;
 
 import java.time.LocalDateTime;

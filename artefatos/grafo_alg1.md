@@ -61,7 +61,8 @@ Cada aresta `(i, j)` com `i` sendo o cluster e `j` a UP carrega:
 class Aresta (Cluster i, UnidadeProdutiva j) {
     long   rastreadorId;     // ID do cluster (nó de origem)
     long   upId;             // ID da UP (nó de destino)
-    double custoLogistico;   // distância em km entre centroide do cluster e a UP
+    double custoLogistico;   // dist × fatorSeveridade — usado pelo Dijkstra
+    double distanciaReal;    // distância Haversine pura em km — usado no output
     int    capacidade;       // rastreadores disponíveis do tipo no cluster
     int    fluxo;            // quantidade já alocada deste cluster para esta UP
 }
@@ -91,18 +92,18 @@ Com os dados de validação (541 rastreadores sintéticos), o DBSCAN formou **12
 
 | Cluster | Rastreadores | Centroide (lat, lon) |
 |---|---|---|
-| 1 | 28 | (-48,6033, -24,7677) |
-| 2 | 50 | (-54,7148, -22,8184) |
-| 3 | 38 | (-49,1037, -16,8970) |
-| 4 | 36 | (-54,0660, -24,0222) |
-| 5 | 37 | (-49,4754, -16,7093) |
-| 6 | 57 | (-46,4462, -16,3315) |
-| 7 | 54 | (-48,2948, -17,9843) |
-| 8 | 32 | (-52,3096, -15,7320) |
-| 9 | 56 | (-54,3408, -15,8606) |
-| 10 | 59 | (-53,6000, -17,5439) |
-| 11 | 51 | (-50,0704, -17,4501) |
-| 12 | 43 | (-49,7044, -15,2890) |
+| 1 | 28 | (-24,7677, -48,6033) |
+| 2 | 50 | (-22,8184, -54,7148) |
+| 3 | 38 | (-16,8970, -49,1037) |
+| 4 | 36 | (-24,0222, -54,0660) |
+| 5 | 37 | (-16,7093, -49,4754) |
+| 6 | 57 | (-16,3315, -46,4462) |
+| 7 | 54 | (-17,9843, -48,2948) |
+| 8 | 32 | (-15,7320, -52,3096) |
+| 9 | 56 | (-15,8606, -54,3408) |
+| 10 | 59 | (-17,5439, -53,6000) |
+| 11 | 51 | (-17,4501, -50,0704) |
+| 12 | 43 | (-15,2890, -49,7044) |
 
 **Estoque por tipo (total no xlsx):**
 
@@ -162,7 +163,12 @@ public Grafo construirGrafoIndividual(List<Cluster> clusters,
                     c.getCentroideLatitude(), c.getCentroideLongitude(),
                     oc.getLatitude(), oc.getLongitude());
             if (dist > distMax) continue;
-            g.adicionarAresta(c.getId(), oc.getId(), dist, disponibilidade);
+
+            // custoLogistico = dist × fator — Dijkstra usa este valor
+            // dist é guardada separadamente para o output e custo total.
+            double custo = dist * fatorSeveridade(oc.getSeveridade());
+
+            g.adicionarAresta(c.getId(), oc.getId(), custo, dist, disponibilidade);
         }
     }
     return g;
@@ -176,14 +182,14 @@ public Grafo construirGrafoIndividual(List<Cluster> clusters,
 
 O **SSP** resolve o Fluxo de Custo Mínimo iterativamente, sempre escolhendo o caminho de menor custo disponível. O cluster é a unidade de alocação — equivalente ao rastreador no modelo clássico de fluxo em rede.
 
-Em cada iteração, para cada ocorrência com demanda pendente:
+Em cada iteração:
 
-1. **Dijkstra** encontra o cluster mais próximo com capacidade residual positiva
-2. **Fluxo em bloco:** envia `min(capacidadeResidual, demanda)` de uma vez — o cluster envia tudo que pode para a UP antes de passar para o próximo
+1. **Dijkstra** busca a aresta de menor custo logístico em todo o grafo — entre todos os pares (cluster, UP) com capacidade residual e demanda pendente simultaneamente
+2. **Fluxo em bloco:** envia `min(capacidadeResidual, demanda)` — o cluster envia tudo que pode para aquela UP em uma única augmentação
 3. O cluster marca os rastreadores individuais como alocados internamente
-4. O output registra um **rastreador representativo** do cluster (o primeiro disponível do tipo) com a quantidade total enviada
+4. A alocação é registrada pelo ID do cluster; o output exibe o nome correspondente via `mapaNomes`
 
-Se um cluster não cobre toda a demanda, o próximo mais próximo complementa na iteração seguinte — o mesmo comportamento de complementação do modelo clássico.
+Se um cluster não cobre toda a demanda, o próximo mais barato globalmente complementa na iteração seguinte — o mesmo comportamento de complementação do modelo clássico.
 
 ### 5.2 Por que SSP
 
@@ -195,7 +201,7 @@ O SSP é um algoritmo clássico para Fluxo de Custo Mínimo (Ahuja, Magnanti e O
 
 ### 5.3 Simplificações justificadas
 
-**Dijkstra simplificado:** como o grafo é bipartido com exatamente uma aresta entre cada cluster e cada UP, o caminho mínimo se reduz a encontrar a aresta de menor custo para o nó de destino, sem heap ou fila de prioridade.
+**Dijkstra simplificado:** como o grafo é bipartido com exatamente uma aresta entre cada cluster e cada UP, o caminho mínimo se reduz a encontrar a aresta de menor custo logístico em todo o grafo, sem heap ou fila de prioridade. A busca é global — percorre todos os pares (cluster, UP) simultaneamente e retorna o par de menor custo.
 
 **Sem Bellman-Ford:** como o grafo é bipartido e arestas reversas nunca são criadas (o algoritmo nunca desfaz alocações), custos negativos nunca ocorrem.
 
@@ -213,48 +219,46 @@ public ResultadoAlocacao executar(Grafo g, List<Cluster> clusters, String tipoRe
         resultado.registrarDemandaOriginal(destino.getId(), destino.getDemanda());
 
     while (g.temDemandaInsatisfeita()) {
-        boolean enviouFluxo = false;
 
-        for (No destino : g.getNosDestino()) {
-            if (destino.getDemanda() <= 0) continue;
+        // Busca a aresta de menor custo global entre todos os pares
+        // (cluster, UP) com capacidade residual e demanda pendente
+        Aresta aresta = dijkstra.menorCaminho(g);
+        if (aresta == null) break;
 
-            Aresta aresta = dijkstra.menorCaminho(g, destino.getId());
-            if (aresta == null || aresta.getCapacidadeResidual() <= 0) continue;
+        No destino = g.getNoPorId(aresta.getUpId());
+        if (destino == null) break;
 
-            Cluster cluster = clusterPorId.get(aresta.getRastreadorId());
-            if (cluster == null) continue;
+        Cluster cluster = clusterPorId.get(aresta.getRastreadorId());
+        if (cluster == null) break;
 
-            // Fluxo em bloco: envia o máximo possível de uma vez
-            int fluxo = Math.min(aresta.getCapacidadeResidual(), destino.getDemanda());
+        // Pega um rastreador representativo do cluster para verificar disponibilidade
+        Rastreadores representante = cluster.getRastreadores().stream()
+                .filter(r -> r.isDisponivel() && r.atendeRecurso(tipoRecurso))
+                .findFirst().orElse(null);
+        if (representante == null) break;
 
-            // Rastreador representativo para o output
-            Rastreadores representante = cluster.getRastreadores().stream()
-                    .filter(r -> r.isDisponivel() && r.atendeRecurso(tipoRecurso))
-                    .findFirst().orElse(null);
-            if (representante == null) continue;
+        // Fluxo em bloco: envia o máximo possível de uma vez
+        int fluxo = Math.min(aresta.getCapacidadeResidual(), destino.getDemanda());
 
-            aresta.setFluxo(aresta.getFluxo() + fluxo);
-            destino.setDemanda(destino.getDemanda() - fluxo);
+        aresta.setFluxo(aresta.getFluxo() + fluxo);
+        destino.setDemanda(destino.getDemanda() - fluxo);
 
-            // Marca rastreadores individuais como alocados internamente
-            int marcados = 0;
-            for (Rastreadores r : cluster.getRastreadores()) {
-                if (marcados >= fluxo) break;
-                if (r.isDisponivel() && r.atendeRecurso(tipoRecurso)) {
-                    r.alocar(); marcados++;
-                }
+        // Marca rastreadores individuais como alocados internamente
+        int marcados = 0;
+        for (Rastreadores r : cluster.getRastreadores()) {
+            if (marcados >= fluxo) break;
+            if (r.isDisponivel() && r.atendeRecurso(tipoRecurso)) {
+                r.alocar(); marcados++;
             }
-
-            sincronizarCapacidadeArestas(g, cluster.getId(),
-                    cluster.getDisponibilidade(tipoRecurso));
-
-            resultado.adicionarAlocacao(representante.getId(), destino.getId(), fluxo);
-            resultado.registrarDistancia(representante.getId(), destino.getId(),
-                    aresta.getCustoLogistico());
-
-            enviouFluxo = true;
         }
-        if (!enviouFluxo) break;
+
+        sincronizarCapacidadeArestas(g, cluster.getId(),
+                cluster.getDisponibilidade(tipoRecurso));
+
+        // Alocação registrada pelo ID do cluster (não do rastreador individual)
+        resultado.adicionarAlocacao(cluster.getId(), destino.getId(), fluxo);
+        resultado.registrarDistancia(cluster.getId(), destino.getId(),
+                aresta.getDistanciaReal());
     }
 
     for (No destino : g.getNosDestino())
@@ -316,36 +320,38 @@ Caso controlado com **2 clusters** e **2 ocorrências**, processando **Avião**:
 | C1 | **48 km** | 310 km |
 | C2 | 290 km | **42 km** |
 
-**Execução:**
+**Custos logísticos por aresta** (dist × fatorSeveridade):
 
-*Iteração 1 — OC1 (Alta, demanda=2):*
-- Dijkstra → C1 (48 km, menor)
+| | OC1 (Alta, fator=0,5) | OC2 (Baixa, fator=2,0) |
+|---|---|---|
+| C1 | **48 × 0,5 = 24** | 310 × 2,0 = 620 |
+| C2 | 290 × 0,5 = 145 | **42 × 2,0 = 84** |
+
+**Execução — seleção global a cada iteração:**
+
+*Iteração 1 — menor custo global: C1→OC1 (custo=24):*
 - Fluxo em bloco: `min(cap=3, demanda=2) = 2`
-- C1 marca R1 e R2 como alocados, disponibilidade cai para 1
-- demanda(OC1) = 0 — satisfeita
+- C1 disponibilidade cai para 1. demanda(OC1) = 0 — satisfeita.
 
-*Iteração 1 — OC2 (Baixa, demanda=3):*
-- Dijkstra → C2 (42 km)
+*Iteração 2 — menor custo global: C2→OC2 (custo=84):*
 - Fluxo em bloco: `min(cap=2, demanda=3) = 2`
-- C2 marca R4 e R5, disponibilidade cai para 0
-- demanda(OC2) = 1 — ainda pendente
+- C2 disponibilidade cai para 0. demanda(OC2) = 1 — ainda pendente.
 
-*Iteração 2 — OC2 (demanda=1):*
-- C2 esgotado — Dijkstra → C1 (310 km, único disponível)
+*Iteração 3 — menor custo global: C1→OC2 (único com capacidade residual):*
 - Fluxo em bloco: `min(cap=1, demanda=1) = 1`
-- demanda(OC2) = 0 — satisfeita
+- demanda(OC2) = 0 — satisfeita.
 
 **Output:**
 
 ```
-[representante C1]  ->  OC1 — C2DO  | Qtd: 2 | Dist: 48 km
-[representante C2]  ->  OC2 — C1EL  | Qtd: 2 | Dist: 42 km
-[representante C1]  ->  OC2 — C1EL  | Qtd: 1 | Dist: 310 km
+C1  ->  OC1 — C2DO  | Qtd: 2 | Dist: 48 km
+C2  ->  OC2 — C1EL  | Qtd: 2 | Dist: 42 km
+C1  ->  OC2 — C1EL  | Qtd: 1 | Dist: 310 km
 ```
 
 **Custo total: (2×48) + (2×42) + (1×310) = 490 km**
 
-OC1 (Alta) foi totalmente atendida por C1 em uma única iteração (fluxo em bloco = 2). OC2 recebeu 2 de C2 e 1 de C1 como complemento — a complementação entre clusters aparece no output como duas linhas para a mesma UP, cada uma com seu rastreador representativo.
+O SSP selecionou globalmente C1→OC1 na primeira iteração porque seu custo logístico ponderado (24) era o menor do grafo — o fator de severidade Alta coloca OC1 na frente de OC2 mesmo que a distância real de C2→OC2 seja menor. OC2 recebeu 2 de C2 e 1 de C1 como complemento — a complementação aparece como duas linhas no output para a mesma UP.
 
 ### 6.3 Resultados com dados reais — 3 cenários de carga
 
@@ -368,39 +374,39 @@ O custo total é calculado como soma(distância real × quantidade alocada) em k
 
 | Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
 |---|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 91 | 1 | 9 | 0 | 24.054 | 22 ms |
-| Helicóptero | 50 | 45 | 70 | 4 | 6 | 0 | 19.268 | 1 ms |
-| Veículo 4x4 | 88 | 56 | 117 | 3 | 5 | 2 | 20.296 | 1 ms |
-| Veículo 4x2 | 101 | 73 | 140 | 2 | 5 | 3 | 28.952 | 1 ms |
-| Veículo Pipa | 137 | 96 | 178 | 2 | 5 | 3 | 32.226 | 0 ms |
-| Veículo Multi Uso | 99 | 62 | 126 | 2 | 5 | 3 | 23.013 | 1 ms |
-| **Total** | **541** | **386** | **722** | **14** | **35** | **11** | — | **104 ms** |
+| Avião | 66 | 50 | 91 | 4 | 3 | 3 | 21.616 | 14 ms |
+| Helicóptero | 50 | 44 | 70 | 6 | 0 | 4 | 19.052 | 2 ms |
+| Veículo 4x4 | 88 | 34 | 117 | 1 | 3 | 6 | 10.535 | 0 ms |
+| Veículo 4x2 | 101 | 31 | 140 | 2 | 2 | 6 | 9.354 | 0 ms |
+| Veículo Pipa | 137 | 53 | 178 | 2 | 2 | 6 | 16.563 | 0 ms |
+| Veículo Multi Uso | 99 | 31 | 126 | 1 | 2 | 7 | 9.358 | 0 ms |
+| **Total** | **541** | **243** | **722** | **16** | **12** | **32** | — | **57 ms** |
 
-ALERTAs no Cenário 1: T6CV, T6CN e T8BI para recursos terrestres — UPs sem nenhum cluster dentro de 400 km.
+ALERTAs no Cenário 1: T6CV, T6CN e T8BI aparecem em ALERTA para todos os tipos de recurso — essas UPs estão fora do raio de alcance de qualquer cluster tanto na faixa terrestre (400 km) quanto na aérea (600 km).
 
 **Tabela 2 — Cenário 2: 30 ocorrências, demanda média por UP**
 
 | Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
 |---|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 74 | 20 | 6 | 4 | 22.551 | 1 ms |
-| Helicóptero | 50 | 45 | 73 | 16 | 6 | 8 | 18.209 | 2 ms |
-| Veículo 4x4 | 88 | 61 | 113 | 13 | 7 | 10 | 19.820 | 2 ms |
-| Veículo 4x2 | 101 | 75 | 126 | 16 | 7 | 7 | 27.538 | 1 ms |
-| Veículo Pipa | 137 | 96 | 151 | 16 | 6 | 8 | 30.600 | 1 ms |
-| Veículo Multi Uso | 99 | 70 | 121 | 13 | 7 | 10 | 22.524 | 1 ms |
-| **Total** | **541** | **401** | **658** | **94** | **39** | **47** | — | **59 ms** |
+| Avião | 66 | 54 | 74 | 20 | 3 | 7 | 22.647 | 0 ms |
+| Helicóptero | 50 | 45 | 73 | 19 | 1 | 10 | 18.809 | 0 ms |
+| Veículo 4x4 | 88 | 39 | 113 | 10 | 2 | 18 | 12.715 | 0 ms |
+| Veículo 4x2 | 101 | 35 | 126 | 8 | 2 | 20 | 11.234 | 0 ms |
+| Veículo Pipa | 137 | 58 | 151 | 11 | 1 | 18 | 19.067 | 0 ms |
+| Veículo Multi Uso | 99 | 35 | 121 | 7 | 3 | 20 | 11.713 | 0 ms |
+| **Total** | **541** | **266** | **658** | **75** | **12** | **93** | — | **< 1 ms** |
 
 **Tabela 3 — Cenário 3: 59 ocorrências, demanda baixa (stress)**
 
 | Recurso | Estoque | Alocado | Demanda | OK | PARCIAL | ALERTA | Custo total (km) | Tempo |
 |---|---|---|---|---|---|---|---|---|
-| Avião | 66 | 54 | 85 | 37 | 3 | 19 | 18.561 | 3 ms |
-| Helicóptero | 50 | 45 | 87 | 31 | 2 | 26 | 13.008 | 2 ms |
-| Veículo 4x4 | 88 | 51 | 90 | 33 | 5 | 21 | 14.088 | 1 ms |
-| Veículo 4x2 | 101 | 64 | 96 | 40 | 0 | 19 | 19.683 | 1 ms |
-| Veículo Pipa | 137 | 83 | 143 | 33 | 2 | 24 | 21.185 | 2 ms |
-| Veículo Multi Uso | 99 | 58 | 95 | 35 | 3 | 21 | 17.354 | 2 ms |
-| **Total** | **541** | **355** | **596** | **209** | **15** | **130** | — | **86 ms** |
+| Avião | 66 | 50 | 85 | 33 | 2 | 24 | 20.644 | 0 ms |
+| Helicóptero | 50 | 43 | 87 | 29 | 2 | 28 | 18.179 | 0 ms |
+| Veículo 4x4 | 88 | 34 | 90 | 24 | 0 | 35 | 11.220 | 0 ms |
+| Veículo 4x2 | 101 | 31 | 96 | 19 | 1 | 39 | 9.975 | 0 ms |
+| Veículo Pipa | 137 | 53 | 143 | 21 | 2 | 36 | 17.461 | 0 ms |
+| Veículo Multi Uso | 99 | 31 | 95 | 19 | 1 | 39 | 10.026 | 0 ms |
+| **Total** | **541** | **242** | **596** | **145** | **8** | **201** | — | **20 ms** |
 
 **Classificação de atendimento para o front-end:**
 
@@ -412,26 +418,28 @@ ALERTAs no Cenário 1: T6CV, T6CN e T8BI para recursos terrestres — UPs sem ne
 
 **Efeito do filtro de distância:**
 
-As UPs T6CV, T6CN e T8BI ficaram em ALERTA para recursos terrestres no Cenário 1 porque nenhum cluster está a menos de 400 km delas. Para recursos aéreos (raio 600 km), os mesmos clusters são alcançados, o que explica a ausência de ALERTAs para Avião e Helicóptero no Cenário 1. No Cenário 3, com 59 UPs, muitas ficam fora do alcance de qualquer cluster — gerando ALERTAs em todos os tipos.
+As UPs T6CV, T6CN e T8BI ficam em ALERTA para todos os tipos de recurso no Cenário 1 — inclusive Avião e Helicóptero — porque nenhum cluster está a menos de 600 km delas. No Cenário 3, com 59 UPs distribuídas por uma área maior, o número de UPs fora de alcance cresce expressivamente, resultando em mais de 200 ocorrências de ALERTA somadas entre todos os tipos.
 
 **Exemplo de output de alocações — Avião, Cenário 1:**
 
 ```
 Rastreador 001  ->  T2AC  | Qtd: 1
-Rastreador 002  ->  T6A1  | Qtd: 5
-Rastreador 003  ->  T6CV  | Qtd: 4
+Rastreador 002  ->  T2AC  | Qtd: 5
+Rastreador 003  ->  T8BC  | Qtd: 4
 Rastreador 004  ->  T2AC  | Qtd: 2
-Rastreador 005  ->  T6CN  | Qtd: 4
-Rastreador 007  ->  T3BH  | Qtd: 5
-Rastreador 008  ->  T8BC  | Qtd: 4
-Rastreador 009  ->  C1CH  | Qtd: 6
-Rastreador 010  ->  T1CE  | Qtd: 10
-Rastreador 010  ->  T3BH  | Qtd: 2
-Rastreador 011  ->  T3BB  | Qtd: 7
-Rastreador 012  ->  T8BI  | Qtd: 4
+Rastreador 005  ->  T6A1  | Qtd: 3
+Rastreador 005  ->  T8BC  | Qtd: 1
+Rastreador 007  ->  T6A1  | Qtd: 5
+Rastreador 008  ->  T3BB  | Qtd: 4
+Rastreador 009  ->  C1CH  | Qtd: 2
+Rastreador 009  ->  T3BB  | Qtd: 4
+Rastreador 010  ->  T1CE  | Qtd: 4
+Rastreador 010  ->  T3BH  | Qtd: 8
+Rastreador 011  ->  T1CE  | Qtd: 6
+Rastreador 011  ->  T2AC  | Qtd: 1
 ```
 
-Cada linha representa um cluster (identificado pelo primeiro rastreador do tipo encontrado naquele cluster) com a quantidade total enviada para aquela UP. O mesmo representante pode aparecer em mais de uma linha quando o cluster atende múltiplas UPs — como Rastreador 010, que atendeu T1CE e T3BH. A complementação entre clusters aparece em T3BH: dois clusters distintos (007 com 5 e 010 com 2 unidades) atenderam a mesma UP, pois nenhum tinha capacidade suficiente sozinho.
+Cada linha representa um cluster (identificado pelo nome do rastreador cujo ID coincide com o ID do cluster) com a quantidade total enviada para aquela UP. O mesmo cluster pode aparecer em mais de uma linha quando atende múltiplas UPs — como Rastreador 010, que atendeu T1CE e T3BH. A complementação entre clusters aparece em T2AC (Rastreadores 001, 002, 004 e 011 somam unidades da mesma UP) e em T8BC (Rastreadores 003 e 005), pois nenhum cluster tinha capacidade suficiente sozinho.
 
 ### 6.4 Complexidade do algoritmo
 
@@ -445,9 +453,9 @@ Cada linha representa um cluster (identificado pelo primeiro rastreador do tipo 
 |---|---|---|---|
 | Ocorrências (U) | 10 | 30 | 59 |
 | Clusters (C) | 12 | 12 | 12 |
-| Tempo total | 104 ms | 59 ms | 86 ms |
+| Tempo total | 57 ms | < 1 ms | 20 ms |
 
-O Cenário 1 apresenta maior tempo por tipo (22 ms para Avião) apesar de ter menos ocorrências, porque a demanda alta por UP exige mais iterações de complementação entre clusters antes de esgotar o estoque. Nos cenários 2 e 3, a demanda menor por UP é frequentemente coberta por um único cluster em uma iteração, reduzindo o número total de buscas pelo Dijkstra.
+O Cenário 1 apresenta maior tempo total (48 ms para Avião) apesar de ter menos ocorrências, porque a demanda alta por UP exige mais iterações de complementação entre clusters — cada augmentação percorre todos os pares do grafo. Nos Cenários 2 e 3, a demanda menor por UP é frequentemente coberta em uma única augmentação, reduzindo o número de iterações do laço while e, consequentemente, o tempo de execução.
 
 ### 6.5 Fator de severidade no custo logístico
 

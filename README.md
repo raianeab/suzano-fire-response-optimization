@@ -49,7 +49,9 @@
 
 ### Instruções para Uso
 
-Para configurar o ambiente de desenvolvimento e executar o projeto localmente, siga os passos abaixo:
+É possível acessar a plataforma aqui: <https://apagrafos-suzano.vercel.app/#login>
+
+Ou, para configurar o ambiente de desenvolvimento e executar o projeto localmente, siga os passos abaixo:
 
 **Pré-requisitos:** Java JDK 17, Maven 3.8+, Python 3.x
 

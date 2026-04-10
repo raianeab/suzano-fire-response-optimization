@@ -430,6 +430,8 @@ Esses resultados indicam que a escolha entre SSP e NS deve ser orientada pelo co
 
 Como trabalhos futuros, sugere-se: (i) substituir os rastreadores sintéticos por dados reais de localização dos veículos, o que pode alterar a configuração dos clusters e a distribuição dos recursos; (ii) incorporar restrições operacionais adicionais não contempladas no modelo atual, como janelas de tempo de resposta, disponibilidade sazonal de recursos e rotas de acesso restritas; (iii) avaliar o desempenho dos algoritmos em instâncias de maior escala, com centenas de ocorrências simultâneas, e compará-los com heurísticas ou meta-heurísticas; e (iv) integrar o sistema ao fluxo operacional da Suzano para validação com as equipes responsáveis, refinando os parâmetros do modelo conforme as práticas operacionais vigentes.
 
+Por fim, o sistema desenvolvido representa uma contribuição prática ao contexto operacional da Suzano: ao transformar um processo decisório baseado em experiência individual em um modelo computacional transparente, auditável e comparável, estabelece-se uma base formal sobre a qual melhorias incrementais podem ser construídas. A combinação entre fundamentação teórica sólida, implementação eficiente e validação em cenários realistas posiciona o trabalho como ponto de partida concreto para a adoção de sistemas de apoio à decisão no combate a incêndios florestais em larga escala.
+
 ---
 
 ## Referências Bibliográficas

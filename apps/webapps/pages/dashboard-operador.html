@@ -892,7 +892,7 @@
                 if (!rotasAgrupadas[chave]) {
                     const segInfo = (rota.segmentos || []).map(function(seg) {
                         let osrmPromise = null;
-                        if (seg.tipo === 'on-road' && seg.coordenadas.length === 2) {
+                        if ((seg.tipo === 'on-road' || seg.tipo === 'direct') && seg.coordenadas.length === 2) {
                             const lat1 = seg.coordenadas[0][0], lon1 = seg.coordenadas[0][1];
                             const lat2 = seg.coordenadas[1][0], lon2 = seg.coordenadas[1][1];
                             osrmPromise = fetchOsrmGeometry(lat1, lon1, lat2, lon2);

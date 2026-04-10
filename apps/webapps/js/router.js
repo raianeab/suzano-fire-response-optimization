@@ -110,7 +110,7 @@ async function loadPage(pageRoute){
 
     try{
 
-        const response = await fetch(`./pages/${pageName}.html`);
+        const response = await fetch(`./pages/${pageName}.html?v=${Date.now()}`);
 
         if(!response.ok) throw new Error('Página não encontrada');
 

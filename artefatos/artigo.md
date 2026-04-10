@@ -30,7 +30,7 @@ Nesse contexto, um dos desafios recorrentes está relacionado ao gerenciamento d
 
 Diante desse cenário, o combate a incêndios florestais em operações de grande escala — envolvendo centenas de Unidades Produtivas distribuídas por milhares de quilômetros quadrados, com frotas que incluem aviões, helicópteros e múltiplos tipos de veículos terrestres — exige a tomada de decisões em curto intervalo de tempo considerando múltiplas variáveis simultaneamente. Na ausência de uma abordagem estruturada de apoio à decisão, torna-se mais difícil avaliar de forma integrada os impactos logísticos e operacionais envolvidos, o que pode resultar em utilização menos eficiente dos recursos disponíveis e maior risco de propagação do incêndio.
 
-Assim, o objetivo deste artigo é desenvolver uma modelagem capaz de apoiar a tomada de decisão na alocação de recursos para o combate a incêndios florestais, aplicando os algoritmos de otimização em redes **Successive Shortest Paths** e **Network Simplex** para determinar, de forma computacionalmente eficiente, quais bases operacionais devem atender cada ocorrência e em quais quantidades de recursos devem ser mobilizadas, considerando simultaneamente aspectos logísticos, operacionais e de priorização das áreas afetadas.
+Assim, o objetivo deste artigo é desenvolver uma modelagem capaz de apoiar a tomada de decisão na alocação de recursos para o combate a incêndios florestais, aplicando os algoritmos de otimização em redes **Successive Shortest Paths** e **Network Simplex** para determinar, de forma computacionalmente eficiente, quais bases operacionais devem atender cada ocorrência e as quantidades de recursos a serem mobilizados, considerando simultaneamente aspectos logísticos, operacionais e de priorização das áreas afetadas.
 
 ---
 
@@ -95,8 +95,6 @@ Essa estrutura gráfica não apenas facilita a visualização do problema, como 
 
 #### Fundamentação e Escolha de Algoritmos Clássicos
 
-Algoritmos Clássicos
-
 A resolução do modelo foi fundamentada exclusivamente em **algoritmos clássicos de grafos**, amplamente consolidados na literatura de Pesquisa Operacional. A opção por algoritmos clássicos, como o **Successive Shortest Paths** e o **Network Simplex**, foi uma decisão metodológica consciente e estratégica.
 
 Antes de explorar abordagens mais recentes, heurísticas ou híbridas, é essencial compreender profundamente os fundamentos algorítmicos do problema. O domínio desses métodos clássicos permite não apenas validar a correção e o comportamento do modelo, mas também estabelecer uma base sólida para, futuramente, incorporar novas abordagens, comparar resultados e avaliar ganhos reais de desempenho ou qualidade de solução.
@@ -106,7 +104,7 @@ Além disso, o uso de algoritmos clássicos atende diretamente aos critérios es
 **Successive Shortest Paths (SSP):**
 
 O algoritmo **Successive Shortest Paths (SSP)** resolve problemas de Fluxo de Custo Mínimo por meio da identificação iterativa de caminhos de menor custo no grafo residual. A cada iteração, o algoritmo envia fluxo pelo caminho mais barato disponível, atualizando o grafo até que as demandas sejam atendidas ou a oferta se esgote.
-O cluster é a unidade de alocação — o fluxo é enviado em bloco (`min(capacidade, demanda)`) para minimizar iterações. Complexidade O(T × C² × U) onde T é o número de tipos, C o de clusters e U o de ocorrências.
+O cluster é a unidade de alocação — o fluxo é enviado em bloco (`min(capacidade, demanda)`) para minimizar iterações. A complexidade é O(T × C² × U), onde T é o número de tipos, C o de clusters e U o de ocorrências.
 
 
 No contexto deste trabalho, o SSP se encaixa naturalmente na estrutura do problema, pois explora diretamente o grafo bipartido construído na modelagem. A penalização do não atendimento das UPs é incorporada por meio de custos adicionais, permitindo que o algoritmo decida, de forma ótima, quais demandas devem ser priorizadas quando os recursos são limitados.
@@ -116,7 +114,7 @@ A principal vantagem do SSP reside em sua simplicidade conceitual aliada a uma b
 
 **Network Simplex:**
 
-O **Network Simplex** é uma especialização do Simplex para redes, operando sobre árvores geradoras básicas. Resolve o problema globalmente em uma única execução por tipo de recurso, garantindo ótimo global pelo Teorema da Integralidade de Fluxo. Complexidade O(T × C² × U²) no pior caso.
+O **Network Simplex** é uma especialização do Simplex para redes, operando sobre árvores geradoras básicas. Resolve o problema globalmente em uma única execução por tipo de recurso, garantindo ótimo global pelo Teorema da Integralidade de Fluxo. A complexidade é O(T × C² × U²) no pior caso.
 
 A escolha do Network Simplex como abordagem complementar se justifica por sua robustez e eficiência em problemas de grande escala, além de sua capacidade de garantir soluções globalmente ótimas para problemas de fluxo de custo mínimo. No contexto deste trabalho, o algoritmo é particularmente relevante por lidar de forma eficaz com múltiplas origens, múltiplos destinos, custos nas arestas e restrições de capacidade.
 
@@ -158,7 +156,7 @@ Segundo Sahs (2024), a estratégia denominada *double-pivot*, modifica o process
 
 O presente projeto também se fundamenta na modelagem de um sistema real como um problema de fluxo em rede de custo mínimo. Em ambos os casos, o sistema é representado por um grafo direcionado no qual nós representam entidades operacionais e arcos representam possibilidades de deslocamento ou transferência sujeitas a custos e limites de capacidade. A variável de decisão corresponde à quantidade de recurso alocada em cada arco, modelada como fluxo. A estrutura matemática preserva integralmente as leis de conservação de fluxo, não emprega variáveis binárias e mantém uma formulação linear explícita com estrutura de rede.
 
-A semelhança conceitual entre o artigo e o presente projeto é significativa. Ambos assumem que a decisão ótima emerge da redistribuição eficiente de fluxo em uma rede capacitada com custos associados ao transporte. A diferença fundamental reside no foco de cada estudo: o trabalho de Sahs (2024) O trabalho possui orientação teórica e computacional, focada em problemas sintéticos de fluxo de custo mínimo em redes, variando tamanho da rede, número de nós e arcos. Enquanto o presente projeto possui caráter aplicado, direcionado ao suporte à decisão em um sistema real.
+A semelhança conceitual entre o artigo e o presente projeto é significativa. Ambos assumem que a decisão ótima emerge da redistribuição eficiente de fluxo em uma rede capacitada com custos associados ao transporte. A diferença fundamental reside no foco de cada estudo: o trabalho de Sahs (2024) possui orientação teórica e computacional, focado em problemas sintéticos de fluxo de custo mínimo em redes com variação de tamanho, número de nós e arcos, enquanto o presente projeto possui caráter aplicado, direcionado ao suporte à decisão em um sistema real.
 
 A principal contribuição do artigo está na demonstração de que modificações estruturais no mecanismo de pivoteamento podem produzir ganhos mensuráveis de eficiência sem alterar a natureza clássica do algoritmo. Como limitação em relação ao presente projeto, observa-se que o modelo analisado não incorpora características operacionais específicas de sistemas reais complexos, como múltiplas categorias de recursos com comportamentos distintos ou critérios operacionais adicionais na tomada de decisão.
 
@@ -193,7 +191,7 @@ O trabalho de Wei et al. (2023) formula o problema de associação temporal de e
 
 Conforme Wei et al. (2023), a solução de otimização é obtida por meio do algoritmo clássico Successive Shortest Path. O método constrói iterativamente uma solução ótima, enviando fluxo ao longo de caminhos de custo mínimo na rede residual até que não existam melhorias adicionais possíveis. O algoritmo opera diretamente sobre a estrutura do grafo, atualizando custos reduzidos e capacidades residuais a cada iteração, mantendo-se estritamente dentro da classe de algoritmos clássicos de otimização em redes.
 
-A estrutura matemática do artigo apresenta elevada convergência com a modelagem adotada no presente projeto. Em ambos os casos, o sistema é representado como uma rede capacitada com custos associados aos arcos, e a decisão ótima corresponde à configuração de fluxo que minimiza o custo total global sob restrições de conservação de fluxo. A formulação, não utiliza variáveis binárias como elemento central da solução e preserva explicitamente a estrutura de grafo.
+A estrutura matemática do artigo apresenta elevada convergência com a modelagem adotada no presente projeto. Em ambos os casos, o sistema é representado como uma rede capacitada com custos associados aos arcos, e a decisão ótima corresponde à configuração de fluxo que minimiza o custo total global sob restrições de conservação de fluxo. A formulação não utiliza variáveis binárias como elemento central da solução e preserva explicitamente a estrutura de grafo.
 
 Apesar da diferença de domínio de aplicação, a equivalência estrutural entre os modelos é clara. Ambos tratam da alocação ótima de entidades ao longo de uma rede com restrições físicas e custos operacionais. A diferença principal reside no tipo de entidade modelada e na interpretação do fluxo, enquanto a estrutura matemática e o mecanismo de solução permanecem essencialmente idênticos.
 
@@ -309,7 +307,7 @@ O DBSCAN aplicado aos 541 rastreadores sintéticos (raio=5 km, minPts=2) produzi
 
 ### Resultados por Cenário — SSP e Network Simplex
 
-Três cenários de carga foram executados com filtro aereo=600 km e terrestre=400 km e demandas geradas com semente 42, com input idêntico para os dois algoritmos. O custo total é calculado como soma(distância real × quantidade alocada) em km.
+Três cenários de carga foram executados com filtro aéreo=600 km e terrestre=400 km e demandas geradas com semente 42, com input idêntico para os dois algoritmos. O custo total é calculado como soma(distância real × quantidade alocada) em km.
 
 **Tabela 1 — Cenário 1: 10 ocorrências, demanda alta**
 
@@ -424,7 +422,7 @@ A validação com a equipe operacional da Suzano permitirá avaliar a coerência
 
 ## Conclusão
 
-O presente trabalho teve como objetivo desenvolver uma modelagem computacional capaz de apoiar a tomada de decisão na alocação de recursos para o combate a incêndios florestais nas operações da Suzano. Os algoritmos Successive Shortest Paths (SSP) e Network Simplex (NS) foram implementados, comparados e validados em três cenários de carga distintos, demonstrando que decisões que antes dependiam exclusivamente de experiência e análise manual podem ser apoiadas por sistemas capazes de processar múltiplas variáveis simultaneamente e produzir respostas em tempo real — aspecto crítico em um contexto em que a velocidade de mobilização é diretamente relacionada à contenção do dano.
+O presente trabalho teve como objetivo desenvolver uma modelagem computacional capaz de apoiar a tomada de decisão na alocação de recursos para o combate a incêndios florestais nas operações da Suzano. Os algoritmos Successive Shortest Paths (SSP) e Network Simplex (NS) foram implementados, comparados e validados em três cenários de carga distintos. Os resultados demonstram que decisões que antes dependiam exclusivamente de experiência e análise manual podem ser apoiadas por sistemas capazes de processar múltiplas variáveis simultaneamente e produzir respostas em tempo real — aspecto crítico em um contexto em que a velocidade de mobilização é diretamente relacionada à contenção do dano.
 
 Os principais resultados obtidos confirmam a viabilidade operacional da abordagem proposta. A clusterização via DBSCAN reduziu os nós de origem de 541 rastreadores para 12 clusters — redução de 97,8% —, tornando a construção e a resolução do grafo eficientes em tempo real. Nos três cenários avaliados, o NS alocou até 2,5% mais recursos que o SSP (Cenários 1 e 3: +5 e +6 unidades, respectivamente) e converteu atendimentos parciais em completos — no Cenário 3, apenas 2 ocorrências PARCIAL no NS contra 8 no SSP. Em contrapartida, o SSP apresentou custo logístico total igual ou inferior ao NS em todos os cenários (86.478 km vs 91.668 km no Cenário 1; 87.505 km vs 89.838 km no Cenário 3), reflexo de sua seleção iterativa orientada por severidade. Ambos os algoritmos classificam corretamente cada ocorrência em OK, PARCIAL ou ALERTA e são viáveis para uso operacional em tempo real.
 
@@ -436,7 +434,7 @@ Como trabalhos futuros, sugere-se: (i) substituir os rastreadores sintéticos po
 
 ## Referências Bibliográficas
 
-ESTER, M. et al. A density-based algorithm for discovering clusters in large spatial databases with noise. In: PROCEEDINGS OF THE 2ND INTERNATIONAL CONFERENCE ON KNOWLEDGE DISCOVERY AND DATA MINING (KDD-96), 1996, Portland. Anais... AAAI Press, 1996. p. 226-231. Disponível em https://cdn.aaai.org/KDD/1996/KDD96-037.pdf Acesso em: 3 abr. 2026.
+ESTER, M. et al. A density-based algorithm for discovering clusters in large spatial databases with noise. In: PROCEEDINGS OF THE 2ND INTERNATIONAL CONFERENCE ON KNOWLEDGE DISCOVERY AND DATA MINING (KDD-96), 1996, Portland. Anais... AAAI Press, 1996. p. 226-231. Disponível em: https://cdn.aaai.org/KDD/1996/KDD96-037.pdf. Acesso em: 3 abr. 2026.
 
 MUNDO LOGÍSTICA. Gigantes da logística: operação Suzano. Mundo Logística, 2024. Disponível em: https://mundologistica.com.br/noticias/gigantes-da-logistica-operacao-suzano. Acesso em: 2 mar. 2026.
 
